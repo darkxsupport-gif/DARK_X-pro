@@ -10075,7 +10075,7 @@
       } catch {}
     })();
   </script>
-  <script>
+    <script>
     /* === إصلاح V14.1: الذاكرة الفورية + IndexedDB للخزنة والدخل والصرف وجداول إكسل === */
     (function () {
       const vaultMem = (window.__dxVaultMemCache = window.__dxVaultMemCache || {});
@@ -13903,7 +13903,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-<!-- ==================== DARK_X CLOUD SEARCH (SUPABASE LIVE) ==================== -->
+<!-- ==================== DARK_X CLOUD SEARCH (SUPABASE LIVE - FIXED) ==================== -->
 <script id="darkx-cloud-search">
 (function () {
   'use strict';
@@ -13920,9 +13920,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     btn: ['البحث عن المستخدمين', 'Search Users', 'Rechercher', 'Поиск людей', 'Nutzer suchen', 'Kullanıcı Ara'],
     title: ['دليل مستخدمي DARK_X', 'DARK_X Directory', 'Annuaire DARK_X', 'Каталог DARK_X', 'DARK_X Verzeichnis', 'DARK_X Rehberi'],
     ph: ['ابحث بالاسم أو @المعرّف...', 'Search by name or @username...', 'Nom ou @identifiant...', 'Имя или @username...', 'Name oder @Username...', 'Ad veya @kullanıcı adı...'],
-    online: ['متصل بالسحابة', 'Cloud Live', 'En ligne', 'В сети', 'Online', 'Çevrimiçi'],
     syncBtn: ['مزامنة حسابي', 'Sync My Account', 'Synchroniser', 'Синхронизация', 'Konto syncen', 'Hesabı Eşitle'],
-    synced: ['تمت مزامنة حسابك في البحث العالمي', 'Account synced to global directory', 'Compte synchronisé', 'Аккаунт синхронизирован', 'Konto synchronisiert', 'Hesap eşitlendi'],
+    synced: ['تمت مزامنة الحسابات بنجاح', 'Accounts synced to cloud', 'Comptes synchronisés', 'Аккаунты синхронизированы', 'Konten synchronisiert', 'Hesaplar eşitlendi'],
     empty: ['لا توجد نتائج مطابقة', 'No matching users found', 'Aucun résultat', 'Ничего не найдено', 'Keine Treffer', 'Sonuç bulunamadı'],
     loading: ['جارٍ البحث...', 'Searching...', 'Recherche...', 'Поиск...', 'Suche...', 'Aranıyor...'],
     followers: ['متابع', 'followers', 'abonnés', 'подписчиков', 'Follower', 'takipçi'],
@@ -13941,38 +13940,45 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  /* مهم جداً: مفاتيح sb_publishable_ تُرسل في apikey فقط بدون Authorization: Bearer */
   function sbHeaders(extra) {
     var h = {
       'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + SB_KEY,
       'Content-Type': 'application/json'
     };
     if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
     return h;
   }
 
-  function getCurAcc() {
+  function collectLocalAccounts() {
+    var list = [];
     try {
-      if (typeof activeAccountId !== 'undefined' && activeAccountId && typeof findAccountById === 'function') {
-        return findAccountById(activeAccountId, true);
+      var raw = localStorage.getItem('dark_x_v13_accounts');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
       }
     } catch (e) {}
-    return null;
+    try {
+      if (typeof activeAccountId !== 'undefined' && activeAccountId && typeof findAccountById === 'function') {
+        var cur = findAccountById(activeAccountId, true);
+        if (cur && !list.some(function (x) { return x && x.id === cur.id; })) list.push(cur);
+      }
+    } catch (e) {}
+    return list;
   }
 
-  /* مزامنة الحساب الحالي إلى Supabase تلقائياً */
-  async function syncCurrentAccount(showMsg) {
-    var acc = getCurAcc();
-    if (!acc || !acc.id) return;
-    var uname = String(acc.username || acc.handle || ('user_' + String(acc.id).slice(-5))).replace(/^@/, '').trim();
-    var fname = String(acc.fullName || acc.name || uname).trim();
+  async function upsertOneAccount(acc) {
+    if (!acc || !acc.id) return false;
+    var baseUname = String(acc.username || acc.handle || ('user_' + String(acc.id).slice(-5))).replace(/^@/, '').trim();
+    var fname = String(acc.fullName || acc.name || baseUname).trim();
     var av = '';
     var rawAv = acc.royalCardPhoto || acc.avatar || acc.avatarUrl || '';
     if (typeof rawAv === 'string' && rawAv.length < 36000) av = rawAv;
 
     var payload = {
       id: String(acc.id),
-      username: uname,
+      username: baseUname,
       full_name: fname,
       bio: String(acc.bio || acc.statusText || '').slice(0, 180),
       avatar_url: av,
@@ -13980,19 +13986,39 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       followers_count: Number(acc.followers || acc.followersCount || 0) || 0
     };
 
-    try {
-      var res = await fetch(SB_URL + '/rest/v1/dx_profiles?on_conflict=id', {
+    var res = await fetch(SB_URL + '/rest/v1/dx_profiles?on_conflict=id', {
+      method: 'POST',
+      headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify(payload)
+    });
+
+    /* إذا الاسم مكرر بين هاتفين مختلفين نضيف لاحقة المعرّف تلقائياً */
+    if (res.status === 409) {
+      payload.username = baseUname + '_' + String(acc.id).slice(-4);
+      res = await fetch(SB_URL + '/rest/v1/dx_profiles?on_conflict=id', {
         method: 'POST',
         headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
         body: JSON.stringify(payload)
       });
-      if (res.ok && showMsg && typeof showToast === 'function') {
-        showToast(t('synced'), 'success');
-      }
-    } catch (e) {}
+    }
+    return res.ok;
   }
 
-  /* CSS */
+  async function syncAllLocalAccounts(showMsg) {
+    var accs = collectLocalAccounts();
+    var okAny = false;
+    for (var i = 0; i < accs.length; i++) {
+      try {
+        var ok = await upsertOneAccount(accs[i]);
+        if (ok) okAny = true;
+      } catch (e) {}
+    }
+    if (okAny && showMsg && typeof showToast === 'function') {
+      showToast(t('synced'), 'success');
+    }
+    return okAny;
+  }
+
   var css = document.createElement('style');
   css.id = 'dxCloudSearchCss';
   css.textContent = [
@@ -14014,7 +14040,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   ].join('\n');
   document.head.appendChild(css);
 
-  /* زر القائمة الجانبية */
   var btn = document.createElement('button');
   btn.id = 'btnDrawerCloudSearch';
   btn.type = 'button';
@@ -14033,7 +14058,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   placeBtn();
   setTimeout(placeBtn, 300);
 
-  /* نافذة البحث */
   var modal = document.createElement('div');
   modal.id = 'dxCloudSearchModal';
   modal.className = 'dx-cs-modal';
@@ -14062,13 +14086,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var list = document.getElementById('dxCsList');
     list.innerHTML = '<div style="text-align:center;padding:24px;opacity:.7;font-size:.82rem;">' + esc(t('loading')) + '</div>';
     var q = String(query || '').trim().replace(/^@/, '').replace(/[*(),]/g, '');
-    var url = SB_URL + '/rest/v1/dx_profiles?select=id,username,full_name,bio,avatar_url,verified,followers_count&order=followers_count.desc&limit=30';
+    var url = SB_URL + '/rest/v1/dx_profiles?select=id,username,full_name,bio,avatar_url,verified,followers_count&order=followers_count.desc&limit=40';
     if (q) {
       var enc = encodeURIComponent('*' + q + '*');
       url += '&or=(username.ilike.' + enc + ',full_name.ilike.' + enc + ')';
     }
     try {
       var res = await fetch(url, { headers: sbHeaders() });
+      if (!res.ok) {
+        list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;font-size:.8rem;">خطأ HTTP ' + res.status + '</div>';
+        return;
+      }
       var rows = await res.json();
       if (!Array.isArray(rows) || !rows.length) {
         list.innerHTML = '<div style="text-align:center;padding:26px;opacity:.65;font-size:.82rem;">' + esc(t('empty')) + '</div>';
@@ -14119,7 +14147,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     searchTimer = setTimeout(function () { runSearch(e.target.value); }, 280);
   });
   document.getElementById('dxCsSyncBtn').addEventListener('click', async function () {
-    await syncCurrentAccount(true);
+    await syncAllLocalAccounts(true);
     runSearch(document.getElementById('dxCsInput').value);
   });
   document.getElementById('dxCsClose').addEventListener('click', function () { modal.classList.remove('dx-open'); });
@@ -14127,7 +14155,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   btn.addEventListener('click', async function () {
     modal.classList.add('dx-open');
-    await syncCurrentAccount(false);
+    await syncAllLocalAccounts(false);
     runSearch(document.getElementById('dxCsInput').value);
   });
 
@@ -14135,10 +14163,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var prevEnter = window.enterDashboardForAccount;
     window.enterDashboardForAccount = function () {
       var res = prevEnter.apply(this, arguments);
-      setTimeout(function () { placeBtn(); syncCurrentAccount(false); }, 350);
+      setTimeout(function () { placeBtn(); syncAllLocalAccounts(false); }, 350);
       return res;
     };
   }
+
+  /* مزامنة تلقائية عند فتح الموقع */
+  setTimeout(function () { syncAllLocalAccounts(false); }, 1200);
 
   var lm = document.getElementById('langMenu');
   if (lm) {
@@ -14478,5 +14509,5 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-</body>
+  </body>
 </html>
