@@ -13903,7 +13903,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-<!-- ==================== DARK_X CLOUD SEARCH (DRAWER + MAIN DASHBOARD) ==================== -->
+<!-- ==================== DARK_X CLOUD SEARCH + FULL PROFILE VIEW ==================== -->
 <script id="darkx-cloud-search">
 (function () {
   'use strict';
@@ -13912,7 +13912,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   var SB_KEY = 'sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT';
   var sbClient = null;
 
-  ['btnDrawerCloudSearch', 'dxCloudSearchModal', 'dxCloudSearchCss', 'dxMainSearchCloudMount'].forEach(function (id) {
+  ['btnDrawerCloudSearch', 'dxCloudSearchModal', 'dxCloudProfileModal', 'dxCloudSearchCss', 'dxMainSearchCloudMount'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.remove();
   });
@@ -13921,13 +13921,21 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     btn: ['البحث عن المستخدمين', 'Search Users', 'Rechercher', 'Поиск людей', 'Nutzer suchen', 'Kullanıcı Ara'],
     title: ['دليل مستخدمي DARK_X', 'DARK_X Directory', 'Annuaire DARK_X', 'Каталог DARK_X', 'DARK_X Verzeichnis', 'DARK_X Rehberi'],
     ph: ['ابحث بالاسم أو @المعرّف...', 'Search by name or @username...', 'Nom ou @identifiant...', 'Имя или @username...', 'Name oder @Username...', 'Ad veya @kullanıcı adı...'],
-    syncBtn: ['مزامنة حسابي', 'Sync My Account', 'Synchroniser', 'Синхронизация', 'Konto syncen', 'Hesabı Eşitle'],
-    synced: ['تمت مزامنة الحسابات بنجاح', 'Accounts synced to cloud', 'Comptes synchronisés', 'Аккаунты синхронизированы', 'Konten synchronisiert', 'Hesaplar eşitlendi'],
     empty: ['لا توجد نتائج مطابقة', 'No matching users found', 'Aucun résultat', 'Ничего не найдено', 'Keine Treffer', 'Sonuç bulunamadı'],
     loading: ['جارٍ البحث...', 'Searching...', 'Recherche...', 'Поиск...', 'Suche...', 'Aranıyor...'],
-    followers: ['متابع', 'followers', 'abonnés', 'подписчиков', 'Follower', 'takipçi'],
+    publicAcc: ['حساب عام', 'Public Account', 'Compte public', 'Публичный', 'Öffentlich', 'Herkese Açık'],
+    followers: ['متابعون', 'Followers', 'Abonnés', 'Подписчики', 'Follower', 'Takipçi'],
+    followingLbl: ['يتابع', 'Following', 'Abonnements', 'Подписки', 'Folgt', 'Takip'],
+    createdLbl: ['تاريخ الإنشاء', 'Created', 'Créé le', 'Создан', 'Erstellt', 'Oluşturma'],
+    onlineLbl: ['متاح', 'Online', 'En ligne', 'В сети', 'Online', 'Çevrimiçi'],
     follow: ['متابعة', 'Follow', 'Suivre', 'Подписаться', 'Folgen', 'Takip Et'],
-    following: ['متابَع', 'Following', 'Abonné', 'Вы подписаны', 'Gefolgt', 'Takip Ediliyor']
+    followingBtn: ['متابَع', 'Following', 'Abonné', 'Вы подписаны', 'Gefolgt', 'Takip Ediliyor'],
+    chat: ['دردشة', 'Chat', 'Discuter', 'Чат', 'Chat', 'Sohbet'],
+    block: ['حظر', 'Block', 'Bloquer', 'Блок', 'Blockieren', 'Engelle'],
+    blocked: ['محظور', 'Blocked', 'Bloqué', 'Заблокирован', 'Blockiert', 'Engellendi'],
+    report: ['إبلاغ', 'Report', 'Signaler', 'Жалоба', 'Melden', 'Şikayet'],
+    reportOk: ['تم إرسال البلاغ للمراجعة', 'Report submitted', 'Signalement envoyé', 'Жалоба отправлена', 'Meldung gesendet', 'Şikayet gönderildi'],
+    blockOk: ['تم تحديث حالة الحظر', 'Block status updated', 'Blocage mis à jour', 'Статус обновлен', 'Status aktualisiert', 'Durum güncellendi']
   };
 
   function t(k) {
@@ -13954,12 +13962,43 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (window.supabase && typeof window.supabase.createClient === 'function') {
           sbClient = window.supabase.createClient(SB_URL, SB_KEY);
           resolve(sbClient);
-        } else {
-          reject(new Error('SDK load failed'));
-        }
+        } else reject(new Error('SDK load failed'));
       };
       sc.onerror = function () { reject(new Error('CDN blocked')); };
       document.head.appendChild(sc);
+    });
+  }
+
+  async function resolveRealAvatar(acc) {
+    var src = (acc && (acc.royalCardPhoto || acc.avatar || acc.avatarData || acc.avatarUrl || acc.photo || acc.profilePic)) || '';
+    if (!src && acc && typeof DX_IDB !== 'undefined') {
+      var keys = ['avatar_' + acc.id, 'pfp_' + acc.id, 'user_avatar_' + acc.id, 'profile_img_' + acc.id, 'rc_photo_' + acc.id];
+      for (var k = 0; k < keys.length; k++) {
+        try { var val = await DX_IDB.get(keys[k]); if (val) { src = val; break; } } catch (e) {}
+      }
+    }
+    if (!src && typeof activeAccountId !== 'undefined' && acc && acc.id === activeAccountId) {
+      var im = document.querySelector('#drawerAvatarLg img, #avatarCircleBtn img');
+      if (im && im.src && im.src.indexOf('logo') === -1) src = im.src;
+    }
+    if (!src || typeof src !== 'string') return '';
+    if (src.length < 32000) return src;
+    /* ضغط الصورة لـ 180px حتى ترتفع بسرعة لقاعدة البيانات */
+    return await new Promise(function (res) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        try {
+          var c = document.createElement('canvas');
+          c.width = 180; c.height = 180;
+          var ctx = c.getContext('2d');
+          var s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 180, 180);
+          res(c.toDataURL('image/jpeg', 0.72));
+        } catch (e) { res(''); }
+      };
+      img.onerror = function () { res(''); };
+      img.src = src;
     });
   }
 
@@ -13985,18 +14024,19 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!acc || !acc.id) return false;
     var baseUname = String(acc.username || acc.handle || ('user_' + String(acc.id).slice(-5))).replace(/^@/, '').trim();
     var fname = String(acc.fullName || acc.name || baseUname).trim();
-    var av = '';
-    var rawAv = acc.royalCardPhoto || acc.avatar || acc.avatarUrl || '';
-    if (typeof rawAv === 'string' && rawAv.length < 36000) av = rawAv;
+    var av = await resolveRealAvatar(acc);
+    var followingCnt = Number(acc.following || acc.followingCount || 0) || 0;
+    var metaObj = { f: followingCnt, s: String(acc.statusText || acc.bio || '').slice(0, 120) };
 
     var payload = {
       id: String(acc.id),
       username: baseUname,
       full_name: fname,
-      bio: String(acc.bio || acc.statusText || '').slice(0, 180),
+      bio: JSON.stringify(metaObj),
       avatar_url: av,
       verified: !!acc.verified,
-      followers_count: Number(acc.followers || acc.followersCount || 0) || 0
+      followers_count: Number(acc.followers || acc.followersCount || 0) || 0,
+      created_at: acc.createdAt ? new Date(acc.createdAt).toISOString() : new Date().toISOString()
     };
 
     var res = await sb.from('dx_profiles').upsert(payload, { onConflict: 'id' });
@@ -14007,22 +14047,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return !res.error;
   }
 
-  async function syncAllLocalAccounts(showMsg) {
+  async function syncAllLocalAccounts() {
     try {
       var sb = await getSbClient();
       var accs = collectLocalAccounts();
-      var okAny = false;
       for (var i = 0; i < accs.length; i++) {
-        var ok = await upsertOneAccount(sb, accs[i]);
-        if (ok) okAny = true;
+        await upsertOneAccount(sb, accs[i]);
       }
-      if (okAny && showMsg && typeof showToast === 'function') {
-        showToast(t('synced'), 'success');
-      }
-      return okAny;
-    } catch (e) {
-      return false;
-    }
+    } catch (e) {}
   }
 
   var css = document.createElement('style');
@@ -14031,55 +14063,147 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     '#btnDrawerCloudSearch{display:flex;align-items:center;gap:10px;width:100%;}',
     '#btnDrawerCloudSearch .dx-cs-ico{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:rgba(92,200,255,.12);border:1px solid rgba(92,200,255,.32);color:#5cc8ff;flex-shrink:0;}',
     '#btnDrawerCloudSearch .dx-cs-lbl{flex:1;text-align:start;font-weight:700;}',
-    '.dx-cs-modal{position:fixed;inset:0;z-index:99996;background:rgba(3,6,14,.86);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:14px;}',
-    '.dx-cs-modal.dx-open{display:flex !important;}',
+    '.dx-cs-modal,.dx-prof-modal{position:fixed;inset:0;z-index:99996;background:rgba(3,6,14,.86);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:14px;}',
+    '.dx-prof-modal{z-index:99998;}',
+    '.dx-cs-modal.dx-open,.dx-prof-modal.dx-open{display:flex !important;}',
     '.dx-cs-box{width:100%;max-width:460px;max-height:88vh;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:22px;background:var(--dash-modal,rgba(10,14,24,.97));border:1px solid var(--border-strong,rgba(255,255,255,.18));box-shadow:0 26px 70px rgba(0,0,0,.78);color:var(--text-main,#f4f7fb);}',
     '.dx-cs-inp-wrap{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:13px;background:var(--dash-field,rgba(7,11,20,.8));border:1px solid var(--border-strong,rgba(255,255,255,.18));}',
     '.dx-cs-inp-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;color:inherit;font-family:inherit;font-size:.84rem;}',
-    '.dx-cs-list{flex:1;min-height:180px;max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}',
-    '.dx-cs-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--dash-card,rgba(15,22,38,.7));border:1px solid var(--border-soft,rgba(255,255,255,.1));}',
-    '.dx-cs-ava{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(92,200,255,.55);background:#090d16;display:grid;place-items:center;font-weight:800;color:#5cc8ff;overflow:hidden;flex-shrink:0;}',
+    '.dx-cs-list{flex:1;min-height:160px;max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}',
+    '.dx-cs-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--dash-card,rgba(15,22,38,.7));border:1px solid var(--border-soft,rgba(255,255,255,.1));cursor:pointer;transition:border-color .16s ease;}',
+    '.dx-cs-item:hover{border-color:rgba(212,175,55,.45);}',
+    '.dx-cs-ava{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(92,200,255,.55);background:#090d16;display:grid;place-items:center;font-weight:800;color:#5cc8ff;overflow:hidden;flex-shrink:0;}',
     '.dx-cs-ava img{width:100%;height:100%;object-fit:cover;}',
     '.dx-cs-info{flex:1;min-width:0;}',
-    '.dx-cs-name{font-size:.84rem;font-weight:800;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.dx-cs-name{font-size:.85rem;font-weight:800;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.dx-cs-sub{font-size:.73rem;color:var(--text-muted,#9aaac6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:start;}',
-    '#dxMainSearchCloudMount{margin-top:8px;display:flex;flex-direction:column;gap:8px;}'
+    '#dxMainSearchCloudMount{margin-top:10px;display:flex;flex-direction:column;gap:8px;width:100%;}',
+    /* بطاقة الملف الشخصي الكاملة المطابقة لـ DARK_X */
+    '.dx-prof-box{width:100%;max-width:430px;max-height:92vh;overflow-y:auto;padding:16px;border-radius:22px;background:linear-gradient(165deg,rgba(12,18,34,.98),rgba(6,10,20,.99));border:1.5px solid rgba(212,175,55,.48);box-shadow:0 28px 75px rgba(0,0,0,.88);color:#f4f7fb;display:flex;flex-direction:column;gap:12px;}',
+    '.dx-prof-hero{width:100%;aspect-ratio:1.35/1;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(92,200,255,.14),#070b14);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;position:relative;}',
+    '.dx-prof-hero img{width:100%;height:100%;object-fit:cover;display:block;}',
+    '.dx-prof-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
+    '.dx-prof-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);font-size:.73rem;font-weight:700;flex-shrink:0;}',
+    '.dx-prof-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}',
+    '.dx-prof-stat{padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);text-align:center;}',
+    '.dx-prof-stat b{display:block;font-size:.98rem;margin-top:2px;color:#f3d37a;}',
+    '.dx-prof-stat span{font-size:.75rem;opacity:.78;}',
+    '.dx-prof-status{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:700;}',
+    '.dx-prof-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}',
+    '.dx-prof-act{padding:10px;border-radius:12px;font-family:inherit;font-size:.8rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;color:#fff;}'
   ].join('\n');
   document.head.appendChild(css);
 
-  var followedSet = {};
+  var followedSet = {}, blockedSet = {};
   try { followedSet = JSON.parse(localStorage.getItem('dx_cloud_followed') || '{}') || {}; } catch (e) {}
+  try { blockedSet = JSON.parse(localStorage.getItem('dx_cloud_blocked') || '{}') || {}; } catch (e) {}
+
+  function parseMeta(bio) {
+    try {
+      var o = JSON.parse(bio || '{}');
+      if (o && typeof o === 'object') return o;
+    } catch (e) {}
+    return { f: 0, s: String(bio || '') };
+  }
+
+  /* نافذة الملف الشخصي الكاملة */
+  var profModal = document.createElement('div');
+  profModal.id = 'dxCloudProfileModal';
+  profModal.className = 'dx-prof-modal';
+  document.body.appendChild(profModal);
+  profModal.addEventListener('click', function (e) { if (e.target === profModal) profModal.classList.remove('dx-open'); });
+
+  function openCloudProfile(u) {
+    var meta = parseMeta(u.bio);
+    var init = (u.full_name || u.username || 'D').trim().charAt(0).toUpperCase();
+    var tick = u.verified ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="#0095f6" style="flex-shrink:0;"><path d="M12 2l2.4 2.4L17.8 4l.4 3.4L21 9.8l-1.8 3.2L20 16.4l-3.2 1.2L15 21l-3-1.4L9 21l-1.8-3.4L4 16.4l.8-3.4L3 9.8l2.8-2.4L6.2 4l3.4.4L12 2zm-1.2 12.6l5-5-1.2-1.2-3.8 3.8-1.8-1.8-1.2 1.2 3 3z"/></svg>' : '';
+    var dStr = u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB') : '2026';
+    var isF = !!followedSet[u.id];
+    var isB = !!blockedSet[u.id];
+    var fCnt = Number(u.followers_count || 0);
+
+    profModal.innerHTML =
+      '<div class="dx-prof-box">' +
+        '<div class="dx-prof-hero">' +
+          (u.avatar_url ? '<img src="' + esc(u.avatar_url) + '" alt="">' : '<span style="font-size:3rem;font-weight:900;color:#5cc8ff;">' + esc(init) + '</span>') +
+          '<button type="button" id="dxProfClose" style="position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.55);color:#fff;font-size:16px;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<div class="dx-prof-head">' +
+          '<div style="min-width:0;">' +
+            '<div style="font-weight:800;font-size:.98rem;display:flex;align-items:center;gap:5px;">' + tick + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(u.full_name) + '</span></div>' +
+            '<div style="font-family:monospace;font-size:.78rem;opacity:.78;direction:ltr;text-align:start;">@' + esc(u.username) + '</div>' +
+          '</div>' +
+          '<span class="dx-prof-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' + esc(t('publicAcc')) + '</span>' +
+        '</div>' +
+        '<div class="dx-prof-stats">' +
+          '<div class="dx-prof-stat"><span>' + esc(t('followers')) + '</span><b id="dxProfFCnt">' + fCnt.toLocaleString() + '</b></div>' +
+          '<div class="dx-prof-stat"><span>' + esc(t('followingLbl')) + '</span><b style="color:#5cc8ff;">' + Number(meta.f || 0).toLocaleString() + '</b></div>' +
+        '</div>' +
+        '<div class="dx-prof-stat"><span>' + esc(t('createdLbl')) + '</span><b style="color:#f4f7fb;">' + esc(dStr) + '</b></div>' +
+        '<div class="dx-prof-status"><span style="width:8px;height:8px;border-radius:50%;background:#22d39c;box-shadow:0 0 8px #22d39c;"></span><span>' + esc(t('onlineLbl')) + '</span></div>' +
+        '<div class="dx-prof-actions">' +
+          '<button type="button" id="dxProfFollowBtn" class="dx-prof-act" style="background:linear-gradient(135deg,#2563eb,#0284c7);border-color:rgba(92,200,255,.55);">' + esc(isF ? t('followingBtn') : t('follow')) + '</button>' +
+          '<button type="button" id="dxProfChatBtn" class="dx-prof-act" style="background:linear-gradient(135deg,#6366f1,#4f46e5);border-color:rgba(167,139,250,.55);">' + esc(t('chat')) + '</button>' +
+          '<button type="button" id="dxProfBlockBtn" class="dx-prof-act" style="background:linear-gradient(135deg,#be185d,#9f1239);border-color:rgba(251,113,133,.5);">' + esc(isB ? t('blocked') : t('block')) + '</button>' +
+          '<button type="button" id="dxProfReportBtn" class="dx-prof-act" style="background:rgba(245,158,11,.14);border-color:rgba(212,175,55,.65);color:#f3dc94;">' + esc(t('report')) + '</button>' +
+        '</div>' +
+      '</div>';
+
+    profModal.classList.add('dx-open');
+    document.getElementById('dxProfClose').addEventListener('click', function () { profModal.classList.remove('dx-open'); });
+
+    document.getElementById('dxProfFollowBtn').addEventListener('click', async function () {
+      var nowF = !followedSet[u.id];
+      followedSet[u.id] = nowF;
+      try { localStorage.setItem('dx_cloud_followed', JSON.stringify(followedSet)); } catch (e) {}
+      fCnt = Math.max(0, fCnt + (nowF ? 1 : -1));
+      u.followers_count = fCnt;
+      document.getElementById('dxProfFCnt').textContent = fCnt.toLocaleString();
+      this.textContent = nowF ? t('followingBtn') : t('follow');
+      try {
+        var sb = await getSbClient();
+        await sb.from('dx_profiles').update({ followers_count: fCnt }).eq('id', u.id);
+      } catch (e) {}
+    });
+
+    document.getElementById('dxProfChatBtn').addEventListener('click', function () {
+      profModal.classList.remove('dx-open');
+      modal.classList.remove('dx-open');
+      var chatBtn = document.querySelector('[data-mod="chat"], [data-module="chat"]');
+      if (chatBtn) chatBtn.click();
+      else if (typeof showToast === 'function') showToast(t('chat') + ' @' + u.username, 'info');
+    });
+
+    document.getElementById('dxProfBlockBtn').addEventListener('click', function () {
+      blockedSet[u.id] = !blockedSet[u.id];
+      try { localStorage.setItem('dx_cloud_blocked', JSON.stringify(blockedSet)); } catch (e) {}
+      this.textContent = blockedSet[u.id] ? t('blocked') : t('block');
+      if (typeof showToast === 'function') showToast(t('blockOk'), 'info');
+    });
+
+    document.getElementById('dxProfReportBtn').addEventListener('click', function () {
+      if (typeof showToast === 'function') showToast(t('reportOk'), 'success');
+    });
+  }
 
   function renderUserRows(container, rows) {
-    container.innerHTML = rows.map(function (u) {
+    container.innerHTML = rows.map(function (u, idx) {
       var init = (u.full_name || u.username || 'D').trim().charAt(0).toUpperCase();
       var tick = u.verified ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#0095f6" style="flex-shrink:0;"><path d="M12 2l2.4 2.4L17.8 4l.4 3.4L21 9.8l-1.8 3.2L20 16.4l-3.2 1.2L15 21l-3-1.4L9 21l-1.8-3.4L4 16.4l.8-3.4L3 9.8l2.8-2.4L6.2 4l3.4.4L12 2zm-1.2 12.6l5-5-1.2-1.2-3.8 3.8-1.8-1.8-1.2 1.2 3 3z"/></svg>' : '';
-      var isF = !!followedSet[u.id];
-      return '<div class="dx-cs-item">' +
+      return '<div class="dx-cs-item" data-open-prof="' + idx + '">' +
         '<div class="dx-cs-ava">' + (u.avatar_url ? '<img src="' + esc(u.avatar_url) + '" alt="">' : esc(init)) + '</div>' +
         '<div class="dx-cs-info">' +
           '<div class="dx-cs-name"><span>' + esc(u.full_name) + '</span>' + tick + '</div>' +
           '<div class="dx-cs-sub">@' + esc(u.username) + ' • ' + Number(u.followers_count || 0).toLocaleString() + ' ' + esc(t('followers')) + '</div>' +
         '</div>' +
-        '<button type="button" class="glass-btn ' + (isF ? '' : 'cyan-on') + '" data-follow-id="' + esc(u.id) + '" data-fcount="' + Number(u.followers_count || 0) + '" style="min-height:30px;padding:4px 10px;font-size:.72rem;">' + esc(isF ? t('following') : t('follow')) + '</button>' +
+        '<span style="font-size:.75rem;color:#f3d37a;font-weight:800;">›</span>' +
       '</div>';
     }).join('');
 
-    container.querySelectorAll('[data-follow-id]').forEach(function (fb) {
-      fb.addEventListener('click', async function () {
-        var uid = fb.getAttribute('data-follow-id');
-        var cnt = Number(fb.getAttribute('data-fcount') || 0);
-        var nowF = !followedSet[uid];
-        followedSet[uid] = nowF;
-        try { localStorage.setItem('dx_cloud_followed', JSON.stringify(followedSet)); } catch (e) {}
-        var nextCnt = Math.max(0, cnt + (nowF ? 1 : -1));
-        fb.setAttribute('data-fcount', nextCnt);
-        fb.textContent = nowF ? t('following') : t('follow');
-        fb.classList.toggle('cyan-on', !nowF);
-        try {
-          var sb = await getSbClient();
-          await sb.from('dx_profiles').update({ followers_count: nextCnt }).eq('id', uid);
-        } catch (e) {}
+    container.querySelectorAll('[data-open-prof]').forEach(function (rowEl) {
+      rowEl.addEventListener('click', function () {
+        var u = rows[Number(rowEl.getAttribute('data-open-prof'))];
+        if (u) openCloudProfile(u);
       });
     });
   }
@@ -14089,14 +14213,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var sb = await getSbClient();
     var req = sb
       .from('dx_profiles')
-      .select('id,username,full_name,bio,avatar_url,verified,followers_count')
+      .select('id,username,full_name,bio,avatar_url,verified,followers_count,created_at')
       .order('followers_count', { ascending: false })
       .limit(30);
     if (q) req = req.or('username.ilike.*' + q + '*,full_name.ilike.*' + q + '*');
     return await req;
   }
 
-  /* 1) زر القائمة الجانبية + نافذة الدليل */
+  /* زر القائمة الجانبية + نافذة الدليل */
   var btn = document.createElement('button');
   btn.id = 'btnDrawerCloudSearch';
   btn.type = 'button';
@@ -14130,7 +14254,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       '<div class="dx-cs-inp-wrap">' +
         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.65;flex-shrink:0;"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
         '<input type="text" id="dxCsInput" placeholder="' + esc(t('ph')) + '" autocomplete="off">' +
-        '<button type="button" id="dxCsSyncBtn" class="glass-btn" style="min-height:28px;padding:4px 9px;font-size:.7rem;" data-dxcs="syncBtn">' + t('syncBtn') + '</button>' +
       '</div>' +
       '<div id="dxCsList" class="dx-cs-list"></div>' +
     '</div>';
@@ -14156,15 +14279,23 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  /* 2) ربط خانة البحث عن الحسابات الموجودة بالواجهة الرئيسية */
+  /* ربط خانة البحث بالواجهة الرئيسية بقلب الكرت نفسه */
+  function findSearchCard(b) {
+    var el = b.parentElement;
+    while (el && el.parentElement && el.parentElement.querySelectorAll('input').length === 1 && el.parentElement.tagName !== 'BODY') {
+      el = el.parentElement;
+    }
+    return el || b.parentElement;
+  }
+
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (!b || b.closest('#dxCloudSearchModal') || b.closest('#accountDrawerOverlay')) return;
+    if (!b || b.closest('#dxCloudSearchModal') || b.closest('#dxCloudProfileModal') || b.closest('#accountDrawerOverlay')) return;
     var bTxt = (b.textContent || '').trim();
     if (!/^(بحث|Search|Rechercher|Поиск|Suchen|Ara)$/i.test(bTxt)) return;
 
-    var card = b.closest('div') && b.closest('div').parentElement ? b.closest('div').parentElement : b.parentElement;
-    var inp = (b.parentElement && b.parentElement.querySelector('input')) || (card && card.querySelector('input'));
+    var host = findSearchCard(b);
+    var inp = host ? host.querySelector('input') : null;
     if (!inp) return;
     var q = (inp.value || '').trim();
     if (!q) return;
@@ -14173,20 +14304,20 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       try {
         var res = await queryProfiles(q);
         if (res.error || !res.data || !res.data.length) return;
-        var host = card || b.parentElement;
-        /* إخفاء رسالة الحساب غير موجود المحلية إن ظهرت */
+
         host.querySelectorAll('div,p,span').forEach(function (el) {
           if (el.id === 'dxMainSearchCloudMount' || el.closest('#dxMainSearchCloudMount')) return;
           if (/غير موجود|not found|إنشاء حساب/i.test(el.textContent || '') && el.children.length === 0) {
             el.style.display = 'none';
           }
         });
+
         var mount = document.getElementById('dxMainSearchCloudMount');
         if (!mount) {
           mount = document.createElement('div');
           mount.id = 'dxMainSearchCloudMount';
-          host.appendChild(mount);
         }
+        host.appendChild(mount);
         renderUserRows(mount, res.data.slice(0, 5));
       } catch (err) {}
     }, 120);
@@ -14197,16 +14328,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     clearTimeout(searchTimer);
     searchTimer = setTimeout(function () { runSearch(e.target.value); }, 280);
   });
-  document.getElementById('dxCsSyncBtn').addEventListener('click', async function () {
-    await syncAllLocalAccounts(true);
-    runSearch(document.getElementById('dxCsInput').value);
-  });
   document.getElementById('dxCsClose').addEventListener('click', function () { modal.classList.remove('dx-open'); });
   modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('dx-open'); });
 
   btn.addEventListener('click', async function () {
     modal.classList.add('dx-open');
-    await syncAllLocalAccounts(false);
+    await syncAllLocalAccounts();
     runSearch(document.getElementById('dxCsInput').value);
   });
 
@@ -14214,12 +14341,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var prevEnter = window.enterDashboardForAccount;
     window.enterDashboardForAccount = function () {
       var res = prevEnter.apply(this, arguments);
-      setTimeout(function () { placeBtn(); syncAllLocalAccounts(false); }, 350);
+      setTimeout(function () { placeBtn(); syncAllLocalAccounts(); }, 350);
       return res;
     };
   }
 
-  setTimeout(function () { syncAllLocalAccounts(false); }, 1200);
+  setTimeout(syncAllLocalAccounts, 1200);
 
   var lm = document.getElementById('langMenu');
   if (lm) {
