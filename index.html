@@ -13905,14 +13905,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-search">
 (function () {
-  if (window.__DX_CLOUD_SYNC_V5__) return;
-  window.__DX_CLOUD_SYNC_V5__ = true;
+  if (window.__DX_CLOUD_SYNC_V8__) return;
+  window.__DX_CLOUD_SYNC_V8__ = true;
 
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
   const CLOUD_CACHE_KEY = "dx_cloud_profiles_v3";
 
-  /* 1. ترجمة ميزة روابط التواصل الشخصي + حالة المكالمات للغات الـ 6 */
+  /* 1. ترجمة ميزة روابط التواصل الشخصي للغات الـ 6 */
   const SOCIAL_I18N = {
     ar: {
       btnTitle: "روابط التواصل الشخصي",
@@ -13923,8 +13923,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       tgPh: "تيليجرام (@username أو رابط t.me)",
       webPh: "موقعك الإلكتروني (https://...)",
       saveBtn: "حفظ التعديلات",
-      savedMsg: "تم حفظ روابط التواصل ومزامنتها ✓",
-      linksHeader: "تواصل مباشر"
+      savedMsg: "تم حفظ روابط التواصل ومزامنتها ✓"
     },
     en: {
       btnTitle: "Personal Social Links",
@@ -13935,8 +13934,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       tgPh: "Telegram (@username or t.me link)",
       webPh: "Your Website (https://...)",
       saveBtn: "Save Changes",
-      savedMsg: "Social links saved & synced ✓",
-      linksHeader: "Direct Links"
+      savedMsg: "Social links saved & synced ✓"
     },
     fr: {
       btnTitle: "Liens sociaux personnels",
@@ -13947,8 +13945,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       tgPh: "Telegram (@username ou lien t.me)",
       webPh: "Votre site web (https://...)",
       saveBtn: "Enregistrer",
-      savedMsg: "Liens enregistrés et synchronisés ✓",
-      linksHeader: "Liens directs"
+      savedMsg: "Liens enregistrés et synchronisés ✓"
     },
     ru: {
       btnTitle: "Личные соцсети и ссылки",
@@ -13959,8 +13956,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       tgPh: "Telegram (@username или ссылка t.me)",
       webPh: "Ваш сайт (https://...)",
       saveBtn: "Сохранить изменения",
-      savedMsg: "Ссылки сохранены и синхронизированы ✓",
-      linksHeader: "Прямые ссылки"
+      savedMsg: "Ссылки сохранены и синхронизированы ✓"
     },
     de: {
       btnTitle: "Persönliche Social-Links",
@@ -13971,8 +13967,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       tgPh: "Telegram (@username oder t.me-Link)",
       webPh: "Ihre Website (https://...)",
       saveBtn: "Änderungen speichern",
-      savedMsg: "Links gespeichert & synchronisiert ✓",
-      linksHeader: "Direktlinks"
+      savedMsg: "Links gespeichert & synchronisiert ✓"
     },
     tr: {
       btnTitle: "Kişisel Sosyal Bağlantılar",
@@ -13983,16 +13978,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       tgPh: "Telegram (@username veya t.me)",
       webPh: "Web Siteniz (https://...)",
       saveBtn: "Değişiklikleri Kaydet",
-      savedMsg: "Bağlantılar kaydedildi ✓",
-      linksHeader: "Doğrudan Bağlantılar"
+      savedMsg: "Bağlantılar kaydedildi ✓"
     }
   };
   function ST(k) {
-    const l = (typeof lang === "string" && SOCIAL_I18N[lang]) ? lang : "ar";
+    const l = (typeof lang === "string" && SOCIAL_I18N[lKey()]) ? lKey() : "ar";
     return SOCIAL_I18N[l][k] || SOCIAL_I18N.ar[k];
   }
+  function lKey() {
+    try { return (typeof lang === "string" ? lang : localStorage.getItem("dx_lang")) || "ar"; } catch { return "ar"; }
+  }
 
-  /* 2. أيقونات SVG فخمة للتواصل والمكالمات */
+  /* 2. أيقونات SVG فخمة لروابط التواصل */
   const LUX_SVG = {
     link: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`,
     wa: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2.2C6.6 2.2 2.2 6.6 2.2 12c0 1.8.5 3.5 1.4 5l-1.4 4.8 5-1.3c1.4.8 3.1 1.3 4.8 1.3 5.4 0 9.8-4.4 9.8-9.8S17.4 2.2 12 2.2Z" stroke="#25D366" stroke-width="2" fill="rgba(37,211,102,0.16)"/><path d="M9.4 8.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.7-.4s-1.7-.8-2-.9c-.3-.1-.5-.2-.7.2-.2.3-.7.9-.9 1.1-.2.2-.3.2-.7 0-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.7.2-.2.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.6-1.5-.8-2Z" fill="#25D366"/></svg>`,
@@ -14153,28 +14150,137 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  /* إرسال حزمة المكالمة (call_offer / call_answer) كاملة مباشرة عبر Supabase بدون تأخير التقطيع */
   if (typeof window.sendNetReliable === "function" && !window.__dxRelWrapped) {
     window.__dxRelWrapped = true;
     const origRel = window.sendNetReliable;
     window.sendNetReliable = async function (targetUsername, payload) {
-      if (payload && (payload.type === "call_offer" || payload.type === "call_answer")) {
+      if (payload && (payload.type === "call_offer" || payload.type === "call_answer" || payload.type === "call_ice" || payload.type === "call_end" || payload.type === "call_reject")) {
         const target = DX_NET.cleanUser(targetUsername);
         const pkt = {
           ...payload,
-          msgId: "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7),
+          msgId: payload.msgId || ("c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7)),
           toUser: target,
           senderTab: typeof TAB_SESSION_ID !== "undefined" ? TAB_SESSION_ID : "tab",
           sentAt: Date.now()
         };
         await broadcastPacketReliable(pkt);
+        try { await DX_NET.sendToUsername(target, pkt); } catch {}
         return true;
       }
       return origRel(targetUsername, payload);
     };
   }
 
-  /* 5. تحسين شاشة المكالمات: رنين واضح + اهتزاز + صورة المتصل الحقيقية + أولوية فوق الكل */
+  /* 5. إصلاح الصوت والفيديو في WebRTC (iOS Safari + Android Chrome + ICE Queue + الرنين) */
+  function ensureCallAudioSink() {
+    let sink = document.getElementById("dxCallAudioSink");
+    if (!sink) {
+      sink = document.createElement("audio");
+      sink.id = "dxCallAudioSink";
+      sink.autoplay = true;
+      sink.setAttribute("playsinline", "");
+      sink.setAttribute("webkit-playsinline", "");
+      sink.style.display = "none";
+      document.body.appendChild(sink);
+    }
+    return sink;
+  }
+
+  function unlockCallAudioSink() {
+    try {
+      const sink = ensureCallAudioSink();
+      sink.muted = false;
+      sink.volume = 1;
+      const p = sink.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch {}
+  }
+
+  function enforceCallMediaAttributes() {
+    ["callLocalVideo", "callRemoteVideo"].forEach((id) => {
+      const v = document.getElementById(id);
+      if (v) {
+        v.setAttribute("playsinline", "");
+        v.setAttribute("webkit-playsinline", "");
+        v.autoplay = true;
+        if (id === "callLocalVideo") v.muted = true;
+      }
+    });
+    const modal = document.getElementById("webrtcCallModal");
+    if (modal) modal.style.zIndex = "999999";
+  }
+
+  const trackedPcs = new WeakSet();
+  const pendingIceMap = new WeakMap();
+
+  function attachIceQueueAndAudioToPc(pc) {
+    if (!pc || trackedPcs.has(pc)) return pc;
+    trackedPcs.add(pc);
+    pendingIceMap.set(pc, []);
+
+    const origSetRemote = pc.setRemoteDescription.bind(pc);
+    pc.setRemoteDescription = async function (desc) {
+      const res = await origSetRemote(desc);
+      const q = pendingIceMap.get(pc) || [];
+      pendingIceMap.set(pc, []);
+      for (const cand of q) {
+        try { await pc.addIceCandidate(cand); } catch {}
+      }
+      return res;
+    };
+
+    const origAddIce = pc.addIceCandidate.bind(pc);
+    pc.addIceCandidate = async function (cand) {
+      if (!cand) return;
+      if (!pc.remoteDescription || !pc.remoteDescription.type) {
+        const q = pendingIceMap.get(pc) || [];
+        q.push(cand);
+        pendingIceMap.set(pc, q);
+        return;
+      }
+      try { return await origAddIce(cand); } catch {}
+    };
+
+    pc.addEventListener("track", (ev) => {
+      try {
+        enforceCallMediaAttributes();
+        const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+        const audioTracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
+        if (audioTracks.length || ev.track.kind === "audio") {
+          const sink = ensureCallAudioSink();
+          sink.srcObject = new MediaStream(audioTracks.length ? audioTracks : [ev.track]);
+          sink.muted = false;
+          sink.volume = 1;
+          const p = sink.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+        const remoteVid = document.getElementById("callRemoteVideo");
+        if (remoteVid && stream) {
+          remoteVid.srcObject = stream;
+          const vp = remoteVid.play();
+          if (vp && typeof vp.catch === "function") vp.catch(() => {});
+        }
+      } catch {}
+    });
+
+    pc.addEventListener("iceconnectionstatechange", () => {
+      if (pc.iceConnectionState === "failed" && typeof pc.restartIce === "function") {
+        try { pc.restartIce(); } catch {}
+      }
+    });
+
+    return pc;
+  }
+
+  if (typeof window.createConfiguredRtcPeer === "function" && !window.__dxPcWrapped) {
+    window.__dxPcWrapped = true;
+    const origCreatePc = window.createConfiguredRtcPeer;
+    window.createConfiguredRtcPeer = function () {
+      const pc = origCreatePc.apply(this, arguments);
+      return attachIceQueueAndAudioToPc(pc);
+    };
+  }
+
   let dxRingLoop = null, dxRingCtx = null;
   function stopDxRingtone() {
     if (dxRingLoop) { clearInterval(dxRingLoop); dxRingLoop = null; }
@@ -14203,15 +14309,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (isIncoming) { try { if (navigator.vibrate) navigator.vibrate([260, 140, 260]); } catch {} }
     };
     beep();
-    dxRingLoop = setInterval(beep, 1700);
+    dxRingLoop = setInterval(playRingOnceSafe(beep), 1700);
   }
+  function playRingOnceSafe(fn) { return fn; }
 
   function applyCallAvatarPhoto(username) {
     const k = normalizeUserKey(username);
     const acc = findAccountByUsername(k, false);
     const av = document.getElementById("callAudioAvatar");
-    const modal = document.getElementById("webrtcCallModal");
-    if (modal) modal.style.zIndex = "999999";
+    enforceCallMediaAttributes();
     if (av && acc && acc.coverImage) {
       av.style.backgroundImage = `url("${acc.coverImage}")`;
       av.style.backgroundSize = "cover";
@@ -14248,6 +14354,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     window.__dxStartCallWrapped = true;
     const origStartCall = window.startRealRtcCall;
     window.startRealRtcCall = async function (targetUsername, withVideo, testMode = false) {
+      unlockCallAudioSink();
+      enforceCallMediaAttributes();
       const r = await origStartCall(targetUsername, withVideo, testMode);
       if (!testMode && targetUsername) {
         applyCallAvatarPhoto(targetUsername);
@@ -14261,10 +14369,21 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const origEnd = window.endActiveCall;
     window.endActiveCall = function (notifyPeer = true) {
       stopDxRingtone();
+      try {
+        const sink = document.getElementById("dxCallAudioSink");
+        if (sink) sink.srcObject = null;
+      } catch {}
       return origEnd(notifyPeer);
     };
   }
-  document.getElementById("btnCallAccept")?.addEventListener("click", stopDxRingtone, true);
+  document.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest ? e.target.closest("#btnCallAccept, #btnCallReject, #btnCallEnd, #btnCallStartAudio, #btnCallStartVideo") : null;
+    if (!t) return;
+    unlockCallAudioSink();
+    if (t.id === "btnCallAccept" || t.id === "btnCallReject" || t.id === "btnCallEnd") {
+      stopDxRingtone();
+    }
+  }, true);
 
   /* 6. نافذة وزِر «روابط التواصل الشخصي» بأيقونات فخمة ودعم 6 لغات */
   function buildSocialModalAndButton() {
@@ -14279,7 +14398,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
               <span style="color:var(--gold-hi);display:inline-flex;">${LUX_SVG.link}</span>
               <span id="dxSocialModalTitle">${escapeHtml(ST("modalTitle"))}</span>
             </h3>
-            <button type="button" class="glass-btn glass-icon" data-close="dxSocialLinksModal">×</button>
+            <button type="button" id="btnCloseDxSocialModal" class="glass-btn glass-icon" data-close="dxSocialLinksModal">×</button>
           </div>
           <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
             <div class="glass-box" id="dxSocialDescBox" style="font-size:0.78rem;text-align:center;color:var(--text-soft);">${escapeHtml(ST("desc"))}</div>
@@ -14306,6 +14425,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         </div>`;
       document.body.appendChild(modal);
 
+      document.getElementById("btnCloseDxSocialModal").onclick = () => {
+        if (typeof closeModal === "function") closeModal("dxSocialLinksModal");
+        else modal.classList.remove("open");
+      };
+
       document.getElementById("btnSaveDxSocialLinks").onclick = async () => {
         if (typeof activeAccountId === "undefined" || !activeAccountId) return;
         const links = {
@@ -14316,8 +14440,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         };
         updateAccountById(activeAccountId, a => { a.socialLinks = links; });
         const acc = findAccountById(activeAccountId);
-        if (acc) await syncAccountRow(acc);
-        closeModal("dxSocialLinksModal");
+        if (acc) await syncAccountRow(acc, true);
+        if (typeof closeModal === "function") closeModal("dxSocialLinksModal");
         if (typeof showToast === "function") showToast(ST("savedMsg"));
       };
     }
@@ -14391,13 +14515,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return `<div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-soft);">${items.join("")}</div>`;
   }
 
-  /* 7. مزامنة الحسابات (مع الوسوم + الروابط الشخصية) */
+  /* 7. مزامنة الحسابات (تحديث فوري عند تغيير اليوزرنيم أو الاسم باستخدام onConflict: id) */
   const syncedSigs = new Map();
-  async function syncAccountRow(acc) {
-    if (!acc || !acc.username) return;
+  let lastActiveUKey = "";
+
+  async function syncAccountRow(acc, force) {
+    if (!acc || !acc.id || !acc.username) return;
     const client = await initSb();
     if (!client) return;
     const uClean = acc.username.replace(/^@+/, "").trim();
+    const uKey = normalizeUserKey(uClean);
     const totalFol = (typeof getTotalFollowersCount === "function") ? getTotalFollowersCount(acc) : 0;
     const isVer = !!(acc.verified || (acc.verifiedUntil && acc.verifiedUntil > Date.now()));
     const meta = {
@@ -14411,9 +14538,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       createdAt: Number(acc.createdAt) || Date.now(),
       socialLinks: acc.socialLinks || {}
     };
-    const sig = JSON.stringify([acc.fullName, totalFol, isVer, meta, (acc.coverImage || "").length]);
-    if (syncedSigs.get(acc.usernameKey) === sig) return;
-    syncedSigs.set(acc.usernameKey, sig);
+    const sig = JSON.stringify([uClean, acc.fullName, totalFol, isVer, meta, (acc.coverImage || "").length]);
+    if (!force && syncedSigs.get(acc.id) === sig) return;
+    syncedSigs.set(acc.id, sig);
 
     const avatar = await compressAvatar(acc.coverImage || "");
     const payload = {
@@ -14425,16 +14552,36 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       verified: isVer,
       followers_count: totalFol
     };
-    const { error } = await client.from("dx_profiles").upsert(payload, { onConflict: "username" });
+
+    let { error } = await client.from("dx_profiles").upsert(payload, { onConflict: "id" });
+    if (error && (error.code === "23505" || String(error.message || "").includes("duplicate"))) {
+      await client.from("dx_profiles").delete().eq("username", uClean).neq("id", acc.id);
+      ({ error } = await client.from("dx_profiles").upsert(payload, { onConflict: "id" }));
+    }
+
     if (!error) {
-      cloudMap[acc.usernameKey] = payload;
+      Object.keys(cloudMap).forEach(k => {
+        if (cloudMap[k] && cloudMap[k].id === acc.id && k !== uKey) delete cloudMap[k];
+      });
+      cloudMap[uKey] = payload;
       saveCloudMap();
     }
   }
 
   function syncAllLocalAccounts() {
     if (typeof loadAccounts !== "function") return;
-    loadAccounts().forEach(acc => { syncAccountRow(acc); });
+    const list = loadAccounts();
+    list.forEach(acc => { syncAccountRow(acc, false); });
+
+    const curId = (typeof activeAccountId !== "undefined") ? activeAccountId : null;
+    const activeAcc = curId ? list.find(a => a.id === curId) : null;
+    if (activeAcc && activeAcc.username) {
+      const k = normalizeUserKey(activeAcc.username);
+      if (lastActiveUKey && lastActiveUKey !== k && typeof DX_NET !== "undefined" && typeof DX_NET.init === "function") {
+        DX_NET.init(activeAcc);
+      }
+      lastActiveUKey = k;
+    }
   }
 
   if (typeof window.saveAccounts === "function" && !window.__dxSaveWrapped) {
@@ -14443,6 +14590,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     window.saveAccounts = function (arr) {
       origSaveAccs(arr);
       setTimeout(syncAllLocalAccounts, 50);
+    };
+  }
+  if (typeof window.updateAccountById === "function" && !window.__dxUpdWrapped) {
+    window.__dxUpdWrapped = true;
+    const origUpdAcc = window.updateAccountById;
+    window.updateAccountById = function () {
+      const out = origUpdAcc.apply(this, arguments);
+      setTimeout(syncAllLocalAccounts, 50);
+      return out;
     };
   }
 
@@ -14748,6 +14904,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   /* 10. التشغيل */
   buildSocialModalAndButton();
+  enforceCallMediaAttributes();
+  ensureCallAudioSink();
   initSb().then(syncAllLocalAccounts);
   setInterval(syncAllLocalAccounts, 4000);
 })();
