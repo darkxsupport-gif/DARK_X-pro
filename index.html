@@ -13903,13 +13903,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-<!-- ==================== DARK_X CLOUD SEARCH (SUPABASE LIVE - FIXED) ==================== -->
+<!-- ==================== DARK_X CLOUD SEARCH (OFFICIAL SUPABASE SDK) ==================== -->
 <script id="darkx-cloud-search">
 (function () {
   'use strict';
 
   var SB_URL = 'https://nkrrombonctizqrcfncw.supabase.co';
   var SB_KEY = 'sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT';
+  var sbClient = null;
 
   ['btnDrawerCloudSearch', 'dxCloudSearchModal', 'dxCloudSearchCss'].forEach(function (id) {
     var el = document.getElementById(id);
@@ -13940,14 +13941,26 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /* مهم جداً: مفاتيح sb_publishable_ تُرسل في apikey فقط بدون Authorization: Bearer */
-  function sbHeaders(extra) {
-    var h = {
-      'apikey': SB_KEY,
-      'Content-Type': 'application/json'
-    };
-    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
-    return h;
+  function getSbClient() {
+    if (sbClient) return Promise.resolve(sbClient);
+    return new Promise(function (resolve, reject) {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        sbClient = window.supabase.createClient(SB_URL, SB_KEY);
+        return resolve(sbClient);
+      }
+      var sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      sc.onload = function () {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          sbClient = window.supabase.createClient(SB_URL, SB_KEY);
+          resolve(sbClient);
+        } else {
+          reject(new Error('SDK load failed'));
+        }
+      };
+      sc.onerror = function () { reject(new Error('CDN blocked')); };
+      document.head.appendChild(sc);
+    });
   }
 
   function collectLocalAccounts() {
@@ -13968,7 +13981,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return list;
   }
 
-  async function upsertOneAccount(acc) {
+  async function upsertOneAccount(sb, acc) {
     if (!acc || !acc.id) return false;
     var baseUname = String(acc.username || acc.handle || ('user_' + String(acc.id).slice(-5))).replace(/^@/, '').trim();
     var fname = String(acc.fullName || acc.name || baseUname).trim();
@@ -13986,37 +13999,30 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       followers_count: Number(acc.followers || acc.followersCount || 0) || 0
     };
 
-    var res = await fetch(SB_URL + '/rest/v1/dx_profiles?on_conflict=id', {
-      method: 'POST',
-      headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-      body: JSON.stringify(payload)
-    });
-
-    /* إذا الاسم مكرر بين هاتفين مختلفين نضيف لاحقة المعرّف تلقائياً */
-    if (res.status === 409) {
+    var res = await sb.from('dx_profiles').upsert(payload, { onConflict: 'id' });
+    if (res.error && res.error.code === '23505') {
       payload.username = baseUname + '_' + String(acc.id).slice(-4);
-      res = await fetch(SB_URL + '/rest/v1/dx_profiles?on_conflict=id', {
-        method: 'POST',
-        headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-        body: JSON.stringify(payload)
-      });
+      res = await sb.from('dx_profiles').upsert(payload, { onConflict: 'id' });
     }
-    return res.ok;
+    return !res.error;
   }
 
   async function syncAllLocalAccounts(showMsg) {
-    var accs = collectLocalAccounts();
-    var okAny = false;
-    for (var i = 0; i < accs.length; i++) {
-      try {
-        var ok = await upsertOneAccount(accs[i]);
+    try {
+      var sb = await getSbClient();
+      var accs = collectLocalAccounts();
+      var okAny = false;
+      for (var i = 0; i < accs.length; i++) {
+        var ok = await upsertOneAccount(sb, accs[i]);
         if (ok) okAny = true;
-      } catch (e) {}
+      }
+      if (okAny && showMsg && typeof showToast === 'function') {
+        showToast(t('synced'), 'success');
+      }
+      return okAny;
+    } catch (e) {
+      return false;
     }
-    if (okAny && showMsg && typeof showToast === 'function') {
-      showToast(t('synced'), 'success');
-    }
-    return okAny;
   }
 
   var css = document.createElement('style');
@@ -14086,22 +14092,31 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var list = document.getElementById('dxCsList');
     list.innerHTML = '<div style="text-align:center;padding:24px;opacity:.7;font-size:.82rem;">' + esc(t('loading')) + '</div>';
     var q = String(query || '').trim().replace(/^@/, '').replace(/[*(),]/g, '');
-    var url = SB_URL + '/rest/v1/dx_profiles?select=id,username,full_name,bio,avatar_url,verified,followers_count&order=followers_count.desc&limit=40';
-    if (q) {
-      var enc = encodeURIComponent('*' + q + '*');
-      url += '&or=(username.ilike.' + enc + ',full_name.ilike.' + enc + ')';
-    }
+
     try {
-      var res = await fetch(url, { headers: sbHeaders() });
-      if (!res.ok) {
-        list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;font-size:.8rem;">خطأ HTTP ' + res.status + '</div>';
+      var sb = await getSbClient();
+      var req = sb
+        .from('dx_profiles')
+        .select('id,username,full_name,bio,avatar_url,verified,followers_count')
+        .order('followers_count', { ascending: false })
+        .limit(40);
+
+      if (q) {
+        req = req.or('username.ilike.*' + q + '*,full_name.ilike.*' + q + '*');
+      }
+
+      var res = await req;
+      if (res.error) {
+        list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;font-size:.8rem;">' + esc(res.error.message || 'Error') + '</div>';
         return;
       }
-      var rows = await res.json();
-      if (!Array.isArray(rows) || !rows.length) {
+
+      var rows = res.data || [];
+      if (!rows.length) {
         list.innerHTML = '<div style="text-align:center;padding:26px;opacity:.65;font-size:.82rem;">' + esc(t('empty')) + '</div>';
         return;
       }
+
       list.innerHTML = rows.map(function (u) {
         var init = (u.full_name || u.username || 'D').trim().charAt(0).toUpperCase();
         var tick = u.verified ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#0095f6" style="flex-shrink:0;"><path d="M12 2l2.4 2.4L17.8 4l.4 3.4L21 9.8l-1.8 3.2L20 16.4l-3.2 1.2L15 21l-3-1.4L9 21l-1.8-3.4L4 16.4l.8-3.4L3 9.8l2.8-2.4L6.2 4l3.4.4L12 2zm-1.2 12.6l5-5-1.2-1.2-3.8 3.8-1.8-1.8-1.2 1.2 3 3z"/></svg>' : '';
@@ -14128,16 +14143,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           fb.textContent = nowF ? t('following') : t('follow');
           fb.classList.toggle('cyan-on', !nowF);
           try {
-            await fetch(SB_URL + '/rest/v1/dx_profiles?id=eq.' + encodeURIComponent(uid), {
-              method: 'PATCH',
-              headers: sbHeaders({ 'Prefer': 'return=minimal' }),
-              body: JSON.stringify({ followers_count: nextCnt })
-            });
+            var sb = await getSbClient();
+            await sb.from('dx_profiles').update({ followers_count: nextCnt }).eq('id', uid);
           } catch (e) {}
         });
       });
     } catch (e) {
-      list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;font-size:.8rem;">خطأ بالاتصال بالسحابة</div>';
+      list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;font-size:.8rem;">' + esc(e && e.message ? e.message : 'Connection error') + '</div>';
     }
   }
 
@@ -14168,7 +14180,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  /* مزامنة تلقائية عند فتح الموقع */
   setTimeout(function () { syncAllLocalAccounts(false); }, 1200);
 
   var lm = document.getElementById('langMenu');
@@ -14509,5 +14520,5 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-  </body>
+</body>
 </html>
