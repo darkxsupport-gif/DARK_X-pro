@@ -13905,32 +13905,116 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-search">
 (function () {
-  if (window.__DX_CLOUD_SYNC_V4__) return;
-  window.__DX_CLOUD_SYNC_V4__ = true;
+  if (window.__DX_CLOUD_SYNC_V5__) return;
+  window.__DX_CLOUD_SYNC_V5__ = true;
 
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
   const CLOUD_CACHE_KEY = "dx_cloud_profiles_v3";
 
-  /* 1. إضافة خوادم TURN لضمان اتصال الصوت والفيديو بين الآيفون والأندرويد على أي شبكة */
+  /* 1. ترجمة ميزة روابط التواصل الشخصي + حالة المكالمات للغات الـ 6 */
+  const SOCIAL_I18N = {
+    ar: {
+      btnTitle: "روابط التواصل الشخصي",
+      modalTitle: "روابط التواصل الشخصي",
+      desc: "أضف حساباتك لتظهر كأزرار تفاعلية فخمة لمن يبحث عنك.",
+      waPh: "واتساب (رقم الهاتف أو رابط wa.me)",
+      igPh: "إنستغرام (@username أو رابط)",
+      tgPh: "تيليجرام (@username أو رابط t.me)",
+      webPh: "موقعك الإلكتروني (https://...)",
+      saveBtn: "حفظ التعديلات",
+      savedMsg: "تم حفظ روابط التواصل ومزامنتها ✓",
+      linksHeader: "تواصل مباشر"
+    },
+    en: {
+      btnTitle: "Personal Social Links",
+      modalTitle: "Personal Social Links",
+      desc: "Add your accounts to appear as interactive buttons on your profile.",
+      waPh: "WhatsApp (Phone number or wa.me link)",
+      igPh: "Instagram (@username or URL)",
+      tgPh: "Telegram (@username or t.me link)",
+      webPh: "Your Website (https://...)",
+      saveBtn: "Save Changes",
+      savedMsg: "Social links saved & synced ✓",
+      linksHeader: "Direct Links"
+    },
+    fr: {
+      btnTitle: "Liens sociaux personnels",
+      modalTitle: "Liens sociaux personnels",
+      desc: "Ajoutez vos comptes pour afficher des boutons interactifs sur votre profil.",
+      waPh: "WhatsApp (Numéro ou lien wa.me)",
+      igPh: "Instagram (@username ou lien)",
+      tgPh: "Telegram (@username ou lien t.me)",
+      webPh: "Votre site web (https://...)",
+      saveBtn: "Enregistrer",
+      savedMsg: "Liens enregistrés et synchronisés ✓",
+      linksHeader: "Liens directs"
+    },
+    ru: {
+      btnTitle: "Личные соцсети и ссылки",
+      modalTitle: "Личные соцсети и ссылки",
+      desc: "Добавьте свои аккаунты, чтобы они отображались в вашем профиле.",
+      waPh: "WhatsApp (номер или ссылка wa.me)",
+      igPh: "Instagram (@username или ссылка)",
+      tgPh: "Telegram (@username или ссылка t.me)",
+      webPh: "Ваш сайт (https://...)",
+      saveBtn: "Сохранить изменения",
+      savedMsg: "Ссылки сохранены и синхронизированы ✓",
+      linksHeader: "Прямые ссылки"
+    },
+    de: {
+      btnTitle: "Persönliche Social-Links",
+      modalTitle: "Persönliche Social-Links",
+      desc: "Fügen Sie Konten hinzu, um sie als interaktive Buttons im Profil anzuzeigen.",
+      waPh: "WhatsApp (Telefonnummer oder wa.me-Link)",
+      igPh: "Instagram (@username oder Link)",
+      tgPh: "Telegram (@username oder t.me-Link)",
+      webPh: "Ihre Website (https://...)",
+      saveBtn: "Änderungen speichern",
+      savedMsg: "Links gespeichert & synchronisiert ✓",
+      linksHeader: "Direktlinks"
+    },
+    tr: {
+      btnTitle: "Kişisel Sosyal Bağlantılar",
+      modalTitle: "Kişisel Sosyal Bağlantılar",
+      desc: "Profilinizde etkileşimli düğmeler olarak görünmesi için hesaplarınızı ekleyin.",
+      waPh: "WhatsApp (Telefon numarası veya wa.me)",
+      igPh: "Instagram (@username veya bağlantı)",
+      tgPh: "Telegram (@username veya t.me)",
+      webPh: "Web Siteniz (https://...)",
+      saveBtn: "Değişiklikleri Kaydet",
+      savedMsg: "Bağlantılar kaydedildi ✓",
+      linksHeader: "Doğrudan Bağlantılar"
+    }
+  };
+  function ST(k) {
+    const l = (typeof lang === "string" && SOCIAL_I18N[lang]) ? lang : "ar";
+    return SOCIAL_I18N[l][k] || SOCIAL_I18N.ar[k];
+  }
+
+  /* 2. أيقونات SVG فخمة للتواصل والمكالمات */
+  const LUX_SVG = {
+    link: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`,
+    wa: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2.2C6.6 2.2 2.2 6.6 2.2 12c0 1.8.5 3.5 1.4 5l-1.4 4.8 5-1.3c1.4.8 3.1 1.3 4.8 1.3 5.4 0 9.8-4.4 9.8-9.8S17.4 2.2 12 2.2Z" stroke="#25D366" stroke-width="2" fill="rgba(37,211,102,0.16)"/><path d="M9.4 8.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.7-.4s-1.7-.8-2-.9c-.3-.1-.5-.2-.7.2-.2.3-.7.9-.9 1.1-.2.2-.3.2-.7 0-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.7.2-.2.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.6-1.5-.8-2Z" fill="#25D366"/></svg>`,
+    ig: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#f43f5e" stroke-width="2" fill="rgba(244,63,94,0.14)"/><circle cx="12" cy="12" r="4" stroke="#f43f5e" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="#f43f5e"/></svg>`,
+    tg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21.5 3.5L2.8 10.9c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.2-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15.1c.3-1.3-.5-1.9-1.6-1.7Z" stroke="#38bdf8" stroke-width="1.8" fill="rgba(56,189,248,0.18)" stroke-linejoin="round"/></svg>`,
+    web: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#f3dc94" stroke-width="2" fill="rgba(212,175,55,0.14)"/><path d="M2.5 12h19M12 2.5c2.7 2.8 4 6.1 4 9.5s-1.3 6.7-4 9.5c-2.7-2.8-4-6.1-4-9.5s1.3-6.7 4-9.5Z" stroke="#f3dc94" stroke-width="1.7"/></svg>`
+  };
+
+  /* 3. خوادم STUN/TURN إضافية لاتصال WebRTC مستقر */
   if (typeof DX_NET !== "undefined" && Array.isArray(DX_NET.iceServers)) {
     DX_NET.iceServers.push(
+      { urls: "stun:stun.cloudflare.com:3478" },
       { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
       { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
       { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
     );
   }
 
-  /* 2. تخزين مؤقت للحسابات السحابية */
   let cloudMap = {};
   try { cloudMap = JSON.parse(localStorage.getItem(CLOUD_CACHE_KEY) || "{}"); } catch { cloudMap = {}; }
-  function saveCloudMap() {
-    try { localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify(cloudMap)); } catch {}
-  }
-  function parseMeta(bioStr) {
-    try { const p = JSON.parse(bioStr || "{}"); if (p && typeof p === "object") return p; } catch {}
-    return {};
-  }
+  function saveCloudMap() { try { localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify(cloudMap)); } catch {} }
+  function parseMeta(bioStr) { try { const p = JSON.parse(bioStr || "{}"); if (p && typeof p === "object") return p; } catch {} return {}; }
 
   function rowToVirtualAcc(row) {
     if (!row || !row.username) return null;
@@ -13953,6 +14037,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       banned: !!meta.banned,
       isPrivate: !!meta.isPrivate,
       restrictedUntil: Number(meta.restrictedUntil) || 0,
+      socialLinks: (meta.socialLinks && typeof meta.socialLinks === "object") ? meta.socialLinks : {},
       followers: [],
       bonusFollowers: Number(row.followers_count) || 0,
       following: Array(Number(meta.followingCount) || 0).fill("x"),
@@ -13980,7 +14065,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     });
   }
 
-  /* 3. تهيئة Supabase + قناة البث المباشر الفورية لـ DX_NET */
+  /* 4. تهيئة Supabase + قناة البث المباشر + HTTP Broadcast الاحتياطي */
   let sb = null, rtcChan = null, rtcReady = false;
   function loadSdk() {
     return new Promise((res) => {
@@ -14003,11 +14088,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function setupRealtimeChannel() {
-    if (!sb || rtcChan) return;
+    if (!sb) return;
+    if (rtcChan) { try { sb.removeChannel(rtcChan); } catch {} rtcChan = null; rtcReady = false; }
     rtcChan = sb.channel("dx_live_rtc_v1", { config: { broadcast: { self: false } } });
     rtcChan.on("broadcast", { event: "dx_pkt" }, ({ payload }) => {
-      if (!payload) return;
-      if (typeof handleIncomingNetPacket === "function") {
+      if (payload && typeof handleIncomingNetPacket === "function") {
         handleIncomingNetPacket(payload);
       }
     }).subscribe((status) => {
@@ -14016,10 +14101,40 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         DX_NET.ready = true;
         DX_NET.setBadge(T("p2pLive"), "var(--emerald)");
       }
+      if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        rtcReady = false;
+        setTimeout(setupRealtimeChannel, 2000);
+      }
     });
   }
 
-  /* ربط DX_NET.sendToUsername بـ Supabase Realtime لوصول الرنين والفيديو فوراً */
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && sb && !rtcReady) setupRealtimeChannel();
+  });
+
+  async function broadcastPacketReliable(pkt) {
+    await initSb();
+    let sentWs = false;
+    if (rtcChan && rtcReady) {
+      try {
+        const res = await rtcChan.send({ type: "broadcast", event: "dx_pkt", payload: pkt });
+        if (res === "ok") sentWs = true;
+      } catch {}
+    }
+    if (!sentWs) {
+      try {
+        await fetch(`${SB_URL}/realtime/v1/api/broadcast`, {
+          method: "POST",
+          headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [{ topic: "realtime:dx_live_rtc_v1", event: "dx_pkt", payload: pkt }]
+          })
+        });
+      } catch {}
+    }
+  }
+
+  /* ربط DX_NET.sendToUsername + إرسال إشارات المكالمة كاملة فوراً بدون تقطيع */
   if (typeof DX_NET !== "undefined" && !DX_NET.__sbWrapped) {
     DX_NET.__sbWrapped = true;
     const origSend = DX_NET.sendToUsername.bind(DX_NET);
@@ -14033,16 +14148,80 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         senderTab: typeof TAB_SESSION_ID !== "undefined" ? TAB_SESSION_ID : "tab",
         sentAt: Date.now()
       };
-      initSb().then(() => {
-        if (rtcChan) {
-          rtcChan.send({ type: "broadcast", event: "dx_pkt", payload: pkt }).catch(() => {});
-        }
-      });
+      broadcastPacketReliable(pkt);
       return origSend(targetUsername, pkt);
     };
   }
 
-  /* منع تكرار حزم المكالمات والرسائل بين Supabase و ntfy.sh */
+  /* إرسال حزمة المكالمة (call_offer / call_answer) كاملة مباشرة عبر Supabase بدون تأخير التقطيع */
+  if (typeof window.sendNetReliable === "function" && !window.__dxRelWrapped) {
+    window.__dxRelWrapped = true;
+    const origRel = window.sendNetReliable;
+    window.sendNetReliable = async function (targetUsername, payload) {
+      if (payload && (payload.type === "call_offer" || payload.type === "call_answer")) {
+        const target = DX_NET.cleanUser(targetUsername);
+        const pkt = {
+          ...payload,
+          msgId: "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7),
+          toUser: target,
+          senderTab: typeof TAB_SESSION_ID !== "undefined" ? TAB_SESSION_ID : "tab",
+          sentAt: Date.now()
+        };
+        await broadcastPacketReliable(pkt);
+        return true;
+      }
+      return origRel(targetUsername, payload);
+    };
+  }
+
+  /* 5. تحسين شاشة المكالمات: رنين واضح + اهتزاز + صورة المتصل الحقيقية + أولوية فوق الكل */
+  let dxRingLoop = null, dxRingCtx = null;
+  function stopDxRingtone() {
+    if (dxRingLoop) { clearInterval(dxRingLoop); dxRingLoop = null; }
+    if (dxRingCtx) { try { dxRingCtx.close(); } catch {} dxRingCtx = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch {}
+  }
+  function startDxRingtone(isIncoming) {
+    stopDxRingtone();
+    const beep = () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!dxRingCtx) dxRingCtx = new AC();
+        if (dxRingCtx.state === "suspended") dxRingCtx.resume().catch(() => {});
+        const now = dxRingCtx.currentTime;
+        const freqs = isIncoming ? [660, 880] : [440];
+        freqs.forEach((f, idx) => {
+          const o = dxRingCtx.createOscillator(), g = dxRingCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + idx * 0.18);
+          g.gain.setValueAtTime(0.14, now + idx * 0.18);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.25);
+          o.connect(g); g.connect(dxRingCtx.destination);
+          o.start(now + idx * 0.18); o.stop(now + idx * 0.18 + 0.27);
+        });
+      } catch {}
+      if (isIncoming) { try { if (navigator.vibrate) navigator.vibrate([260, 140, 260]); } catch {} }
+    };
+    beep();
+    dxRingLoop = setInterval(beep, 1700);
+  }
+
+  function applyCallAvatarPhoto(username) {
+    const k = normalizeUserKey(username);
+    const acc = findAccountByUsername(k, false);
+    const av = document.getElementById("callAudioAvatar");
+    const modal = document.getElementById("webrtcCallModal");
+    if (modal) modal.style.zIndex = "999999";
+    if (av && acc && acc.coverImage) {
+      av.style.backgroundImage = `url("${acc.coverImage}")`;
+      av.style.backgroundSize = "cover";
+      av.style.backgroundPosition = "center";
+      av.textContent = "";
+    } else if (av) {
+      av.style.backgroundImage = "";
+    }
+  }
+
   if (typeof window.handleIncomingNetPacket === "function" && !window.__dxPktDedupWrapped) {
     window.__dxPktDedupWrapped = true;
     const origHandlePkt = window.handleIncomingNetPacket;
@@ -14053,11 +14232,166 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         seenPktIds.add(pkt.msgId);
         if (seenPktIds.size > 500) seenPktIds.clear();
       }
-      return origHandlePkt(pkt);
+      const res = origHandlePkt(pkt);
+      if (pkt && pkt.type === "call_offer") {
+        applyCallAvatarPhoto(pkt.fromUser);
+        startDxRingtone(true);
+        if (typeof showToast === "function") showToast(`📞 ${pkt.fromName || ("@" + pkt.fromUser)} — ${T("callIncoming")}`);
+      } else if (pkt && (pkt.type === "call_answer" || pkt.type === "call_end" || pkt.type === "call_reject")) {
+        stopDxRingtone();
+      }
+      return res;
     };
   }
 
-  /* 4. مزامنة الحسابات (مع كافة وسوم الأدمن: حماية، موثق، مزيف، انتحال، مغلق، +1000 متابع) */
+  if (typeof window.startRealRtcCall === "function" && !window.__dxStartCallWrapped) {
+    window.__dxStartCallWrapped = true;
+    const origStartCall = window.startRealRtcCall;
+    window.startRealRtcCall = async function (targetUsername, withVideo, testMode = false) {
+      const r = await origStartCall(targetUsername, withVideo, testMode);
+      if (!testMode && targetUsername) {
+        applyCallAvatarPhoto(targetUsername);
+        startDxRingtone(false);
+      }
+      return r;
+    };
+  }
+  if (typeof window.endActiveCall === "function" && !window.__dxEndCallWrapped) {
+    window.__dxEndCallWrapped = true;
+    const origEnd = window.endActiveCall;
+    window.endActiveCall = function (notifyPeer = true) {
+      stopDxRingtone();
+      return origEnd(notifyPeer);
+    };
+  }
+  document.getElementById("btnCallAccept")?.addEventListener("click", stopDxRingtone, true);
+
+  /* 6. نافذة وزِر «روابط التواصل الشخصي» بأيقونات فخمة ودعم 6 لغات */
+  function buildSocialModalAndButton() {
+    if (!document.getElementById("dxSocialLinksModal")) {
+      const modal = document.createElement("div");
+      modal.id = "dxSocialLinksModal";
+      modal.className = "overlay-modal";
+      modal.innerHTML = `
+        <div class="modal-card" style="max-width:440px;">
+          <div class="modal-head">
+            <h3 style="display:flex;align-items:center;gap:8px;margin:0;">
+              <span style="color:var(--gold-hi);display:inline-flex;">${LUX_SVG.link}</span>
+              <span id="dxSocialModalTitle">${escapeHtml(ST("modalTitle"))}</span>
+            </h3>
+            <button type="button" class="glass-btn glass-icon" data-close="dxSocialLinksModal">×</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="glass-box" id="dxSocialDescBox" style="font-size:0.78rem;text-align:center;color:var(--text-soft);">${escapeHtml(ST("desc"))}</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--dash-field);border:1px solid var(--border-soft);">
+              <span>${LUX_SVG.wa}</span>
+              <input id="dxSocWaInp" type="text" style="flex:1;background:transparent;border:none;color:var(--text-main);outline:none;font-family:inherit;font-size:0.84rem;" placeholder="${escapeHtml(ST("waPh"))}" />
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--dash-field);border:1px solid var(--border-soft);">
+              <span>${LUX_SVG.ig}</span>
+              <input id="dxSocIgInp" type="text" style="flex:1;background:transparent;border:none;color:var(--text-main);outline:none;font-family:inherit;font-size:0.84rem;" placeholder="${escapeHtml(ST("igPh"))}" />
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--dash-field);border:1px solid var(--border-soft);">
+              <span>${LUX_SVG.tg}</span>
+              <input id="dxSocTgInp" type="text" style="flex:1;background:transparent;border:none;color:var(--text-main);outline:none;font-family:inherit;font-size:0.84rem;" placeholder="${escapeHtml(ST("tgPh"))}" />
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--dash-field);border:1px solid var(--border-soft);">
+              <span>${LUX_SVG.web}</span>
+              <input id="dxSocWebInp" type="url" style="flex:1;background:transparent;border:none;color:var(--text-main);outline:none;font-family:inherit;font-size:0.84rem;" placeholder="${escapeHtml(ST("webPh"))}" />
+            </div>
+            <button type="button" id="btnSaveDxSocialLinks" class="glass-btn gold-on" style="width:100%;min-height:42px;font-weight:900;">
+              ✓ <span id="dxSocialSaveTxt">${escapeHtml(ST("saveBtn"))}</span>
+            </button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+
+      document.getElementById("btnSaveDxSocialLinks").onclick = async () => {
+        if (typeof activeAccountId === "undefined" || !activeAccountId) return;
+        const links = {
+          wa: document.getElementById("dxSocWaInp").value.trim(),
+          ig: document.getElementById("dxSocIgInp").value.trim(),
+          tg: document.getElementById("dxSocTgInp").value.trim(),
+          web: document.getElementById("dxSocWebInp").value.trim()
+        };
+        updateAccountById(activeAccountId, a => { a.socialLinks = links; });
+        const acc = findAccountById(activeAccountId);
+        if (acc) await syncAccountRow(acc);
+        closeModal("dxSocialLinksModal");
+        if (typeof showToast === "function") showToast(ST("savedMsg"));
+      };
+    }
+
+    if (!document.getElementById("btnDrawerSocialLinks")) {
+      const anchor = document.getElementById("btnDrawerProtectAccount") || document.getElementById("btnDrawerStatus") || document.getElementById("btnDrawerLogout");
+      if (anchor && anchor.parentNode) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "btnDrawerSocialLinks";
+        btn.className = anchor.className || "drawer-item";
+        btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:9px;"><span style="color:var(--gold-hi);display:inline-flex;">${LUX_SVG.link}</span><span id="dxDrawerSocialLbl">${escapeHtml(ST("btnTitle"))}</span></span><span class="mini-chip" style="color:var(--gold-hi);">4</span>`;
+        btn.onclick = () => {
+          document.getElementById("accountDrawerOverlay")?.classList.remove("open");
+          const acc = (typeof activeAccountId !== "undefined" && activeAccountId) ? findAccountById(activeAccountId) : null;
+          const l = acc?.socialLinks || {};
+          document.getElementById("dxSocWaInp").value = l.wa || "";
+          document.getElementById("dxSocIgInp").value = l.ig || "";
+          document.getElementById("dxSocTgInp").value = l.tg || "";
+          document.getElementById("dxSocWebInp").value = l.web || "";
+          refreshSocialI18n();
+          openModal("dxSocialLinksModal");
+        };
+        anchor.parentNode.insertBefore(btn, anchor);
+      }
+    }
+  }
+
+  function refreshSocialI18n() {
+    const s = (id, txt, isPh) => { const el = document.getElementById(id); if (el) { if (isPh) el.placeholder = txt; else el.textContent = txt; } };
+    s("dxDrawerSocialLbl", ST("btnTitle"));
+    s("dxSocialModalTitle", ST("modalTitle"));
+    s("dxSocialDescBox", ST("desc"));
+    s("dxSocWaInp", ST("waPh"), true);
+    s("dxSocIgInp", ST("igPh"), true);
+    s("dxSocTgInp", ST("tgPh"), true);
+    s("dxSocWebInp", ST("webPh"), true);
+    s("dxSocialSaveTxt", ST("saveBtn"));
+  }
+
+  if (typeof window.applyLang === "function" && !window.__dxSocLangWrapped) {
+    window.__dxSocLangWrapped = true;
+    const origApplyLang = window.applyLang;
+    window.applyLang = function (code, announceVoice) {
+      origApplyLang(code, announceVoice);
+      refreshSocialI18n();
+    };
+  }
+
+  function formatSocialHref(kind, val) {
+    const v = String(val || "").trim();
+    if (!v) return "";
+    if (kind === "wa") {
+      if (/^https?:\/\//i.test(v)) return v;
+      const digits = v.replace(/[^\d]/g, "");
+      return digits ? `https://wa.me/${digits}` : `https://wa.me/${encodeURIComponent(v)}`;
+    }
+    if (kind === "ig") return /^https?:\/\//i.test(v) ? v : `https://instagram.com/${encodeURIComponent(v.replace(/^@+/, ""))}`;
+    if (kind === "tg") return /^https?:\/\//i.test(v) ? v : `https://t.me/${encodeURIComponent(v.replace(/^@+/, ""))}`;
+    return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+  }
+
+  function buildSocialButtonsHtml(links) {
+    if (!links || typeof links !== "object") return "";
+    const items = [];
+    if (links.wa) items.push(`<a href="${escapeHtml(formatSocialHref("wa", links.wa))}" target="_blank" rel="noopener" class="glass-btn" style="min-height:34px;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.12);text-decoration:none;">${LUX_SVG.wa} <span>WhatsApp</span></a>`);
+    if (links.ig) items.push(`<a href="${escapeHtml(formatSocialHref("ig", links.ig))}" target="_blank" rel="noopener" class="glass-btn" style="min-height:34px;border-color:rgba(244,63,94,0.45);background:rgba(244,63,94,0.12);text-decoration:none;">${LUX_SVG.ig} <span>Instagram</span></a>`);
+    if (links.tg) items.push(`<a href="${escapeHtml(formatSocialHref("tg", links.tg))}" target="_blank" rel="noopener" class="glass-btn" style="min-height:34px;border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);text-decoration:none;">${LUX_SVG.tg} <span>Telegram</span></a>`);
+    if (links.web) items.push(`<a href="${escapeHtml(formatSocialHref("web", links.web))}" target="_blank" rel="noopener" class="glass-btn" style="min-height:34px;border-color:rgba(212,175,55,0.45);background:rgba(212,175,55,0.12);text-decoration:none;">${LUX_SVG.web} <span>Website</span></a>`);
+    if (!items.length) return "";
+    return `<div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-soft);">${items.join("")}</div>`;
+  }
+
+  /* 7. مزامنة الحسابات (مع الوسوم + الروابط الشخصية) */
   const syncedSigs = new Map();
   async function syncAccountRow(acc) {
     if (!acc || !acc.username) return;
@@ -14074,7 +14408,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       impersonating: !!acc.impersonating,
       banned: !!acc.banned,
       restrictedUntil: Number(acc.restrictedUntil) || 0,
-      createdAt: Number(acc.createdAt) || Date.now()
+      createdAt: Number(acc.createdAt) || Date.now(),
+      socialLinks: acc.socialLinks || {}
     };
     const sig = JSON.stringify([acc.fullName, totalFol, isVer, meta, (acc.coverImage || "").length]);
     if (syncedSigs.get(acc.usernameKey) === sig) return;
@@ -14111,7 +14446,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  /* 5. البحث السحابي وإصلاح ربط الصور والوسوم بالمحادثات وقائمة المحظورين */
+  /* 8. البحث السحابي وإصلاح ربط الصور والوسوم والروابط بالمحادثات والمحظورين */
   async function fetchCloudByUsernameOrName(q) {
     const clean = String(q || "").replace(/^@+/, "").trim();
     if (!clean) return [];
@@ -14144,9 +14479,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       saveCloudMap();
       if (document.getElementById("modChatModal")?.classList.contains("open")) {
         if (typeof renderWaThreads === "function") renderWaThreads();
-        if (typeof activeChatPartnerUser !== "undefined" && activeChatPartnerUser) {
-          patchActiveChatHeader();
-        }
+        if (typeof activeChatPartnerUser !== "undefined" && activeChatPartnerUser) patchActiveChatHeader();
       }
     }
   }
@@ -14187,10 +14520,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const nm = document.getElementById("waActiveName");
     const bd = document.getElementById("waActiveBadges");
     const tabNm = document.getElementById("waTabChatName");
-    if (av && p.coverImage && !p.banned) {
-      av.style.backgroundImage = `url("${p.coverImage}")`;
-      av.textContent = "";
-    }
+    if (av && p.coverImage && !p.banned) { av.style.backgroundImage = `url("${p.coverImage}")`; av.textContent = ""; }
     if (nm) nm.textContent = p.banned ? T("closedUserLabel") : p.fullName;
     if (tabNm) tabNm.textContent = p.banned ? T("closedUserLabel") : p.fullName;
     if (bd && !p.banned) {
@@ -14232,7 +14562,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  /* 6. ربط البحث الرئيسي بالبطاقة الأصلية لـ DARK_X + أيقوناتها الفخمة + منع التكرار */
+  /* 9. البحث الرئيسي بالبطاقة الأصلية + عرض أزرار روابط التواصل التفاعلية */
   const searchForm = document.getElementById("dashUserSearchForm");
   if (searchForm && !searchForm.dataset.dxCloudBound) {
     searchForm.dataset.dxCloudBound = "1";
@@ -14299,6 +14629,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           ? `<div class="found-full-photo-wrap"><img src="${target.coverImage}" class="found-full-photo" data-zoom-photo="1" alt="${escapeHtml(target.fullName)}" /></div>`
           : `<div class="found-photo-fallback">${escapeHtml((target.username || "DX").slice(0, 2).toUpperCase())}</div>`;
 
+        const socialHtml = buildSocialButtonsHtml(target.socialLinks);
+
         card.innerHTML = `
           ${photoMarkup}
           <div class="found-body">
@@ -14314,6 +14646,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
               <div class="kpi-tile"><span class="kpi-lbl">${escapeHtml(T("followingLbl"))}</span><strong class="kpi-val" style="color:var(--cyan);">${(target.following || []).length.toLocaleString()}</strong></div>
               <div class="kpi-tile"><span class="kpi-lbl">${escapeHtml(T("drawerCreatedDate"))}</span><strong class="kpi-val" style="font-size:0.74rem;">${escapeHtml(new Date(target.createdAt || Date.now()).toLocaleDateString())}</strong></div>
             </div>
+            ${socialHtml}
             <div class="grid-2" data-btn-row="1"></div>
           </div>`;
 
@@ -14413,7 +14746,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }, true);
   }
 
-  /* 7. تشغيل المزامنة عند الإقلاع وكل 4 ثوانٍ لأي تحديث من تيليجرام */
+  /* 10. التشغيل */
+  buildSocialModalAndButton();
   initSb().then(syncAllLocalAccounts);
   setInterval(syncAllLocalAccounts, 4000);
 })();
