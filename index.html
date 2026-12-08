@@ -13903,7 +13903,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-<!-- ==================== DARK_X CLOUD SEARCH (OFFICIAL SUPABASE SDK) ==================== -->
+<!-- ==================== DARK_X CLOUD SEARCH (DRAWER + MAIN DASHBOARD) ==================== -->
 <script id="darkx-cloud-search">
 (function () {
   'use strict';
@@ -13912,7 +13912,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   var SB_KEY = 'sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT';
   var sbClient = null;
 
-  ['btnDrawerCloudSearch', 'dxCloudSearchModal', 'dxCloudSearchCss'].forEach(function (id) {
+  ['btnDrawerCloudSearch', 'dxCloudSearchModal', 'dxCloudSearchCss', 'dxMainSearchCloudMount'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.remove();
   });
@@ -14042,10 +14042,61 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     '.dx-cs-ava img{width:100%;height:100%;object-fit:cover;}',
     '.dx-cs-info{flex:1;min-width:0;}',
     '.dx-cs-name{font-size:.84rem;font-weight:800;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-    '.dx-cs-sub{font-size:.73rem;color:var(--text-muted,#9aaac6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:start;}'
+    '.dx-cs-sub{font-size:.73rem;color:var(--text-muted,#9aaac6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:start;}',
+    '#dxMainSearchCloudMount{margin-top:8px;display:flex;flex-direction:column;gap:8px;}'
   ].join('\n');
   document.head.appendChild(css);
 
+  var followedSet = {};
+  try { followedSet = JSON.parse(localStorage.getItem('dx_cloud_followed') || '{}') || {}; } catch (e) {}
+
+  function renderUserRows(container, rows) {
+    container.innerHTML = rows.map(function (u) {
+      var init = (u.full_name || u.username || 'D').trim().charAt(0).toUpperCase();
+      var tick = u.verified ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#0095f6" style="flex-shrink:0;"><path d="M12 2l2.4 2.4L17.8 4l.4 3.4L21 9.8l-1.8 3.2L20 16.4l-3.2 1.2L15 21l-3-1.4L9 21l-1.8-3.4L4 16.4l.8-3.4L3 9.8l2.8-2.4L6.2 4l3.4.4L12 2zm-1.2 12.6l5-5-1.2-1.2-3.8 3.8-1.8-1.8-1.2 1.2 3 3z"/></svg>' : '';
+      var isF = !!followedSet[u.id];
+      return '<div class="dx-cs-item">' +
+        '<div class="dx-cs-ava">' + (u.avatar_url ? '<img src="' + esc(u.avatar_url) + '" alt="">' : esc(init)) + '</div>' +
+        '<div class="dx-cs-info">' +
+          '<div class="dx-cs-name"><span>' + esc(u.full_name) + '</span>' + tick + '</div>' +
+          '<div class="dx-cs-sub">@' + esc(u.username) + ' • ' + Number(u.followers_count || 0).toLocaleString() + ' ' + esc(t('followers')) + '</div>' +
+        '</div>' +
+        '<button type="button" class="glass-btn ' + (isF ? '' : 'cyan-on') + '" data-follow-id="' + esc(u.id) + '" data-fcount="' + Number(u.followers_count || 0) + '" style="min-height:30px;padding:4px 10px;font-size:.72rem;">' + esc(isF ? t('following') : t('follow')) + '</button>' +
+      '</div>';
+    }).join('');
+
+    container.querySelectorAll('[data-follow-id]').forEach(function (fb) {
+      fb.addEventListener('click', async function () {
+        var uid = fb.getAttribute('data-follow-id');
+        var cnt = Number(fb.getAttribute('data-fcount') || 0);
+        var nowF = !followedSet[uid];
+        followedSet[uid] = nowF;
+        try { localStorage.setItem('dx_cloud_followed', JSON.stringify(followedSet)); } catch (e) {}
+        var nextCnt = Math.max(0, cnt + (nowF ? 1 : -1));
+        fb.setAttribute('data-fcount', nextCnt);
+        fb.textContent = nowF ? t('following') : t('follow');
+        fb.classList.toggle('cyan-on', !nowF);
+        try {
+          var sb = await getSbClient();
+          await sb.from('dx_profiles').update({ followers_count: nextCnt }).eq('id', uid);
+        } catch (e) {}
+      });
+    });
+  }
+
+  async function queryProfiles(qRaw) {
+    var q = String(qRaw || '').trim().replace(/^@/, '').replace(/[*(),]/g, '');
+    var sb = await getSbClient();
+    var req = sb
+      .from('dx_profiles')
+      .select('id,username,full_name,bio,avatar_url,verified,followers_count')
+      .order('followers_count', { ascending: false })
+      .limit(30);
+    if (q) req = req.or('username.ilike.*' + q + '*,full_name.ilike.*' + q + '*');
+    return await req;
+  }
+
+  /* 1) زر القائمة الجانبية + نافذة الدليل */
   var btn = document.createElement('button');
   btn.id = 'btnDrawerCloudSearch';
   btn.type = 'button';
@@ -14085,73 +14136,61 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     '</div>';
   document.body.appendChild(modal);
 
-  var followedSet = {};
-  try { followedSet = JSON.parse(localStorage.getItem('dx_cloud_followed') || '{}') || {}; } catch (e) {}
-
   async function runSearch(query) {
     var list = document.getElementById('dxCsList');
     list.innerHTML = '<div style="text-align:center;padding:24px;opacity:.7;font-size:.82rem;">' + esc(t('loading')) + '</div>';
-    var q = String(query || '').trim().replace(/^@/, '').replace(/[*(),]/g, '');
-
     try {
-      var sb = await getSbClient();
-      var req = sb
-        .from('dx_profiles')
-        .select('id,username,full_name,bio,avatar_url,verified,followers_count')
-        .order('followers_count', { ascending: false })
-        .limit(40);
-
-      if (q) {
-        req = req.or('username.ilike.*' + q + '*,full_name.ilike.*' + q + '*');
-      }
-
-      var res = await req;
+      var res = await queryProfiles(query);
       if (res.error) {
         list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;font-size:.8rem;">' + esc(res.error.message || 'Error') + '</div>';
         return;
       }
-
       var rows = res.data || [];
       if (!rows.length) {
         list.innerHTML = '<div style="text-align:center;padding:26px;opacity:.65;font-size:.82rem;">' + esc(t('empty')) + '</div>';
         return;
       }
-
-      list.innerHTML = rows.map(function (u) {
-        var init = (u.full_name || u.username || 'D').trim().charAt(0).toUpperCase();
-        var tick = u.verified ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#0095f6" style="flex-shrink:0;"><path d="M12 2l2.4 2.4L17.8 4l.4 3.4L21 9.8l-1.8 3.2L20 16.4l-3.2 1.2L15 21l-3-1.4L9 21l-1.8-3.4L4 16.4l.8-3.4L3 9.8l2.8-2.4L6.2 4l3.4.4L12 2zm-1.2 12.6l5-5-1.2-1.2-3.8 3.8-1.8-1.8-1.2 1.2 3 3z"/></svg>' : '';
-        var isF = !!followedSet[u.id];
-        return '<div class="dx-cs-item">' +
-          '<div class="dx-cs-ava">' + (u.avatar_url ? '<img src="' + esc(u.avatar_url) + '" alt="">' : esc(init)) + '</div>' +
-          '<div class="dx-cs-info">' +
-            '<div class="dx-cs-name"><span>' + esc(u.full_name) + '</span>' + tick + '</div>' +
-            '<div class="dx-cs-sub">@' + esc(u.username) + ' • ' + Number(u.followers_count || 0).toLocaleString() + ' ' + esc(t('followers')) + '</div>' +
-          '</div>' +
-          '<button type="button" class="glass-btn ' + (isF ? '' : 'cyan-on') + '" data-follow-id="' + esc(u.id) + '" data-fcount="' + Number(u.followers_count || 0) + '" style="min-height:30px;padding:4px 10px;font-size:.72rem;">' + esc(isF ? t('following') : t('follow')) + '</button>' +
-        '</div>';
-      }).join('');
-
-      list.querySelectorAll('[data-follow-id]').forEach(function (fb) {
-        fb.addEventListener('click', async function () {
-          var uid = fb.getAttribute('data-follow-id');
-          var cnt = Number(fb.getAttribute('data-fcount') || 0);
-          var nowF = !followedSet[uid];
-          followedSet[uid] = nowF;
-          try { localStorage.setItem('dx_cloud_followed', JSON.stringify(followedSet)); } catch (e) {}
-          var nextCnt = Math.max(0, cnt + (nowF ? 1 : -1));
-          fb.setAttribute('data-fcount', nextCnt);
-          fb.textContent = nowF ? t('following') : t('follow');
-          fb.classList.toggle('cyan-on', !nowF);
-          try {
-            var sb = await getSbClient();
-            await sb.from('dx_profiles').update({ followers_count: nextCnt }).eq('id', uid);
-          } catch (e) {}
-        });
-      });
+      renderUserRows(list, rows);
     } catch (e) {
       list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;font-size:.8rem;">' + esc(e && e.message ? e.message : 'Connection error') + '</div>';
     }
   }
+
+  /* 2) ربط خانة البحث عن الحسابات الموجودة بالواجهة الرئيسية */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b || b.closest('#dxCloudSearchModal') || b.closest('#accountDrawerOverlay')) return;
+    var bTxt = (b.textContent || '').trim();
+    if (!/^(بحث|Search|Rechercher|Поиск|Suchen|Ara)$/i.test(bTxt)) return;
+
+    var card = b.closest('div') && b.closest('div').parentElement ? b.closest('div').parentElement : b.parentElement;
+    var inp = (b.parentElement && b.parentElement.querySelector('input')) || (card && card.querySelector('input'));
+    if (!inp) return;
+    var q = (inp.value || '').trim();
+    if (!q) return;
+
+    setTimeout(async function () {
+      try {
+        var res = await queryProfiles(q);
+        if (res.error || !res.data || !res.data.length) return;
+        var host = card || b.parentElement;
+        /* إخفاء رسالة الحساب غير موجود المحلية إن ظهرت */
+        host.querySelectorAll('div,p,span').forEach(function (el) {
+          if (el.id === 'dxMainSearchCloudMount' || el.closest('#dxMainSearchCloudMount')) return;
+          if (/غير موجود|not found|إنشاء حساب/i.test(el.textContent || '') && el.children.length === 0) {
+            el.style.display = 'none';
+          }
+        });
+        var mount = document.getElementById('dxMainSearchCloudMount');
+        if (!mount) {
+          mount = document.createElement('div');
+          mount.id = 'dxMainSearchCloudMount';
+          host.appendChild(mount);
+        }
+        renderUserRows(mount, res.data.slice(0, 5));
+      } catch (err) {}
+    }, 120);
+  });
 
   var searchTimer = null;
   document.getElementById('dxCsInput').addEventListener('input', function (e) {
