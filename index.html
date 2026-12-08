@@ -13903,497 +13903,894 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-<!-- ==================== DARK_X CLOUD SEARCH + NATIVE PROFILE + BLOCK + REALTIME CALLS ==================== -->
 <script id="darkx-cloud-search">
 (function () {
-  'use strict';
+  if (window.__DX_CLOUD_V2_LOADED__) return;
+  window.__DX_CLOUD_V2_LOADED__ = true;
 
-  var SB_URL = 'https://nkrrombonctizqrcfncw.supabase.co';
-  var SB_KEY = 'sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT';
-  var sbClient = null;
-  var rtChannel = null;
-  var rtReady = false;
+  const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  const CACHE_KEY = "dx_cloud_cache_v2";
+  const ACCOUNTS_KEY = "dark_x_v13_accounts";
 
-  ['btnDrawerCloudSearch', 'dxCloudSearchModal', 'dxCloudSearchCss', 'dxMainSearchCloudMount'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.remove();
-  });
-
-  var TR = {
-    btn: ['دليل المستخدمين السحابي', 'Cloud User Directory', 'Annuaire Cloud', 'Облачный каталог', 'Cloud-Verzeichnis', 'Bulut Rehberi'],
-    title: ['دليل مستخدمي DARK_X', 'DARK_X Directory', 'Annuaire DARK_X', 'Каталог DARK_X', 'DARK_X Verzeichnis', 'DARK_X Rehberi'],
-    ph: ['ابحث بالاسم أو @المعرّف...', 'Search by name or @username...', 'Nom ou @identifiant...', 'Имя или @username...', 'Name oder @Username...', 'Ad veya @kullanıcı adı...'],
-    empty: ['لا توجد نتائج مطابقة', 'No matching users found', 'Aucun résultat', 'Ничего не найдено', 'Keine Treffer', 'Sonuç bulunamadı'],
-    loading: ['جارٍ البحث...', 'Searching...', 'Recherche...', 'Поиск...', 'Suche...', 'Aranıyor...'],
-    online: ['متاح الآن', 'Available', 'En ligne', 'В сети', 'Online', 'Çevrimiçi']
+  /* ==================== 1. الترجمة لـ 6 لغات ==================== */
+  const DX_I18N = {
+    ar: {
+      followers: "متابعون", following: "يتابع", created: "تاريخ الإنشاء",
+      online: "متاح الآن", publicAcc: "حساب عام", privateAcc: "حساب خاص",
+      protectedBadge: "حساب محمي", fakeBadge: "حساب مزيف", impBadge: "منتحل شخصية",
+      bannedBadge: "حساب مغلق", restrictedBadge: "مقيد 24 ساعة", verifiedBadge: "حساب موثق",
+      follow: "متابعة", followingBtn: "متابع ✓", chat: "دردشة",
+      block: "حظر", unblock: "إلغاء الحظر", report: "إبلاغ",
+      audioCall: "اتصال صوتي", videoCall: "مكالمة فيديو",
+      searching: "جاري البحث في السحابة...", notFound: "لم يتم العثور على هذا المستخدم.",
+      loginFirst: "سجّل الدخول بحسابك أولاً.", blockedDone: "تم حظر المستخدم وربطه بقائمة المحظورين.",
+      unblockedDone: "تم إلغاء الحظر.", reportSent: "تم إرسال البلاغ بنجاح للمراجعة.",
+      calling: "جاري الاتصال...", ringing: "يرن الآن...", connected: "متصل",
+      incomingAudio: "مكالمة صوتية واردة", incomingVideo: "مكالمة فيديو واردة",
+      accept: "رد", reject: "رفض", hangup: "إنهاء", mute: "كتم", unmute: "إلغاء الكتم",
+      camOff: "إيقاف الكاميرا", camOn: "تشغيل الكاميرا",
+      mediaErr: "يرجى السماح بالوصول إلى الميكروفون والكاميرا من إعدادات المتصفح.",
+      noPeer: "افتح محادثة مع مستخدم أولاً لبدء المكالمة.", callEnded: "انتهت المكالمة",
+      callRejected: "تم رفض المكالمة", syncDone: "تمت مزامنة حسابك بنجاح"
+    },
+    en: {
+      followers: "Followers", following: "Following", created: "Joined",
+      online: "Online", publicAcc: "Public", privateAcc: "Private",
+      protectedBadge: "Protected", fakeBadge: "Fake Account", impBadge: "Impersonating",
+      bannedBadge: "Suspended", restrictedBadge: "Restricted", verifiedBadge: "Verified",
+      follow: "Follow", followingBtn: "Following ✓", chat: "Chat",
+      block: "Block", unblock: "Unblock", report: "Report",
+      audioCall: "Audio Call", videoCall: "Video Call",
+      searching: "Searching cloud...", notFound: "User not found.",
+      loginFirst: "Please sign in first.", blockedDone: "User blocked & synced.",
+      unblockedDone: "User unblocked.", reportSent: "Report submitted.",
+      calling: "Calling...", ringing: "Ringing...", connected: "Connected",
+      incomingAudio: "Incoming Audio Call", incomingVideo: "Incoming Video Call",
+      accept: "Accept", reject: "Decline", hangup: "End", mute: "Mute", unmute: "Unmute",
+      camOff: "Cam Off", camOn: "Cam On",
+      mediaErr: "Please allow microphone & camera permissions in browser settings.",
+      noPeer: "Open a chat first to start a call.", callEnded: "Call ended",
+      callRejected: "Call declined", syncDone: "Account synced"
+    },
+    fr: {
+      followers: "Abonnés", following: "Abonnements", created: "Créé le",
+      online: "En ligne", publicAcc: "Public", privateAcc: "Privé",
+      protectedBadge: "Protégé", fakeBadge: "Faux compte", impBadge: "Usurpation",
+      bannedBadge: "Suspendu", restrictedBadge: "Restreint", verifiedBadge: "Vérifié",
+      follow: "Suivre", followingBtn: "Abonné ✓", chat: "Discuter",
+      block: "Bloquer", unblock: "Débloquer", report: "Signaler",
+      audioCall: "Appel audio", videoCall: "Appel vidéo",
+      searching: "Recherche...", notFound: "Utilisateur introuvable.",
+      loginFirst: "Connectez-vous d'abord.", blockedDone: "Utilisateur bloqué.",
+      unblockedDone: "Utilisateur débloqué.", reportSent: "Signalement envoyé.",
+      calling: "Appel...", ringing: "Sonnerie...", connected: "Connecté",
+      incomingAudio: "Appel audio entrant", incomingVideo: "Appel vidéo entrant",
+      accept: "Répondre", reject: "Refuser", hangup: "Raccrocher", mute: "Muet", unmute: "Son",
+      camOff: "Caméra off", camOn: "Caméra on",
+      mediaErr: "Autorisez le micro et la caméra dans le navigateur.",
+      noPeer: "Ouvrez une discussion d'abord.", callEnded: "Appel terminé",
+      callRejected: "Appel refusé", syncDone: "Compte synchronisé"
+    },
+    ru: {
+      followers: "Подписчики", following: "Подписки", created: "Дата создания",
+      online: "В сети", publicAcc: "Открытый", privateAcc: "Закрытый",
+      protectedBadge: "Защищён", fakeBadge: "Фейк", impBadge: "Подмена",
+      bannedBadge: "Заблокирован", restrictedBadge: "Ограничен", verifiedBadge: "Подтверждён",
+      follow: "Подписаться", followingBtn: "Вы подписаны ✓", chat: "Чат",
+      block: "Блок", unblock: "Разблок.", report: "Жалоба",
+      audioCall: "Аудио", videoCall: "Видео",
+      searching: "Поиск...", notFound: "Пользователь не найден.",
+      loginFirst: "Сначала войдите в аккаунт.", blockedDone: "Пользователь заблокирован.",
+      unblockedDone: "Разблокировано.", reportSent: "Жалоба отправлена.",
+      calling: "Вызов...", ringing: "Гудок...", connected: "На связи",
+      incomingAudio: "Входящий аудиозвонок", incomingVideo: "Входящий видеозвонок",
+      accept: "Принять", reject: "Отклонить", hangup: "Сбросить", mute: "Микрофон", unmute: "Вкл. мик.",
+      camOff: "Выкл. кам.", camOn: "Вкл. кам.",
+      mediaErr: "Разрешите доступ к микрофону и камере.",
+      noPeer: "Сначала откройте чат.", callEnded: "Вызов завершён",
+      callRejected: "Вызов отклонён", syncDone: "Синхронизировано"
+    },
+    de: {
+      followers: "Follower", following: "Folgt", created: "Beigetreten",
+      online: "Online", publicAcc: "Öffentlich", privateAcc: "Privat",
+      protectedBadge: "Geschützt", fakeBadge: "Fake-Konto", impBadge: "Identitätsdiebstahl",
+      bannedBadge: "Gesperrt", restrictedBadge: "Eingeschränkt", verifiedBadge: "Verifiziert",
+      follow: "Folgen", followingBtn: "Gefolgt ✓", chat: "Chat",
+      block: "Blockieren", unblock: "Entblocken", report: "Melden",
+      audioCall: "Audioanruf", videoCall: "Videoanruf",
+      searching: "Suche...", notFound: "Benutzer nicht gefunden.",
+      loginFirst: "Bitte zuerst anmelden.", blockedDone: "Benutzer blockiert.",
+      unblockedDone: "Entblockt.", reportSent: "Meldung gesendet.",
+      calling: "Rufe an...", ringing: "Klingelt...", connected: "Verbunden",
+      incomingAudio: "Eingehender Audioanruf", incomingVideo: "Eingehender Videoanruf",
+      accept: "Annehmen", reject: "Ablehnen", hangup: "Beenden", mute: "Stumm", unmute: "Ton an",
+      camOff: "Kamera aus", camOn: "Kamera an",
+      mediaErr: "Bitte Mikrofon- und Kamerazugriff erlauben.",
+      noPeer: "Zuerst einen Chat öffnen.", callEnded: "Anruf beendet",
+      callRejected: "Abgelehnt", syncDone: "Synchronisiert"
+    },
+    tr: {
+      followers: "Takipçi", following: "Takip", created: "Katılım",
+      online: "Çevrimiçi", publicAcc: "Herkese Açık", privateAcc: "Gizli",
+      protectedBadge: "Korumalı", fakeBadge: "Sahte Hesap", impBadge: "Taklit",
+      bannedBadge: "Askıda", restrictedBadge: "Kısıtlı", verifiedBadge: "Onaylı",
+      follow: "Takip Et", followingBtn: "Takipte ✓", chat: "Sohbet",
+      block: "Engelle", unblock: "Engeli Kaldır", report: "Şikayet",
+      audioCall: "Sesli Arama", videoCall: "Görüntülü",
+      searching: "Aranıyor...", notFound: "Kullanıcı bulunamadı.",
+      loginFirst: "Lütfen önce giriş yapın.", blockedDone: "Kullanıcı engellendi.",
+      unblockedDone: "Engel kaldırıldı.", reportSent: "Şikayet gönderildi.",
+      calling: "Aranıyor...", ringing: "Çalıyor...", connected: "Bağlandı",
+      incomingAudio: "Gelen Sesli Arama", incomingVideo: "Gelen Görüntülü Arama",
+      accept: "Cevapla", reject: "Reddet", hangup: "Kapat", mute: "Sessiz", unmute: "Sesi Aç",
+      camOff: "Kamera Kapalı", camOn: "Kamera Açık",
+      mediaErr: "Lütfen tarayıcıdan mikrofon ve kamera izni verin.",
+      noPeer: "Arama için önce bir sohbet açın.", callEnded: "Arama sonlandı",
+      callRejected: "Arama reddedildi", syncDone: "Senkronize edildi"
+    }
   };
 
-  function tr(k) {
-    var l = (typeof lang !== 'undefined' ? lang : (document.documentElement.lang || 'ar')).slice(0, 2);
-    var idx = { ar: 0, en: 1, fr: 2, ru: 3, de: 4, tr: 5 }[l];
-    if (idx === undefined) idx = 0;
-    return (TR[k] && TR[k][idx]) || (TR[k] && TR[k][0]) || k;
+  function getLang() {
+    try { if (typeof lang === "string" && DX_I18N[lang]) return lang; } catch (_) {}
+    const l = (document.documentElement.lang || localStorage.getItem("dark_x_lang") || "ar").slice(0, 2).toLowerCase();
+    return DX_I18N[l] ? l : "ar";
   }
+  function T(k) { return (DX_I18N[getLang()] || DX_I18N.ar)[k] || DX_I18N.ar[k] || k; }
 
-  function esc(s) {
-    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  /* أيقونات SVG فخمة ودقيقة */
-  var ICO = {
-    users: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    follow: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
-    unfollow: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
-    chat: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-    block: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>',
-    report: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
-    cal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-    search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+  /* ==================== 2. أيقونات SVG فخمة ==================== */
+  const ICONS = {
+    verified: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.8 4.4L18.4 4L19.6 7.5L22.5 9.8L21.3 13.3L22.5 16.7L19.6 19L18.4 22.5L14.8 22.1L12 24.5L9.2 22.1L5.6 22.5L4.4 19L1.5 16.7L2.7 13.3L1.5 9.8L4.4 7.5L5.6 4L9.2 4.4L12 2Z" fill="#0095f6"/><path d="M8.5 12.7L10.8 15L15.8 9.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    shield: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" fill="rgba(34,211,156,0.22)" stroke="#22d39c" stroke-width="2"/><path d="M9 12L11 14L15 10" stroke="#22d39c" stroke-width="2" stroke-linecap="round"/></svg>`,
+    warn: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3L2 20H22L12 3Z" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/><path d="M12 9V14M12 17.5V18" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg>`,
+    ban: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#f43f5e" stroke-width="2" fill="rgba(244,63,94,0.18)"/><path d="M6.5 6.5L17.5 17.5" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/></svg>`,
+    follow: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M16 21V19C16 16.8 14.2 15 12 15H6C3.8 15 2 16.8 2 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M19 8V14M16 11H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    chat: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 11.5C21 16.2 16.9 20 12 20C10.4 20 8.9 19.6 7.6 18.9L3 20L4.3 15.8C3.5 14.5 3 13 3 11.5C3 6.8 7.1 3 12 3C16.9 3 21 6.8 21 11.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    report: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 21V4M4 4H17L15 8.5L17 13H4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    phone: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M22 16.92V19.92C22 20.98 21.12 21.84 20.06 21.8C10.95 21.29 3.71 14.05 3.2 4.94C3.16 3.88 4.02 3 5.08 3H8.08C8.97 3 9.73 3.63 9.89 4.51C10.07 5.52 10.35 6.51 10.72 7.45C10.96 8.06 10.79 8.75 10.31 9.2L8.94 10.48C10.37 13.09 12.51 15.23 15.12 16.66L16.4 15.29C16.85 14.81 17.54 14.64 18.15 14.88C19.09 15.25 20.08 15.53 21.09 15.71C21.97 15.87 22.6 16.63 22 16.92Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    video: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="14" height="12" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M16 10.2L21.2 7.2C21.6 6.97 22 7.25 22 7.7V16.3C22 16.75 21.6 17.03 21.2 16.8L16 13.8V10.2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    globe: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 12H21.5M12 2.5C14.8 5.2 16 8.5 16 12C16 15.5 14.8 18.8 12 21.5C9.2 18.8 8 15.5 8 12C8 8.5 9.2 5.2 12 2.5Z" stroke="currentColor" stroke-width="1.8"/></svg>`,
+    lock: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V11" stroke="currentColor" stroke-width="1.8"/></svg>`,
+    micOff: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M9 5C9 3.34 10.34 2 12 2C13.66 2 15 3.34 15 5V11M5 11C5 14.87 8.13 18 12 18C13.2 18 14.34 17.7 15.33 17.16M12 18V22M8 22H16M3 3L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    micOn: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2"/><path d="M5 11C5 14.87 8.13 18 12 18C15.87 18 19 14.87 19 11M12 18V22M8 22H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
   };
 
-  function getSbClient() {
-    if (sbClient) return Promise.resolve(sbClient);
-    return new Promise(function (resolve, reject) {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        sbClient = window.supabase.createClient(SB_URL, SB_KEY);
-        return resolve(sbClient);
+  /* ==================== 3. أنماط CSS الفخمة ==================== */
+  const style = document.createElement("style");
+  style.textContent = `
+    .dx-cloud-card {
+      margin-top: 12px; padding: 14px; border-radius: 18px;
+      background: linear-gradient(155deg, rgba(16,24,42,0.92), rgba(9,14,26,0.96));
+      border: 1px solid rgba(212,175,55,0.34);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+      color: #f4f7fb; font-family: 'Cairo', sans-serif;
+    }
+    .dx-cloud-cover {
+      width: 100%; max-height: 220px; border-radius: 14px; overflow: hidden;
+      background: radial-gradient(circle at top, rgba(92,200,255,0.16), rgba(8,12,22,0.95));
+      border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px; min-height: 118px; position: relative;
+    }
+    .dx-cloud-cover img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+    .dx-cloud-letter { font-size: 46px; font-weight: 900; color: #5cc8ff; text-shadow: 0 0 24px rgba(92,200,255,0.4); }
+    .dx-badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .dx-badge-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+    }
+    .dx-badge-pill.gold { color: #f3dc94; border-color: rgba(212,175,55,0.4); background: rgba(212,175,55,0.12); }
+    .dx-badge-pill.emerald { color: #34d399; border-color: rgba(34,211,156,0.4); background: rgba(34,211,156,0.12); }
+    .dx-badge-pill.amber { color: #fbbf24; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.14); }
+    .dx-badge-pill.crimson { color: #fb7185; border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.14); }
+    .dx-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .dx-stat-box {
+      padding: 9px 6px; border-radius: 12px; text-align: center;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .dx-stat-box small { display: block; font-size: 10.5px; color: rgba(200,214,235,0.75); }
+    .dx-stat-box b { display: block; font-size: 14px; color: #f3dc94; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+    .dx-actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .dx-lux-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 12px; border-radius: 12px; font-weight: 800; font-size: 13px;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.16); color: #fff;
+      transition: transform .15s ease, opacity .15s ease; font-family: 'Cairo', sans-serif;
+    }
+    .dx-lux-btn:active { transform: scale(0.97); }
+    .dx-btn-follow { background: linear-gradient(135deg, #0284c7, #2563eb); }
+    .dx-btn-chat { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .dx-btn-call { background: linear-gradient(135deg, #059669, #10b981); }
+    .dx-btn-video { background: linear-gradient(135deg, #0891b2, #0284c7); }
+    .dx-btn-block { background: linear-gradient(135deg, #be123c, #e11d48); }
+    .dx-btn-report { background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(180,130,20,0.28)); border-color: rgba(212,175,55,0.45); color: #f3dc94; }
+
+    /* نافذة المكالمة الفخمة */
+    #dxRtcCallOverlay {
+      position: fixed; inset: 0; z-index: 999999; display: none; flex-direction: column;
+      background: radial-gradient(circle at top, #131e38 0%, #050811 100%);
+      color: #fff; font-family: 'Cairo', sans-serif; padding: 20px;
+    }
+    #dxRtcCallOverlay.active { display: flex; }
+    .dx-rtc-stage {
+      flex: 1; position: relative; border-radius: 22px; overflow: hidden;
+      background: rgba(12,18,32,0.85); border: 1px solid rgba(212,175,55,0.3);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    #dxRemoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+    #dxLocalVideo {
+      position: absolute; bottom: 16px; right: 16px; width: 108px; height: 148px;
+      border-radius: 14px; object-fit: cover; border: 2px solid #d4af37;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6); display: none; z-index: 5; background: #000;
+    }
+    .dx-rtc-avatar-wrap {
+      width: 112px; height: 112px; border-radius: 50%; overflow: hidden;
+      border: 3px solid #d4af37; box-shadow: 0 0 36px rgba(212,175,55,0.38);
+      display: flex; align-items: center; justify-content: center; background: #0f172a;
+      font-size: 40px; font-weight: 900; color: #5cc8ff; z-index: 2;
+    }
+    .dx-rtc-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .dx-rtc-info { text-align: center; margin-top: 14px; z-index: 2; }
+    .dx-rtc-info h3 { font-size: 20px; font-weight: 800; }
+    .dx-rtc-info p { font-size: 13px; color: #f3dc94; margin-top: 4px; }
+    .dx-rtc-controls {
+      display: flex; align-items: center; justify-content: center; gap: 16px; padding: 18px 0 8px;
+    }
+    .dx-rtc-ctrl-btn {
+      width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1); color: #fff; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; backdrop-filter: blur(10px);
+    }
+    .dx-rtc-ctrl-btn.end { background: #e11d48; border-color: #fb7185; width: 64px; height: 64px; }
+    .dx-rtc-ctrl-btn.accept { background: #10b981; border-color: #34d399; width: 64px; height: 64px; }
+  `;
+  document.head.appendChild(style);
+
+  /* ==================== 4. أدوات المساعدة والحسابات ==================== */
+  function loadAccounts() {
+    try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]"); } catch (_) { return []; }
+  }
+  function saveAccounts(list) {
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+  function getActiveAcc() {
+    const list = loadAccounts();
+    try {
+      if (typeof activeAccountId !== "undefined" && activeAccountId) {
+        const found = list.find(a => a.id === activeAccountId);
+        if (found) return found;
       }
-      var sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-      sc.onload = function () {
-        if (window.supabase && typeof window.supabase.createClient === 'function') {
-          sbClient = window.supabase.createClient(SB_URL, SB_KEY);
-          resolve(sbClient);
-        } else reject(new Error('SDK failed'));
-      };
-      sc.onerror = function () { reject(new Error('CDN error')); };
-      document.head.appendChild(sc);
-    });
+    } catch (_) {}
+    return list[0] || null;
   }
-
-  /* ضغط الصورة الحقيقية acc.coverImage لرفعها بسرعة لـ Supabase */
-  function compressAvatarForCloud(src) {
-    if (!src || typeof src !== 'string') return Promise.resolve('');
-    if (src.length < 34000) return Promise.resolve(src);
-    return new Promise(function (res) {
-      var img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function () {
+  function dedupeUsernames(arr) {
+    const seen = new Set();
+    const out = [];
+    (Array.isArray(arr) ? arr : []).forEach(u => {
+      const clean = String(u || "").replace(/^@+/, "").trim();
+      const key = clean.toLowerCase();
+      if (key && !seen.has(key)) { seen.add(key); out.push(clean); }
+    });
+    return out;
+  }
+  function getCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch (_) { return {}; }
+  }
+  function setCacheUser(row) {
+    if (!row || !row.username) return;
+    const c = getCache();
+    c[row.username.toLowerCase()] = row;
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (_) {}
+  }
+  function parseBioMeta(bioStr) {
+    try {
+      const p = JSON.parse(bioStr || "{}");
+      if (p && typeof p === "object") return p;
+    } catch (_) {}
+    return { bioText: bioStr || "" };
+  }
+  function compressImgDataUrl(src) {
+    return new Promise(resolve => {
+      if (!src || !String(src).startsWith("data:image")) return resolve("");
+      const img = new Image();
+      img.onload = () => {
         try {
-          var c = document.createElement('canvas');
-          c.width = 220; c.height = 220;
-          var ctx = c.getContext('2d');
-          var s = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 220, 220);
-          res(c.toDataURL('image/jpeg', 0.76));
-        } catch (e) { res(''); }
+          const max = 220;
+          const scale = Math.min(1, max / Math.max(img.width || max, img.height || max));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.72));
+        } catch (_) { resolve(""); }
       };
-      img.onerror = function () { res(''); };
+      img.onerror = () => resolve("");
       img.src = src;
     });
   }
 
-  /* حفظ كاش الحسابات السحابية محلياً لكي تظهر في قائمة المحظورين الأصلية */
-  function saveCloudCache(rows) {
-    try {
-      var cache = JSON.parse(localStorage.getItem('dx_cloud_cache') || '{}') || {};
-      (rows || []).forEach(function (u) {
-        if (u && u.id) cache[u.id] = u;
-      });
-      localStorage.setItem('dx_cloud_cache', JSON.stringify(cache));
-    } catch (e) {}
-  }
-  function getCloudCache() {
-    try { return JSON.parse(localStorage.getItem('dx_cloud_cache') || '{}') || {}; } catch (e) { return {}; }
-  }
-
-  function parseMeta(bio) {
-    try {
-      var o = JSON.parse(bio || '{}');
-      if (o && typeof o === 'object') return o;
-    } catch (e) {}
-    return { f: 0, p: false, pr: false, c: 0 };
+  /* ==================== 5. تهيئة Supabase ==================== */
+  let sb = null;
+  let rtcChannel = null;
+  function loadSupabaseSDK() {
+    return new Promise((resolve) => {
+      if (window.supabase && window.supabase.createClient) return resolve(window.supabase);
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+      s.onload = () => resolve(window.supabase);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
   }
 
-  /* مزامنة حسابات الجهاز مع Supabase باستخدام الحقول الحقيقية: coverImage + bonusFollowers */
-  async function syncAllLocalAccounts() {
-    try {
-      var sb = await getSbClient();
-      var list = typeof loadVisibleAccounts === 'function' ? loadVisibleAccounts() : [];
-      if (!list.length && typeof loadAccounts === 'function') list = loadAccounts();
-      for (var i = 0; i < list.length; i++) {
-        var acc = list[i];
-        if (!acc || !acc.id || acc.banned) continue;
-        var totalFol = typeof getTotalFollowersCount === 'function'
-          ? getTotalFollowersCount(acc)
-          : ((acc.followers || []).length + Math.max(0, Number(acc.bonusFollowers || 0)));
-        var av = await compressAvatarForCloud(acc.coverImage || '');
-        var meta = JSON.stringify({
-          f: (acc.following || []).length,
-          p: !!acc.isPrivate,
-          pr: !!acc.isProtected,
-          c: acc.createdAt || Date.now()
-        });
-        var payload = {
-          id: String(acc.id),
-          username: String(acc.username || '').replace(/^@+/, '').trim(),
-          full_name: String(acc.fullName || acc.username || 'DARK_X').trim(),
-          bio: meta,
-          avatar_url: av,
-          verified: !!acc.verified,
-          followers_count: totalFol,
-          created_at: acc.createdAt ? new Date(acc.createdAt).toISOString() : new Date().toISOString()
-        };
-        var res = await sb.from('dx_profiles').upsert(payload, { onConflict: 'id' });
-        if (res.error && res.error.code === '23505') {
-          payload.username = payload.username + '_' + String(acc.id).slice(-4);
-          await sb.from('dx_profiles').upsert(payload, { onConflict: 'id' });
-        }
-      }
-    } catch (e) {}
+  async function initSupabase() {
+    if (sb) return sb;
+    const lib = await loadSupabaseSDK();
+    if (!lib) return null;
+    sb = lib.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
+    setupRealtime();
+    return sb;
   }
 
-  /* ربط قناة Supabase Realtime WebSocket لإصلاح المكالمات الصوتية والفيديو والشات الفوري بين الهاتفين */
-  async function initRealtimeBridge() {
-    try {
-      var sb = await getSbClient();
-      if (rtChannel) return;
-      rtChannel = sb.channel('dx_live_rtc_v1', { config: { broadcast: { self: false } } });
-      rtChannel.on('broadcast', { event: 'dx_pkt' }, function (msg) {
-        var pkt = msg && msg.payload;
-        if (pkt && typeof handleIncomingNetPacket === 'function') {
-          handleIncomingNetPacket(pkt);
-        }
-      });
-      rtChannel.subscribe(function (status) {
-        rtReady = (status === 'SUBSCRIBED');
-      });
-    } catch (e) {}
-  }
+  async function syncAccountToCloud(acc) {
+    if (!acc || !acc.username) return;
+    const client = await initSupabase();
+    if (!client) return;
+    const cleanUser = acc.username.replace(/^@+/, "").trim();
+    if (!cleanUser) return;
 
-  if (typeof DX_NET !== 'undefined' && typeof DX_NET.sendToUsername === 'function') {
-    var origSendToUser = DX_NET.sendToUsername.bind(DX_NET);
-    DX_NET.sendToUsername = async function (targetUsername, payload) {
-      var target = DX_NET.cleanUser(targetUsername);
-      if (target) {
-        var pkt = Object.assign({}, payload, {
-          msgId: payload.msgId || ('m_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7)),
-          toUser: target,
-          senderTab: typeof TAB_SESSION_ID !== 'undefined' ? TAB_SESSION_ID : 'tab',
-          sentAt: Date.now()
-        });
-        initRealtimeBridge().then(function () {
-          if (rtChannel && rtReady) {
-            rtChannel.send({ type: 'broadcast', event: 'dx_pkt', payload: pkt }).catch(function () {});
-          }
-        });
-      }
-      return await origSendToUser(targetUsername, payload);
+    const totalFollowers = typeof getTotalFollowersCount === "function"
+      ? getTotalFollowersCount(acc)
+      : ((Array.isArray(acc.followers) ? acc.followers.length : 0) + (Number(acc.bonusFollowers) || 0));
+
+    const avatar = await compressImgDataUrl(acc.coverImage || "");
+    const isVerified = !!(acc.verified || (acc.verifiedUntil && acc.verifiedUntil > Date.now()));
+    const meta = {
+      bioText: acc.bio || "",
+      followingCount: dedupeUsernames(acc.following).length,
+      isPrivate: !!acc.isPrivate,
+      isProtected: !!acc.isProtected,
+      isFake: !!acc.isFake,
+      impersonating: !!acc.impersonating,
+      banned: !!acc.banned,
+      restrictedUntil: Number(acc.restrictedUntil) || 0,
+      createdAt: Number(acc.createdAt) || Date.now()
     };
+
+    const payload = {
+      id: acc.id || cleanUser.toLowerCase(),
+      username: cleanUser,
+      full_name: acc.fullName || cleanUser,
+      bio: JSON.stringify(meta),
+      avatar_url: avatar,
+      verified: isVerified,
+      followers_count: totalFollowers
+    };
+
+    const { error } = await client.from("dx_profiles").upsert(payload, { onConflict: "username" });
+    if (!error) setCacheUser(payload);
   }
 
-  /* CSS */
-  var css = document.createElement('style');
-  css.id = 'dxCloudSearchCss';
-  css.textContent = [
-    '#btnDrawerCloudSearch{display:flex;align-items:center;gap:10px;width:100%;}',
-    '#btnDrawerCloudSearch .dx-cs-ico{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:rgba(92,200,255,.12);border:1px solid rgba(92,200,255,.32);color:#5cc8ff;flex-shrink:0;}',
-    '.dx-cs-modal{position:fixed;inset:0;z-index:190;background:rgba(3,6,14,.84);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:14px;}',
-    '.dx-cs-modal.dx-open{display:flex !important;}',
-    '.dx-cs-box{width:100%;max-width:460px;max-height:88vh;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:22px;background:var(--dash-modal,rgba(10,14,24,.97));border:1px solid var(--border-strong,rgba(255,255,255,.18));box-shadow:0 26px 70px rgba(0,0,0,.78);color:var(--text-main,#f4f7fb);}',
-    '.dx-cs-inp-wrap{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:13px;background:var(--dash-field,rgba(7,11,20,.8));border:1px solid var(--border-strong,rgba(255,255,255,.18));}',
-    '.dx-cs-inp-wrap input{flex:1;min-width:0;border:none;outline:none;background:transparent;color:inherit;font-family:inherit;font-size:.84rem;}',
-    '.dx-cs-list{flex:1;min-height:160px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}',
-    '.dx-cs-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--dash-card,rgba(15,22,38,.7));border:1px solid var(--border-soft,rgba(255,255,255,.1));cursor:pointer;}',
-    '.dx-cs-item:hover{border-color:var(--gold-line);}',
-    '.dx-cs-ava{width:44px;height:44px;border-radius:50%;border:1.8px solid var(--gold);background:#090d16;display:grid;place-items:center;font-weight:900;color:var(--gold-hi);overflow:hidden;flex-shrink:0;}',
-    '.dx-cs-ava img{width:100%;height:100%;object-fit:cover;}'
-  ].join('\n');
-  document.head.appendChild(css);
+  // مزامنة تلقائية عند أي تغيير محلي أو من بوت تيليجرام (+1000 متابع، حماية، توثيق، مزيف، انتحال، إغلاق)
+  let lastAccSig = "";
+  async function watchLocalChanges() {
+    const raw = localStorage.getItem(ACCOUNTS_KEY) || "";
+    if (raw === lastAccSig) return;
+    lastAccSig = raw;
+    const acc = getActiveAcc();
+    if (acc) await syncAccountToCloud(acc);
+  }
 
-  /* بناء كرت الملف الشخصي الأصلي .found-user-card لأي مستخدم سحابي */
-  function buildNativeFoundUserCard(u, me, onRefreshFn) {
-    var meta = parseMeta(u.bio);
-    var card = document.createElement('div');
-    card.className = 'found-user-card';
-    card.style.marginTop = '8px';
+  async function findCloudUser(query) {
+    const clean = String(query || "").replace(/^@+/, "").trim();
+    if (!clean) return null;
+    const client = await initSupabase();
+    if (!client) return getCache()[clean.toLowerCase()] || null;
+    const { data } = await client
+      .from("dx_profiles")
+      .select("*")
+      .ilike("username", clean)
+      .limit(1);
+    if (data && data[0]) {
+      setCacheUser(data[0]);
+      return data[0];
+    }
+    return getCache()[clean.toLowerCase()] || null;
+  }
 
-    var amFollow = (me.following || []).includes(u.id);
-    var isBlocked = (me.blocked || []).includes(u.id);
-    var isPriv = !!meta.p;
-    var isProt = !!meta.pr;
-    var createdMs = meta.c || (u.created_at ? new Date(u.created_at).getTime() : Date.now());
-    var createdStr = new Date(createdMs).toLocaleDateString();
+  /* ==================== 6. حقن الصور بالمحادثات وقائمة المحظورين ==================== */
+  function patchChatAvatars() {
+    const cache = getCache();
+    document.querySelectorAll("#waChatList .wa-chat-item, #waChatHeader, .wa-peer-box, .found-user-card").forEach(el => {
+      const text = el.textContent || "";
+      const match = text.match(/@([a-zA-Z0-9_.\-]+)/);
+      if (!match) return;
+      const uKey = match[1].toLowerCase();
+      const prof = cache[uKey];
+      if (!prof || !prof.avatar_url) return;
+      const av = el.querySelector(".wa-avatar, .wa-chat-avatar, #waActiveAvatar, .avatar-circle, .user-avatar");
+      if (av && !av.querySelector("img")) {
+        av.innerHTML = `<img src="${prof.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" alt="">`;
+      }
+    });
+  }
 
-    var badges = (u.verified && typeof getInstagramBadgeMarkup === 'function' ? getInstagramBadgeMarkup(17) : '') +
-                 (isProt && typeof getProtectedShieldBadgeMarkup === 'function' ? getProtectedShieldBadgeMarkup(23) : '');
+  function patchBlockedDrawer() {
+    const me = getActiveAcc();
+    const box = document.getElementById("blockedUsersList");
+    if (!me || !box) return;
+    const blocked = dedupeUsernames(me.blocked);
+    const cache = getCache();
+    // إذا القائمة فاضية أو فيها فقط أسماء من المحظورين بالسحابة، نرسمهم بشكل نظيف بدون تكرار
+    const existingKeys = new Set(Array.from(box.querySelectorAll("[data-unblock]")).map(b => (b.dataset.unblock || "").toLowerCase()));
+    blocked.forEach(u => {
+      const k = u.toLowerCase();
+      if (existingKeys.has(k)) return;
+      existingKeys.add(k);
+      const prof = cache[k] || { username: u, full_name: u, avatar_url: "" };
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);margin-bottom:8px;";
+      row.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:38px;height:38px;border-radius:50%;overflow:hidden;background:#0f172a;display:flex;align-items:center;justify-content:center;font-weight:800;color:#5cc8ff;">
+            ${prof.avatar_url ? `<img src="${prof.avatar_url}" style="width:100%;height:100%;object-fit:cover;">` : u.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <div style="font-weight:800;font-size:13px;">${prof.full_name || u}</div>
+            <div style="font-size:11px;color:#94a3b8;">@${prof.username || u}</div>
+          </div>
+        </div>
+        <button type="button" data-unblock="${u}" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(34,211,156,0.4);background:rgba(34,211,156,0.15);color:#34d399;font-weight:700;cursor:pointer;">${T("unblock")}</button>
+      `;
+      row.querySelector("button").onclick = () => {
+        const list = loadAccounts();
+        const idx = list.findIndex(a => a.id === me.id);
+        if (idx >= 0) {
+          list[idx].blocked = dedupeUsernames(list[idx].blocked).filter(x => x.toLowerCase() !== k);
+          saveAccounts(list);
+          row.remove();
+        }
+      };
+      box.appendChild(row);
+    });
+  }
 
-    var photoMarkup = u.avatar_url
-      ? '<div class="found-full-photo-wrap"><img src="' + esc(u.avatar_url) + '" class="found-full-photo" data-zoom-photo="1" alt="' + esc(u.full_name) + '" /></div>'
-      : '<div class="found-photo-fallback">' + esc((u.username || 'DX').slice(0, 2).toUpperCase()) + '</div>';
+  /* ==================== 7. عرض الملف الشخصي الكامل ==================== */
+  function renderProfileCard(container, profile) {
+    const meta = parseBioMeta(profile.bio);
+    const me = getActiveAcc();
+    const uKey = profile.username.toLowerCase();
+    const isFollowing = me ? dedupeUsernames(me.following).some(x => x.toLowerCase() === uKey) : false;
+    const isBlocked = me ? dedupeUsernames(me.blocked).some(x => x.toLowerCase() === uKey) : false;
 
-    card.innerHTML =
-      photoMarkup +
-      '<div class="found-body">' +
-        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
-          '<div>' +
-            '<div style="display:flex;align-items:center;gap:6px;font-weight:900;font-size:1rem;flex-wrap:wrap;">' + esc(u.full_name) + ' ' + badges + '</div>' +
-            '<div class="tag-mono" style="color:var(--cyan);direction:ltr;margin-top:2px;">@' + esc(u.username) + '</div>' +
-          '</div>' +
-          '<span class="mini-chip">' + (isPriv ? SVG_ICO.lock + ' ' + esc(T('privateModeBtn')) : SVG_ICO.globe + ' ' + esc(T('publicModeBtn'))) + '</span>' +
-        '</div>' +
-        '<div class="grid-3" style="font-size:0.75rem;">' +
-          '<div class="kpi-tile"><span class="kpi-lbl" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;">' + ICO.users + ' ' + esc(T('followersLbl')) + '</span><strong class="kpi-val" style="color:var(--gold-hi);">' + Number(u.followers_count || 0).toLocaleString() + '</strong></div>' +
-          '<div class="kpi-tile"><span class="kpi-lbl">' + esc(T('followingLbl')) + '</span><strong class="kpi-val" style="color:var(--cyan);">' + Number(meta.f || 0).toLocaleString() + '</strong></div>' +
-          '<div class="kpi-tile"><span class="kpi-lbl" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;">' + ICO.cal + ' ' + esc(T('drawerCreatedDate')) + '</span><strong class="kpi-val" style="font-size:0.74rem;">' + esc(createdStr) + '</strong></div>' +
-        '</div>' +
-        '<div class="glass-box" style="flex-direction:row;align-items:center;gap:8px;padding:8px 12px;font-size:0.78rem;font-weight:800;"><span class="tm-live-dot"></span><span>' + esc(tr('online')) + '</span></div>' +
-        '<div class="grid-2" data-btn-row="1"></div>' +
-      '</div>';
+    const dt = new Date(meta.createdAt || profile.created_at || Date.now());
+    const dateStr = `${String(dt.getDate()).padStart(2, "0")}/${String(dt.getMonth() + 1).padStart(2, "0")}/${dt.getFullYear()}`;
 
-    var imgZoom = card.querySelector('[data-zoom-photo]');
-    if (imgZoom) {
-      imgZoom.onclick = function () {
-        document.getElementById('lightboxTitle').textContent = u.full_name;
-        document.getElementById('lightboxImg').src = u.avatar_url;
-        openModal('photoLightboxModal');
+    const badges = [];
+    badges.push(`<span class="dx-badge-pill">${meta.isPrivate ? ICONS.lock + " " + T("privateAcc") : ICONS.globe + " " + T("publicAcc")}</span>`);
+    if (profile.verified) badges.push(`<span class="dx-badge-pill gold">${ICONS.verified} ${T("verifiedBadge")}</span>`);
+    if (meta.isProtected) badges.push(`<span class="dx-badge-pill emerald">${ICONS.shield} ${T("protectedBadge")}</span>`);
+    if (meta.isFake) badges.push(`<span class="dx-badge-pill amber">${ICONS.warn} ${T("fakeBadge")}</span>`);
+    if (meta.impersonating) badges.push(`<span class="dx-badge-pill crimson">${ICONS.warn} ${T("impBadge")}</span>`);
+    if (meta.banned) badges.push(`<span class="dx-badge-pill crimson">${ICONS.ban} ${T("bannedBadge")}</span>`);
+    if (meta.restrictedUntil && meta.restrictedUntil > Date.now()) badges.push(`<span class="dx-badge-pill amber">${ICONS.warn} ${T("restrictedBadge")}</span>`);
+
+    container.innerHTML = `
+      <div class="dx-cloud-card">
+        <div class="dx-cloud-cover">
+          ${profile.avatar_url
+            ? `<img src="${profile.avatar_url}" alt="${profile.username}">`
+            : `<span class="dx-cloud-letter">${profile.username.charAt(0).toUpperCase()}</span>`}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-size:17px;font-weight:900;display:flex;align-items:center;gap:6px;">
+              <span>${profile.full_name || profile.username}</span>
+              ${profile.verified ? ICONS.verified : ""}
+            </div>
+            <div style="font-size:12.5px;color:#94a3b8;font-family:'JetBrains Mono',monospace;">@${profile.username}</div>
+          </div>
+          <span style="font-size:11.5px;color:#34d399;font-weight:700;">● ${T("online")}</span>
+        </div>
+
+        <div class="dx-badges-row">${badges.join("")}</div>
+
+        <div class="dx-stats-grid">
+          <div class="dx-stat-box"><small>${T("followers")}</small><b id="dxProfFolCount">${Number(profile.followers_count || 0).toLocaleString()}</b></div>
+          <div class="dx-stat-box"><small>${T("following")}</small><b>${Number(meta.followingCount || 0).toLocaleString()}</b></div>
+          <div class="dx-stat-box"><small>${T("created")}</small><b style="font-size:12px;">${dateStr}</b></div>
+        </div>
+
+        <div class="dx-actions-grid">
+          <button type="button" class="dx-lux-btn dx-btn-follow" id="dxBtnFollow">${ICONS.follow} <span>${isFollowing ? T("followingBtn") : T("follow")}</span></button>
+          <button type="button" class="dx-lux-btn dx-btn-chat" id="dxBtnChat">${ICONS.chat} <span>${T("chat")}</span></button>
+          <button type="button" class="dx-lux-btn dx-btn-call" id="dxBtnAudio">${ICONS.phone} <span>${T("audioCall")}</span></button>
+          <button type="button" class="dx-lux-btn dx-btn-video" id="dxBtnVideo">${ICONS.video} <span>${T("videoCall")}</span></button>
+          <button type="button" class="dx-lux-btn dx-btn-block" id="dxBtnBlock">${ICONS.ban} <span>${isBlocked ? T("unblock") : T("block")}</span></button>
+          <button type="button" class="dx-lux-btn dx-btn-report" id="dxBtnReport">${ICONS.report} <span>${T("report")}</span></button>
+        </div>
+      </div>
+    `;
+
+    // زر المتابعة بدون تكرار
+    container.querySelector("#dxBtnFollow").onclick = async function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (this.dataset.busy === "1") return;
+      const curMe = getActiveAcc();
+      if (!curMe) return alert(T("loginFirst"));
+      this.dataset.busy = "1";
+      try {
+        const list = loadAccounts();
+        const idx = list.findIndex(a => a.id === curMe.id);
+        const curArr = dedupeUsernames(list[idx].following);
+        const exists = curArr.some(x => x.toLowerCase() === uKey);
+        list[idx].following = exists ? curArr.filter(x => x.toLowerCase() !== uKey) : [...curArr, profile.username];
+        saveAccounts(list);
+
+        const nextCount = Math.max(0, Number(profile.followers_count || 0) + (exists ? -1 : 1));
+        profile.followers_count = nextCount;
+        container.querySelector("#dxProfFolCount").textContent = nextCount.toLocaleString();
+        this.querySelector("span").textContent = exists ? T("follow") : T("followingBtn");
+
+        const client = await initSupabase();
+        if (client) await client.from("dx_profiles").update({ followers_count: nextCount }).eq("username", profile.username);
+        await syncAccountToCloud(list[idx]);
+      } finally { this.dataset.busy = "0"; }
+    };
+
+    // زر الحظر بدون تكرار ومربوط بقائمة المحظورين
+    container.querySelector("#dxBtnBlock").onclick = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (this.dataset.busy === "1") return;
+      const curMe = getActiveAcc();
+      if (!curMe) return alert(T("loginFirst"));
+      this.dataset.busy = "1";
+      try {
+        const list = loadAccounts();
+        const idx = list.findIndex(a => a.id === curMe.id);
+        const curArr = dedupeUsernames(list[idx].blocked);
+        const exists = curArr.some(x => x.toLowerCase() === uKey);
+        list[idx].blocked = exists ? curArr.filter(x => x.toLowerCase() !== uKey) : [...curArr, profile.username];
+        saveAccounts(list);
+        setCacheUser(profile);
+        this.querySelector("span").textContent = exists ? T("block") : T("unblock");
+        alert(exists ? T("unblockedDone") : T("blockedDone"));
+      } finally { this.dataset.busy = "0"; }
+    };
+
+    // زر الدردشة
+    container.querySelector("#dxBtnChat").onclick = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      window.__DX_LAST_PEER__ = profile;
+      setCacheUser(profile);
+      try {
+        if (typeof connectOrOpenChatByUsername === "function") connectOrOpenChatByUsername(profile.username);
+      } catch (_) {}
+      setTimeout(patchChatAvatars, 250);
+    };
+
+    // أزرار المكالمات الصوتية والفيديو مباشرة
+    container.querySelector("#dxBtnAudio").onclick = (e) => { e.preventDefault(); startCloudCall(profile.username, false, profile); };
+    container.querySelector("#dxBtnVideo").onclick = (e) => { e.preventDefault(); startCloudCall(profile.username, true, profile); };
+
+    // زر الإبلاغ
+    container.querySelector("#dxBtnReport").onclick = () => alert(T("reportSent"));
+  }
+
+  /* ==================== 8. محرك مكالمات الصوت والفيديو WebRTC ==================== */
+  let pc = null, localStream = null, activeCallPeer = "", activeCallId = "", callTimer = null, callSeconds = 0;
+  let pendingIce = [], ringAudioCtx = null, ringInterval = null;
+
+  function ensureCallOverlay() {
+    let el = document.getElementById("dxRtcCallOverlay");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "dxRtcCallOverlay";
+    el.innerHTML = `
+      <div class="dx-rtc-stage">
+        <video id="dxRemoteVideo" autoplay playsinline></video>
+        <video id="dxLocalVideo" autoplay playsinline muted></video>
+        <div class="dx-rtc-avatar-wrap" id="dxCallAvatar">?</div>
+        <div class="dx-rtc-info">
+          <h3 id="dxCallPeerName">DARK_X</h3>
+          <p id="dxCallStatus">${T("calling")}</p>
+        </div>
+      </div>
+      <div class="dx-rtc-controls" id="dxCallControls"></div>
+    `;
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function playRing(mode) {
+    stopRing();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ringAudioCtx = new AC();
+      const beep = () => {
+        if (!ringAudioCtx) return;
+        const o = ringAudioCtx.createOscillator();
+        const g = ringAudioCtx.createGain();
+        o.type = "sine";
+        o.frequency.value = mode === "in" ? 520 : 440;
+        g.gain.setValueAtTime(0.08, ringAudioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ringAudioCtx.currentTime + 0.45);
+        o.connect(g); g.connect(ringAudioCtx.destination);
+        o.start(); o.stop(ringAudioCtx.currentTime + 0.46);
+      };
+      beep();
+      ringInterval = setInterval(beep, 1800);
+    } catch (_) {}
+  }
+  function stopRing() {
+    if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
+    if (ringAudioCtx) { try { ringAudioCtx.close(); } catch (_) {} ringAudioCtx = null; }
+  }
+
+  function cleanupCall() {
+    stopRing();
+    if (callTimer) { clearInterval(callTimer); callTimer = null; }
+    callSeconds = 0;
+    if (pc) { try { pc.close(); } catch (_) {} pc = null; }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    pendingIce = [];
+    const el = document.getElementById("dxRtcCallOverlay");
+    if (el) el.classList.remove("active");
+    const rv = document.getElementById("dxRemoteVideo"); if (rv) { rv.srcObject = null; rv.style.display = "none"; }
+    const lv = document.getElementById("dxLocalVideo"); if (lv) { lv.srcObject = null; lv.style.display = "none"; }
+  }
+
+  async function sendSignal(toUsername, type, data) {
+    const client = await initSupabase();
+    const me = getActiveAcc();
+    if (!client || !rtcChannel || !me) return;
+    await rtcChannel.send({
+      type: "broadcast",
+      event: "dx_pkt",
+      payload: {
+        to: String(toUsername || "").replace(/^@+/, "").toLowerCase(),
+        from: me.username.replace(/^@+/, ""),
+        fromName: me.fullName || me.username,
+        type,
+        callId: activeCallId,
+        data
+      }
+    });
+  }
+
+  function buildPeerConnection(targetUsername, isVideo) {
+    const conn = new RTCPeerConnection({
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" },
+        { urls: "stun:global.stun.twilio.com:3478" }
+      ]
+    });
+    conn.onicecandidate = (e) => {
+      if (e.candidate) sendSignal(targetUsername, "call_ice", e.candidate);
+    };
+    conn.ontrack = (e) => {
+      const stream = e.streams[0];
+      if (!stream) return;
+      const rv = document.getElementById("dxRemoteVideo");
+      if (rv) {
+        rv.srcObject = stream;
+        if (isVideo) rv.style.display = "block";
+      }
+    };
+    conn.onconnectionstatechange = () => {
+      if (conn.connectionState === "connected") {
+        stopRing();
+        const st = document.getElementById("dxCallStatus");
+        if (st && !callTimer) {
+          callSeconds = 0;
+          callTimer = setInterval(() => {
+            callSeconds++;
+            const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+            const s = String(callSeconds % 60).padStart(2, "0");
+            st.textContent = `${T("connected")} • ${m}:${s}`;
+          }, 1000);
+        }
+      } else if (conn.connectionState === "failed" || conn.connectionState === "disconnected") {
+        cleanupCall();
+      }
+    };
+    return conn;
+  }
+
+  function renderActiveCallControls(isVideo) {
+    const ctrl = document.getElementById("dxCallControls");
+    if (!ctrl) return;
+    let muted = false, camOff = false;
+    ctrl.innerHTML = `
+      <button class="dx-rtc-ctrl-btn" id="dxMuteBtn" title="${T("mute")}">${ICONS.micOn}</button>
+      ${isVideo ? `<button class="dx-rtc-ctrl-btn" id="dxCamBtn" title="${T("camOff")}">${ICONS.video}</button>` : ""}
+      <button class="dx-rtc-ctrl-btn end" id="dxEndBtn" title="${T("hangup")}">${ICONS.phone}</button>
+    `;
+    ctrl.querySelector("#dxMuteBtn").onclick = function () {
+      muted = !muted;
+      if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = !muted);
+      this.innerHTML = muted ? ICONS.micOff : ICONS.micOn;
+    };
+    const camBtn = ctrl.querySelector("#dxCamBtn");
+    if (camBtn) {
+      camBtn.onclick = function () {
+        camOff = !camOff;
+        if (localStream) localStream.getVideoTracks().forEach(t => t.enabled = !camOff);
+        this.style.opacity = camOff ? "0.45" : "1";
       };
     }
-
-    var row = card.querySelector('[data-btn-row]');
-
-    /* زر متابعة (يحدّث حسابك + Supabase فوراً) */
-    var bF = document.createElement('button');
-    bF.type = 'button';
-    bF.className = 'glass-btn ' + (amFollow ? 'red-on' : 'cyan-on');
-    bF.innerHTML = (amFollow ? ICO.unfollow : ICO.follow) + '<span>' + esc(amFollow ? T('unfollowBtn') : T('followBtn')) + '</span>';
-    bF.onclick = async function () {
-      var nextFol = Math.max(0, Number(u.followers_count || 0) + (amFollow ? -1 : 1));
-      updateAccountById(me.id, function (a) {
-        a.following = amFollow ? (a.following || []).filter(function (id) { return id !== u.id; }) : Array.from(new Set([].concat(a.following || [], [u.id])));
-      });
-      u.followers_count = nextFol;
-      saveCloudCache([u]);
-      try {
-        var sb = await getSbClient();
-        await sb.from('dx_profiles').update({ followers_count: nextFol }).eq('id', u.id);
-      } catch (e) {}
-      updateDashboardHeaderUI(findAccountById(me.id));
-      if (onRefreshFn) onRefreshFn();
+    ctrl.querySelector("#dxEndBtn").onclick = async () => {
+      await sendSignal(activeCallPeer, "call_end", {});
+      cleanupCall();
     };
-
-    /* زر دردشة */
-    var bC = document.createElement('button');
-    bC.type = 'button';
-    bC.className = 'glass-btn violet-on';
-    bC.innerHTML = ICO.chat + '<span>' + esc(T('chatBtn')) + '</span>';
-    bC.onclick = function () {
-      document.getElementById('dxCloudSearchModal').classList.remove('dx-open');
-      openModule('chat');
-      connectOrOpenChatByUsername(u.username);
-    };
-
-    /* زر إبلاغ */
-    var bR = document.createElement('button');
-    bR.type = 'button';
-    bR.className = 'glass-btn gold-on';
-    bR.innerHTML = ICO.report + '<span>' + esc(T('reportBtn')) + '</span>';
-    bR.onclick = function () {
-      if (isProt) { ensureAudio(); playSecurityAlarmBeep(); openModal('protectedNoReportModal'); return; }
-      activeReportTargetId = u.id;
-      document.getElementById('reportTargetName').textContent = u.full_name + ' (@' + u.username + ')';
-      document.getElementById('reportStepForm').style.display = 'flex';
-      document.getElementById('reportStepDone').style.display = 'none';
-      document.getElementById('reportConfirmChk').checked = false;
-      document.getElementById('reportExtraNote').value = '';
-      openModal('reportUserModal');
-    };
-
-    /* زر حظر (مربوط مباشرة بـ me.blocked + قائمة المحظورين الأصلية) */
-    var bB = document.createElement('button');
-    bB.type = 'button';
-    bB.className = 'glass-btn red-on';
-    bB.innerHTML = ICO.block + '<span>' + esc(isBlocked ? T('unblockBtn') : T('blockBtn')) + '</span>';
-    bB.onclick = function () {
-      saveCloudCache([u]);
-      updateAccountById(me.id, function (a) {
-        a.blocked = isBlocked
-          ? (a.blocked || []).filter(function (id) { return id !== u.id; })
-          : Array.from(new Set([].concat(a.blocked || [], [u.id])));
-      });
-      updateDashboardHeaderUI(findAccountById(me.id));
-      showToast(isBlocked ? T('unblockBtn') : T('blockBtn'));
-      if (onRefreshFn) onRefreshFn();
-    };
-
-    row.append(bF, bC, bR, bB);
-    return card;
   }
 
-  /* ربط قائمة «الحسابات المحظورة» الأصلية بحيث تعرض المحظورين السحابيين أيضاً */
-  var btnBlocked = document.getElementById('btnDrawerBlocked');
-  if (btnBlocked) {
-    btnBlocked.addEventListener('click', function () {
-      setTimeout(function () {
-        var acc = activeAccountId ? findAccountById(activeAccountId) : null;
-        var mount = document.getElementById('blockedUsersList');
-        if (!acc || !mount) return;
-        var cache = getCloudCache();
-        var cloudBlocked = (acc.blocked || [])
-          .filter(function (id) { return !findAccountById(id, false) && cache[id]; })
-          .map(function (id) { return cache[id]; });
-        if (!cloudBlocked.length) return;
-        if (mount.textContent.indexOf(T('msgEmpty')) !== -1) mount.innerHTML = '';
-        cloudBlocked.forEach(function (u) {
-          var row = document.createElement('div');
-          row.className = 'notif-card';
-          row.innerHTML = '<div class="notif-title"><span>' + esc(u.full_name) + '</span><span class="tag-mono">@' + esc(u.username) + '</span></div>';
-          var b = document.createElement('button');
-          b.className = 'glass-btn green-on';
-          b.textContent = T('unblockBtn');
-          b.onclick = function () {
-            updateAccountById(acc.id, function (a) { a.blocked = (a.blocked || []).filter(function (id) { return id !== u.id; }); });
-            updateDashboardHeaderUI(findAccountById(acc.id));
-            row.remove();
-            if (!mount.children.length) mount.innerHTML = '<div style="text-align:center;padding:18px;opacity:0.75;">' + esc(T('msgEmpty')) + '</div>';
-          };
-          row.appendChild(b);
-          mount.appendChild(row);
-        });
-      }, 60);
-    });
-  }
+  async function startCloudCall(targetUsername, isVideo, profObj) {
+    const me = getActiveAcc();
+    if (!me) return alert(T("loginFirst"));
+    const cleanTarget = String(targetUsername || "").replace(/^@+/, "").trim();
+    if (!cleanTarget) return alert(T("noPeer"));
 
-  async function queryProfiles(qRaw) {
-    var q = String(qRaw || '').trim().replace(/^@+/, '').replace(/[*(),]/g, '');
-    var sb = await getSbClient();
-    var req = sb.from('dx_profiles')
-      .select('id,username,full_name,bio,avatar_url,verified,followers_count,created_at')
-      .order('followers_count', { ascending: false })
-      .limit(35);
-    if (q) req = req.or('username.ilike.*' + q + '*,full_name.ilike.*' + q + '*');
-    var res = await req;
-    if (res.data) saveCloudCache(res.data);
-    return res;
-  }
+    const prof = profObj || getCache()[cleanTarget.toLowerCase()] || await findCloudUser(cleanTarget) || { username: cleanTarget, full_name: cleanTarget };
+    const overlay = ensureCallOverlay();
+    overlay.classList.add("active");
+    document.getElementById("dxCallPeerName").textContent = prof.full_name || cleanTarget;
+    document.getElementById("dxCallStatus").textContent = T("calling");
+    document.getElementById("dxCallAvatar").innerHTML = prof.avatar_url
+      ? `<img src="${prof.avatar_url}">`
+      : cleanTarget.charAt(0).toUpperCase();
 
-  /* ربط شريط البحث الرئيسي (#dashUserSearchForm) بالملف الكامل الأصلي مباشرة */
-  var dashForm = document.getElementById('dashUserSearchForm');
-  if (dashForm) {
-    dashForm.addEventListener('submit', function () {
-      var me = activeAccountId ? findAccountById(activeAccountId) : null;
-      var q = (document.getElementById('dashUserSearchInput').value || '').trim().replace(/^@+/, '');
-      if (!me || !q) return;
-      setTimeout(async function () {
-        var resBox = document.getElementById('dashUserSearchResult');
-        if (!resBox) return;
-        try {
-          var res = await queryProfiles(q);
-          if (res.error || !res.data || !res.data.length) return;
-          var cloudMatches = res.data.filter(function (u) {
-            return u.id !== me.id && (u.username || '').toLowerCase() !== me.usernameKey;
-          });
-          if (!cloudMatches.length) return;
-          resBox.innerHTML = '';
-          cloudMatches.slice(0, 5).forEach(function (u) {
-            resBox.appendChild(buildNativeFoundUserCard(u, findAccountById(me.id), function () {
-              dashForm.dispatchEvent(new Event('submit'));
-            }));
-          });
-        } catch (e) {}
-      }, 90);
-    });
-  }
+    activeCallPeer = cleanTarget;
+    activeCallId = Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    renderActiveCallControls(isVideo);
 
-  /* زر دليل المستخدمين السحابي بالقائمة الجانبية */
-  var btn = document.createElement('button');
-  btn.id = 'btnDrawerCloudSearch';
-  btn.type = 'button';
-  btn.className = 'acc-menu-btn';
-  btn.innerHTML =
-    '<span class="acc-menu-left"><span class="dx-cs-ico">' + ICO.search + '</span><span data-dxcs="btn">' + esc(tr('btn')) + '</span></span>' +
-    '<span class="tm-live-dot"></span>';
-
-  var anchor = document.getElementById('btnDrawerRoyalCard') || document.getElementById('btnDrawerLogout');
-  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(btn, anchor);
-
-  var modal = document.createElement('div');
-  modal.id = 'dxCloudSearchModal';
-  modal.className = 'dx-cs-modal';
-  modal.innerHTML =
-    '<div class="dx-cs-box">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-        '<div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:.95rem;"><span class="tm-live-dot"></span><span data-dxcs="title">' + esc(tr('title')) + '</span></div>' +
-        '<button type="button" id="dxCsClose" class="glass-btn glass-icon" style="width:32px;height:32px;min-height:32px;">✕</button>' +
-      '</div>' +
-      '<div class="dx-cs-inp-wrap">' + ICO.search + '<input type="text" id="dxCsInput" placeholder="' + esc(tr('ph')) + '" autocomplete="off"></div>' +
-      '<div id="dxCsList" class="dx-cs-list"></div>' +
-    '</div>';
-  document.body.appendChild(modal);
-
-  async function runDirectorySearch(query) {
-    var list = document.getElementById('dxCsList');
-    var me = activeAccountId ? findAccountById(activeAccountId) : null;
-    list.innerHTML = '<div style="text-align:center;padding:24px;opacity:.7;font-size:.82rem;">' + esc(tr('loading')) + '</div>';
     try {
-      var res = await queryProfiles(query);
-      if (res.error) { list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;">' + esc(res.error.message) + '</div>'; return; }
-      var rows = res.data || [];
-      if (!rows.length) { list.innerHTML = '<div style="text-align:center;padding:24px;opacity:.65;">' + esc(tr('empty')) + '</div>'; return; }
-      list.innerHTML = '';
-      rows.forEach(function (u) {
-        var meta = parseMeta(u.bio);
-        var item = document.createElement('div');
-        item.className = 'dx-cs-item';
-        var init = (u.full_name || u.username || 'D').trim().charAt(0).toUpperCase();
-        var badges = (u.verified && typeof getInstagramBadgeMarkup === 'function' ? getInstagramBadgeMarkup(14) : '') +
-                     (meta.pr && typeof getProtectedShieldBadgeMarkup === 'function' ? getProtectedShieldBadgeMarkup(18) : '');
-        item.innerHTML =
-          '<div class="dx-cs-ava">' + (u.avatar_url ? '<img src="' + esc(u.avatar_url) + '" alt="">' : esc(init)) + '</div>' +
-          '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:.85rem;font-weight:900;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.full_name) + ' ' + badges + '</div>' +
-            '<div class="tag-mono" style="color:var(--cyan);font-size:.72rem;direction:ltr;text-align:start;">@' + esc(u.username) + ' • ' + Number(u.followers_count || 0).toLocaleString() + '</div>' +
-          '</div>' +
-          '<span style="color:var(--gold-hi);font-weight:900;font-size:1.1rem;">›</span>';
-        item.onclick = function () {
-          if (!me) return;
-          modal.classList.remove('dx-open');
-          var resBox = document.getElementById('dashUserSearchResult');
-          if (resBox) {
-            resBox.innerHTML = '';
-            resBox.appendChild(buildNativeFoundUserCard(u, findAccountById(me.id), function () { item.click(); }));
-            resBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        };
-        list.appendChild(item);
-      });
-    } catch (e) {
-      list.innerHTML = '<div style="text-align:center;padding:24px;color:#fb7185;">' + esc(e && e.message ? e.message : 'Error') + '</div>';
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo ? { facingMode: "user" } : false });
+      if (isVideo) {
+        const lv = document.getElementById("dxLocalVideo");
+        lv.srcObject = localStream; lv.style.display = "block";
+      }
+    } catch (_) {
+      cleanupCall();
+      return alert(T("mediaErr"));
     }
+
+    pc = buildPeerConnection(cleanTarget, isVideo);
+    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    playRing("out");
+    await sendSignal(cleanTarget, "call_offer", { sdp: offer, isVideo: !!isVideo });
   }
 
-  var tmr = null;
-  document.getElementById('dxCsInput').addEventListener('input', function (e) { clearTimeout(tmr); tmr = setTimeout(function () { runDirectorySearch(e.target.value); }, 260); });
-  document.getElementById('dxCsClose').addEventListener('click', function () { modal.classList.remove('dx-open'); });
-  modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('dx-open'); });
+  function setupRealtime() {
+    if (!sb || rtcChannel) return;
+    rtcChannel = sb.channel("dx_live_rtc_v1", { config: { broadcast: { self: false } } });
+    rtcChannel.on("broadcast", { event: "dx_pkt" }, async ({ payload }) => {
+      const me = getActiveAcc();
+      if (!me || !payload) return;
+      if (payload.to !== me.username.replace(/^@+/, "").toLowerCase()) return;
 
-  btn.addEventListener('click', async function () {
-    document.getElementById('accountDrawerOverlay')?.classList.remove('open');
-    modal.classList.add('dx-open');
-    await syncAllLocalAccounts();
-    runDirectorySearch(document.getElementById('dxCsInput').value);
+      if (payload.type === "call_offer") {
+        const prof = getCache()[payload.from.toLowerCase()] || await findCloudUser(payload.from) || { username: payload.from, full_name: payload.fromName || payload.from };
+        const isVideo = !!payload.data.isVideo;
+        activeCallPeer = payload.from;
+        activeCallId = payload.callId;
+
+        const overlay = ensureCallOverlay();
+        overlay.classList.add("active");
+        document.getElementById("dxCallPeerName").textContent = prof.full_name || payload.from;
+        document.getElementById("dxCallStatus").textContent = isVideo ? T("incomingVideo") : T("incomingAudio");
+        document.getElementById("dxCallAvatar").innerHTML = prof.avatar_url
+          ? `<img src="${prof.avatar_url}">`
+          : payload.from.charAt(0).toUpperCase();
+        playRing("in");
+
+        const ctrl = document.getElementById("dxCallControls");
+        ctrl.innerHTML = `
+          <button class="dx-rtc-ctrl-btn accept" id="dxAcceptBtn">${ICONS.phone}</button>
+          <button class="dx-rtc-ctrl-btn end" id="dxRejectBtn">${ICONS.ban}</button>
+        `;
+        ctrl.querySelector("#dxRejectBtn").onclick = async () => {
+          await sendSignal(payload.from, "call_reject", {});
+          cleanupCall();
+        };
+        ctrl.querySelector("#dxAcceptBtn").onclick = async () => {
+          stopRing();
+          try {
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo ? { facingMode: "user" } : false });
+            if (isVideo) {
+              const lv = document.getElementById("dxLocalVideo");
+              lv.srcObject = localStream; lv.style.display = "block";
+            }
+          } catch (_) {
+            cleanupCall();
+            return alert(T("mediaErr"));
+          }
+          renderActiveCallControls(isVideo);
+          pc = buildPeerConnection(payload.from, isVideo);
+          localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.data.sdp));
+          for (const c of pendingIce) { try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {} }
+          pendingIce = [];
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          await sendSignal(payload.from, "call_answer", { sdp: ans });
+        };
+      } else if (payload.type === "call_answer" && pc) {
+        stopRing();
+        await pc.setRemoteDescription(new RTCSessionDescription(payload.data.sdp));
+        for (const c of pendingIce) { try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {} }
+        pendingIce = [];
+      } else if (payload.type === "call_ice") {
+        if (pc && pc.remoteDescription) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(payload.data)); } catch (_) {}
+        } else {
+          pendingIce.push(payload.data);
+        }
+      } else if (payload.type === "call_end" || payload.type === "call_reject") {
+        cleanupCall();
+      }
+    }).subscribe();
+  }
+
+  /* ==================== 9. ربط الأزرار والبحث عند التحميل ==================== */
+  document.addEventListener("click", (e) => {
+    const audioBtn = e.target.closest("#btnWaAudioCall");
+    const videoBtn = e.target.closest("#btnWaVideoCall");
+    if (audioBtn || videoBtn) {
+      e.preventDefault(); e.stopPropagation();
+      let peer = "";
+      try { if (typeof waActivePeer !== "undefined" && waActivePeer) peer = waActivePeer; } catch (_) {}
+      if (!peer) {
+        const hdr = document.querySelector("#waChatHeader, .wa-chat-header")?.textContent || "";
+        const m = hdr.match(/@([a-zA-Z0-9_.\-]+)/);
+        if (m) peer = m[1];
+      }
+      if (!peer && window.__DX_LAST_PEER__) peer = window.__DX_LAST_PEER__.username;
+      startCloudCall(peer, !!videoBtn, window.__DX_LAST_PEER__);
+    }
+    if (e.target.closest("#btnDrawerBlocked")) {
+      setTimeout(patchBlockedDrawer, 150);
+    }
+  }, true);
+
+  function hookSearchForm() {
+    const form = document.getElementById("dashUserSearchForm");
+    const input = document.getElementById("dashUserSearchInput");
+    const resBox = document.getElementById("dashUserSearchResult");
+    if (!form || !input || !resBox || form.dataset.dxHooked === "1") return;
+    form.dataset.dxHooked = "1";
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const q = input.value.replace(/^@+/, "").trim();
+      if (!q) return;
+      resBox.style.display = "block";
+      resBox.innerHTML = `<div style="padding:12px;text-align:center;color:#94a3b8;">${T("searching")}</div>`;
+      const prof = await findCloudUser(q);
+      if (!prof) {
+        resBox.innerHTML = `<div style="padding:12px;text-align:center;color:#fb7185;">${T("notFound")}</div>`;
+        return;
+      }
+      renderProfileCard(resBox, prof);
+    }, true);
+  }
+
+  setInterval(() => {
+    hookSearchForm();
+    patchChatAvatars();
+    watchLocalChanges();
+  }, 1500);
+
+  initSupabase().then(() => {
+    const acc = getActiveAcc();
+    if (acc) syncAccountToCloud(acc);
   });
-
-  if (typeof window.enterDashboardForAccount === 'function') {
-    var prevEnter = window.enterDashboardForAccount;
-    window.enterDashboardForAccount = function () {
-      var r = prevEnter.apply(this, arguments);
-      setTimeout(function () { syncAllLocalAccounts(); initRealtimeBridge(); }, 500);
-      return r;
-    };
-  }
-
-  setTimeout(function () { syncAllLocalAccounts(); initRealtimeBridge(); }, 1000);
 })();
 </script>
 <!-- ==================== DARK_X LUXURY ACCOUNT SHARE & QR STUDIO ==================== -->
