@@ -13905,8 +13905,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-search">
 (function () {
-  if (window.__DX_CLOUD_SYNC_V8__) return;
-  window.__DX_CLOUD_SYNC_V8__ = true;
+  if (window.__DX_CLOUD_SYNC_V9__) return;
+  window.__DX_CLOUD_SYNC_V9__ = true;
 
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
@@ -13981,21 +13981,23 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       savedMsg: "Bağlantılar kaydedildi ✓"
     }
   };
-  function ST(k) {
-    const l = (typeof lang === "string" && SOCIAL_I18N[lKey()]) ? lKey() : "ar";
-    return SOCIAL_I18N[l][k] || SOCIAL_I18N.ar[k];
-  }
+
   function lKey() {
     try { return (typeof lang === "string" ? lang : localStorage.getItem("dx_lang")) || "ar"; } catch { return "ar"; }
   }
+  function ST(k) {
+    const lk = lKey();
+    const l = SOCIAL_I18N[lk] ? lk : "ar";
+    return (SOCIAL_I18N[l] && SOCIAL_I18N[l][k]) || SOCIAL_I18N.ar[k] || "";
+  }
 
-  /* 2. أيقونات SVG فخمة لروابط التواصل */
+  /* 2. أيقونات SVG فخمة ومرتبة لروابط التواصل */
   const LUX_SVG = {
-    link: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`,
-    wa: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2.2C6.6 2.2 2.2 6.6 2.2 12c0 1.8.5 3.5 1.4 5l-1.4 4.8 5-1.3c1.4.8 3.1 1.3 4.8 1.3 5.4 0 9.8-4.4 9.8-9.8S17.4 2.2 12 2.2Z" stroke="#25D366" stroke-width="2" fill="rgba(37,211,102,0.16)"/><path d="M9.4 8.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.7-.4s-1.7-.8-2-.9c-.3-.1-.5-.2-.7.2-.2.3-.7.9-.9 1.1-.2.2-.3.2-.7 0-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.7.2-.2.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.6-1.5-.8-2Z" fill="#25D366"/></svg>`,
-    ig: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#f43f5e" stroke-width="2" fill="rgba(244,63,94,0.14)"/><circle cx="12" cy="12" r="4" stroke="#f43f5e" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="#f43f5e"/></svg>`,
-    tg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21.5 3.5L2.8 10.9c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.2-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15.1c.3-1.3-.5-1.9-1.6-1.7Z" stroke="#38bdf8" stroke-width="1.8" fill="rgba(56,189,248,0.18)" stroke-linejoin="round"/></svg>`,
-    web: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#f3dc94" stroke-width="2" fill="rgba(212,175,55,0.14)"/><path d="M2.5 12h19M12 2.5c2.7 2.8 4 6.1 4 9.5s-1.3 6.7-4 9.5c-2.7-2.8-4-6.1-4-9.5s1.3-6.7 4-9.5Z" stroke="#f3dc94" stroke-width="1.7"/></svg>`
+    link: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxGoldLink" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#fbe6a2"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><path d="M9.5 14.5l5-5M10.6 7.4l1.9-1.9a4.2 4.2 0 0 1 6 6l-1.9 1.9M13.4 16.6l-1.9 1.9a4.2 4.2 0 0 1-6-6l1.9-1.9" stroke="url(#dxGoldLink)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    wa: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2.4C6.7 2.4 2.4 6.7 2.4 12c0 1.8.5 3.5 1.4 5L2.4 21.6l4.8-1.3c1.4.8 3.1 1.3 4.8 1.3 5.3 0 9.6-4.3 9.6-9.6S17.3 2.4 12 2.4Z" fill="rgba(37,211,102,0.16)" stroke="#25D366" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.4 8.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.7-.4s-1.7-.8-2-.9c-.3-.1-.5-.2-.7.2-.2.3-.7.9-.9 1.1-.2.2-.3.2-.7 0-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.7.2-.2.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.6-1.5-.8-2Z" fill="#25D366"/></svg>`,
+    ig: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxIgGrad" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop stop-color="#f59e0b"/><stop offset="0.5" stop-color="#f43f5e"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5.5" fill="rgba(244,63,94,0.13)" stroke="url(#dxIgGrad)" stroke-width="1.9"/><circle cx="12" cy="12" r="4" stroke="url(#dxIgGrad)" stroke-width="1.9"/><circle cx="17.3" cy="6.7" r="1.2" fill="#f43f5e"/></svg>`,
+    tg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21.2 3.8L2.9 10.9c-1.1.4-1.1 1.2-.2 1.5l4.6 1.5 10.7-6.8c.5-.3 1-.1.6.2l-8.7 8-.3 4.8c.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.2-.5-1.8-1.4-1.7Z" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+    web: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" fill="rgba(212,175,55,0.14)" stroke="#f3dc94" stroke-width="1.8"/><path d="M2.8 12h18.4M12 2.8c2.6 2.7 3.9 5.9 3.9 9.2s-1.3 6.5-3.9 9.2c-2.6-2.7-3.9-5.9-3.9-9.2s1.3-6.5 3.9-9.2Z" stroke="#f3dc94" stroke-width="1.6"/></svg>`
   };
 
   /* 3. خوادم STUN/TURN إضافية لاتصال WebRTC مستقر */
@@ -14009,6 +14011,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   let cloudMap = {};
+  const cloudFetchedAt = new Map();
   try { cloudMap = JSON.parse(localStorage.getItem(CLOUD_CACHE_KEY) || "{}"); } catch { cloudMap = {}; }
   function saveCloudMap() { try { localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify(cloudMap)); } catch {} }
   function parseMeta(bioStr) { try { const p = JSON.parse(bioStr || "{}"); if (p && typeof p === "object") return p; } catch {} return {}; }
@@ -14120,18 +14123,24 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
     if (!sentWs) {
       try {
-        await fetch(`${SB_URL}/realtime/v1/api/broadcast`, {
+        const resp = await fetch(`${SB_URL}/realtime/v1/api/broadcast`, {
           method: "POST",
-          headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": "Bearer " + SB_KEY,
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             messages: [{ topic: "realtime:dx_live_rtc_v1", event: "dx_pkt", payload: pkt }]
           })
         });
-      } catch {}
+        return resp.ok;
+      } catch { return false; }
     }
+    return sentWs;
   }
 
-  /* ربط DX_NET.sendToUsername + إرسال إشارات المكالمة كاملة فوراً بدون تقطيع */
+  /* ربط DX_NET.sendToUsername + إرسال إشارات المكالمة مرة واحدة بدون تكرار */
   if (typeof DX_NET !== "undefined" && !DX_NET.__sbWrapped) {
     DX_NET.__sbWrapped = true;
     const origSend = DX_NET.sendToUsername.bind(DX_NET);
@@ -14145,8 +14154,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         senderTab: typeof TAB_SESSION_ID !== "undefined" ? TAB_SESSION_ID : "tab",
         sentAt: Date.now()
       };
-      broadcastPacketReliable(pkt);
-      return origSend(targetUsername, pkt);
+      const [sbOk, origOk] = await Promise.all([
+        broadcastPacketReliable(pkt),
+        Promise.resolve(origSend(targetUsername, pkt)).catch(() => false)
+      ]);
+      return !!(sbOk || origOk);
     };
   }
 
@@ -14156,22 +14168,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     window.sendNetReliable = async function (targetUsername, payload) {
       if (payload && (payload.type === "call_offer" || payload.type === "call_answer" || payload.type === "call_ice" || payload.type === "call_end" || payload.type === "call_reject")) {
         const target = DX_NET.cleanUser(targetUsername);
-        const pkt = {
+        if (!target) return false;
+        return DX_NET.sendToUsername(target, {
           ...payload,
-          msgId: payload.msgId || ("c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7)),
-          toUser: target,
-          senderTab: typeof TAB_SESSION_ID !== "undefined" ? TAB_SESSION_ID : "tab",
-          sentAt: Date.now()
-        };
-        await broadcastPacketReliable(pkt);
-        try { await DX_NET.sendToUsername(target, pkt); } catch {}
-        return true;
+          msgId: payload.msgId || ("c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7))
+        });
       }
       return origRel(targetUsername, payload);
     };
   }
 
-  /* 5. إصلاح الصوت والفيديو في WebRTC (iOS Safari + Android Chrome + ICE Queue + الرنين) */
+  /* 5. إصلاح الصوت والفيديو في WebRTC (منع الصدى + تجميع المسارات + ICE Queue + الرنين) */
   function ensureCallAudioSink() {
     let sink = document.getElementById("dxCallAudioSink");
     if (!sink) {
@@ -14203,7 +14210,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         v.setAttribute("playsinline", "");
         v.setAttribute("webkit-playsinline", "");
         v.autoplay = true;
-        if (id === "callLocalVideo") v.muted = true;
+        v.muted = true; // الصوت يخرج من dxCallAudioSink فقط لمنع الصدى وتكرار الصوت
       }
     });
     const modal = document.getElementById("webrtcCallModal");
@@ -14217,6 +14224,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!pc || trackedPcs.has(pc)) return pc;
     trackedPcs.add(pc);
     pendingIceMap.set(pc, []);
+    const remoteStream = new MediaStream();
 
     const origSetRemote = pc.setRemoteDescription.bind(pc);
     pc.setRemoteDescription = async function (desc) {
@@ -14244,19 +14252,22 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     pc.addEventListener("track", (ev) => {
       try {
         enforceCallMediaAttributes();
-        const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
-        const audioTracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
-        if (audioTracks.length || ev.track.kind === "audio") {
+        if (ev.track && !remoteStream.getTracks().some(t => t.id === ev.track.id)) {
+          remoteStream.addTrack(ev.track);
+        }
+        const audioTracks = remoteStream.getAudioTracks();
+        if (audioTracks.length) {
           const sink = ensureCallAudioSink();
-          sink.srcObject = new MediaStream(audioTracks.length ? audioTracks : [ev.track]);
+          sink.srcObject = new MediaStream(audioTracks);
           sink.muted = false;
           sink.volume = 1;
           const p = sink.play();
           if (p && typeof p.catch === "function") p.catch(() => {});
         }
         const remoteVid = document.getElementById("callRemoteVideo");
-        if (remoteVid && stream) {
-          remoteVid.srcObject = stream;
+        if (remoteVid) {
+          if (remoteVid.srcObject !== remoteStream) remoteVid.srcObject = remoteStream;
+          remoteVid.muted = true;
           const vp = remoteVid.play();
           if (vp && typeof vp.catch === "function") vp.catch(() => {});
         }
@@ -14309,9 +14320,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (isIncoming) { try { if (navigator.vibrate) navigator.vibrate([260, 140, 260]); } catch {} }
     };
     beep();
-    dxRingLoop = setInterval(playRingOnceSafe(beep), 1700);
+    dxRingLoop = setInterval(beep, 1700);
   }
-  function playRingOnceSafe(fn) { return fn; }
 
   function applyCallAvatarPhoto(username) {
     const k = normalizeUserKey(username);
@@ -14339,12 +14349,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (seenPktIds.size > 500) seenPktIds.clear();
       }
       const res = origHandlePkt(pkt);
-      if (pkt && pkt.type === "call_offer") {
-        applyCallAvatarPhoto(pkt.fromUser);
-        startDxRingtone(true);
-        if (typeof showToast === "function") showToast(`📞 ${pkt.fromName || ("@" + pkt.fromUser)} — ${T("callIncoming")}`);
-      } else if (pkt && (pkt.type === "call_answer" || pkt.type === "call_end" || pkt.type === "call_reject")) {
-        stopDxRingtone();
+      const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
+      const toU = (pkt && pkt.toUser && typeof DX_NET !== "undefined") ? DX_NET.cleanUser(pkt.toUser) : "";
+      const isForMe = !toU || (myU && toU === myU);
+      if (isForMe && pkt) {
+        if (pkt.type === "call_offer") {
+          applyCallAvatarPhoto(pkt.fromUser);
+          startDxRingtone(true);
+          if (typeof showToast === "function") showToast(`📞 ${pkt.fromName || ("@" + pkt.fromUser)} — ${T("callIncoming")}`);
+        } else if (pkt.type === "call_answer" || pkt.type === "call_end" || pkt.type === "call_reject") {
+          stopDxRingtone();
+        }
       }
       return res;
     };
@@ -14403,19 +14418,19 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
             <div class="glass-box" id="dxSocialDescBox" style="font-size:0.78rem;text-align:center;color:var(--text-soft);">${escapeHtml(ST("desc"))}</div>
             <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--dash-field);border:1px solid var(--border-soft);">
-              <span>${LUX_SVG.wa}</span>
+              <span style="display:inline-flex;">${LUX_SVG.wa}</span>
               <input id="dxSocWaInp" type="text" style="flex:1;background:transparent;border:none;color:var(--text-main);outline:none;font-family:inherit;font-size:0.84rem;" placeholder="${escapeHtml(ST("waPh"))}" />
             </div>
             <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--dash-field);border:1px solid var(--border-soft);">
-              <span>${LUX_SVG.ig}</span>
+              <span style="display:inline-flex;">${LUX_SVG.ig}</span>
               <input id="dxSocIgInp" type="text" style="flex:1;background:transparent;border:none;color:var(--text-main);outline:none;font-family:inherit;font-size:0.84rem;" placeholder="${escapeHtml(ST("igPh"))}" />
             </div>
             <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--dash-field);border:1px solid var(--border-soft);">
-              <span>${LUX_SVG.tg}</span>
+              <span style="display:inline-flex;">${LUX_SVG.tg}</span>
               <input id="dxSocTgInp" type="text" style="flex:1;background:transparent;border:none;color:var(--text-main);outline:none;font-family:inherit;font-size:0.84rem;" placeholder="${escapeHtml(ST("tgPh"))}" />
             </div>
             <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--dash-field);border:1px solid var(--border-soft);">
-              <span>${LUX_SVG.web}</span>
+              <span style="display:inline-flex;">${LUX_SVG.web}</span>
               <input id="dxSocWebInp" type="url" style="flex:1;background:transparent;border:none;color:var(--text-main);outline:none;font-family:inherit;font-size:0.84rem;" placeholder="${escapeHtml(ST("webPh"))}" />
             </div>
             <button type="button" id="btnSaveDxSocialLinks" class="glass-btn gold-on" style="width:100%;min-height:42px;font-weight:900;">
@@ -14555,7 +14570,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
     let { error } = await client.from("dx_profiles").upsert(payload, { onConflict: "id" });
     if (error && (error.code === "23505" || String(error.message || "").includes("duplicate"))) {
-      await client.from("dx_profiles").delete().eq("username", uClean).neq("id", acc.id);
+      await client.from("dx_profiles").delete().ilike("username", uClean).neq("id", acc.id);
       ({ error } = await client.from("dx_profiles").upsert(payload, { onConflict: "id" }));
     }
 
@@ -14564,6 +14579,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (cloudMap[k] && cloudMap[k].id === acc.id && k !== uKey) delete cloudMap[k];
       });
       cloudMap[uKey] = payload;
+      cloudFetchedAt.set(uKey, Date.now());
       saveCloudMap();
     }
   }
@@ -14617,7 +14633,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .or(`username.ilike.%${clean}%,full_name.ilike.%${clean}%`)
       .limit(12);
     if (Array.isArray(data)) {
-      data.forEach(r => { cloudMap[normalizeUserKey(r.username)] = r; });
+      const now = Date.now();
+      data.forEach(r => {
+        const uk = normalizeUserKey(r.username);
+        cloudMap[uk] = r;
+        cloudFetchedAt.set(uk, now);
+      });
       saveCloudMap();
       return data;
     }
@@ -14625,13 +14646,29 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   async function ensureCloudProfilesForList(usernames) {
-    const missing = usernames.map(u => normalizeUserKey(u)).filter(k => k && !cloudMap[k]);
-    if (!missing.length) return;
+    const now = Date.now();
+    const toFetch = Array.from(new Set(
+      usernames
+        .map(u => normalizeUserKey(u))
+        .filter(k => k && (!cloudMap[k] || (now - (cloudFetchedAt.get(k) || 0) > 60000)))
+    ));
+    if (!toFetch.length) return;
+    toFetch.forEach(k => cloudFetchedAt.set(k, now));
     const client = await initSb();
     if (!client) return;
-    const { data } = await client.from("dx_profiles").select("*").in("username", missing);
+    const safeFilters = toFetch
+      .map(k => k.replace(/[^a-zA-Z0-9._]/g, ""))
+      .filter(Boolean)
+      .slice(0, 25)
+      .map(k => `username.ilike.${k}`);
+    if (!safeFilters.length) return;
+    const { data } = await client.from("dx_profiles").select("*").or(safeFilters.join(","));
     if (Array.isArray(data) && data.length) {
-      data.forEach(r => { cloudMap[normalizeUserKey(r.username)] = r; });
+      data.forEach(r => {
+        const uk = normalizeUserKey(r.username);
+        cloudMap[uk] = r;
+        cloudFetchedAt.set(uk, Date.now());
+      });
       saveCloudMap();
       if (document.getElementById("modChatModal")?.classList.contains("open")) {
         if (typeof renderWaThreads === "function") renderWaThreads();
@@ -14645,11 +14682,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const origGetPartners = window.getAllChatPartnerList;
     window.getAllChatPartnerList = function (me) {
       const list = origGetPartners(me);
-      const missingNames = [];
+      const refreshNames = [];
       const out = list.map(u => {
         const k = normalizeUserKey(u.username);
+        refreshNames.push(u.username);
         const cRow = cloudMap[k];
-        if (!cRow) { missingNames.push(u.username); return u; }
+        if (!cRow) return u;
         const v = rowToVirtualAcc(cRow);
         if (!v) return u;
         return {
@@ -14660,7 +14698,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           isProtected: !v.banned && !!v.isProtected
         };
       });
-      if (missingNames.length) ensureCloudProfilesForList(missingNames);
+      if (refreshNames.length) ensureCloudProfilesForList(refreshNames);
       return out;
     };
   }
@@ -14668,8 +14706,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function patchActiveChatHeader() {
     if (typeof activeChatPartnerUser === "undefined" || !activeChatPartnerUser) return;
     const k = normalizeUserKey(activeChatPartnerUser);
+    ensureCloudProfilesForList([activeChatPartnerUser]);
     const row = cloudMap[k];
-    if (!row) { ensureCloudProfilesForList([activeChatPartnerUser]); return; }
+    if (!row) return;
     const p = rowToVirtualAcc(row);
     if (!p) return;
     const av = document.getElementById("waActiveAvatar");
