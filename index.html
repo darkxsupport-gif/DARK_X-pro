@@ -15467,8 +15467,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-jitsi-calls">
 (function () {
-  if (window.__DX_JITSI_V3__) return;
-  window.__DX_JITSI_V3__ = true;
+  if (window.__DX_JITSI_V4__) return;
+  window.__DX_JITSI_V4__ = true;
 
   const JITSI_SERVERS = ["meet.jit.si", "meet.ffmuc.net", "jitsi.riot.im"];
   let jitsiApi = null;
@@ -15476,8 +15476,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   let pendingOffer = null;
   let ringTimer = null;
   let ringCtx = null;
-  let joinTimeout = null;
-  let joinedOk = false;
 
   const JITSI_SVG = {
     callGold: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxJitsiGoldCall" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fbe6a2"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="rgba(212,175,55,0.16)" stroke="url(#dxJitsiGoldCall)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -15495,15 +15493,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     });
   }
 
-  async function ensureJitsiSdk(preferredDomain) {
+  async function ensureJitsiSdk() {
     if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
-    const order = [preferredDomain, ...JITSI_SERVERS.filter(d => d !== preferredDomain)];
-    for (const d of order) {
-      try {
-        await loadScriptUrl(`https://${d}/external_api.js`);
-        if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
-      } catch {}
-    }
+    try {
+      await loadScriptUrl("https://meet.jit.si/external_api.js");
+      if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
+    } catch {}
     return null;
   }
 
@@ -15563,7 +15558,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           </button>
         </div>
       </div>
-      <div id="dxJitsiMount" style="flex:1;width:100%;height:100%;background:#000;"></div>
+      <div id="dxJitsiMount" style="flex:1;width:100%;height:100%;background:#070b14;"></div>
     `;
     document.body.appendChild(ov);
     document.getElementById("btnDxJitsiHangup").onclick = () => closeJitsiCall(true);
@@ -15571,12 +15566,26 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return ov;
   }
 
+  function renderExternalFallbackCard(mount, domain, roomName, withVideo) {
+    const url = `https://${domain}/${encodeURIComponent(roomName)}#config.startWithAudioMuted=false&config.startWithVideoMuted=${!withVideo}&config.prejoinPageEnabled=false`;
+    mount.innerHTML = `
+      <div style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px;">
+        <div style="max-width:360px;width:100%;padding:24px;border-radius:18px;background:rgba(15,23,42,0.9);border:1px solid rgba(212,175,55,0.35);text-align:center;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;">
+          <div style="width:52px;height:52px;border-radius:16px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.4);display:flex;align-items:center;justify-content:center;">${JITSI_SVG.callGold}</div>
+          <div style="font-weight:900;font-size:1rem;">غرفة المكالمة جاهزة على ${domain}</div>
+          <div style="font-size:0.82rem;color:#94a3b8;line-height:1.5;">هذا السيرفر الاحتياطي يعمل في نافذة مستقلة لضمان عدم الحظر. اضغط بالأسفل للانضمام فوراً.</div>
+          <a href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 16px;border-radius:12px;background:linear-gradient(135deg,#fbe6a2,#d4af37);color:#0f172a;font-weight:900;font-size:0.9rem;text-decoration:none;">دخول المكالمة الآن</a>
+        </div>
+      </div>
+    `;
+  }
+
   function switchJitsiServer(notifyPeer) {
     if (!activeJitsiCall) return;
     const curIdx = Math.max(0, JITSI_SERVERS.indexOf(activeJitsiCall.domain));
     const nextDomain = JITSI_SERVERS[(curIdx + 1) % JITSI_SERVERS.length];
     activeJitsiCall.domain = nextDomain;
-    if (typeof showToast === "function") showToast(`جاري التحويل إلى ${nextDomain}...`);
+    if (typeof showToast === "function") showToast(`تم التحويل إلى ${nextDomain}`);
     if (notifyPeer && activeJitsiCall.peerUser && typeof DX_NET !== "undefined") {
       DX_NET.sendToUsername(activeJitsiCall.peerUser, {
         type: "call_switch",
@@ -15590,9 +15599,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   async function openJitsiRoom(roomName, withVideo, peerLabel, forcedDomain) {
-    if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
-    joinedOk = false;
-
     const ov = ensureJitsiOverlay();
     const mount = document.getElementById("dxJitsiMount");
     const titleEl = document.getElementById("dxJitsiPeerTitle");
@@ -15613,13 +15619,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     mount.innerHTML = "";
     ov.style.display = "flex";
 
-    const JitsiAPI = await ensureJitsiSdk(domain);
+    if (domain !== "meet.jit.si") {
+      renderExternalFallbackCard(mount, domain, roomName, withVideo);
+      return;
+    }
+
+    const JitsiAPI = await ensureJitsiSdk();
     if (!JitsiAPI) {
-      const ifr = document.createElement("iframe");
-      ifr.src = `https://${domain}/${encodeURIComponent(roomName)}#config.startWithAudioMuted=false&config.startWithVideoMuted=${!withVideo}&config.prejoinPageEnabled=false&config.disableDeepLinking=true`;
-      ifr.style.cssText = "width:100%;height:100%;border:0;";
-      ifr.setAttribute("allow", "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *");
-      mount.appendChild(ifr);
+      renderExternalFallbackCard(mount, domain, roomName, withVideo);
       return;
     }
 
@@ -15628,7 +15635,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       : null;
 
     try {
-      jitsiApi = new JitsiAPI(domain, {
+      jitsiApi = new JitsiAPI("meet.jit.si", {
         roomName: roomName,
         parentNode: mount,
         width: "100%",
@@ -15648,38 +15655,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         iframe.setAttribute("allow", "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *");
       }
 
-      jitsiApi.addListener("videoConferenceJoined", () => {
-        joinedOk = true;
-        if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
-      });
-
-      jitsiApi.addListener("errorOccurred", () => {
-        if (activeJitsiCall && !joinedOk) switchJitsiServer(true);
-      });
-
       jitsiApi.addListener("readyToClose", () => closeJitsiCall(true));
-
-      joinTimeout = setTimeout(() => {
-        if (activeJitsiCall && !joinedOk && activeJitsiCall.retries < JITSI_SERVERS.length - 1) {
-          activeJitsiCall.retries += 1;
-          switchJitsiServer(true);
-        }
-      }, 10000);
     } catch {
-      if (activeJitsiCall && activeJitsiCall.retries < JITSI_SERVERS.length - 1) {
-        activeJitsiCall.retries += 1;
-        switchJitsiServer(true);
-      } else {
-        closeJitsiCall(true);
-      }
+      renderExternalFallbackCard(mount, domain, roomName, withVideo);
     }
   }
 
   function closeJitsiCall(notifyPeer) {
     stopRing();
-    if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
-    joinedOk = false;
-
     const callInfo = activeJitsiCall || (pendingOffer ? { callId: pendingOffer.callId, peerUser: pendingOffer.fromUser } : null);
     activeJitsiCall = null;
     pendingOffer = null;
@@ -15729,8 +15712,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       peerUser: target,
       peerLabel: label,
       withVideo: !!withVideo,
-      isCaller: true,
-      retries: 0
+      isCaller: true
     };
 
     if (!testMode && typeof DX_NET !== "undefined") {
@@ -15824,8 +15806,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         peerUser: offer.fromUser,
         peerLabel: lbl,
         withVideo: !!offer.withVideo,
-        isCaller: false,
-        retries: 0
+        isCaller: false
       };
       document.getElementById("webrtcCallModal")?.classList.remove("open");
       openJitsiRoom(offer.jitsiRoom, !!offer.withVideo, lbl, dom);
