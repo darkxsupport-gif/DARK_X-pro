@@ -13905,8 +13905,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-search">
 (function () {
-  if (window.__DX_CLOUD_SYNC_V9__) return;
-  window.__DX_CLOUD_SYNC_V9__ = true;
+  if (window.__DX_CLOUD_SYNC_V10__) return;
+  window.__DX_CLOUD_SYNC_V10__ = true;
 
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
@@ -13991,7 +13991,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return (SOCIAL_I18N[l] && SOCIAL_I18N[l][k]) || SOCIAL_I18N.ar[k] || "";
   }
 
-  /* 2. أيقونات SVG فخمة ومرتبة لروابط التواصل */
+  /* 2. أيقونات SVG فخمة */
   const LUX_SVG = {
     link: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxGoldLink" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#fbe6a2"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><path d="M9.5 14.5l5-5M10.6 7.4l1.9-1.9a4.2 4.2 0 0 1 6 6l-1.9 1.9M13.4 16.6l-1.9 1.9a4.2 4.2 0 0 1-6-6l1.9-1.9" stroke="url(#dxGoldLink)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     wa: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2.4C6.7 2.4 2.4 6.7 2.4 12c0 1.8.5 3.5 1.4 5L2.4 21.6l4.8-1.3c1.4.8 3.1 1.3 4.8 1.3 5.3 0 9.6-4.3 9.6-9.6S17.3 2.4 12 2.4Z" fill="rgba(37,211,102,0.16)" stroke="#25D366" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.4 8.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.7-.4s-1.7-.8-2-.9c-.3-.1-.5-.2-.7.2-.2.3-.7.9-.9 1.1-.2.2-.3.2-.7 0-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.7.2-.2.3-.4.5-.6.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.6-1.5-.8-2Z" fill="#25D366"/></svg>`,
@@ -14024,11 +14024,26 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ? loadVisibleAccounts().find(a => a.usernameKey === uKey)
       : null;
     if (localAcc) return localAcc;
+
+    const gp = (meta.granPrivacy && typeof meta.granPrivacy === "object")
+      ? meta.granPrivacy
+      : { hideEmail: false, followersOnlyCall: false, hideStatus: false };
+
+    const meLocal = (typeof activeAccountId !== "undefined" && activeAccountId && typeof loadAccounts === "function")
+      ? loadAccounts().find(a => a.id === activeAccountId)
+      : null;
+    const iFollowThis = !!(meLocal && (
+      (meLocal.following || []).includes(row.id) ||
+      (meLocal.following || []).includes(uKey) ||
+      (meLocal.following || []).includes("cloud_" + uKey)
+    ));
+
     return {
       id: row.id || ("cloud_" + uKey),
       username: row.username,
       usernameKey: uKey,
       fullName: row.full_name || row.username,
+      email: gp.hideEmail ? "" : (meta.publicEmail || ""),
       coverImage: row.avatar_url || "",
       verified: !!row.verified,
       isProtected: !!meta.isProtected,
@@ -14037,8 +14052,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       banned: !!meta.banned,
       isPrivate: !!meta.isPrivate,
       restrictedUntil: Number(meta.restrictedUntil) || 0,
+      bio: meta.bioText || "",
+      liveStatus: gp.hideStatus ? "" : (meta.liveStatus || "available"),
+      granPrivacy: gp,
       socialLinks: (meta.socialLinks && typeof meta.socialLinks === "object") ? meta.socialLinks : {},
-      followers: [],
+      followers: iFollowThis ? [meLocal.id] : [],
       bonusFollowers: Number(row.followers_count) || 0,
       following: Array(Number(meta.followingCount) || 0).fill("x"),
       createdAt: Number(meta.createdAt) || Date.parse(row.created_at) || Date.now(),
@@ -14140,7 +14158,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return sentWs;
   }
 
-  /* ربط DX_NET.sendToUsername + إرسال إشارات المكالمة مرة واحدة بدون تكرار */
   if (typeof DX_NET !== "undefined" && !DX_NET.__sbWrapped) {
     DX_NET.__sbWrapped = true;
     const origSend = DX_NET.sendToUsername.bind(DX_NET);
@@ -14178,7 +14195,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  /* 5. إصلاح الصوت والفيديو في WebRTC (منع الصدى + تجميع المسارات + ICE Queue + الرنين) */
+  /* 5. إصلاح شامل لمحرك المكالمات (زر الرد على الآيفون + ICE Queue + الصوت/الفيديو) */
   function ensureCallAudioSink() {
     let sink = document.getElementById("dxCallAudioSink");
     if (!sink) {
@@ -14210,15 +14227,22 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         v.setAttribute("playsinline", "");
         v.setAttribute("webkit-playsinline", "");
         v.autoplay = true;
-        v.muted = true; // الصوت يخرج من dxCallAudioSink فقط لمنع الصدى وتكرار الصوت
+        v.muted = true;
       }
     });
     const modal = document.getElementById("webrtcCallModal");
     if (modal) modal.style.zIndex = "999999";
+    const accBtn = document.getElementById("btnCallAccept");
+    if (accBtn) {
+      accBtn.style.position = "relative";
+      accBtn.style.zIndex = "10";
+      accBtn.style.pointerEvents = "auto";
+    }
   }
 
   const trackedPcs = new WeakSet();
   const pendingIceMap = new WeakMap();
+  const earlyIceByCallId = new Map();
 
   function attachIceQueueAndAudioToPc(pc) {
     if (!pc || trackedPcs.has(pc)) return pc;
@@ -14249,7 +14273,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       try { return await origAddIce(cand); } catch {}
     };
 
-    pc.addEventListener("track", (ev) => {
+    pc.ontrack = (ev) => {
       try {
         enforceCallMediaAttributes();
         if (ev.track && !remoteStream.getTracks().some(t => t.id === ev.track.id)) {
@@ -14271,14 +14295,25 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           const vp = remoteVid.play();
           if (vp && typeof vp.catch === "function") vp.catch(() => {});
         }
+        const badge = document.getElementById("callStatusBadge");
+        if (badge) badge.textContent = T("callConnected");
+        if (typeof startCallTimer === "function") startCallTimer();
       } catch {}
-    });
+    };
 
-    pc.addEventListener("iceconnectionstatechange", () => {
-      if (pc.iceConnectionState === "failed" && typeof pc.restartIce === "function") {
-        try { pc.restartIce(); } catch {}
+    pc.oniceconnectionstatechange = () => {
+      const st = pc.iceConnectionState;
+      if (st === "connected" || st === "completed") {
+        stopDxRingtone();
+        const badge = document.getElementById("callStatusBadge");
+        if (badge) badge.textContent = T("callConnected");
+        if (typeof startCallTimer === "function") startCallTimer();
+      } else if (st === "failed") {
+        if (typeof pc.restartIce === "function") {
+          try { pc.restartIce(); } catch {}
+        }
       }
-    });
+    };
 
     return pc;
   }
@@ -14338,30 +14373,178 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
+  /* اعتراض زر الرد بالكامل لضمان العمل على iPhone Safari + Android حتى لو تعذر إذن المايك/الكاميرا */
+  let acceptBusy = false;
+  document.addEventListener("click", async (e) => {
+    const t = e.target && e.target.closest ? e.target.closest("#btnCallAccept, #btnCallReject, #btnCallEnd, #btnCallStartAudio, #btnCallStartVideo") : null;
+    if (!t) return;
+    unlockCallAudioSink();
+    if (t.id === "btnCallReject" || t.id === "btnCallEnd") {
+      stopDxRingtone();
+      return;
+    }
+    if (t.id !== "btnCallAccept") return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    stopDxRingtone();
+
+    const cs = (typeof callState !== "undefined") ? callState : null;
+    const offerPkt = cs && cs.pendingOffer;
+    if (!offerPkt || acceptBusy) return;
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId) ? findAccountById(activeAccountId) : null;
+    if (!me) return;
+
+    acceptBusy = true;
+    try {
+      clearInterval(cs.ringTimer);
+      t.style.display = "none";
+      const badge = document.getElementById("callStatusBadge");
+      if (badge) badge.textContent = T("callCalling");
+
+      const withVid = offerPkt.withVideo !== false;
+      cs.localStream = null;
+      try {
+        cs.localStream = await acquireCallStreamSafely(withVid, "user");
+        const lv = document.getElementById("callLocalVideo");
+        if (lv && cs.localStream) {
+          lv.srcObject = cs.localStream;
+          lv.muted = true;
+          await lv.play().catch(() => {});
+        }
+      } catch (mediaErr) {
+        if (typeof showToast === "function") {
+          showToast(mediaErr?.message === "no_https" ? T("callNoHttpsWarn") : T("eCamDeny"));
+        }
+      }
+
+      const pc = createConfiguredRtcPeer(offerPkt.fromUser);
+      if (!cs.localStream) {
+        try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch {}
+        if (withVid) { try { pc.addTransceiver("video", { direction: "recvonly" }); } catch {} }
+      }
+
+      await pc.setRemoteDescription(new RTCSessionDescription(offerPkt.sdp));
+
+      const early = earlyIceByCallId.get(cs.callId) || [];
+      earlyIceByCallId.delete(cs.callId);
+      const allPending = [...(cs.pendingIce || []), ...early];
+      cs.pendingIce = [];
+      for (const cand of allPending) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch {}
+      }
+
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      if (typeof waitForIceGathering === "function") await waitForIceGathering(pc, 1300);
+
+      await sendNetReliable(offerPkt.fromUser, {
+        type: "call_answer",
+        callId: cs.callId,
+        fromUser: me.username,
+        sdp: pc.localDescription
+      });
+
+      cs.pendingOffer = null;
+      if (badge) badge.textContent = T("callConnected");
+      if (typeof startCallTimer === "function") startCallTimer();
+    } catch {
+      t.style.display = "inline-flex";
+      if (typeof showToast === "function") showToast(T("tmConnErr"));
+    } finally {
+      acceptBusy = false;
+    }
+  }, true);
+
   if (typeof window.handleIncomingNetPacket === "function" && !window.__dxPktDedupWrapped) {
     window.__dxPktDedupWrapped = true;
     const origHandlePkt = window.handleIncomingNetPacket;
     const seenPktIds = new Set();
+
     window.handleIncomingNetPacket = function (pkt) {
-      if (pkt && pkt.msgId) {
+      if (!pkt || (typeof activeAccountId === "undefined" || !activeAccountId)) return;
+      if (pkt.msgId) {
         if (seenPktIds.has(pkt.msgId)) return;
         seenPktIds.add(pkt.msgId);
         if (seenPktIds.size > 500) seenPktIds.clear();
       }
-      const res = origHandlePkt(pkt);
-      const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
-      const toU = (pkt && pkt.toUser && typeof DX_NET !== "undefined") ? DX_NET.cleanUser(pkt.toUser) : "";
-      const isForMe = !toU || (myU && toU === myU);
-      if (isForMe && pkt) {
-        if (pkt.type === "call_offer") {
-          applyCallAvatarPhoto(pkt.fromUser);
-          startDxRingtone(true);
-          if (typeof showToast === "function") showToast(`📞 ${pkt.fromName || ("@" + pkt.fromUser)} — ${T("callIncoming")}`);
-        } else if (pkt.type === "call_answer" || pkt.type === "call_end" || pkt.type === "call_reject") {
-          stopDxRingtone();
+
+      const me = findAccountById(activeAccountId);
+      if (!me) return;
+      const toU = (pkt.toUser && typeof DX_NET !== "undefined") ? DX_NET.cleanUser(pkt.toUser) : "";
+      if (toU && toU !== me.usernameKey) return;
+      const fromKey = normalizeUserKey(pkt.fromUser || "");
+      if (!fromKey || fromKey === me.usernameKey) return;
+
+      const cs = (typeof callState !== "undefined") ? callState : null;
+
+      if (cs && pkt.type === "call_ice" && pkt.candidate) {
+        if (cs.pc && cs.pc.remoteDescription) {
+          cs.pc.addIceCandidate(new RTCIceCandidate(pkt.candidate)).catch(() => {});
+        } else if (pkt.callId) {
+          const arr = earlyIceByCallId.get(pkt.callId) || [];
+          arr.push(pkt.candidate);
+          earlyIceByCallId.set(pkt.callId, arr);
+        } else {
+          cs.pendingIce.push(pkt.candidate);
         }
+        return;
       }
-      return res;
+
+      if (cs && pkt.type === "call_offer") {
+        if (pkt.sentAt && Math.abs(Date.now() - pkt.sentAt) > 300000) return;
+        if (cs.pc) endActiveCall(false);
+        const early = pkt.callId ? (earlyIceByCallId.get(pkt.callId) || []) : [];
+        if (pkt.callId) earlyIceByCallId.delete(pkt.callId);
+
+        cs.pendingOffer = pkt;
+        cs.pendingIce = early;
+        cs.callId = pkt.callId || "";
+        cs.peerUser = pkt.fromUser || "";
+        cs.withVideo = pkt.withVideo !== false;
+        cs.facingMode = "user";
+        cs.isTestMode = false;
+
+        document.getElementById("callPeerName").textContent = pkt.fromName ? `${pkt.fromName} (@${pkt.fromUser})` : ("@" + pkt.fromUser);
+        document.getElementById("callStatusBadge").textContent = T("callIncoming");
+        document.getElementById("callAudioAvatar").style.display = cs.withVideo ? "none" : "grid";
+        document.getElementById("callAudioAvatar").textContent = (pkt.fromUser || "DX").slice(0, 2).toUpperCase();
+        document.getElementById("callLocalVideo").style.display = cs.withVideo ? "block" : "none";
+        document.getElementById("btnCallFlipCam").style.display = cs.withVideo ? "inline-flex" : "none";
+        document.getElementById("btnCallCamToggle").style.display = cs.withVideo ? "inline-flex" : "none";
+        document.getElementById("btnCallAccept").style.display = "inline-flex";
+
+        enforceCallMediaAttributes();
+        applyCallAvatarPhoto(pkt.fromUser);
+        openModal("webrtcCallModal");
+        if (typeof startCallWaveVisualizer === "function") startCallWaveVisualizer();
+        startDxRingtone(true);
+        if (typeof showToast === "function") showToast(`📞 ${pkt.fromName || ("@" + pkt.fromUser)} — ${T("callIncoming")}`);
+        return;
+      }
+
+      if (cs && pkt.type === "call_answer") {
+        stopDxRingtone();
+        if (!cs.pc || (pkt.callId && cs.callId && pkt.callId !== cs.callId)) return;
+        clearInterval(cs.ringTimer);
+        cs.pc.setRemoteDescription(new RTCSessionDescription(pkt.sdp)).then(async () => {
+          const early = cs.callId ? (earlyIceByCallId.get(cs.callId) || []) : [];
+          if (cs.callId) earlyIceByCallId.delete(cs.callId);
+          for (const cand of [...(cs.pendingIce || []), ...early]) {
+            try { await cs.pc.addIceCandidate(new RTCIceCandidate(cand)); } catch {}
+          }
+          cs.pendingIce = [];
+          document.getElementById("callStatusBadge").textContent = T("callConnected");
+          if (typeof startCallTimer === "function") startCallTimer();
+        }).catch(() => {});
+        return;
+      }
+
+      if (pkt.type === "call_end" || pkt.type === "call_reject") {
+        stopDxRingtone();
+      }
+
+      return origHandlePkt(pkt);
     };
   }
 
@@ -14391,16 +14574,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       return origEnd(notifyPeer);
     };
   }
-  document.addEventListener("click", (e) => {
-    const t = e.target && e.target.closest ? e.target.closest("#btnCallAccept, #btnCallReject, #btnCallEnd, #btnCallStartAudio, #btnCallStartVideo") : null;
-    if (!t) return;
-    unlockCallAudioSink();
-    if (t.id === "btnCallAccept" || t.id === "btnCallReject" || t.id === "btnCallEnd") {
-      stopDxRingtone();
-    }
-  }, true);
 
-  /* 6. نافذة وزِر «روابط التواصل الشخصي» بأيقونات فخمة ودعم 6 لغات */
+  /* 6. نافذة وزِر «روابط التواصل الشخصي» */
   function buildSocialModalAndButton() {
     if (!document.getElementById("dxSocialLinksModal")) {
       const modal = document.createElement("div");
@@ -14530,7 +14705,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return `<div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-soft);">${items.join("")}</div>`;
   }
 
-  /* 7. مزامنة الحسابات (تحديث فوري عند تغيير اليوزرنيم أو الاسم باستخدام onConflict: id) */
+  /* 7. مزامنة الحسابات + الخصوصية المتقدمة + النبذة والحالة لجميع المستخدمين */
   const syncedSigs = new Map();
   let lastActiveUKey = "";
 
@@ -14542,6 +14717,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const uKey = normalizeUserKey(uClean);
     const totalFol = (typeof getTotalFollowersCount === "function") ? getTotalFollowersCount(acc) : 0;
     const isVer = !!(acc.verified || (acc.verifiedUntil && acc.verifiedUntil > Date.now()));
+    const gp = (acc.granPrivacy && typeof acc.granPrivacy === "object")
+      ? acc.granPrivacy
+      : { hideEmail: false, followersOnlyCall: false, hideStatus: false };
+
     const meta = {
       followingCount: Array.isArray(acc.following) ? acc.following.length : 0,
       isPrivate: !!acc.isPrivate,
@@ -14551,7 +14730,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       banned: !!acc.banned,
       restrictedUntil: Number(acc.restrictedUntil) || 0,
       createdAt: Number(acc.createdAt) || Date.now(),
-      socialLinks: acc.socialLinks || {}
+      socialLinks: acc.socialLinks || {},
+      bioText: String(acc.bio || "").slice(0, 120),
+      liveStatus: acc.liveStatus || "available",
+      granPrivacy: gp,
+      publicEmail: gp.hideEmail ? "" : (acc.email || "")
     };
     const sig = JSON.stringify([uClean, acc.fullName, totalFol, isVer, meta, (acc.coverImage || "").length]);
     if (!force && syncedSigs.get(acc.id) === sig) return;
@@ -14618,7 +14801,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  /* 8. البحث السحابي وإصلاح ربط الصور والوسوم والروابط بالمحادثات والمحظورين */
+  /* 8. البحث السحابي وإصلاح ربط الصور والوسوم والخصوصية بالمحادثات */
   async function fetchCloudByUsernameOrName(q) {
     const clean = String(q || "").replace(/^@+/, "").trim();
     if (!clean) return [];
@@ -14715,9 +14898,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const nm = document.getElementById("waActiveName");
     const bd = document.getElementById("waActiveBadges");
     const tabNm = document.getElementById("waTabChatName");
+    const stEl = document.getElementById("waActiveStatus");
     if (av && p.coverImage && !p.banned) { av.style.backgroundImage = `url("${p.coverImage}")`; av.textContent = ""; }
     if (nm) nm.textContent = p.banned ? T("closedUserLabel") : p.fullName;
     if (tabNm) tabNm.textContent = p.banned ? T("closedUserLabel") : p.fullName;
+    if (stEl && !p.banned && p.granPrivacy?.hideStatus) {
+      stEl.textContent = `@${p.username}`;
+    }
     if (bd && !p.banned) {
       bd.innerHTML =
         (p.verified ? getInstagramBadgeMarkup(14) : "") +
@@ -14757,7 +14944,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  /* 9. البحث الرئيسي بالبطاقة الأصلية + عرض أزرار روابط التواصل التفاعلية */
+  /* 9. البحث الرئيسي مع احترام ضوابط الخصوصية المتقدمة */
   const searchForm = document.getElementById("dashUserSearchForm");
   if (searchForm && !searchForm.dataset.dxCloudBound) {
     searchForm.dataset.dxCloudBound = "1";
@@ -14813,6 +15000,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         const tId = target.id;
         const amFollow = (freshMe.following || []).includes(tId) || (freshMe.following || []).includes(target.usernameKey);
         const isBlocked = (freshMe.blocked || []).includes(tId) || (freshMe.blocked || []).includes(target.usernameKey);
+        const gp = target.granPrivacy || {};
 
         const badges =
           (target.verified ? getInstagramBadgeMarkup(16) : "") +
@@ -14824,6 +15012,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           ? `<div class="found-full-photo-wrap"><img src="${target.coverImage}" class="found-full-photo" data-zoom-photo="1" alt="${escapeHtml(target.fullName)}" /></div>`
           : `<div class="found-photo-fallback">${escapeHtml((target.username || "DX").slice(0, 2).toUpperCase())}</div>`;
 
+        const emailLine = (!gp.hideEmail && target.email)
+          ? `<div class="tag-mono" style="font-size:0.72rem;color:var(--text-soft);direction:ltr;margin-top:2px;">${escapeHtml(target.email)}</div>`
+          : "";
+
         const socialHtml = buildSocialButtonsHtml(target.socialLinks);
 
         card.innerHTML = `
@@ -14833,6 +15025,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
               <div>
                 <div style="display:flex;align-items:center;gap:6px;font-weight:900;font-size:1rem;flex-wrap:wrap;">${escapeHtml(target.fullName)} ${badges}</div>
                 <div class="tag-mono" style="color:var(--cyan);direction:ltr;margin-top:2px;">@${escapeHtml(target.username)}</div>
+                ${emailLine}
               </div>
               <span class="mini-chip">${target.isPrivate ? SVG_ICO.lock + " " + escapeHtml(T("privateModeBtn")) : SVG_ICO.globe + " " + escapeHtml(T("publicModeBtn"))}</span>
             </div>
