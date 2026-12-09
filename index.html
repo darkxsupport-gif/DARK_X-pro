@@ -15467,8 +15467,101 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-jitsi-calls">
 (function () {
-  if (window.__DX_JITSI_V7__) return;
-  window.__DX_JITSI_V7__ = true;
+  if (window.__DX_PRO_SUITE_V8__) return;
+  window.__DX_PRO_SUITE_V8__ = true;
+
+  const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  const SEEN_CALLS_KEY = "dx_seen_calls_v8";
+  const ID_USER_MAP_KEY = "dx_id_username_map_v8";
+  const PAGE_BOOT_AT = Date.now();
+
+  const I18N = {
+    ar: {
+      profBtn: "الحساب والأوسمة", blockBtn: "حظر", unblockBtn: "إلغاء الحظر", delChat: "حذف المحادثة",
+      chatDeleted: "تم حذف المحادثة بنجاح ✓", blockedTitle: "لقد حظرك مستخدم DARK_X",
+      blockedSub: "لا يمكنك إرسال رسائل أو إجراء مكالمات مع هذا الحساب أبداً.",
+      profTitle: "ملف المستخدم", blockFull: "حظر المستخدم نهائياً",
+      blockToast: "تم حظر المستخدم نهائياً 🚫", unblockToast: "تم إلغاء الحظر ✓",
+      vBadge: "موثق ✓", pBadge: "محمي 🛡️", fBadge: "حساب مزيف ⚠", iBadge: "منتحل شخصية 🚫",
+      inVid: "مكالمة فيديو واردة...", inAud: "مكالمة صوتية واردة...",
+      hdVid: "مكالمة فيديو عالية الدقة", encAud: "مكالمة صوتية مشفّرة",
+      liveVid: "مكالمة فيديو HD • داخل DARK_X", liveAud: "مكالمة صوتية HD • داخل DARK_X",
+      accept: "رد", reject: "رفض", end: "إنهاء", pickUser: "اختر مستخدماً أولاً",
+      callRej: "تم رفض المكالمة", callEnd: "انتهت المكالمة", loadErr: "تعذر تحميل بيانات الحساب"
+    },
+    en: {
+      profBtn: "Profile & Badges", blockBtn: "Block", unblockBtn: "Unblock", delChat: "Delete Chat",
+      chatDeleted: "Chat deleted successfully ✓", blockedTitle: "Blocked by DARK_X User",
+      blockedSub: "You can no longer message or call this account.",
+      profTitle: "User Profile", blockFull: "Block User Permanently",
+      blockToast: "User blocked permanently 🚫", unblockToast: "User unblocked ✓",
+      vBadge: "Verified ✓", pBadge: "Protected 🛡️", fBadge: "Fake Account ⚠", iBadge: "Impersonating 🚫",
+      inVid: "Incoming video call...", inAud: "Incoming audio call...",
+      hdVid: "HD Video Call", encAud: "Encrypted Audio Call",
+      liveVid: "HD Video • Inside DARK_X", liveAud: "HD Audio • Inside DARK_X",
+      accept: "Answer", reject: "Decline", end: "End", pickUser: "Select a user first",
+      callRej: "Call declined", callEnd: "Call ended", loadErr: "Could not load profile"
+    },
+    fr: {
+      profBtn: "Profil & Badges", blockBtn: "Bloquer", unblockBtn: "Débloquer", delChat: "Supprimer",
+      chatDeleted: "Discussion supprimée ✓", blockedTitle: "Bloqué par un utilisateur DARK_X",
+      blockedSub: "Vous ne pouvez plus lui envoyer de messages ni l'appeler.",
+      profTitle: "Profil utilisateur", blockFull: "Bloquer définitivement",
+      blockToast: "Utilisateur bloqué 🚫", unblockToast: "Utilisateur débloqué ✓",
+      vBadge: "Vérifié ✓", pBadge: "Protégé 🛡️", fBadge: "Faux compte ⚠", iBadge: "Usurpation 🚫",
+      inVid: "Appel vidéo entrant...", inAud: "Appel vocal entrant...",
+      hdVid: "Appel vidéo HD", encAud: "Appel vocal chiffré",
+      liveVid: "Vidéo HD • Dans DARK_X", liveAud: "Audio HD • Dans DARK_X",
+      accept: "Répondre", reject: "Refuser", end: "Terminer", pickUser: "Choisissez un utilisateur",
+      callRej: "Appel refusé", callEnd: "Appel terminé", loadErr: "Impossible de charger le profil"
+    },
+    ru: {
+      profBtn: "Профиль и значки", blockBtn: "Блок", unblockBtn: "Разблок.", delChat: "Удалить чат",
+      chatDeleted: "Чат удалён ✓", blockedTitle: "Пользователь DARK_X заблокировал вас",
+      blockedSub: "Вы больше не можете писать или звонить этому аккаунту.",
+      profTitle: "Профиль", blockFull: "Заблокировать навсегда",
+      blockToast: "Заблокировано 🚫", unblockToast: "Разблокировано ✓",
+      vBadge: "Подтверждён ✓", pBadge: "Защищён 🛡️", fBadge: "Фейк ⚠", iBadge: "Самозванец 🚫",
+      inVid: "Входящий видеозвонок...", inAud: "Входящий аудиозвонок...",
+      hdVid: "HD Видеозвонок", encAud: "Зашифрованный звонок",
+      liveVid: "HD Видео • DARK_X", liveAud: "HD Аудио • DARK_X",
+      accept: "Ответить", reject: "Отклонить", end: "Завершить", pickUser: "Сначала выберите пользователя",
+      callRej: "Звонок отклонён", callEnd: "Звонок завершён", loadErr: "Ошибка загрузки профиля"
+    },
+    de: {
+      profBtn: "Profil & Abzeichen", blockBtn: "Blockieren", unblockBtn: "Entsperren", delChat: "Chat löschen",
+      chatDeleted: "Chat gelöscht ✓", blockedTitle: "Von DARK_X-Nutzer blockiert",
+      blockedSub: "Sie können diesem Konto nicht mehr schreiben oder anrufen.",
+      profTitle: "Benutzerprofil", blockFull: "Dauerhaft blockieren",
+      blockToast: "Nutzer blockiert 🚫", unblockToast: "Nutzer entsperrt ✓",
+      vBadge: "Verifiziert ✓", pBadge: "Geschützt 🛡️", fBadge: "Fake-Konto ⚠", iBadge: "Identitätsdiebstahl 🚫",
+      inVid: "Eingehender Videoanruf...", inAud: "Eingehender Sprachanruf...",
+      hdVid: "HD-Videoanruf", encAud: "Verschlüsselter Anruf",
+      liveVid: "HD-Video • DARK_X", liveAud: "HD-Audio • DARK_X",
+      accept: "Annehmen", reject: "Ablehnen", end: "Beenden", pickUser: "Zuerst Nutzer wählen",
+      callRej: "Anruf abgelehnt", callEnd: "Anruf beendet", loadErr: "Profil konnte nicht geladen werden"
+    },
+    tr: {
+      profBtn: "Profil ve Rozetler", blockBtn: "Engelle", unblockBtn: "Engeli Kaldır", delChat: "Sohbeti Sil",
+      chatDeleted: "Sohbet silindi ✓", blockedTitle: "DARK_X Kullanıcısı Sizi Engelledi",
+      blockedSub: "Artık bu hesaba mesaj gönderemez veya arama yapamazsınız.",
+      profTitle: "Kullanıcı Profili", blockFull: "Kalıcı Olarak Engelle",
+      blockToast: "Kullanıcı engellendi 🚫", unblockToast: "Engel kaldırıldı ✓",
+      vBadge: "Doğrulanmış ✓", pBadge: "Korumalı 🛡️", fBadge: "Sahte Hesap ⚠", iBadge: "Taklitçi 🚫",
+      inVid: "Gelen görüntülü arama...", inAud: "Gelen sesli arama...",
+      hdVid: "HD Görüntülü Arama", encAud: "Şifreli Sesli Arama",
+      liveVid: "HD Video • DARK_X", liveAud: "HD Ses • DARK_X",
+      accept: "Yanıtla", reject: "Reddet", end: "Bitir", pickUser: "Önce bir kullanıcı seçin",
+      callRej: "Arama reddedildi", callEnd: "Arama bitti", loadErr: "Profil yüklenemedi"
+    }
+  };
+  function L(k) {
+    let code = "ar";
+    try { code = (typeof lang === "string" ? lang : localStorage.getItem("dx_lang")) || "ar"; } catch {}
+    const pack = I18N[code] || I18N.ar;
+    return pack[k] || I18N.ar[k] || "";
+  }
 
   let activeCall = null;
   let pendingOffer = null;
@@ -15479,42 +15572,337 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   let micMuted = false;
   let camMuted = false;
 
-  const LUX_SVG = {
-    phoneGold: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxV7Gold1" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4c8"/><stop offset="0.5" stop-color="#f3c865"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="rgba(243,200,101,0.18)" stroke="url(#dxV7Gold1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 5.5a4.5 4.5 0 0 1 4 4M14.5 2.5a7.5 7.5 0 0 1 7 7" stroke="url(#dxV7Gold1)" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-    videoGold: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxV7Gold2" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4c8"/><stop offset="0.55" stop-color="#f3c865"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><rect x="2.5" y="5.5" width="13.5" height="13" rx="3.2" fill="rgba(243,200,101,0.16)" stroke="url(#dxV7Gold2)" stroke-width="1.8"/><path d="M16 10.2l4.4-2.7a1 1 0 0 1 1.5.85v7.3a1 1 0 0 1-1.5.85L16 13.8v-3.6Z" fill="rgba(243,200,101,0.22)" stroke="url(#dxV7Gold2)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="10" r="1.1" fill="#fff4c8"/></svg>`,
+  const SVG = {
+    phoneGold: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxV8G1" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4c8"/><stop offset="0.5" stop-color="#f3c865"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="rgba(243,200,101,0.18)" stroke="url(#dxV8G1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 5.5a4.5 4.5 0 0 1 4 4M14.5 2.5a7.5 7.5 0 0 1 7 7" stroke="url(#dxV8G1)" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    videoGold: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxV8G2" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4c8"/><stop offset="0.55" stop-color="#f3c865"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><rect x="2.5" y="5.5" width="13.5" height="13" rx="3.2" fill="rgba(243,200,101,0.16)" stroke="url(#dxV8G2)" stroke-width="1.8"/><path d="M16 10.2l4.4-2.7a1 1 0 0 1 1.5.85v7.3a1 1 0 0 1-1.5.85L16 13.8v-3.6Z" fill="rgba(243,200,101,0.22)" stroke="url(#dxV8G2)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="10" r="1.1" fill="#fff4c8"/></svg>`,
     micOn: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" stroke="#fff4c8" stroke-width="1.8" fill="rgba(243,200,101,0.16)"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4.5M8.5 21.5h7" stroke="#fff4c8" stroke-width="1.8" stroke-linecap="round"/></svg>`,
     camOn: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="13.5" height="12" rx="3" stroke="#fff4c8" stroke-width="1.8" fill="rgba(243,200,101,0.14)"/><path d="M16 10.2l4.4-2.6a1 1 0 0 1 1.5.85v7.1a1 1 0 0 1-1.5.85L16 13.8v-3.6Z" stroke="#fff4c8" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
-    hangup: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.2 14.9c-2.9-2.4-6.4-3.7-10.2-3.7s-7.3 1.3-10.2 3.7a1.5 1.5 0 0 0-.2 2.1l1.5 1.7a1.5 1.5 0 0 0 1.9.3l2.4-1.2a1.5 1.5 0 0 0 .8-1.3v-1.7a13.2 13.2 0 0 1 7.6 0v1.7c0 .5.3 1 .8 1.3l2.4 1.2c.6.3 1.4.2 1.9-.3l1.5-1.7c.5-.6.4-1.6-.2-2.1Z" fill="#ffffff"/></svg>`,
-    accept: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="#06281e" stroke="#06281e" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
-    shield: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l7.5 3.2v5.8c0 4.9-3.2 9.2-7.5 10.5-4.3-1.3-7.5-5.6-7.5-10.5V5.7L12 2.5Z" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12.2l2 2 4-4" stroke="#34d399" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    hangup: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.2 14.9c-2.9-2.4-6.4-3.7-10.2-3.7s-7.3 1.3-10.2 3.7a1.5 1.5 0 0 0-.2 2.1l1.5 1.7a1.5 1.5 0 0 0 1.9.3l2.4-1.2a1.5 1.5 0 0 0 .8-1.3v-1.7a13.2 13.2 0 0 1 7.6 0v1.7c0 .5.3 1 .8 1.3l2.4 1.2c.6.3 1.4.2 1.9-.3l1.5-1.7c.5-.6.4-1.6-.2-2.1Z" fill="#ffffff"/></svg>`,
+    accept: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="#06281e" stroke="#06281e" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+    shield: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l7.5 3.2v5.8c0 4.9-3.2 9.2-7.5 10.5-4.3-1.3-7.5-5.6-7.5-10.5V5.7L12 2.5Z" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12.2l2 2 4-4" stroke="#34d399" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    userGold: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="#f3c865" stroke-width="1.9" fill="rgba(243,200,101,0.16)"/><path d="M4.5 20.5c1.6-3.6 4.5-5 7.5-5s5.9 1.4 7.5 5" stroke="#f3c865" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+    banRed: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#f87171" stroke-width="1.9" fill="rgba(239,68,68,0.14)"/><path d="M6.2 6.2l11.6 11.6" stroke="#f87171" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+    trashGold: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9.5 3.5h5a1 1 0 0 1 1 1V7h-7V4.5a1 1 0 0 1 1-1ZM6.5 7l1 13a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-13" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    lockBig: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3.2" fill="rgba(239,68,68,0.16)" stroke="#f87171" stroke-width="1.8"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="#f87171" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.4" fill="#f87171"/></svg>`
   };
 
-  function injectStyles() {
-    if (document.getElementById("dxV7CallCss")) return;
+  function getSeenCalls() {
+    try { return new Set(JSON.parse(sessionStorage.getItem(SEEN_CALLS_KEY) || "[]")); } catch { return new Set(); }
+  }
+  function markCallSeen(id) {
+    if (!id) return;
+    try {
+      const s = getSeenCalls();
+      s.add(id);
+      sessionStorage.setItem(SEEN_CALLS_KEY, JSON.stringify([...s].slice(-120)));
+    } catch {}
+  }
+
+  function injectProStyles() {
+    if (document.getElementById("dxV8ProCss")) return;
     const st = document.createElement("style");
-    st.id = "dxV7CallCss";
+    st.id = "dxV8ProCss";
     st.textContent = `
-      @keyframes dxV7Pulse {
+      @keyframes dxV8Pulse {
         0% { transform: scale(0.95); opacity: 0.78; }
         70% { transform: scale(1.26); opacity: 0; }
         100% { transform: scale(1.26); opacity: 0; }
       }
-      .dx-v7-ring {
-        position: absolute; inset: -10px; border-radius: 999px;
-        border: 1.5px solid rgba(243,200,101,0.58);
-        animation: dxV7Pulse 2.1s cubic-bezier(0.2,0.8,0.2,1) infinite;
-        pointer-events: none;
-      }
-      .dx-v7-ring.r2 { animation-delay: 0.9s; border-color: rgba(56,189,248,0.35); }
-      .dx-v7-dock-btn {
-        width: 48px; height: 48px; border-radius: 999px; border: 1px solid rgba(243,200,101,0.34);
-        background: rgba(15,23,42,0.86); color: #fff4c8; display: inline-flex;
-        align-items: center; justify-content: center; cursor: pointer; transition: transform 0.14s ease, background 0.14s ease;
-      }
-      .dx-v7-dock-btn:active { transform: scale(0.94); }
-      .dx-v7-dock-btn.off { background: rgba(239,68,68,0.24); border-color: rgba(239,68,68,0.6); }
+      .dx-v8-ring { position:absolute; inset:-10px; border-radius:999px; border:1.5px solid rgba(243,200,101,0.58); animation:dxV8Pulse 2.1s cubic-bezier(0.2,0.8,0.2,1) infinite; pointer-events:none; }
+      .dx-v8-ring.r2 { animation-delay:0.9s; border-color:rgba(56,189,248,0.35); }
+      .dx-v8-dock-btn { width:48px; height:48px; border-radius:999px; border:1px solid rgba(243,200,101,0.34); background:rgba(15,23,42,0.86); color:#fff4c8; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .14s ease, background .14s ease; }
+      .dx-v8-dock-btn:active { transform:scale(0.94); }
+      .dx-v8-dock-btn.off { background:rgba(239,68,68,0.24); border-color:rgba(239,68,68,0.6); }
+      #dxChatProBar { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:8px 10px; margin:6px 0; border-radius:16px; background:linear-gradient(135deg,rgba(15,23,42,0.82),rgba(23,32,54,0.88)); border:1px solid rgba(243,200,101,0.26); backdrop-filter:blur(12px); }
+      .dx-chat-act-btn { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer; font-family:inherit; border:1px solid rgba(243,200,101,0.32); background:rgba(255,255,255,0.05); color:#f8fafc; transition:transform .12s ease; }
+      .dx-chat-act-btn:active { transform:scale(0.96); }
+      .dx-chat-act-btn.danger { border-color:rgba(239,68,68,0.45); background:rgba(239,68,68,0.12); color:#fca5a5; }
+      #modChatModal .modal-card { border:1px solid rgba(243,200,101,0.28) !important; background:linear-gradient(165deg,rgba(12,18,34,0.97),rgba(7,11,22,0.99)) !important; box-shadow:0 24px 64px rgba(0,0,0,0.65) !important; }
+      #dxBlockedNotice { display:none; padding:18px; border-radius:20px; background:linear-gradient(145deg,rgba(45,12,20,0.9),rgba(18,10,18,0.96)); border:1px solid rgba(248,113,113,0.48); text-align:center; color:#fecaca; margin:8px 0; flex-direction:column; align-items:center; gap:8px; }
     `;
     document.head.appendChild(st);
+  }
+
+  function migrateUsernameChats(oldU, newU) {
+    const oKey = (typeof normalizeUserKey === "function") ? normalizeUserKey(oldU) : String(oldU || "").toLowerCase();
+    const nKey = (typeof normalizeUserKey === "function") ? normalizeUserKey(newU) : String(newU || "").toLowerCase();
+    if (!oKey || !nKey || oKey === nKey) return;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || (!k.includes("chat") && !k.includes("wa") && !k.includes("msg"))) continue;
+        const raw = localStorage.getItem(k);
+        if (!raw || !raw.includes(oKey)) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed[oKey]) {
+          const oldArr = Array.isArray(parsed[oKey]) ? parsed[oKey] : [];
+          const newArr = Array.isArray(parsed[nKey]) ? parsed[nKey] : [];
+          parsed[nKey] = [...oldArr, ...newArr];
+          delete parsed[oKey];
+          localStorage.setItem(k, JSON.stringify(parsed));
+        }
+      }
+    } catch {}
+  }
+
+  function trackAccountRenames() {
+    if (typeof loadAccounts !== "function") return;
+    let map = {};
+    try { map = JSON.parse(localStorage.getItem(ID_USER_MAP_KEY) || "{}"); } catch {}
+    let changed = false;
+    loadAccounts().forEach(a => {
+      if (!a || !a.id || !a.username) return;
+      const cur = (typeof normalizeUserKey === "function") ? normalizeUserKey(a.username) : a.username.toLowerCase();
+      if (map[a.id] && map[a.id] !== cur) {
+        migrateUsernameChats(map[a.id], cur);
+        changed = true;
+      }
+      if (map[a.id] !== cur) { map[a.id] = cur; changed = true; }
+    });
+    if (changed) { try { localStorage.setItem(ID_USER_MAP_KEY, JSON.stringify(map)); } catch {} }
+  }
+
+  function deletePartnerChat(partnerUsername) {
+    const pKey = (typeof normalizeUserKey === "function") ? normalizeUserKey(partnerUsername) : String(partnerUsername || "").replace(/^@+/, "").toLowerCase();
+    if (!pKey) return;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || (!k.includes("chat") && !k.includes("wa") && !k.includes("msg") && !k.includes("partner"))) continue;
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed)) {
+            const filtered = parsed.filter(x => {
+              const u = typeof x === "string" ? x : (x && (x.username || x.user || x.partner || x.peer));
+              return !u || String(u).replace(/^@+/, "").toLowerCase() !== pKey;
+            });
+            if (filtered.length !== parsed.length) localStorage.setItem(k, JSON.stringify(filtered));
+          } else if (parsed[pKey] || parsed["@" + pKey]) {
+            delete parsed[pKey];
+            delete parsed["@" + pKey];
+            localStorage.setItem(k, JSON.stringify(parsed));
+          }
+        }
+      }
+    } catch {}
+    const msgBox = document.getElementById("waMessagesBox") || document.getElementById("waChatMessages");
+    if (msgBox) msgBox.innerHTML = "";
+    if (typeof renderWaThreads === "function") renderWaThreads();
+    if (typeof showToast === "function") showToast(L("chatDeleted"));
+  }
+
+  async function syncMyBlockedToCloud() {
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
+      ? findAccountById(activeAccountId) : null;
+    if (!me || !me.id) return;
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?id=eq.${encodeURIComponent(me.id)}&select=bio`, {
+        headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
+      });
+      const rows = await r.json();
+      let meta = {};
+      try { meta = JSON.parse((rows && rows[0] && rows[0].bio) || "{}"); } catch {}
+      const blkNames = (me.blocked || []).map(x => {
+        const acc = (typeof findAccountById === "function") ? findAccountById(x) : null;
+        return acc ? acc.username.toLowerCase() : String(x).replace(/^@+/, "").toLowerCase();
+      });
+      meta.blockedUsers = Array.from(new Set(blkNames));
+      await fetch(`${SB_URL}/rest/v1/dx_profiles?id=eq.${encodeURIComponent(me.id)}`, {
+        method: "PATCH",
+        headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ bio: JSON.stringify(meta) })
+      });
+    } catch {}
+  }
+
+  async function isBlockedByPartner(partnerUsername) {
+    const pKey = (typeof normalizeUserKey === "function") ? normalizeUserKey(partnerUsername) : String(partnerUsername || "").replace(/^@+/, "").toLowerCase();
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") ? findAccountById(activeAccountId) : null;
+    if (!pKey || !me) return false;
+    const myKey = (typeof normalizeUserKey === "function") ? normalizeUserKey(me.username) : me.username.toLowerCase();
+
+    const localAcc = (typeof findAccountByUsername === "function") ? findAccountByUsername(pKey, false) : null;
+    if (localAcc && Array.isArray(localAcc.blocked) && (localAcc.blocked.includes(me.id) || localAcc.blocked.includes(myKey))) return true;
+
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=ilike.${encodeURIComponent(pKey)}&select=bio`, {
+        headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
+      });
+      const rows = await r.json();
+      if (rows && rows[0] && rows[0].bio) {
+        const meta = JSON.parse(rows[0].bio || "{}");
+        if (Array.isArray(meta.blockedUsers) && meta.blockedUsers.includes(myKey)) return true;
+      }
+    } catch {}
+    return false;
+  }
+
+  async function refreshChatBlockState() {
+    if (typeof activeChatPartnerUser === "undefined" || !activeChatPartnerUser) return;
+    const notice = document.getElementById("dxBlockedNotice");
+    const blocked = await isBlockedByPartner(activeChatPartnerUser);
+    if (notice) notice.style.display = blocked ? "flex" : "none";
+    ["btnCallStartAudio", "btnCallStartVideo", "btnWaSend"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = blocked;
+    });
+    const inp = document.getElementById("waMsgInput");
+    if (inp) inp.disabled = blocked;
+  }
+
+  function openChatProfileModal(partnerUsername) {
+    const p = (typeof findAccountByUsername === "function") ? findAccountByUsername(partnerUsername, false) : null;
+    if (!p) { if (typeof showToast === "function") showToast(L("loadErr")); return; }
+
+    let m = document.getElementById("dxChatProfileModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "dxChatProfileModal";
+      m.className = "overlay-modal";
+      m.style.zIndex = "1000001";
+      document.body.appendChild(m);
+    }
+
+    const badges =
+      (p.verified && typeof getInstagramBadgeMarkup === "function" ? getInstagramBadgeMarkup(18) : "") +
+      (p.isProtected && typeof getProtectedShieldBadgeMarkup === "function" ? getProtectedShieldBadgeMarkup(22) : "") +
+      (p.isFake && typeof getFakeBadgeMarkup === "function" ? getFakeBadgeMarkup() : "") +
+      (p.impersonating && typeof getImpersonationBadgeMarkup === "function" ? getImpersonationBadgeMarkup(18) : "");
+
+    const statusTags = [
+      p.verified ? `<span class="mini-chip" style="color:#38bdf8;border-color:rgba(56,189,248,0.4);">${L("vBadge")}</span>` : "",
+      p.isProtected ? `<span class="mini-chip" style="color:#34d399;border-color:rgba(52,211,153,0.4);">${L("pBadge")}</span>` : "",
+      p.isFake ? `<span class="mini-chip" style="color:#fbbf24;border-color:rgba(251,191,36,0.4);">${L("fBadge")}</span>` : "",
+      p.impersonating ? `<span class="mini-chip" style="color:#f87171;border-color:rgba(248,113,113,0.4);">${L("iBadge")}</span>` : ""
+    ].filter(Boolean).join("");
+
+    const avatarHtml = p.coverImage
+      ? `<img src="${p.coverImage}" alt="" style="width:96px;height:96px;border-radius:999px;object-fit:cover;border:2px solid #f3c865;box-shadow:0 0 24px rgba(243,200,101,0.3);" />`
+      : `<div style="width:96px;height:96px;border-radius:999px;background:rgba(243,200,101,0.16);border:2px solid #f3c865;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.5rem;color:#fff4c8;">${(p.username || "DX").slice(0, 2).toUpperCase()}</div>`;
+
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") ? findAccountById(activeAccountId) : null;
+    const isBlocked = me && Array.isArray(me.blocked) && (me.blocked.includes(p.id) || me.blocked.includes(p.usernameKey));
+
+    m.innerHTML = `
+      <div class="modal-card" style="max-width:400px;border:1px solid rgba(243,200,101,0.34);border-radius:26px;">
+        <div class="modal-head">
+          <h3 style="margin:0;display:flex;align-items:center;gap:8px;">${SVG.userGold} <span>${L("profTitle")}</span></h3>
+          <button type="button" id="btnCloseDxChatProf" class="glass-btn glass-icon">×</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;">
+          ${avatarHtml}
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:1.08rem;flex-wrap:wrap;">
+            <span>${typeof escapeHtml === "function" ? escapeHtml(p.fullName || p.username) : p.fullName}</span>
+            ${badges}
+          </div>
+          <div class="tag-mono" style="color:#38bdf8;direction:ltr;">@${typeof escapeHtml === "function" ? escapeHtml(p.username) : p.username}</div>
+          ${statusTags ? `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">${statusTags}</div>` : ""}
+          ${p.bioText ? `<div class="glass-box" style="width:100%;font-size:0.82rem;color:#cbd5e1;">${typeof escapeHtml === "function" ? escapeHtml(p.bioText) : p.bioText}</div>` : ""}
+          <button type="button" id="btnDxProfBlock" class="glass-btn red-on" style="width:100%;border-radius:999px;font-weight:900;">
+            ${SVG.banRed} <span>${isBlocked ? L("unblockBtn") : L("blockFull")}</span>
+          </button>
+        </div>
+      </div>
+    `;
+    m.classList.add("open");
+    document.getElementById("btnCloseDxChatProf").onclick = () => m.classList.remove("open");
+    document.getElementById("btnDxProfBlock").onclick = () => {
+      toggleBlockPartner(p);
+      m.classList.remove("open");
+    };
+  }
+
+  async function toggleBlockPartner(target) {
+    if (!target || typeof activeAccountId === "undefined" || !activeAccountId) return;
+    const me = findAccountById(activeAccountId);
+    if (!me) return;
+    const tId = target.id;
+    const nowBlocked = Array.isArray(me.blocked) && (me.blocked.includes(tId) || me.blocked.includes(target.usernameKey));
+    updateAccountById(me.id, a => {
+      const arr = Array.from(new Set(a.blocked || []));
+      a.blocked = nowBlocked ? arr.filter(x => x !== tId && x !== target.usernameKey) : [...arr, tId];
+    });
+    await syncMyBlockedToCloud();
+    if (typeof DX_NET !== "undefined") {
+      DX_NET.sendToUsername(target.username, {
+        type: "dx_block_sync",
+        fromUser: me.username,
+        blocked: !nowBlocked
+      }).catch(() => {});
+    }
+    if (typeof showToast === "function") showToast(nowBlocked ? L("unblockToast") : L("blockToast"));
+    refreshChatBlockState();
+  }
+
+  function refreshProI18n() {
+    const s = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    s("dxV8ProfLbl", L("profBtn"));
+    s("dxV8BlockLbl", L("blockBtn"));
+    s("dxV8DelLbl", L("delChat"));
+    s("dxV8BlkTitle", L("blockedTitle"));
+    s("dxV8BlkSub", L("blockedSub"));
+    s("dxV8EndLbl", L("end"));
+  }
+
+  function injectChatControls() {
+    injectProStyles();
+    const modal = document.getElementById("modChatModal");
+    if (!modal) return;
+    const nameEl = document.getElementById("waActiveName");
+    if (nameEl && !nameEl.dataset.dxProfBound) {
+      nameEl.dataset.dxProfBound = "1";
+      nameEl.style.cursor = "pointer";
+      nameEl.onclick = () => { if (typeof activeChatPartnerUser !== "undefined" && activeChatPartnerUser) openChatProfileModal(activeChatPartnerUser); };
+    }
+    const avEl = document.getElementById("waActiveAvatar");
+    if (avEl && !avEl.dataset.dxProfBound) {
+      avEl.dataset.dxProfBound = "1";
+      avEl.style.cursor = "pointer";
+      avEl.onclick = () => { if (typeof activeChatPartnerUser !== "undefined" && activeChatPartnerUser) openChatProfileModal(activeChatPartnerUser); };
+    }
+
+    if (!document.getElementById("dxChatProBar") && nameEl && nameEl.parentNode) {
+      const bar = document.createElement("div");
+      bar.id = "dxChatProBar";
+      bar.innerHTML = `
+        <button type="button" id="btnDxChatViewProf" class="dx-chat-act-btn">${SVG.userGold}<span id="dxV8ProfLbl">${L("profBtn")}</span></button>
+        <button type="button" id="btnDxChatBlock" class="dx-chat-act-btn danger">${SVG.banRed}<span id="dxV8BlockLbl">${L("blockBtn")}</span></button>
+        <button type="button" id="btnDxChatDel" class="dx-chat-act-btn">${SVG.trashGold}<span id="dxV8DelLbl">${L("delChat")}</span></button>
+      `;
+      const host = nameEl.closest(".modal-head") || nameEl.parentNode.parentNode;
+      if (host && host.parentNode) host.parentNode.insertBefore(bar, host.nextSibling);
+
+      document.getElementById("btnDxChatViewProf").onclick = () => {
+        if (typeof activeChatPartnerUser !== "undefined" && activeChatPartnerUser) openChatProfileModal(activeChatPartnerUser);
+      };
+      document.getElementById("btnDxChatBlock").onclick = () => {
+        if (typeof activeChatPartnerUser !== "undefined" && activeChatPartnerUser) {
+          const p = findAccountByUsername(activeChatPartnerUser, false);
+          if (p) toggleBlockPartner(p);
+        }
+      };
+      document.getElementById("btnDxChatDel").onclick = () => {
+        if (typeof activeChatPartnerUser !== "undefined" && activeChatPartnerUser) deletePartnerChat(activeChatPartnerUser);
+      };
+    }
+
+    if (!document.getElementById("dxBlockedNotice")) {
+      const inp = document.getElementById("waMsgInput");
+      const wrap = inp ? inp.closest("form, div") : modal.querySelector(".modal-body");
+      if (wrap && wrap.parentNode) {
+        const n = document.createElement("div");
+        n.id = "dxBlockedNotice";
+        n.innerHTML = `
+          ${SVG.lockBig}
+          <div id="dxV8BlkTitle" style="font-weight:900;font-size:0.96rem;color:#fca5a5;">${L("blockedTitle")}</div>
+          <div id="dxV8BlkSub" style="font-size:0.8rem;color:#fecaca;">${L("blockedSub")}</div>
+        `;
+        wrap.parentNode.insertBefore(n, wrap);
+      }
+    }
+    refreshProI18n();
   }
 
   function stopRing() {
@@ -15533,10 +15921,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (ringCtx.state === "suspended") ringCtx.resume().catch(() => {});
         const now = ringCtx.currentTime;
         [660, 880].forEach((f, i) => {
-          const o = ringCtx.createOscillator();
-          const g = ringCtx.createGain();
-          o.type = "sine";
-          o.frequency.setValueAtTime(f, now + i * 0.18);
+          const o = ringCtx.createOscillator(), g = ringCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.18);
           g.gain.setValueAtTime(0.14, now + i * 0.18);
           g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.25);
           o.connect(g); g.connect(ringCtx.destination);
@@ -15556,58 +15942,56 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function startCallTimer() {
     stopCallTimer();
-    const el = document.getElementById("dxV7Timer");
+    const el = document.getElementById("dxV8Timer");
     if (el) el.textContent = "00:00";
     callSecTimer = setInterval(() => {
       callSeconds += 1;
       const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
       const s = String(callSeconds % 60).padStart(2, "0");
-      const tEl = document.getElementById("dxV7Timer");
+      const tEl = document.getElementById("dxV8Timer");
       if (tEl) tEl.textContent = `${m}:${s}`;
     }, 1000);
   }
 
   function ensureOverlay() {
-    injectStyles();
+    injectProStyles();
     let ov = document.getElementById("dxJitsiOverlay");
     if (ov) return ov;
     ov = document.createElement("div");
     ov.id = "dxJitsiOverlay";
     ov.style.cssText = "position:fixed;inset:0;z-index:1000000;background:radial-gradient(circle at 50% 15%,rgba(212,175,55,0.14),rgba(7,11,20,0.98) 55%),#050811;display:none;flex-direction:column;padding:12px;gap:10px;";
     ov.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(15,23,42,0.85);backdrop-filter:blur(18px);border:1px solid rgba(243,200,101,0.32);color:#fff;max-width:680px;width:100%;margin:0 auto;box-shadow:0 10px 28px rgba(0,0,0,0.45);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-radius:999px;background:rgba(15,23,42,0.85);backdrop-filter:blur(18px);border:1px solid rgba(243,200,101,0.32);color:#fff;max-width:680px;width:100%;margin:0 auto;">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.38);flex-shrink:0;">${LUX_SVG.shield}</span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.38);flex-shrink:0;">${SVG.shield}</span>
           <div style="min-width:0;">
-            <div id="dxV7PeerTitle" style="font-weight:900;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">DARK_X Call</div>
-            <div id="dxV7StatusSub" style="font-size:0.7rem;color:#34d399;">متصل داخل DARK_X</div>
+            <div id="dxV8PeerTitle" style="font-weight:900;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">DARK_X Call</div>
+            <div id="dxV8StatusSub" style="font-size:0.7rem;color:#34d399;">DARK_X</div>
           </div>
         </div>
-        <span id="dxV7Timer" style="font-family:monospace;font-size:0.86rem;font-weight:900;color:#fff4c8;padding:4px 10px;border-radius:999px;background:rgba(243,200,101,0.12);border:1px solid rgba(243,200,101,0.32);">00:00</span>
+        <span id="dxV8Timer" style="font-family:monospace;font-size:0.86rem;font-weight:900;color:#fff4c8;padding:4px 10px;border-radius:999px;background:rgba(243,200,101,0.12);border:1px solid rgba(243,200,101,0.32);">00:00</span>
       </div>
       <div id="dxJitsiMount" style="flex:1;width:100%;max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:0;"></div>
-      <div id="dxV7Dock" style="display:none;align-items:center;justify-content:center;gap:14px;padding:10px 20px;border-radius:999px;background:rgba(15,23,42,0.88);backdrop-filter:blur(18px);border:1px solid rgba(243,200,101,0.28);margin:0 auto;box-shadow:0 12px 32px rgba(0,0,0,0.5);">
-        <button type="button" id="btnDxV7Mic" class="dx-v7-dock-btn" title="كتم المايك">${LUX_SVG.micOn}</button>
-        <button type="button" id="btnDxV7Cam" class="dx-v7-dock-btn" title="الكاميرا">${LUX_SVG.camOn}</button>
-        <button type="button" id="btnDxV7End" style="height:48px;padding:0 22px;border-radius:999px;border:none;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:900;font-size:0.88rem;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;box-shadow:0 6px 20px rgba(239,68,68,0.4);">
-          ${LUX_SVG.hangup}
-          <span>إنهاء</span>
+      <div id="dxV8Dock" style="display:none;align-items:center;justify-content:center;gap:14px;padding:10px 20px;border-radius:999px;background:rgba(15,23,42,0.88);backdrop-filter:blur(18px);border:1px solid rgba(243,200,101,0.28);margin:0 auto;">
+        <button type="button" id="btnDxV8Mic" class="dx-v8-dock-btn">${SVG.micOn}</button>
+        <button type="button" id="btnDxV8Cam" class="dx-v8-dock-btn">${SVG.camOn}</button>
+        <button type="button" id="btnDxV8End" style="height:48px;padding:0 22px;border-radius:999px;border:none;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:900;font-size:0.88rem;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;">
+          ${SVG.hangup}<span id="dxV8EndLbl">${L("end")}</span>
         </button>
       </div>
     `;
     document.body.appendChild(ov);
-
-    document.getElementById("btnDxV7End").onclick = () => closeCall(true);
-    document.getElementById("btnDxV7Mic").onclick = () => {
+    document.getElementById("btnDxV8End").onclick = () => closeCall(true);
+    document.getElementById("btnDxV8Mic").onclick = () => {
       micMuted = !micMuted;
-      document.getElementById("btnDxV7Mic").classList.toggle("off", micMuted);
-      const ifr = document.getElementById("dxV7CallFrame");
+      document.getElementById("btnDxV8Mic").classList.toggle("off", micMuted);
+      const ifr = document.getElementById("dxV8CallFrame");
       if (ifr && ifr.contentWindow) ifr.contentWindow.postMessage({ mic: !micMuted }, "*");
     };
-    document.getElementById("btnDxV7Cam").onclick = () => {
+    document.getElementById("btnDxV8Cam").onclick = () => {
       camMuted = !camMuted;
-      document.getElementById("btnDxV7Cam").classList.toggle("off", camMuted);
-      const ifr = document.getElementById("dxV7CallFrame");
+      document.getElementById("btnDxV8Cam").classList.toggle("off", camMuted);
+      const ifr = document.getElementById("dxV8CallFrame");
       if (ifr && ifr.contentWindow) ifr.contentWindow.postMessage({ camera: !camMuted }, "*");
     };
     return ov;
@@ -15616,97 +16000,72 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function showIncomingLuxScreen(pkt) {
     const ov = ensureOverlay();
     const mount = document.getElementById("dxJitsiMount");
-    const dock = document.getElementById("dxV7Dock");
-    const titleEl = document.getElementById("dxV7PeerTitle");
-    const subEl = document.getElementById("dxV7StatusSub");
-
-    const peerAcc = (pkt.fromUser && typeof findAccountByUsername === "function")
-      ? findAccountByUsername(pkt.fromUser, false)
-      : null;
+    const dock = document.getElementById("dxV8Dock");
+    const titleEl = document.getElementById("dxV8PeerTitle");
+    const subEl = document.getElementById("dxV8StatusSub");
+    const peerAcc = (pkt.fromUser && typeof findAccountByUsername === "function") ? findAccountByUsername(pkt.fromUser, false) : null;
     const label = pkt.fromName || (peerAcc && peerAcc.fullName) || ("@" + pkt.fromUser);
-    const mainIcon = pkt.withVideo ? LUX_SVG.videoGold : LUX_SVG.phoneGold;
     const avatarHtml = (peerAcc && peerAcc.coverImage)
       ? `<img src="${peerAcc.coverImage}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:999px;" />`
-      : mainIcon;
+      : (pkt.withVideo ? SVG.videoGold : SVG.phoneGold);
 
     if (titleEl) titleEl.textContent = label;
-    if (subEl) subEl.textContent = pkt.withVideo ? "مكالمة فيديو واردة..." : "مكالمة صوتية واردة...";
+    if (subEl) subEl.textContent = pkt.withVideo ? L("inVid") : L("inAud");
     if (dock) dock.style.display = "none";
 
     mount.innerHTML = `
-      <div style="max-width:350px;width:100%;padding:30px 22px;border-radius:30px;background:linear-gradient(160deg,rgba(19,27,46,0.94),rgba(10,15,28,0.97));backdrop-filter:blur(22px);border:1px solid rgba(243,200,101,0.34);text-align:center;color:#fff;display:flex;flex-direction:column;gap:18px;align-items:center;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
-        <div style="position:relative;width:96px;height:96px;border-radius:999px;background:radial-gradient(circle,rgba(243,200,101,0.22),rgba(15,23,42,0.95));border:2px solid rgba(243,200,101,0.68);display:flex;align-items:center;justify-content:center;box-shadow:0 0 32px rgba(212,175,55,0.28);">
-          <div class="dx-v7-ring"></div>
-          <div class="dx-v7-ring r2"></div>
-          ${avatarHtml}
+      <div style="max-width:350px;width:100%;padding:30px 22px;border-radius:30px;background:linear-gradient(160deg,rgba(19,27,46,0.94),rgba(10,15,28,0.97));border:1px solid rgba(243,200,101,0.34);text-align:center;color:#fff;display:flex;flex-direction:column;gap:18px;align-items:center;">
+        <div style="position:relative;width:96px;height:96px;border-radius:999px;background:radial-gradient(circle,rgba(243,200,101,0.22),rgba(15,23,42,0.95));border:2px solid rgba(243,200,101,0.68);display:flex;align-items:center;justify-content:center;">
+          <div class="dx-v8-ring"></div><div class="dx-v8-ring r2"></div>${avatarHtml}
         </div>
         <div>
           <div style="font-weight:900;font-size:1.15rem;">${label}</div>
-          <div style="font-size:0.82rem;color:#f3c865;font-weight:700;margin-top:4px;">${pkt.withVideo ? "مكالمة فيديو عالية الدقة" : "مكالمة صوتية مشفّرة"}</div>
+          <div style="font-size:0.82rem;color:#f3c865;font-weight:700;margin-top:4px;">${pkt.withVideo ? L("hdVid") : L("encAud")}</div>
         </div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:16px;width:100%;margin-top:6px;">
-          <button type="button" id="btnDxV7Reject" style="flex:1;padding:13px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:900;font-size:0.9rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;box-shadow:0 8px 24px rgba(239,68,68,0.38);">
-            ${LUX_SVG.hangup}
-            <span>رفض</span>
-          </button>
-          <button type="button" id="btnDxV7Accept" style="flex:1;padding:13px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#6ee7b7,#10b981);color:#06281e;font-weight:900;font-size:0.92rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;box-shadow:0 8px 24px rgba(16,185,129,0.4);">
-            ${LUX_SVG.accept}
-            <span>رد</span>
-          </button>
+        <div style="display:flex;gap:16px;width:100%;">
+          <button type="button" id="btnDxV8Reject" style="flex:1;padding:13px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;">${SVG.hangup}<span>${L("reject")}</span></button>
+          <button type="button" id="btnDxV8Accept" style="flex:1;padding:13px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#6ee7b7,#10b981);color:#06281e;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;">${SVG.accept}<span>${L("accept")}</span></button>
         </div>
       </div>
     `;
     ov.style.display = "flex";
-
-    document.getElementById("btnDxV7Accept").onclick = () => {
+    document.getElementById("btnDxV8Accept").onclick = () => {
       if (!pendingOffer) return;
       stopRing();
       const off = pendingOffer;
       pendingOffer = null;
-      activeCall = {
-        callId: off.callId,
-        peerUser: off.fromUser,
-        peerLabel: label,
-        withVideo: !!off.withVideo,
-        isCaller: false
-      };
+      activeCall = { callId: off.callId, peerUser: off.fromUser, peerLabel: label, withVideo: !!off.withVideo, isCaller: false };
       mountEmbeddedCall(activeCall);
     };
-
-    document.getElementById("btnDxV7Reject").onclick = () => {
-      const fromU = pendingOffer ? pendingOffer.fromUser : "";
-      const cId = pendingOffer ? pendingOffer.callId : "";
+    document.getElementById("btnDxV8Reject").onclick = () => {
+      const fromU = pendingOffer ? pendingOffer.fromUser : "", cId = pendingOffer ? pendingOffer.callId : "";
       closeCall(false);
-      if (fromU && typeof DX_NET !== "undefined") {
-        DX_NET.sendToUsername(fromU, { type: "call_reject", callId: cId, fromUser: DX_NET.myUser || "" }).catch(() => {});
-      }
+      if (fromU && typeof DX_NET !== "undefined") DX_NET.sendToUsername(fromU, { type: "call_reject", callId: cId, fromUser: DX_NET.myUser || "" }).catch(() => {});
     };
   }
 
   function mountEmbeddedCall(call) {
     const ov = ensureOverlay();
     const mount = document.getElementById("dxJitsiMount");
-    const dock = document.getElementById("dxV7Dock");
-    const titleEl = document.getElementById("dxV7PeerTitle");
-    const subEl = document.getElementById("dxV7StatusSub");
+    const dock = document.getElementById("dxV8Dock");
+    const titleEl = document.getElementById("dxV8PeerTitle");
+    const subEl = document.getElementById("dxV8StatusSub");
 
-    micMuted = false;
-    camMuted = !call.withVideo;
-    document.getElementById("btnDxV7Mic").classList.remove("off");
-    document.getElementById("btnDxV7Cam").classList.toggle("off", camMuted);
-
+    micMuted = false; camMuted = !call.withVideo;
+    document.getElementById("btnDxV8Mic").classList.remove("off");
+    document.getElementById("btnDxV8Cam").classList.toggle("off", camMuted);
     if (titleEl) titleEl.textContent = call.peerLabel || "DARK_X Call";
-    if (subEl) subEl.textContent = call.withVideo ? "مكالمة فيديو مباشرة • داخل DARK_X" : "مكالمة صوتية مباشرة • داخل DARK_X";
+    if (subEl) subEl.textContent = call.withVideo ? L("liveVid") : L("liveAud");
     if (dock) dock.style.display = "flex";
 
     const myStream = `dx_${call.callId}_${call.isCaller ? "a" : "b"}`;
     const peerStream = `dx_${call.callId}_${call.isCaller ? "b" : "a"}`;
     const vParam = call.withVideo ? "" : "&videodevice=0";
-    const src = `https://vdo.ninja/?push=${encodeURIComponent(myStream)}&view=${encodeURIComponent(peerStream)}&webcam&autostart&nopreview&cleanoutput&noheader${vParam}`;
+    const src = `https://vdo.ninja/?push=${encodeURIComponent(myStream)}&view=${encodeURIComponent(peerStream)}&webcam&autostart&nopreview&cleanoutput&noheader&quality=1&stereo=1&aec=1&agc=1&ns=1${vParam}`;
 
     mount.innerHTML = `
-      <div style="position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;border:1px solid rgba(243,200,101,0.34);background:#090d18;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-        <iframe id="dxV7CallFrame" src="${src}" allow="camera *; microphone *; autoplay *; fullscreen *; display-capture *; encrypted-media *" style="width:100%;height:100%;border:0;display:block;"></iframe>
+      <div style="position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;border:1px solid rgba(243,200,101,0.34);background:#090d18;">
+        <iframe id="dxV8CallFrame" src="${src}" allow="camera *; microphone *; autoplay *; fullscreen *; display-capture *; encrypted-media *" style="width:100%;height:100%;border:0;display:block;"></iframe>
       </div>
     `;
     ov.style.display = "flex";
@@ -15714,71 +16073,62 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function closeCall(notifyPeer) {
-    stopRing();
-    stopCallTimer();
+    stopRing(); stopCallTimer();
     const info = activeCall || (pendingOffer ? { callId: pendingOffer.callId, peerUser: pendingOffer.fromUser } : null);
-    activeCall = null;
-    pendingOffer = null;
-
+    activeCall = null; pendingOffer = null;
     const ov = document.getElementById("dxJitsiOverlay");
     if (ov) ov.style.display = "none";
     const mount = document.getElementById("dxJitsiMount");
     if (mount) mount.innerHTML = "";
-    const modal = document.getElementById("webrtcCallModal");
-    if (modal) modal.classList.remove("open");
-
+    document.getElementById("webrtcCallModal")?.classList.remove("open");
     if (notifyPeer && info && info.peerUser && typeof DX_NET !== "undefined") {
-      DX_NET.sendToUsername(info.peerUser, {
-        type: "call_end",
-        callId: info.callId,
-        fromUser: DX_NET.myUser || ""
-      }).catch(() => {});
+      DX_NET.sendToUsername(info.peerUser, { type: "call_end", callId: info.callId, fromUser: DX_NET.myUser || "" }).catch(() => {});
     }
   }
 
   window.startRealRtcCall = async function (targetUsername, withVideo, testMode) {
     const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
     const target = testMode ? myU : (typeof DX_NET !== "undefined" ? DX_NET.cleanUser(targetUsername) : "");
-    if (!target) {
-      if (typeof showToast === "function") showToast("اختر مستخدماً أولاً");
+    if (!target) { if (typeof showToast === "function") showToast(L("pickUser")); return; }
+    if (!testMode && await isBlockedByPartner(target)) {
+      if (typeof showToast === "function") showToast(L("blockedTitle"));
       return;
     }
 
-    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
-      ? findAccountById(activeAccountId)
-      : null;
-
-    const callId = "v7_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") ? findAccountById(activeAccountId) : null;
+    const callId = "v8_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+    markCallSeen(callId);
     const peerAcc = (typeof findAccountByUsername === "function") ? findAccountByUsername(target, false) : null;
     const label = (peerAcc && peerAcc.fullName) ? `${peerAcc.fullName} (@${target})` : `@${target}`;
 
     activeCall = { callId, peerUser: target, peerLabel: label, withVideo: !!withVideo, isCaller: true };
-
     if (!testMode && typeof DX_NET !== "undefined") {
       await DX_NET.sendToUsername(target, {
-        type: "call_offer",
-        callId,
-        dxEmbedCall: true,
-        withVideo: !!withVideo,
-        fromUser: myU,
-        fromName: (me && me.fullName) || ("@" + myU)
+        type: "call_offer", callId, dxEmbedCall: true, withVideo: !!withVideo,
+        fromUser: myU, fromName: (me && me.fullName) || ("@" + myU), sentAt: Date.now()
       });
     }
-
     mountEmbeddedCall(activeCall);
   };
 
-  window.endActiveCall = function (notifyPeer = true) {
-    closeCall(notifyPeer);
-  };
+  window.endActiveCall = function (notifyPeer = true) { closeCall(notifyPeer); };
 
   const prevHandlePkt = window.handleIncomingNetPacket;
   window.handleIncomingNetPacket = function (pkt) {
     const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
     const toU = (pkt && pkt.toUser && typeof DX_NET !== "undefined") ? DX_NET.cleanUser(pkt.toUser) : "";
     const isForMe = !toU || (myU && toU === myU);
+    if (!isForMe || !pkt) return (typeof prevHandlePkt === "function") ? prevHandlePkt(pkt) : undefined;
 
-    if (isForMe && pkt && pkt.dxEmbedCall && pkt.type === "call_offer") {
+    if (pkt.type === "dx_block_sync") { refreshChatBlockState(); return; }
+
+    if (pkt.type === "call_offer") {
+      const sentAt = Number(pkt.sentAt || 0);
+      const cId = pkt.callId || pkt.msgId || "";
+      if ((sentAt && (Date.now() - sentAt > 45000 || sentAt < PAGE_BOOT_AT - 10000)) || (cId && getSeenCalls().has(cId))) {
+        return;
+      }
+      markCallSeen(cId);
       if (activeCall || pendingOffer) return;
       pendingOffer = pkt;
       startRing();
@@ -15787,18 +16137,41 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       return;
     }
 
-    if (isForMe && pkt && (pkt.type === "call_end" || pkt.type === "call_reject")) {
+    if (pkt.type === "call_end" || pkt.type === "call_reject") {
       const matchActive = activeCall && (!pkt.callId || pkt.callId === activeCall.callId);
       const matchPending = pendingOffer && (!pkt.callId || pkt.callId === pendingOffer.callId);
       if (matchActive || matchPending) {
         closeCall(false);
-        if (typeof showToast === "function") showToast(pkt.type === "call_reject" ? "تم رفض المكالمة" : "انتهت المكالمة");
+        if (typeof showToast === "function") showToast(pkt.type === "call_reject" ? L("callRej") : L("callEnd"));
         return;
       }
     }
 
     if (typeof prevHandlePkt === "function") return prevHandlePkt(pkt);
   };
+
+  if (typeof window.selectWaPartnerByUser === "function" && !window.__dxV8SelWrapped) {
+    window.__dxV8SelWrapped = true;
+    const origSel = window.selectWaPartnerByUser;
+    window.selectWaPartnerByUser = function (u) {
+      origSel(u);
+      injectChatControls();
+      refreshChatBlockState();
+    };
+  }
+
+  if (typeof window.applyLang === "function" && !window.__dxV8LangWrapped) {
+    window.__dxV8LangWrapped = true;
+    const origLang = window.applyLang;
+    window.applyLang = function (code, announceVoice) {
+      origLang(code, announceVoice);
+      refreshProI18n();
+    };
+  }
+
+  injectChatControls();
+  trackAccountRenames();
+  setInterval(trackAccountRenames, 3000);
 })();
 </script>
 </body>
