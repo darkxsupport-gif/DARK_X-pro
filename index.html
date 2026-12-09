@@ -15465,5 +15465,264 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
+  <script id="darkx-jitsi-calls">
+(function () {
+  if (window.__DX_JITSI_V1__) return;
+  window.__DX_JITSI_V1__ = true;
+
+  let jitsiApi = null;
+  let activeJitsiCall = null;
+  let pendingOffer = null;
+  let ringTimer = null;
+  let ringCtx = null;
+
+  function loadJitsiSdk() {
+    return new Promise((resolve, reject) => {
+      if (window.JitsiMeetExternalAPI) return resolve(window.JitsiMeetExternalAPI);
+      const s = document.createElement("script");
+      s.src = "https://meet.jit.si/external_api.js";
+      s.onload = () => resolve(window.JitsiMeetExternalAPI);
+      s.onerror = () => reject(new Error("فشل تحميل Jitsi Meet"));
+      document.head.appendChild(s);
+    });
+  }
+
+  function stopRing() {
+    if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    if (ringCtx) { try { ringCtx.close(); } catch {} ringCtx = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch {}
+  }
+
+  function startRing() {
+    stopRing();
+    const beep = () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ringCtx) ringCtx = new AC();
+        if (ringCtx.state === "suspended") ringCtx.resume().catch(() => {});
+        const now = ringCtx.currentTime;
+        [660, 880].forEach((f, i) => {
+          const o = ringCtx.createOscillator();
+          const g = ringCtx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(f, now + i * 0.18);
+          g.gain.setValueAtTime(0.14, now + i * 0.18);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.25);
+          o.connect(g); g.connect(ringCtx.destination);
+          o.start(now + i * 0.18); o.stop(now + i * 0.18 + 0.27);
+        });
+      } catch {}
+      try { if (navigator.vibrate) navigator.vibrate([260, 140, 260]); } catch {}
+    };
+    beep();
+    ringTimer = setInterval(beep, 1700);
+  }
+
+  function ensureJitsiOverlay() {
+    let ov = document.getElementById("dxJitsiOverlay");
+    if (ov) return ov;
+    ov = document.createElement("div");
+    ov.id = "dxJitsiOverlay";
+    ov.style.cssText = "position:fixed;inset:0;z-index:1000000;background:#070b14;display:none;flex-direction:column;";
+    ov.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(15,23,42,0.95);border-bottom:1px solid rgba(255,255,255,0.12);color:#fff;">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:0.95rem;">
+          <span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+          <span id="dxJitsiPeerTitle">DARK_X Call</span>
+        </div>
+        <button type="button" id="btnDxJitsiHangup" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit;">إنهاء المكالمة</button>
+      </div>
+      <div id="dxJitsiMount" style="flex:1;width:100%;height:100%;background:#000;"></div>
+    `;
+    document.body.appendChild(ov);
+    document.getElementById("btnDxJitsiHangup").onclick = () => closeJitsiCall(true);
+    return ov;
+  }
+
+  async function openJitsiRoom(roomName, withVideo, peerLabel) {
+    const ov = ensureJitsiOverlay();
+    const mount = document.getElementById("dxJitsiMount");
+    const titleEl = document.getElementById("dxJitsiPeerTitle");
+    if (titleEl) titleEl.textContent = peerLabel || "DARK_X Call";
+    mount.innerHTML = "";
+    ov.style.display = "flex";
+
+    try {
+      const JitsiAPI = await loadJitsiSdk();
+      const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
+        ? findAccountById(activeAccountId)
+        : null;
+
+      jitsiApi = new JitsiAPI("meet.jit.si", {
+        roomName: roomName,
+        parentNode: mount,
+        width: "100%",
+        height: "100%",
+        userInfo: {
+          displayName: (me && (me.fullName || me.username)) || "DARK_X User"
+        },
+        configOverwrite: {
+          startWithAudioMuted: false,
+          startWithVideoMuted: !withVideo,
+          prejoinPageEnabled: false,
+          disableDeepLinking: true
+        },
+        interfaceConfigOverwrite: {
+          MOBILE_APP_PROMO: false
+        }
+      });
+
+      const iframe = mount.querySelector("iframe");
+      if (iframe) {
+        iframe.setAttribute("allow", "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *");
+      }
+
+      jitsiApi.addListener("readyToClose", () => closeJitsiCall(true));
+    } catch (err) {
+      if (typeof showToast === "function") showToast("تعذر فتح Jitsi Meet: تأكد من الإنترنت");
+      closeJitsiCall(true);
+    }
+  }
+
+  function closeJitsiCall(notifyPeer) {
+    stopRing();
+    const callInfo = activeJitsiCall || (pendingOffer ? { callId: pendingOffer.callId, peerUser: pendingOffer.fromUser } : null);
+    activeJitsiCall = null;
+    pendingOffer = null;
+
+    if (jitsiApi) {
+      try { jitsiApi.dispose(); } catch {}
+      jitsiApi = null;
+    }
+    const ov = document.getElementById("dxJitsiOverlay");
+    if (ov) ov.style.display = "none";
+    const mount = document.getElementById("dxJitsiMount");
+    if (mount) mount.innerHTML = "";
+
+    const modal = document.getElementById("webrtcCallModal");
+    if (modal) modal.classList.remove("open");
+
+    if (notifyPeer && callInfo && callInfo.peerUser && typeof DX_NET !== "undefined") {
+      DX_NET.sendToUsername(callInfo.peerUser, {
+        type: "call_end",
+        callId: callInfo.callId,
+        fromUser: DX_NET.myUser || ""
+      }).catch(() => {});
+    }
+  }
+
+  window.startRealRtcCall = async function (targetUsername, withVideo, testMode) {
+    const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
+    const target = testMode ? myU : (typeof DX_NET !== "undefined" ? DX_NET.cleanUser(targetUsername) : "");
+    if (!target) {
+      if (typeof showToast === "function") showToast("اختر مستخدماً أولاً");
+      return;
+    }
+
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
+      ? findAccountById(activeAccountId)
+      : null;
+
+    const callId = "dxj_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    const roomName = "DarkX_Room_" + callId;
+    activeJitsiCall = { callId, room: roomName, peerUser: target, withVideo: !!withVideo, isCaller: true };
+
+    if (!testMode && typeof DX_NET !== "undefined") {
+      await DX_NET.sendToUsername(target, {
+        type: "call_offer",
+        callId,
+        jitsiRoom: roomName,
+        withVideo: !!withVideo,
+        fromUser: myU,
+        fromName: (me && me.fullName) || ("@" + myU)
+      });
+    }
+
+    const peerAcc = (typeof findAccountByUsername === "function") ? findAccountByUsername(target, false) : null;
+    const label = (peerAcc && peerAcc.fullName) ? `${peerAcc.fullName} (@${target})` : `@${target}`;
+    await openJitsiRoom(roomName, !!withVideo, label);
+  };
+
+  window.endActiveCall = function (notifyPeer = true) {
+    closeJitsiCall(notifyPeer);
+  };
+
+  const prevHandlePkt = window.handleIncomingNetPacket;
+  window.handleIncomingNetPacket = function (pkt) {
+    const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
+    const toU = (pkt && pkt.toUser && typeof DX_NET !== "undefined") ? DX_NET.cleanUser(pkt.toUser) : "";
+    const isForMe = !toU || (myU && toU === myU);
+
+    if (isForMe && pkt && pkt.jitsiRoom && pkt.type === "call_offer") {
+      if (activeJitsiCall || pendingOffer) return;
+      pendingOffer = pkt;
+      startRing();
+
+      const modal = document.getElementById("webrtcCallModal");
+      const badge = document.getElementById("callStatusBadge");
+      const nameEl = document.getElementById("callPeerName");
+      const btnAcc = document.getElementById("btnCallAccept");
+      const btnRej = document.getElementById("btnCallReject");
+      const btnEnd = document.getElementById("btnCallEnd");
+      if (nameEl) nameEl.textContent = pkt.fromName || ("@" + pkt.fromUser);
+      if (badge) badge.textContent = pkt.withVideo ? "مكالمة فيديو واردة..." : "مكالمة صوتية واردة...";
+      if (btnAcc) btnAcc.style.display = "inline-flex";
+      if (btnRej) btnRej.style.display = "inline-flex";
+      if (btnEnd) btnEnd.style.display = "none";
+      if (modal) modal.classList.add("open");
+      if (typeof showToast === "function") showToast(`📞 ${pkt.fromName || ("@" + pkt.fromUser)}`);
+      return;
+    }
+
+    if (isForMe && pkt && (pkt.type === "call_end" || pkt.type === "call_reject")) {
+      const matchActive = activeJitsiCall && (!pkt.callId || pkt.callId === activeJitsiCall.callId);
+      const matchPending = pendingOffer && (!pkt.callId || pkt.callId === pendingOffer.callId);
+      if (matchActive || matchPending) {
+        closeJitsiCall(false);
+        if (typeof showToast === "function") showToast(pkt.type === "call_reject" ? "تم رفض المكالمة" : "انتهت المكالمة");
+        return;
+      }
+    }
+
+    if (typeof prevHandlePkt === "function") return prevHandlePkt(pkt);
+  };
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("#btnCallAccept, #btnCallReject, #btnCallEnd") : null;
+    if (!btn) return;
+
+    if (btn.id === "btnCallAccept" && pendingOffer && pendingOffer.jitsiRoom) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      stopRing();
+      const offer = pendingOffer;
+      pendingOffer = null;
+      activeJitsiCall = { callId: offer.callId, room: offer.jitsiRoom, peerUser: offer.fromUser, withVideo: !!offer.withVideo, isCaller: false };
+      document.getElementById("webrtcCallModal")?.classList.remove("open");
+      openJitsiRoom(offer.jitsiRoom, !!offer.withVideo, offer.fromName || ("@" + offer.fromUser));
+      return;
+    }
+
+    if (btn.id === "btnCallReject" && pendingOffer && pendingOffer.jitsiRoom) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const fromU = pendingOffer.fromUser;
+      const cId = pendingOffer.callId;
+      closeJitsiCall(false);
+      if (fromU && typeof DX_NET !== "undefined") {
+        DX_NET.sendToUsername(fromU, { type: "call_reject", callId: cId, fromUser: DX_NET.myUser || "" }).catch(() => {});
+      }
+      return;
+    }
+
+    if (btn.id === "btnCallEnd" && activeJitsiCall) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeJitsiCall(true);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
