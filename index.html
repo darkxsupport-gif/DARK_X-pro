@@ -15467,39 +15467,44 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-jitsi-calls">
 (function () {
-  if (window.__DX_JITSI_V4__) return;
-  window.__DX_JITSI_V4__ = true;
+  if (window.__DX_JITSI_V5__) return;
+  window.__DX_JITSI_V5__ = true;
 
-  const JITSI_SERVERS = ["meet.jit.si", "meet.ffmuc.net", "jitsi.riot.im"];
-  let jitsiApi = null;
+  const JITSI_SERVERS = ["meet.ffmuc.net", "jitsi.riot.im"];
   let activeJitsiCall = null;
   let pendingOffer = null;
   let ringTimer = null;
   let ringCtx = null;
 
-  const JITSI_SVG = {
-    callGold: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxJitsiGoldCall" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fbe6a2"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="rgba(212,175,55,0.16)" stroke="url(#dxJitsiGoldCall)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    swapGold: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxJitsiGoldSwap" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#fbe6a2"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke="url(#dxJitsiGoldSwap)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    hangup: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.2 14.9c-2.9-2.4-6.4-3.7-10.2-3.7s-7.3 1.3-10.2 3.7a1.5 1.5 0 0 0-.2 2.1l1.5 1.7a1.5 1.5 0 0 0 1.9.3l2.4-1.2a1.5 1.5 0 0 0 .8-1.3v-1.7a13.2 13.2 0 0 1 7.6 0v1.7c0 .5.3 1 .8 1.3l2.4 1.2c.6.3 1.4.2 1.9-.3l1.5-1.7c.5-.6.4-1.6-.2-2.1Z" fill="#ffffff"/></svg>`
+  const LUX_ICONS = {
+    phoneGold: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxLuxGoldA" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3c4"/><stop offset="0.5" stop-color="#f3c865"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="rgba(243,200,101,0.18)" stroke="url(#dxLuxGoldA)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 5.5a4.5 4.5 0 0 1 4 4M14.5 2.5a7.5 7.5 0 0 1 7 7" stroke="url(#dxLuxGoldA)" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    videoGold: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxLuxCamGrad" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3c4"/><stop offset="0.55" stop-color="#f3c865"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><rect x="2.5" y="5.5" width="13.5" height="13" rx="3.2" fill="rgba(243,200,101,0.16)" stroke="url(#dxLuxCamGrad)" stroke-width="1.8"/><path d="M16 10.2l4.4-2.7a1 1 0 0 1 1.5.85v7.3a1 1 0 0 1-1.5.85L16 13.8v-3.6Z" fill="rgba(243,200,101,0.22)" stroke="url(#dxLuxCamGrad)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="10" r="1.1" fill="#fff3c4"/></svg>`,
+    swapGold: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxLuxSwapGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3c4"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" stroke="url(#dxLuxSwapGrad)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    hangup: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.2 14.9c-2.9-2.4-6.4-3.7-10.2-3.7s-7.3 1.3-10.2 3.7a1.5 1.5 0 0 0-.2 2.1l1.5 1.7a1.5 1.5 0 0 0 1.9.3l2.4-1.2a1.5 1.5 0 0 0 .8-1.3v-1.7a13.2 13.2 0 0 1 7.6 0v1.7c0 .5.3 1 .8 1.3l2.4 1.2c.6.3 1.4.2 1.9-.3l1.5-1.7c.5-.6.4-1.6-.2-2.1Z" fill="#ffffff"/></svg>`,
+    shield: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l7.5 3.2v5.8c0 4.9-3.2 9.2-7.5 10.5-4.3-1.3-7.5-5.6-7.5-10.5V5.7L12 2.5Z" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12.2l2 2 4-4" stroke="#34d399" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    enterDark: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="#0b1120" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   };
 
-  function loadScriptUrl(url) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = url;
-      s.onload = () => resolve(true);
-      s.onerror = () => reject(new Error("load_err"));
-      document.head.appendChild(s);
-    });
-  }
-
-  async function ensureJitsiSdk() {
-    if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
-    try {
-      await loadScriptUrl("https://meet.jit.si/external_api.js");
-      if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
-    } catch {}
-    return null;
+  function injectLuxStyles() {
+    if (document.getElementById("dxJitsiLuxCss")) return;
+    const st = document.createElement("style");
+    st.id = "dxJitsiLuxCss";
+    st.textContent = `
+      @keyframes dxCallPulse {
+        0% { transform: scale(0.95); opacity: 0.75; }
+        70% { transform: scale(1.24); opacity: 0; }
+        100% { transform: scale(1.24); opacity: 0; }
+      }
+      .dx-lux-ring {
+        position: absolute; inset: -10px; border-radius: 999px;
+        border: 1.5px solid rgba(243,200,101,0.55);
+        animation: dxCallPulse 2.2s cubic-bezier(0.2,0.8,0.2,1) infinite;
+        pointer-events: none;
+      }
+      .dx-lux-ring.r2 { animation-delay: 0.9s; border-color: rgba(56,189,248,0.35); }
+      .dx-lux-cta:active { transform: scale(0.97); }
+    `;
+    document.head.appendChild(st);
   }
 
   function stopRing() {
@@ -15535,30 +15540,33 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function ensureJitsiOverlay() {
+    injectLuxStyles();
     let ov = document.getElementById("dxJitsiOverlay");
     if (ov) return ov;
     ov = document.createElement("div");
     ov.id = "dxJitsiOverlay";
-    ov.style.cssText = "position:fixed;inset:0;z-index:1000000;background:#070b14;display:none;flex-direction:column;";
+    ov.style.cssText = "position:fixed;inset:0;z-index:1000000;background:radial-gradient(circle at 50% 18%,rgba(212,175,55,0.12),rgba(7,11,20,0.98) 52%),#050811;display:none;flex-direction:column;padding:14px;";
     ov.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(135deg,rgba(15,23,42,0.98),rgba(20,26,44,0.96));backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,175,55,0.28);color:#fff;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,0.45);">
-        <div style="display:flex;align-items:center;gap:9px;font-weight:800;font-size:0.92rem;">
-          <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.38);">${JITSI_SVG.callGold}</span>
-          <span id="dxJitsiPeerTitle">DARK_X Call</span>
-          <span id="dxJitsiSrvBadge" style="font-size:0.72rem;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.38);direction:ltr;">meet.jit.si</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:999px;background:rgba(15,23,42,0.82);backdrop-filter:blur(18px);border:1px solid rgba(212,175,55,0.3);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,0.45);max-width:640px;width:100%;margin:0 auto;">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.42);flex-shrink:0;">${LUX_ICONS.shield}</span>
+          <div style="min-width:0;">
+            <div id="dxJitsiPeerTitle" style="font-weight:900;font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">DARK_X Call</div>
+            <div id="dxJitsiSrvBadge" style="font-size:0.68rem;color:#34d399;direction:ltr;text-align:right;">meet.ffmuc.net</div>
+          </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" id="btnDxJitsiSwitch" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(212,175,55,0.22),rgba(212,175,55,0.08));color:#fbe6a2;border:1px solid rgba(212,175,55,0.45);border-radius:11px;padding:7px 12px;font-weight:800;font-size:0.8rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,0.25);">
-            ${JITSI_SVG.swapGold}
-            <span>تبديل السيرفر</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" id="btnDxJitsiSwitch" style="display:inline-flex;align-items:center;gap:6px;background:rgba(212,175,55,0.14);color:#fff3c4;border:1px solid rgba(212,175,55,0.42);border-radius:999px;padding:7px 12px;font-weight:800;font-size:0.76rem;cursor:pointer;font-family:inherit;">
+            ${LUX_ICONS.swapGold}
+            <span>تبديل</span>
           </button>
-          <button type="button" id="btnDxJitsiHangup" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:11px;padding:7px 14px;font-weight:800;font-size:0.82rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(239,68,68,0.35);">
-            ${JITSI_SVG.hangup}
+          <button type="button" id="btnDxJitsiHangup" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:7px 13px;font-weight:800;font-size:0.78rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(239,68,68,0.35);">
+            ${LUX_ICONS.hangup}
             <span>إنهاء</span>
           </button>
         </div>
       </div>
-      <div id="dxJitsiMount" style="flex:1;width:100%;height:100%;background:#070b14;"></div>
+      <div id="dxJitsiMount" style="flex:1;width:100%;display:flex;align-items:center;justify-content:center;"></div>
     `;
     document.body.appendChild(ov);
     document.getElementById("btnDxJitsiHangup").onclick = () => closeJitsiCall(true);
@@ -15566,16 +15574,44 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return ov;
   }
 
-  function renderExternalFallbackCard(mount, domain, roomName, withVideo) {
-    const url = `https://${domain}/${encodeURIComponent(roomName)}#config.startWithAudioMuted=false&config.startWithVideoMuted=${!withVideo}&config.prejoinPageEnabled=false`;
+  function renderLuxCallCard(mount, domain, roomName, withVideo, peerUser, peerLabel) {
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
+      ? findAccountById(activeAccountId)
+      : null;
+    const peerAcc = (peerUser && typeof findAccountByUsername === "function")
+      ? findAccountByUsername(peerUser, false)
+      : null;
+
+    const dName = encodeURIComponent((me && (me.fullName || me.username)) || "DARK_X User");
+    const url = `https://${domain}/${encodeURIComponent(roomName)}#config.startWithAudioMuted=false&config.startWithVideoMuted=${!withVideo}&config.prejoinPageEnabled=false&userInfo.displayName="${dName}"`;
+    const mainIcon = withVideo ? LUX_ICONS.videoGold : LUX_ICONS.phoneGold;
+    const callTypeTxt = withVideo ? "مكالمة فيديو عالية الدقة" : "مكالمة صوتية مشفّرة";
+
+    const avatarHtml = (peerAcc && peerAcc.coverImage)
+      ? `<img src="${peerAcc.coverImage}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:999px;" />`
+      : `<span style="display:inline-flex;align-items:center;justify-content:center;">${mainIcon}</span>`;
+
     mount.innerHTML = `
-      <div style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px;">
-        <div style="max-width:360px;width:100%;padding:24px;border-radius:18px;background:rgba(15,23,42,0.9);border:1px solid rgba(212,175,55,0.35);text-align:center;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;">
-          <div style="width:52px;height:52px;border-radius:16px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.4);display:flex;align-items:center;justify-content:center;">${JITSI_SVG.callGold}</div>
-          <div style="font-weight:900;font-size:1rem;">غرفة المكالمة جاهزة على ${domain}</div>
-          <div style="font-size:0.82rem;color:#94a3b8;line-height:1.5;">هذا السيرفر الاحتياطي يعمل في نافذة مستقلة لضمان عدم الحظر. اضغط بالأسفل للانضمام فوراً.</div>
-          <a href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 16px;border-radius:12px;background:linear-gradient(135deg,#fbe6a2,#d4af37);color:#0f172a;font-weight:900;font-size:0.9rem;text-decoration:none;">دخول المكالمة الآن</a>
+      <div style="max-width:360px;width:100%;padding:28px 22px;border-radius:30px;background:linear-gradient(160deg,rgba(19,27,46,0.92),rgba(10,15,28,0.96));backdrop-filter:blur(22px);border:1px solid rgba(243,200,101,0.32);text-align:center;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;box-shadow:0 24px 60px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);">
+        <div style="position:relative;width:88px;height:88px;border-radius:999px;background:radial-gradient(circle,rgba(243,200,101,0.22),rgba(15,23,42,0.95));border:2px solid rgba(243,200,101,0.65);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(212,175,55,0.25);">
+          <div class="dx-lux-ring"></div>
+          <div class="dx-lux-ring r2"></div>
+          ${avatarHtml}
         </div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="font-weight:900;font-size:1.12rem;letter-spacing:0.2px;">${peerLabel || "DARK_X Call"}</div>
+          <div style="display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:0.8rem;color:#f3c865;font-weight:700;">
+            ${LUX_ICONS.shield}
+            <span>${callTypeTxt}</span>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:#94a3b8;line-height:1.55;max-width:270px;">
+          الغرفة الآمنة جاهزة بدون أي تسجيل دخول على <strong style="color:#e2e8f0;direction:ltr;display:inline-block;">${domain}</strong>
+        </div>
+        <a href="${url}" target="_blank" rel="noopener noreferrer" class="dx-lux-cta" style="display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px 20px;border-radius:999px;background:linear-gradient(135deg,#fff3c4,#f3c865,#d4af37);color:#0b1120;font-weight:900;font-size:0.95rem;text-decoration:none;box-shadow:0 10px 28px rgba(212,175,55,0.38);transition:transform 0.15s ease;">
+          <span>دخول المكالمة الآن</span>
+          ${LUX_ICONS.enterDark}
+        </a>
       </div>
     `;
   }
@@ -15612,53 +15648,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (titleEl) titleEl.textContent = peerLabel || "DARK_X Call";
     if (srvEl) srvEl.textContent = domain;
 
-    if (jitsiApi) {
-      try { jitsiApi.dispose(); } catch {}
-      jitsiApi = null;
-    }
     mount.innerHTML = "";
     ov.style.display = "flex";
-
-    if (domain !== "meet.jit.si") {
-      renderExternalFallbackCard(mount, domain, roomName, withVideo);
-      return;
-    }
-
-    const JitsiAPI = await ensureJitsiSdk();
-    if (!JitsiAPI) {
-      renderExternalFallbackCard(mount, domain, roomName, withVideo);
-      return;
-    }
-
-    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
-      ? findAccountById(activeAccountId)
-      : null;
-
-    try {
-      jitsiApi = new JitsiAPI("meet.jit.si", {
-        roomName: roomName,
-        parentNode: mount,
-        width: "100%",
-        height: "100%",
-        userInfo: { displayName: (me && (me.fullName || me.username)) || "DARK_X User" },
-        configOverwrite: {
-          startWithAudioMuted: false,
-          startWithVideoMuted: !withVideo,
-          prejoinPageEnabled: false,
-          disableDeepLinking: true
-        },
-        interfaceConfigOverwrite: { MOBILE_APP_PROMO: false }
-      });
-
-      const iframe = mount.querySelector("iframe");
-      if (iframe) {
-        iframe.setAttribute("allow", "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *");
-      }
-
-      jitsiApi.addListener("readyToClose", () => closeJitsiCall(true));
-    } catch {
-      renderExternalFallbackCard(mount, domain, roomName, withVideo);
-    }
+    renderLuxCallCard(mount, domain, roomName, withVideo, activeJitsiCall && activeJitsiCall.peerUser, peerLabel);
   }
 
   function closeJitsiCall(notifyPeer) {
@@ -15667,10 +15659,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     activeJitsiCall = null;
     pendingOffer = null;
 
-    if (jitsiApi) {
-      try { jitsiApi.dispose(); } catch {}
-      jitsiApi = null;
-    }
     const ov = document.getElementById("dxJitsiOverlay");
     if (ov) ov.style.display = "none";
     const mount = document.getElementById("dxJitsiMount");
