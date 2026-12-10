@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DARK_X • Privacy &amp; Security Charter</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 12%,#162038 0%,#060913 70%);color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:22px 14px 44px;display:flex;justify-content:center;position:relative;overflow-x:hidden}
+.bg-vault{position:fixed;top:50%;left:50%;width:520px;height:520px;transform:translate(-50%,-50%);opacity:.16;pointer-events:none;z-index:0;animation:spinV 45s linear infinite}
+@keyframes spinV{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.wrap{width:100%;max-width:720px;position:relative;z-index:2}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;letter-spacing:1.2px;background:linear-gradient(90deg,#fff7cc,#d4af37,#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.lbtn{padding:6px 11px;border-radius:10px;border:1px solid rgba(212,175,55,0.35);background:rgba(10,14,24,0.55);color:#fde68a;font-size:12px;font-weight:800;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
+.lbtn.active{background:linear-gradient(135deg,rgba(212,175,55,0.28),rgba(16,185,129,0.16));border-color:#d4af37;box-shadow:0 0 14px rgba(212,175,55,0.25)}
+.card{border-radius:26px;background:rgba(9,13,24,0.62);border:1px solid rgba(212,175,55,0.45);backdrop-filter:blur(16px);padding:26px 18px;box-shadow:0 28px 70px rgba(0,0,0,0.75),inset 0 1px 0 rgba(255,255,255,0.14)}
+.hero{text-align:center;margin-bottom:20px}
+.hero svg{filter:drop-shadow(0 8px 22px rgba(212,175,55,0.28))}
+h1{font-size:21px;font-weight:900;background:linear-gradient(90deg,#fff7cc,#d4af37,#6ee7b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:8px 0 6px}
+.sub{font-size:13px;color:#94a3b8;line-height:1.55;max-width:540px;margin:0 auto}
+.grid{display:grid;gap:12px}
+.item{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,0.04),rgba(212,175,55,0.03));border:1px solid rgba(212,175,55,0.26);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)}
+.ico{flex-shrink:0}
+.item h2{font-size:14.2px;font-weight:800;color:#fde68a;margin-bottom:4px}
+.item p{font-size:12.6px;color:#cbd5e1;line-height:1.6}
+.foot{margin-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:16px;border-top:1px solid rgba(212,175,55,0.2);font-size:12.5px;color:#94a3b8}
+.foot a.mail{color:#6ee7b7;text-decoration:none;font-weight:700}
+.back{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:13px;background:linear-gradient(135deg,rgba(212,175,55,0.28),rgba(16,185,129,0.2));border:1px solid rgba(212,175,55,0.58);color:#fef08a;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,0.35)}
+</style>
+</head>
+<body>
+<svg class="bg-vault" viewBox="0 0 200 200" fill="none">
+  <circle cx="100" cy="100" r="94" stroke="#d4af37" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <circle cx="100" cy="100" r="78" stroke="#d4af37" stroke-width="2"/>
+  <circle cx="100" cy="100" r="56" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="8 6"/>
+  <path d="M100 6V22M100 178V194M6 100H22M178 100H194M33.5 33.5L45 45M155 155L166.5 166.5M166.5 33.5L155 45M45 155L33.5 166.5" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" width="34" height="34" fill="none"><defs><linearGradient id="bG" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#fff7cc"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#78520a"/></linearGradient></defs><path d="M24 3L7 10V22.5C7 33.8 14.3 43.2 24 46C33.7 43.2 41 33.8 41 22.5V10L24 3Z" fill="url(#bG)"/><path d="M24 7L11 12.5V22.3C11 31.3 16.6 38.9 24 41.4C31.4 38.9 37 31.3 37 22.3V12.5L24 7Z" fill="#090d18"/><path d="M18 24.5L22 28.5L30.5 20" stroke="#34d399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>DARK_X</span>
+    </div>
+    <div class="langs" id="langBar"></div>
+  </div>
+  <div class="card">
+    <div class="hero">
+      <svg viewBox="0 0 120 120" width="84" height="84" fill="none">
+        <defs><linearGradient id="hG" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#fff7cc"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#78520a"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="54" stroke="url(#hG)" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="46" stroke="url(#hG)" stroke-opacity=".7" stroke-width="1.8"/>
+        <circle cx="60" cy="60" r="39" fill="#070b14" stroke="rgba(255,255,255,0.14)"/>
+        <path d="M60 28L36 37.8V55.2C36 70.6 46.2 83.8 60 88C73.8 83.8 84 70.6 84 55.2V37.8L60 28Z" fill="url(#hG)"/>
+        <path d="M60 33L41 40.8V55C41 67.6 49.3 78.4 60 82C70.7 78.4 79 67.6 79 55V40.8L60 33Z" fill="#090d18"/>
+        <path d="M50.5 57.5L56.8 63.8L70 50.6" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 id="pTitle"></h1>
+      <p class="sub" id="pSub"></p>
+    </div>
+    <div class="grid" id="pGrid"></div>
+    <div class="foot">
+      <span id="pContact"></span>
+      <a class="back" href="/" id="pBack"></a>
+    </div>
+  </div>
+</div>
+<script>
+const ICONS=[
+  `<svg viewBox="0 0 56 56" width="46" height="46" fill="none"><defs><linearGradient id="c0" x1="6" y1="6" x2="50" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#fff7cc"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><rect x="4" y="4" width="48" height="48" rx="15" fill="rgba(212,175,55,0.14)" stroke="url(#c0)" stroke-width="1.5"/><polygon points="28,12 32.2,21.5 42.5,22.8 34.8,29.6 37,39.8 28,34.4 19,39.8 21.2,29.6 13.5,22.8 23.8,21.5" fill="url(#c0)"/></svg>`,
+  `<svg viewBox="0 0 56 56" width="46" height="46" fill="none"><defs><linearGradient id="c1" x1="6" y1="6" x2="50" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#fca5a5"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs><rect x="4" y="4" width="48" height="48" rx="15" fill="rgba(239,68,68,0.12)" stroke="url(#c1)" stroke-width="1.5"/><circle cx="21" cy="28" r="6.5" stroke="#fde68a" stroke-width="2.5"/><path d="M27.5 28H42M36 28V33.5M41 28V32" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/><path d="M13 42L43 14" stroke="#f87171" stroke-width="3" stroke-linecap="round"/></svg>`,
+  `<svg viewBox="0 0 56 56" width="46" height="46" fill="none"><defs><linearGradient id="c2" x1="6" y1="6" x2="50" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><rect x="4" y="4" width="48" height="48" rx="15" fill="rgba(16,185,129,0.12)" stroke="url(#c2)" stroke-width="1.5"/><rect x="14" y="15" width="28" height="26" rx="5" fill="rgba(15,23,42,0.85)" stroke="url(#c2)" stroke-width="2"/><circle cx="28" cy="28" r="6" fill="#064e3b" stroke="#fde68a" stroke-width="2"/><circle cx="28" cy="28" r="2.2" fill="#34d399"/></svg>`,
+  `<svg viewBox="0 0 56 56" width="46" height="46" fill="none"><defs><linearGradient id="c3" x1="6" y1="6" x2="50" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#fff7cc"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs><rect x="4" y="4" width="48" height="48" rx="15" fill="rgba(212,175,55,0.12)" stroke="url(#c3)" stroke-width="1.5"/><path d="M28 12L15 17.5V27C15 35.5 20.6 42.8 28 45C35.4 42.8 41 35.5 41 27V17.5L28 12Z" fill="url(#c3)"/><path d="M28 16L18.5 20V26.8C18.5 33.2 22.6 38.8 28 40.7C33.4 38.8 37.5 33.2 37.5 26.8V20L28 16Z" fill="#0b1120"/><path d="M22.5 28L26.2 31.7L34 23.9" stroke="#34d399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+];
+const D={
+  ar:{dir:'rtl',title:'ميثاق الخصوصية والأمان — DARK_X',sub:'وثيقة رسمية توضح استقلالية المنصة ومعايير حماية البيانات ومكافحة التصيّد',contact:'للتواصل الأمني: <a class="mail" href="mailto:darkxsupport@gmail.com">darkxsupport@gmail.com</a>',back:'العودة إلى DARK_X',items:[
+    ['1. منصة مستقلة 100%','تطبيق DARK_X مشروع مستقل تماماً ولا يتبع لأي شركة أو بنك أو جهة خارجية. جميع الحسابات مخصصة للاستخدام داخل DARK_X فقط.'],
+    ['2. منع كلمات المرور الخارجية','لا يطلب DARK_X ولا يجمع كلمات مرور أي خدمات خارجية. يجب إنشاء كلمة مرور فريدة خاصة بحسابك داخل التطبيق فقط.'],
+    ['3. الخصوصية والتحكم الكامل','يملك المستخدم صلاحية كاملة لحظر أي حساب، حذف المحادثات نهائياً، والتحكم في ظهور بياناته وإعدادات الأمان.'],
+    ['4. الامتثال لمعايير الأمان','نطبق ترويسات حماية متقدمة (HSTS, X-Frame-Options) وشارات كشف الانتحال لمنع أي استغلال أو صفحات خادعة.']
+  ]},
+  en:{dir:'ltr',title:'Privacy & Security Charter — DARK_X',sub:'Official charter detailing platform independence, data protection, and anti-phishing standards',contact:'Security Contact: <a class="mail" href="mailto:darkxsupport@gmail.com">darkxsupport@gmail.com</a>',back:'Back to DARK_X',items:[
+    ['1. 100% Independent Platform','DARK_X is completely independent and not affiliated with any external company or bank. Accounts are strictly for DARK_X.'],
+    ['2. No External Passwords','DARK_X never requests or collects passwords from external services. Always use a unique password dedicated to DARK_X.'],
+    ['3. Full User Control','Users have full control to block accounts, permanently delete conversations, and manage profile privacy settings.'],
+    ['4. Security Compliance','Strict HTTP security headers (HSTS, X-Frame-Options) and anti-impersonation badges protect users from abuse.']
+  ]},
+  fr:{dir:'ltr',title:'Charte de confidentialité — DARK_X',sub:'Charte officielle détaillant l’indépendance et la sécurité de la plateforme',contact:'Contact sécurité : <a class="mail" href="mailto:darkxsupport@gmail.com">darkxsupport@gmail.com</a>',back:'Retour à DARK_X',items:[
+    ['1. Plateforme 100% indépendante','DARK_X est totalement autonome et sans lien avec des entités externes. Les comptes sont exclusifs à DARK_X.'],
+    ['2. Aucun mot de passe externe','DARK_X ne collecte jamais les mots de passe d’autres services. Utilisez un mot de passe unique.'],
+    ['3. Contrôle total','Les utilisateurs peuvent bloquer des comptes, supprimer les discussions et gérer leur confidentialité à tout moment.'],
+    ['4. Conformité de sécurité','En-têtes de sécurité stricts et badges anti-usurpation pour protéger tous les utilisateurs.']
+  ]},
+  ru:{dir:'ltr',title:'Хартия конфиденциальности — DARK_X',sub:'Официальная хартия независимости платформы и защиты данных',contact:'Контакт: <a class="mail" href="mailto:darkxsupport@gmail.com">darkxsupport@gmail.com</a>',back:'Вернуться в DARK_X',items:[
+    ['1. 100% независимая платформа','DARK_X полностью автономен и не связан со сторонними сервисами или банками.'],
+    ['2. Без внешних паролей','DARK_X не запрашивает пароли от других сайтов. Используйте отдельный уникальный пароль.'],
+    ['3. Полный контроль','Вы можете мгновенно блокировать пользователей, удалять чаты и управлять приватностью.'],
+    ['4. Стандарты безопасности','Строгие заголовки защиты и метки против подмены аккаунтов защищают пользователей.']
+  ]},
+  de:{dir:'ltr',title:'Datenschutz- & Sicherheitscharta — DARK_X',sub:'Offizielle Sicherheitscharta über Unabhängigkeit und Datenschutz',contact:'Sicherheitskontakt: <a class="mail" href="mailto:darkxsupport@gmail.com">darkxsupport@gmail.com</a>',back:'Zurück zu DARK_X',items:[
+    ['1. 100% unabhängige Plattform','DARK_X ist vollständig eigenständig und steht in keiner Verbindung zu externen Unternehmen.'],
+    ['2. Keine fremden Passwörter','DARK_X fragt niemals Passwörter externer Dienste ab. Nutzen Sie ein eigenes Passwort.'],
+    ['3. Volle Kontrolle','Nutzer können Konten blockieren, Chats löschen und ihre Privatsphäre jederzeit steuern.'],
+    ['4. Sicherheits-Compliance','Strenge HTTP-Sicherheitsheader und Anti-Imitations-Abzeichen schützen vor Missbrauch.']
+  ]},
+  tr:{dir:'ltr',title:'Gizlilik ve Güvenlik Tüzüğü — DARK_X',sub:'Platform bağımsızlığı ve veri koruma standartlarını açıklayan resmi tüzük',contact:'Güvenlik İletişimi: <a class="mail" href="mailto:darkxsupport@gmail.com">darkxsupport@gmail.com</a>',back:'DARK_X’e Dön',items:[
+    ['1. %100 Bağımsız Platform','DARK_X tamamen bağımsızdır ve hiçbir dış şirket veya bankayla bağlantılı değildir.'],
+    ['2. Harici Şifre İstenmez','DARK_X diğer servislerin şifrelerini asla toplamaz. Yalnızca DARK_X için benzersiz şifre kullanın.'],
+    ['3. Tam Kullanıcı Kontrolü','Kullanıcılar hesapları engelleyebilir, sohbetleri kalıcı olarak silebilir ve gizliliği yönetebilir.'],
+    ['4. Güvenlik Uyumu','Gelişmiş HTTP güvenlik başlıkları ve taklit karşıtı rozetlerle tam koruma sağlanır.']
+  ]}
+};
+let cur='ar';
+function render(){
+  const t=D[cur];
+  document.documentElement.lang=cur;
+  document.documentElement.dir=t.dir;
+  document.getElementById('pTitle').textContent=t.title;
+  document.getElementById('pSub').textContent=t.sub;
+  document.getElementById('pContact').innerHTML=t.contact;
+  document.getElementById('pBack').textContent=t.back;
+  document.getElementById('pGrid').innerHTML=t.items.map((x,i)=>`<div class="item"><div class="ico">${ICONS[i]}</div><div><h2>${x[0]}</h2><p>${x[1]}</p></div></div>`).join('');
+  document.getElementById('langBar').innerHTML=Object.keys(D).map(k=>`<button class="lbtn ${k===cur?'active':''}" onclick="cur='${k}';render()">${k.toUpperCase()}</button>`).join('');
+}
+render();
+</script>
+</body>
+</html>
