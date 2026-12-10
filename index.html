@@ -15889,105 +15889,105 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 })();
 </script>
 <script id="darkx-auth-disclaimer">
-(function(){
-  if (window.__DX_AUTH_NOTICE_V4__) return;
-  window.__DX_AUTH_NOTICE_V4__ = true;
+(function () {
+  if (window.__DX_AUTH_NOTICE_V5__) return;
+  window.__DX_AUTH_NOTICE_V5__ = true;
 
   var I18N = {
     ar: {
       dir: 'rtl',
-      badgeTitle: 'تنويه الهوية المستقلة',
+      badgeTitle: 'تنويه الهوية المستقلة • DARK_X',
       badgeText: 'الحسابات خاصة بتطبيق DARK_X فقط ولا تتبع لأي جهة خارجية.',
       btnPrivacy: 'خصوصية DARK_X',
       btnSub: 'ميثاق الأمان وإرشادات الحماية',
       modalTitle: 'ميثاق خصوصية وأمان DARK_X',
-      modalSub: 'إرشادات الحماية الرسمية لمنع الانتحال وضمان أمان حساباتك',
+      modalSub: 'معايير الحماية الصارمة لمنع الانتحال وضمان أمان خزنتك الرقمية',
       close: 'إغلاق وفهمت',
       cards: [
-        { title: 'تطبيق مستقل 100%', desc: 'منصة DARK_X مستقلة بالكامل. الحسابات خاصة بالتطبيق فقط ولا ترتبط بأي شركة أو بنك أو جهة خارجية.' },
-        { title: 'لا جمع لكلمات المرور الخارجية', desc: 'يُمنع استخدام كلمات مرور بريدك أو حساباتك الأخرى. أنشئ كلمة مرور فريدة مخصصة لـ DARK_X فقط.' },
-        { title: 'عزل وحماية البيانات', desc: 'تُحفظ الجلسات ضمن خزنة معزولة، مع تحكم كامل بالحظر الفوري، حذف المحادثات، وإدارة الخصوصية.' },
-        { title: 'الامتثال لسياسات الأمان', desc: 'تطبيق شارات كشف الانتحال والاحتيال ومنع أي روابط خادعة أو توجيهات خارجية لضمان بيئة موثوقة.' }
+        { title: 'منصة مستقلة 100%', desc: 'تطبيق DARK_X مستقل بالكامل. الحسابات والبيانات مخصصة للتطبيق فقط ولا ترتبط بأي شركة أو بنك أو جهة خارجية.' },
+        { title: 'منع كلمات المرور الخارجية', desc: 'لا تستخدم كلمات مرور بريدك أو حساباتك البنكية هنا. أنشئ كلمة مرور فريدة مخصصة لخزنة DARK_X فقط.' },
+        { title: 'خزنة بيانات معزولة', desc: 'تعمل الجلسات داخل بيئة معزولة ومحمية مع تحكم كامل بالحظر الفوري، حذف المحادثات، وإدارة الخصوصية.' },
+        { title: 'الامتثال لمكافحة التصيّد', desc: 'تفعيل شارات كشف الانتحال والاحتيال، وحظر الروابط الخادعة والتوجيهات الخارجية لضمان بيئة آمنة وموثوقة.' }
       ]
     },
     en: {
       dir: 'ltr',
-      badgeTitle: 'Independent Identity Notice',
+      badgeTitle: 'Independent Identity • DARK_X',
       badgeText: 'Accounts belong exclusively to DARK_X and are not affiliated with any external entity.',
       btnPrivacy: 'DARK_X Privacy',
-      btnSub: 'Security Charter & Guidelines',
+      btnSub: 'Security Charter & Safety Guidelines',
       modalTitle: 'DARK_X Privacy & Security Charter',
-      modalSub: 'Official safety guidelines to prevent impersonation and protect your account',
+      modalSub: 'Strict protection standards to prevent impersonation and secure your digital vault',
       close: 'Close & Understood',
       cards: [
         { title: '100% Independent Platform', desc: 'DARK_X operates independently. Accounts belong strictly to DARK_X with zero affiliation to external companies.' },
-        { title: 'No External Passwords', desc: 'Never enter passwords from external services or banks. Always use a dedicated, unique password for DARK_X.' },
+        { title: 'No External Passwords', desc: 'Never enter passwords from external emails or banks. Always use a dedicated, unique password for DARK_X.' },
         { title: 'Isolated Data Vault', desc: 'Sessions run in an isolated vault with full control over instant blocking, chat deletion, and privacy.' },
-        { title: 'Safety & Anti-Phishing Compliance', desc: 'Strict impersonation badges, transparent ownership notices, and zero deceptive redirects.' }
+        { title: 'Anti-Phishing Compliance', desc: 'Strict impersonation badges, transparent ownership notices, and zero deceptive external redirects.' }
       ]
     },
     fr: {
       dir: 'ltr',
-      badgeTitle: 'Identité indépendante',
+      badgeTitle: 'Identité indépendante • DARK_X',
       badgeText: 'Comptes exclusifs à DARK_X, sans aucun lien avec une entité externe.',
       btnPrivacy: 'Confidentialité DARK_X',
       btnSub: 'Charte de sécurité et directives',
       modalTitle: 'Charte de confidentialité DARK_X',
-      modalSub: 'Directives officielles de sécurité et protection contre l’hameçonnage',
+      modalSub: 'Normes strictes de sécurité pour protéger votre coffre-fort numérique',
       close: 'Fermer',
       cards: [
         { title: 'Application 100% indépendante', desc: 'DARK_X est totalement autonome. Les comptes sont exclusifs à l’application sans aucun lien externe.' },
         { title: 'Aucun mot de passe externe', desc: 'N’utilisez jamais vos mots de passe bancaires ou externes. Créez un mot de passe unique pour DARK_X.' },
         { title: 'Coffre-fort isolé', desc: 'Sessions isolées avec blocage instantané, suppression des discussions et contrôle complet.' },
-        { title: 'Conformité et sécurité', desc: 'Badges anti-usurpation, transparence d’identité et aucune redirection trompeuse.' }
+        { title: 'Conformité anti-hameçonnage', desc: 'Badges anti-usurpation, transparence d’identité et aucune redirection trompeuse.' }
       ]
     },
     ru: {
       dir: 'ltr',
-      badgeTitle: 'Независимая платформа',
+      badgeTitle: 'Независимая платформа • DARK_X',
       badgeText: 'Аккаунты принадлежат только DARK_X и не связаны со сторонними сервисами.',
       btnPrivacy: 'Конфиденциальность DARK_X',
       btnSub: 'Хартия безопасности и правила',
       modalTitle: 'Хартия безопасности DARK_X',
-      modalSub: 'Официальные правила защиты аккаунта и соответствия нормам безопасности',
+      modalSub: 'Строгие стандарты защиты аккаунта и цифрового хранилища',
       close: 'Закрыть',
       cards: [
         { title: '100% независимое приложение', desc: 'DARK_X работает автономно. Все учетные записи создаются исключительно для DARK_X.' },
         { title: 'Без внешних паролей', desc: 'Не вводите пароли от сторонних сайтов или банков. Используйте отдельный пароль для DARK_X.' },
         { title: 'Изолированное хранилище', desc: 'Сессии защищены в изолированном контуре с мгновенной блокировкой и удалением чатов.' },
-        { title: 'Соблюдение норм безопасности', desc: 'Метки защиты от подмены, прозрачность владельца и отсутствие скрытых переадресаций.' }
+        { title: 'Защита от фишинга', desc: 'Метки защиты от подмены, прозрачность владельца и отсутствие скрытых переадресаций.' }
       ]
     },
     de: {
       dir: 'ltr',
-      badgeTitle: 'Unabhängige Identität',
+      badgeTitle: 'Unabhängige Identität • DARK_X',
       badgeText: 'Konten gehören ausschließlich zu DARK_X und nicht zu Drittanbietern.',
       btnPrivacy: 'DARK_X Datenschutz',
       btnSub: 'Sicherheitscharta & Richtlinien',
       modalTitle: 'DARK_X Datenschutz- & Sicherheitscharta',
-      modalSub: 'Offizielle Sicherheitsrichtlinien zum Schutz vor Phishing und Missbrauch',
+      modalSub: 'Strenge Schutzstandards für Ihren digitalen Tresor und gegen Phishing',
       close: 'Schließen',
       cards: [
         { title: '100% unabhängige App', desc: 'DARK_X ist vollständig eigenständig. Konten gelten nur innerhalb von DARK_X ohne Drittanbieter-Bezug.' },
         { title: 'Keine fremden Passwörter', desc: 'Verwenden Sie niemals Passwörter externer Dienste oder Banken. Nutzen Sie ein eigenes Passwort für DARK_X.' },
         { title: 'Isolierter Datentresor', desc: 'Sitzungen sind isoliert geschützt – mit sofortiger Blockierung und vollständiger Chat-Löschung.' },
-        { title: 'Sicherheits-Compliance', desc: 'Anti-Imitations-Abzeichen, klare Eigentumshinweise und keine irreführenden Weiterleitungen.' }
+        { title: 'Anti-Phishing-Compliance', desc: 'Anti-Imitations-Abzeichen, klare Eigentumshinweise und keine irreführenden Weiterleitungen.' }
       ]
     },
     tr: {
       dir: 'ltr',
-      badgeTitle: 'Bağımsız Kimlik',
+      badgeTitle: 'Bağımsız Kimlik • DARK_X',
       badgeText: 'Hesaplar yalnızca DARK_X uygulamasına aittir, dış kurumlarla ilgisi yoktur.',
       btnPrivacy: 'DARK_X Gizlilik',
       btnSub: 'Güvenlik Tüzüğü ve Rehber',
       modalTitle: 'DARK_X Gizlilik ve Güvenlik Tüzüğü',
-      modalSub: 'Hesap güvenliği ve kimlik avına karşı resmi koruma ilkeleri',
+      modalSub: 'Dijital kasanızı korumak için sıkı güvenlik ve kimlik avı önleme ilkeleri',
       close: 'Kapat',
       cards: [
         { title: '%100 Bağımsız Uygulama', desc: 'DARK_X tamamen bağımsızdır. Hesaplar yalnızca DARK_X içindir ve dış şirketlerle ilişkili değildir.' },
         { title: 'Harici Şifre Toplanmaz', desc: 'Banka veya dış servis şifrelerinizi asla girmeyin. Yalnızca DARK_X için benzersiz şifre belirleyin.' },
         { title: 'İzole Veri Kasası', desc: 'Oturumlar izole kasada korunur; anında engelleme ve sohbet silme kontrolü sizdedir.' },
-        { title: 'Güvenlik Politikası Uyumu', desc: 'Taklit karşıtı rozetler, şeffaf kimlik bildirimi ve aldatıcı yönlendirmelerden arındırılmış yapı.' }
+        { title: 'Kimlik Avı Koruması', desc: 'Taklit karşıtı rozetler, şeffaf kimlik bildirimi ve aldatıcı yönlendirmelerden arındırılmış yapı.' }
       ]
     }
   };
@@ -15999,23 +15999,55 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return I18N[l] ? l : 'ar';
   }
 
-  function svgShieldGold() {
-    return '<svg viewBox="0 0 48 48" width="26" height="26" fill="none"><defs><linearGradient id="dxG4" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#926C15"/></linearGradient></defs><path d="M24 4L8 10.5V22.5C8 33.2 14.9 42.1 24 45C33.1 42.1 40 33.2 40 22.5V10.5L24 4Z" fill="rgba(212,175,55,0.16)" stroke="url(#dxG4)" stroke-width="2.2" stroke-linejoin="round"/><path d="M18.5 24.2L22.2 27.9L30 20.1" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* أيقونة درع الخزنة الدقيقة (مطابقة لتروس DARK_X) */
+  function svgVaultShield() {
+    return '<svg viewBox="0 0 40 40" width="24" height="24" fill="none">' +
+      '<defs><linearGradient id="dxVS" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">' +
+      '<stop stop-color="#FFF3B0"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8A6612"/></linearGradient></defs>' +
+      '<circle cx="20" cy="20" r="17.5" stroke="url(#dxVS)" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2.5 2.5"/>' +
+      '<path d="M20 5L9 9.5V18.5C9 26.2 13.7 32.8 20 35C26.3 32.8 31 26.2 31 18.5V9.5L20 5Z" fill="rgba(212,175,55,0.12)" stroke="url(#dxVS)" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M15.8 20.2L18.7 23.1L24.6 17.2" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
   }
-  function svgPrivacyBtnIcon() {
-    return '<svg viewBox="0 0 40 40" width="20" height="20" fill="none"><defs><linearGradient id="dxPB4" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs><rect x="7" y="16" width="26" height="19" rx="5" fill="rgba(212,175,55,0.18)" stroke="url(#dxPB4)" stroke-width="2"/><path d="M13 16V12C13 8.13 16.13 5 20 5C23.87 5 27 8.13 27 12V16" stroke="url(#dxPB4)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="24.5" r="2.6" fill="#34D399"/></svg>';
+
+  /* أيقونة زر الخصوصية (قفل خزنة ميكانيكي ذهبي) */
+  function svgVaultLock() {
+    return '<svg viewBox="0 0 36 36" width="21" height="21" fill="none">' +
+      '<defs><linearGradient id="dxVL" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">' +
+      '<stop stop-color="#FFF3B0"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#9A7214"/></linearGradient></defs>' +
+      '<rect x="7" y="15" width="22" height="16" rx="4" fill="rgba(212,175,55,0.12)" stroke="url(#dxVL)" stroke-width="1.5"/>' +
+      '<path d="M12 15V11.5C12 8.19 14.69 5.5 18 5.5C21.31 5.5 24 8.19 24 11.5V15" stroke="url(#dxVL)" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="18" cy="22.5" r="2.3" stroke="#34D399" stroke-width="1.5"/>' +
+      '<path d="M18 24.8V27.5" stroke="#34D399" stroke-width="1.5" stroke-linecap="round"/>' +
+    '</svg>';
   }
-  function svgModalEmblem() {
-    return '<svg viewBox="0 0 96 96" width="72" height="72" fill="none"><defs><linearGradient id="dxME4" x1="10" y1="8" x2="86" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#854D0E"/></linearGradient><linearGradient id="dxME4G" x1="28" y1="26" x2="68" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="48" cy="48" r="44" stroke="url(#dxME4)" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="5 5"/><circle cx="48" cy="48" r="36" fill="rgba(212,175,55,0.08)" stroke="url(#dxME4)" stroke-opacity="0.55" stroke-width="1.2"/><path d="M48 16L24 26V43C24 58.5 34.2 71.8 48 76C61.8 71.8 72 58.5 72 43V26L48 16Z" fill="rgba(15,23,42,0.92)" stroke="url(#dxME4)" stroke-width="2.5" stroke-linejoin="round"/><path d="M48 24L30 31.5V43C30 54.4 37.4 64.1 48 67.6C58.6 64.1 66 54.4 66 43V31.5L48 24Z" fill="rgba(16,185,129,0.12)" stroke="url(#dxME4G)" stroke-width="1.5"/><path d="M39.5 48L45.2 53.7L57 41.8" stroke="#34D399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* شعار الخزنة الميكانيكية للنافذة */
+  function svgHeroVault() {
+    return '<svg viewBox="0 0 110 110" width="76" height="76" fill="none">' +
+      '<defs>' +
+        '<linearGradient id="dxHV1" x1="10" y1="10" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF3B0"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78560C"/></linearGradient>' +
+        '<linearGradient id="dxHV2" x1="30" y1="30" x2="80" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient>' +
+      '</defs>' +
+      '<circle cx="55" cy="55" r="50" stroke="url(#dxHV1)" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="3 4"/>' +
+      '<circle cx="55" cy="55" r="42" stroke="url(#dxHV1)" stroke-opacity="0.55" stroke-width="1.4"/>' +
+      '<circle cx="55" cy="55" r="35" fill="rgba(10,14,24,0.65)" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>' +
+      '<path d="M55 12V18M55 92V98M12 55H18M92 55H98M24.6 24.6L28.8 28.8M81.2 81.2L85.4 85.4M85.4 24.6L81.2 28.8M28.8 81.2L24.6 85.4" stroke="url(#dxHV1)" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M55 27L34 35.5V51.5C34 65.2 42.9 77 55 81C67.1 77 76 65.2 76 51.5V35.5L55 27Z" fill="rgba(212,175,55,0.12)" stroke="url(#dxHV1)" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M55 34L40 40V51.3C40 61.3 46.5 69.9 55 73.1C63.5 69.9 70 61.3 70 51.3V40L55 34Z" fill="rgba(16,185,129,0.1)" stroke="url(#dxHV2)" stroke-width="1.2"/>' +
+      '<path d="M47 54L52.2 59.2L63.5 47.9" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
   }
-  function svgCardIcon(idx) {
-    var icons = [
-      '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(212,175,55,0.12)" stroke="#D4AF37" stroke-width="1.6"/><polygon points="28,13 32,22 42,23 34.5,29.5 36.5,39.5 28,34.5 19.5,39.5 21.5,29.5 14,23 24,22" fill="rgba(253,230,138,0.22)" stroke="#FDE68A" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-      '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3B82F6" stroke-width="1.6"/><circle cx="23" cy="28" r="7" stroke="#93C5FD" stroke-width="2"/><path d="M29.5 28H42M37 28V33M41 28V32" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round"/><path d="M14 40L42 16" stroke="#F87171" stroke-width="2" stroke-linecap="round"/></svg>',
-      '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10B981" stroke-width="1.6"/><rect x="16" y="17" width="24" height="22" rx="4" fill="rgba(16,185,129,0.16)" stroke="#6EE7B7" stroke-width="1.8"/><circle cx="28" cy="28" r="5" stroke="#FDE68A" stroke-width="1.8"/><circle cx="28" cy="28" r="1.8" fill="#34D399"/></svg>',
-      '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8B5CF6" stroke-width="1.6"/><path d="M28 14L17 18.8V27.4C17 34.8 21.7 41.3 28 43.5C34.3 41.3 39 34.8 39 27.4V18.8L28 14Z" fill="rgba(167,139,250,0.2)" stroke="#DDD6FE" stroke-width="1.8"/><path d="M23.5 28.5L26.8 31.8L33 25.5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+  /* 4 رسومات هندسية دقيقة للبطاقات */
+  function svgCardArt(idx) {
+    var arts = [
+      '<svg viewBox="0 0 52 52" width="42" height="42" fill="none"><defs><linearGradient id="ca0" x1="6" y1="6" x2="46" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF3B0"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs><rect x="4" y="4" width="44" height="44" rx="13" fill="rgba(212,175,55,0.08)" stroke="url(#ca0)" stroke-opacity="0.5" stroke-width="1.2"/><circle cx="26" cy="26" r="14" stroke="url(#ca0)" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 2"/><polygon points="26,14 29.3,21.5 37.5,22.4 31.3,27.8 33.1,35.8 26,31.6 18.9,35.8 20.7,27.8 14.5,22.4 22.7,21.5" fill="rgba(212,175,55,0.2)" stroke="url(#ca0)" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 52 52" width="42" height="42" fill="none"><defs><linearGradient id="ca1" x1="6" y1="6" x2="46" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF3B0"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs><rect x="4" y="4" width="44" height="44" rx="13" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.45)" stroke-width="1.2"/><circle cx="20" cy="26" r="6" stroke="url(#ca1)" stroke-width="1.6"/><path d="M26 26H38M33 26V30.5M37 26V29.5" stroke="url(#ca1)" stroke-width="1.7" stroke-linecap="round"/><path d="M13 38L39 14" stroke="#F87171" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 52 52" width="42" height="42" fill="none"><defs><linearGradient id="ca2" x1="6" y1="6" x2="46" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#6EE7B7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><rect x="4" y="4" width="44" height="44" rx="13" fill="rgba(16,185,129,0.08)" stroke="url(#ca2)" stroke-opacity="0.5" stroke-width="1.2"/><rect x="14" y="15" width="24" height="22" rx="4" fill="rgba(16,185,129,0.12)" stroke="url(#ca2)" stroke-width="1.5"/><circle cx="26" cy="26" r="5.5" stroke="#FDE68A" stroke-width="1.5"/><path d="M26 20.5V18M26 34V31.5M20.5 26H18M34 26H31.5" stroke="#FDE68A" stroke-width="1.4" stroke-linecap="round"/><circle cx="26" cy="26" r="1.7" fill="#34D399"/></svg>',
+      '<svg viewBox="0 0 52 52" width="42" height="42" fill="none"><defs><linearGradient id="ca3" x1="6" y1="6" x2="46" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF3B0"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs><rect x="4" y="4" width="44" height="44" rx="13" fill="rgba(212,175,55,0.08)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/><path d="M26 13L15.5 17.5V25.5C15.5 32.5 20 38.5 26 40.5C32 38.5 36.5 32.5 36.5 25.5V17.5L26 13Z" fill="rgba(212,175,55,0.12)" stroke="url(#ca3)" stroke-width="1.5" stroke-linejoin="round"/><path d="M21.5 26.5L24.6 29.6L30.8 23.4" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     ];
-    return icons[idx % icons.length];
+    return arts[idx % arts.length];
   }
 
   function injectStyles() {
@@ -16023,27 +16055,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var st = document.createElement('style');
     st.id = 'dxAuthSafeCss';
     st.textContent =
-      '#dxAuthSafeWrap{margin:8px auto 6px;width:100%;display:flex;flex-direction:column;gap:6px;z-index:5;position:relative}' +
-      '.dx-safe-card{border-radius:16px;background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(20,28,48,0.88));border:1px solid rgba(212,175,55,0.45);box-shadow:0 8px 22px rgba(0,0,0,0.45);overflow:hidden;backdrop-filter:blur(12px)}' +
-      '.dx-safe-pill{display:flex;align-items:center;gap:10px;padding:9px 12px}' +
-      '.dx-safe-pill-icon{flex-shrink:0;width:36px;height:36px;border-radius:10px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.32);display:flex;align-items:center;justify-content:center}' +
-      '.dx-safe-pill-title{font-size:11px;font-weight:800;color:#FDE68A;margin-bottom:1px}' +
-      '.dx-safe-pill-desc{font-size:11.2px;line-height:1.38;color:#E2E8F0;font-weight:500}' +
-      '#btnDxAuthPriv{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 12px;cursor:pointer;background:linear-gradient(135deg,rgba(212,175,55,0.16),rgba(16,185,129,0.14));border:0;border-top:1px solid rgba(212,175,55,0.28);color:#FEF3C7}' +
-      '.dx-priv-btn-left{display:flex;align-items:center;gap:9px}' +
-      '.dx-priv-btn-title{font-size:12.5px;font-weight:800;color:#FDE68A}' +
-      '.dx-priv-btn-sub{font-size:10.5px;color:#A7F3D0}' +
-      '#dxPrivacySafeModal{position:fixed;inset:0;z-index:999999;background:rgba(3,7,18,0.86);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:14px}' +
+      '#dxAuthSafeWrap{margin:10px auto 8px;width:100%;box-sizing:border-box;position:relative;z-index:5}' +
+      '.dx-glass-box{border-radius:16px;background:rgba(8,12,22,0.46);border:1px solid rgba(255,255,255,0.22);box-shadow:0 8px 24px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.12);backdrop-filter:blur(10px);overflow:hidden}' +
+      '.dx-glass-row{display:flex;align-items:center;gap:10px;padding:9px 12px}' +
+      '.dx-glass-ico{flex-shrink:0;width:34px;height:34px;border-radius:10px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.36);display:flex;align-items:center;justify-content:center}' +
+      '.dx-glass-t{font-size:11px;font-weight:800;color:#FDE68A;letter-spacing:.2px;margin-bottom:1px}' +
+      '.dx-glass-d{font-size:11px;line-height:1.38;color:rgba(241,245,249,0.92);font-weight:500}' +
+      '#btnDxAuthPriv{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 12px;cursor:pointer;background:linear-gradient(90deg,rgba(212,175,55,0.16),rgba(10,14,24,0.35));border:0;border-top:1px solid rgba(212,175,55,0.34);color:#FEF3C7;transition:background .2s ease}' +
+      '#btnDxAuthPriv:hover{background:linear-gradient(90deg,rgba(212,175,55,0.26),rgba(16,185,129,0.14))}' +
+      '.dx-priv-l{display:flex;align-items:center;gap:9px}' +
+      '.dx-priv-t{font-size:12.5px;font-weight:800;color:#FDE68A}' +
+      '.dx-priv-s{font-size:10.5px;color:#A7F3D0;opacity:.92}' +
+      '#dxPrivacySafeModal{position:fixed;inset:0;z-index:999999;background:rgba(4,7,14,0.82);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:14px}' +
       '#dxPrivacySafeModal.open{display:flex}' +
-      '.dx-pm-box{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:24px;background:linear-gradient(165deg,#0B1120 0%,#111827 55%,#090E1A 100%);border:1px solid rgba(212,175,55,0.5);box-shadow:0 24px 60px rgba(0,0,0,0.75);padding:20px 16px;color:#F8FAFC}' +
+      '.dx-pm-box{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;border-radius:24px;background:linear-gradient(165deg,rgba(12,17,29,0.96),rgba(6,9,17,0.98));border:1px solid rgba(212,175,55,0.48);box-shadow:0 24px 64px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.14);padding:20px 16px;color:#F8FAFC}' +
       '.dx-pm-head{text-align:center;margin-bottom:14px}' +
-      '.dx-pm-title{font-size:18px;font-weight:900;background:linear-gradient(90deg,#FEF08A,#D4AF37,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:6px 0 4px}' +
-      '.dx-pm-sub{font-size:12px;color:#94A3B8;line-height:1.45}' +
+      '.dx-pm-title{font-size:17.5px;font-weight:900;background:linear-gradient(90deg,#FFF3B0,#D4AF37,#6EE7B7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:6px 0 4px}' +
+      '.dx-pm-sub{font-size:11.8px;color:#94A3B8;line-height:1.45}' +
       '.dx-pm-grid{display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0 16px}' +
-      '.dx-pm-card{display:flex;align-items:flex-start;gap:12px;padding:11px 12px;border-radius:16px;background:rgba(30,41,59,0.55);border:1px solid rgba(148,163,184,0.22)}' +
-      '.dx-pm-card-t{font-size:13px;font-weight:800;color:#FDE68A;margin-bottom:3px}' +
-      '.dx-pm-card-d{font-size:11.8px;color:#CBD5E1;line-height:1.5}' +
-      '.dx-pm-close{width:100%;padding:11px;border-radius:14px;border:1px solid rgba(52,211,153,0.5);background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer}';
+      '.dx-pm-card{display:flex;align-items:flex-start;gap:11px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.24)}' +
+      '.dx-pm-ct{font-size:12.8px;font-weight:800;color:#FDE68A;margin-bottom:2px}' +
+      '.dx-pm-cd{font-size:11.5px;color:#CBD5E1;line-height:1.48}' +
+      '.dx-pm-close{width:100%;padding:11px;border-radius:14px;border:1px solid rgba(212,175,55,0.55);background:linear-gradient(135deg,rgba(212,175,55,0.24),rgba(16,185,129,0.2));color:#FEF08A;font-size:13.5px;font-weight:800;cursor:pointer}';
     document.head.appendChild(st);
   }
 
@@ -16061,6 +16094,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return null;
   }
 
+  function fixContainerOverflow(el) {
+    var cur = el;
+    for (var k = 0; k < 4 && cur; k++) {
+      if (cur.style) {
+        cur.style.height = 'auto';
+        cur.style.maxHeight = 'none';
+        cur.style.overflow = 'visible';
+      }
+      cur = cur.parentElement;
+    }
+  }
+
   function renderAuthSafe() {
     injectStyles();
     var t = I18N[getLang()];
@@ -16070,33 +16115,29 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       wrap = document.createElement('div');
       wrap.id = 'dxAuthSafeWrap';
       anchor.parentNode.insertBefore(wrap, anchor);
-      if (anchor.parentElement) {
-        anchor.parentElement.style.height = 'auto';
-        anchor.parentElement.style.maxHeight = 'none';
-        anchor.parentElement.style.overflow = 'visible';
-      }
+      fixContainerOverflow(anchor.parentElement);
     }
     if (!wrap) return;
 
     wrap.dir = t.dir;
     wrap.innerHTML =
-      '<div class="dx-safe-card">' +
-        '<div class="dx-safe-pill">' +
-          '<div class="dx-safe-pill-icon">' + svgShieldGold() + '</div>' +
+      '<div class="dx-glass-box">' +
+        '<div class="dx-glass-row">' +
+          '<div class="dx-glass-ico">' + svgVaultShield() + '</div>' +
           '<div style="flex:1;min-width:0">' +
-            '<div class="dx-safe-pill-title">' + t.badgeTitle + '</div>' +
-            '<div class="dx-safe-pill-desc">' + t.badgeText + '</div>' +
+            '<div class="dx-glass-t">' + t.badgeTitle + '</div>' +
+            '<div class="dx-glass-d">' + t.badgeText + '</div>' +
           '</div>' +
         '</div>' +
         '<button type="button" id="btnDxAuthPriv">' +
-          '<div class="dx-priv-btn-left">' +
-            svgPrivacyBtnIcon() +
+          '<div class="dx-priv-l">' +
+            svgVaultLock() +
             '<div style="text-align:' + (t.dir === 'rtl' ? 'right' : 'left') + '">' +
-              '<div class="dx-priv-btn-title">' + t.btnPrivacy + '</div>' +
-              '<div class="dx-priv-btn-sub">' + t.btnSub + '</div>' +
+              '<div class="dx-priv-t">' + t.btnPrivacy + '</div>' +
+              '<div class="dx-priv-s">' + t.btnSub + '</div>' +
             '</div>' +
           '</div>' +
-          '<span style="color:#FDE68A;font-size:15px;font-weight:900">' + (t.dir === 'rtl' ? '❮' : '❯') + '</span>' +
+          '<span style="color:#FDE68A;font-size:14px;font-weight:900">' + (t.dir === 'rtl' ? '❮' : '❯') + '</span>' +
         '</button>' +
       '</div>';
 
@@ -16118,13 +16159,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     m.dir = t.dir;
     m.innerHTML =
       '<div class="dx-pm-box">' +
-        '<div class="dx-pm-head">' + svgModalEmblem() +
+        '<div class="dx-pm-head">' + svgHeroVault() +
           '<div class="dx-pm-title">' + t.modalTitle + '</div>' +
           '<div class="dx-pm-sub">' + t.modalSub + '</div>' +
         '</div>' +
         '<div class="dx-pm-grid">' +
           t.cards.map(function (c, i) {
-            return '<div class="dx-pm-card"><div style="flex-shrink:0">' + svgCardIcon(i) + '</div><div><div class="dx-pm-card-t">' + c.title + '</div><div class="dx-pm-card-d">' + c.desc + '</div></div></div>';
+            return '<div class="dx-pm-card"><div style="flex-shrink:0">' + svgCardArt(i) + '</div><div><div class="dx-pm-ct">' + c.title + '</div><div class="dx-pm-cd">' + c.desc + '</div></div></div>';
           }).join('') +
         '</div>' +
         '<button type="button" class="dx-pm-close" id="btnDxPmClose">' + t.close + '</button>' +
