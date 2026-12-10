@@ -1,0 +1,6 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(self "https://meet.jit.si" "https://meet.ffmuc.net" "https://jitsi.riot.im"), microphone=(self "https://meet.jit.si" "https://meet.ffmuc.net" "https://jitsi.riot.im")
