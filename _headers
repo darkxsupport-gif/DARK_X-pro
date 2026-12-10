@@ -1,6 +1,8 @@
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
+  X-XSS-Protection: 1; mode=block
   Referrer-Policy: strict-origin-when-cross-origin
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Permissions-Policy: camera=(self "https://meet.jit.si" "https://meet.ffmuc.net" "https://jitsi.riot.im"), microphone=(self "https://meet.jit.si" "https://meet.ffmuc.net" "https://jitsi.riot.im")
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Permissions-Policy: camera=(self "https://meet.jit.si" "https://meet.ffmuc.net" "https://jitsi.riot.im"), microphone=(self "https://meet.jit.si" "https://meet.ffmuc.net" "https://jitsi.riot.im"), geolocation=(self), payment=()
