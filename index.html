@@ -15467,686 +15467,447 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-jitsi-calls">
 (function () {
-  if (window.__DX_PRO_SUITE_V91__) return;
-  window.__DX_PRO_SUITE_V91__ = true;
+  if (window.__DX_JITSI_V4__) return;
+  window.__DX_JITSI_V4__ = true;
 
-  var SEEN_CALLS_KEY = 'dx_seen_calls_v9';
-  var ringTimer = null;
-  var ringCtx = null;
-  var activeCall = null;
+  const JITSI_SERVERS = ["meet.jit.si", "meet.ffmuc.net", "jitsi.riot.im"];
+  const SEEN_KEY = "dx_seen_jitsi_calls_v4";
+  let jitsiApi = null;
+  let activeJitsiCall = null;
+  let pendingOffer = null;
+  let ringTimer = null;
+  let ringCtx = null;
+  let joinTimeout = null;
+  let joinedOk = false;
 
-  var I18N = {
-    ar: {
-      dir: 'rtl',
-      incomingAudio: 'مكالمة صوتية واردة',
-      incomingVideo: 'مكالمة فيديو واردة',
-      callingAudio: 'جاري الاتصال الصوتي الآمن...',
-      callingVideo: 'جاري اتصال الفيديو المشفّر...',
-      connected: 'متصل الآن • داخل DARK_X',
-      encryptedNote: 'اتصال مباشر ومحمي بالكامل داخل DARK_X',
-      accept: 'رد الآن',
-      reject: 'رفض',
-      hangup: 'إنهاء',
-      minimize: 'تصغير',
-      expand: 'تكبير',
-      callEnded: 'تم إنهاء المكالمة',
-      callRejected: 'تم رفض المكالمة',
-      pickUser: 'اختر مستخدماً أولاً',
-      profileBtn: 'الحساب والأوسمة',
-      blockBtn: 'حظر',
-      unblockBtn: 'إلغاء الحظر',
-      delChatBtn: 'حذف المحادثة',
-      confirmDel: 'هل تريد حذف هذه المحادثة نهائياً؟',
-      deletedOk: 'تم حذف المحادثة',
-      blockedOk: 'تم حظر المستخدم',
-      unblockedOk: 'تم إلغاء الحظر',
-      close: 'إغلاق',
-      noUser: 'مستخدم DARK_X'
-    },
-    en: {
-      dir: 'ltr',
-      incomingAudio: 'Incoming Audio Call',
-      incomingVideo: 'Incoming Video Call',
-      callingAudio: 'Connecting secure audio...',
-      callingVideo: 'Connecting encrypted video...',
-      connected: 'Connected • Inside DARK_X',
-      encryptedNote: 'Direct encrypted call inside DARK_X',
-      accept: 'Answer',
-      reject: 'Decline',
-      hangup: 'End',
-      minimize: 'Minimize',
-      expand: 'Expand',
-      callEnded: 'Call ended',
-      callRejected: 'Call declined',
-      pickUser: 'Select a user first',
-      profileBtn: 'Profile & Badges',
-      blockBtn: 'Block',
-      unblockBtn: 'Unblock',
-      delChatBtn: 'Delete Chat',
-      confirmDel: 'Permanently delete this conversation?',
-      deletedOk: 'Conversation deleted',
-      blockedOk: 'User blocked',
-      unblockedOk: 'User unblocked',
-      close: 'Close',
-      noUser: 'DARK_X User'
-    },
-    fr: {
-      dir: 'ltr',
-      incomingAudio: 'Appel audio entrant',
-      incomingVideo: 'Appel vidéo entrant',
-      callingAudio: 'Appel audio sécurisé...',
-      callingVideo: 'Appel vidéo chiffré...',
-      connected: 'Connecté • Dans DARK_X',
-      encryptedNote: 'Appel direct et protégé dans DARK_X',
-      accept: 'Répondre',
-      reject: 'Refuser',
-      hangup: 'Raccrocher',
-      minimize: 'Réduire',
-      expand: 'Agrandir',
-      callEnded: 'Appel terminé',
-      callRejected: 'Appel refusé',
-      pickUser: 'Choisissez un utilisateur',
-      profileBtn: 'Profil et badges',
-      blockBtn: 'Bloquer',
-      unblockBtn: 'Débloquer',
-      delChatBtn: 'Supprimer',
-      confirmDel: 'Supprimer définitivement cette discussion ?',
-      deletedOk: 'Discussion supprimée',
-      blockedOk: 'Utilisateur bloqué',
-      unblockedOk: 'Utilisateur débloqué',
-      close: 'Fermer',
-      noUser: 'Utilisateur DARK_X'
-    },
-    ru: {
-      dir: 'ltr',
-      incomingAudio: 'Входящий аудиозвонок',
-      incomingVideo: 'Входящий видеозвонок',
-      callingAudio: 'Защищенный аудиозвонок...',
-      callingVideo: 'Шифрованный видеозвонок...',
-      connected: 'На связи • Внутри DARK_X',
-      encryptedNote: 'Прямой защищенный звонок в DARK_X',
-      accept: 'Ответить',
-      reject: 'Отклонить',
-      hangup: 'Завершить',
-      minimize: 'Свернуть',
-      expand: 'Развернуть',
-      callEnded: 'Звонок завершен',
-      callRejected: 'Звонок отклонен',
-      pickUser: 'Сначала выберите пользователя',
-      profileBtn: 'Профиль и значки',
-      blockBtn: 'Заблокировать',
-      unblockBtn: 'Разблокировать',
-      delChatBtn: 'Удалить чат',
-      confirmDel: 'Удалить этот чат навсегда?',
-      deletedOk: 'Чат удален',
-      blockedOk: 'Пользователь заблокирован',
-      unblockedOk: 'Пользователь разблокирован',
-      close: 'Закрыть',
-      noUser: 'Пользователь DARK_X'
-    },
-    de: {
-      dir: 'ltr',
-      incomingAudio: 'Eingehender Audioanruf',
-      incomingVideo: 'Eingehender Videoanruf',
-      callingAudio: 'Sicherer Audioanruf...',
-      callingVideo: 'Verschlüsselter Videoanruf...',
-      connected: 'Verbunden • In DARK_X',
-      encryptedNote: 'Direkter geschützter Anruf in DARK_X',
-      accept: 'Annehmen',
-      reject: 'Ablehnen',
-      hangup: 'Auflegen',
-      minimize: 'Minimieren',
-      expand: 'Erweitern',
-      callEnded: 'Anruf beendet',
-      callRejected: 'Anruf abgelehnt',
-      pickUser: 'Zuerst einen Nutzer wählen',
-      profileBtn: 'Profil & Abzeichen',
-      blockBtn: 'Blockieren',
-      unblockBtn: 'Entsperren',
-      delChatBtn: 'Chat löschen',
-      confirmDel: 'Dieses Gespräch dauerhaft löschen?',
-      deletedOk: 'Chat gelöscht',
-      blockedOk: 'Nutzer blockiert',
-      unblockedOk: 'Nutzer entsperrt',
-      close: 'Schließen',
-      noUser: 'DARK_X Nutzer'
-    },
-    tr: {
-      dir: 'ltr',
-      incomingAudio: 'Gelen Sesli Arama',
-      incomingVideo: 'Gelen Görüntülü Arama',
-      callingAudio: 'Güvenli sesli arama...',
-      callingVideo: 'Şifreli görüntülü arama...',
-      connected: 'Bağlandı • DARK_X İçinde',
-      encryptedNote: 'DARK_X içinde doğrudan korumalı arama',
-      accept: 'Yanıtla',
-      reject: 'Reddet',
-      hangup: 'Bitir',
-      minimize: 'Küçült',
-      expand: 'Büyüt',
-      callEnded: 'Arama sonlandırıldı',
-      callRejected: 'Arama reddedildi',
-      pickUser: 'Önce bir kullanıcı seçin',
-      profileBtn: 'Profil ve Rozetler',
-      blockBtn: 'Engelle',
-      unblockBtn: 'Engeli Kaldır',
-      delChatBtn: 'Sohbeti Sil',
-      confirmDel: 'Bu sohbet kalıcı olarak silinsin mi?',
-      deletedOk: 'Sohbet silindi',
-      blockedOk: 'Kullanıcı engellendi',
-      unblockedOk: 'Engel kaldırıldı',
-      close: 'Kapat',
-      noUser: 'DARK_X Kullanıcısı'
-    }
+  const I18N = {
+    ar: { switchSrv: "تبديل السيرفر", hangup: "إنهاء", pickUser: "اختر مستخدماً أولاً", inVideo: "مكالمة فيديو واردة...", inAudio: "مكالمة صوتية واردة...", rejected: "تم رفض المكالمة", ended: "انتهت المكالمة", switching: "جاري التحويل إلى" },
+    en: { switchSrv: "Switch Server", hangup: "End", pickUser: "Select a user first", inVideo: "Incoming video call...", inAudio: "Incoming audio call...", rejected: "Call declined", ended: "Call ended", switching: "Switching to" },
+    fr: { switchSrv: "Changer serveur", hangup: "Terminer", pickUser: "Choisissez un utilisateur", inVideo: "Appel vidéo entrant...", inAudio: "Appel audio entrant...", rejected: "Appel refusé", ended: "Appel terminé", switching: "Passage à" },
+    ru: { switchSrv: "Сменить сервер", hangup: "Завершить", pickUser: "Сначала выберите пользователя", inVideo: "Входящий видеозвонок...", inAudio: "Входящий аудиозвонок...", rejected: "Звонок отклонен", ended: "Звонок завершен", switching: "Переключение на" },
+    de: { switchSrv: "Server wechseln", hangup: "Beenden", pickUser: "Zuerst Nutzer wählen", inVideo: "Eingehender Videoanruf...", inAudio: "Eingehender Audioanruf...", rejected: "Anruf abgelehnt", ended: "Anruf beendet", switching: "Wechsel zu" },
+    tr: { switchSrv: "Sunucu Değiştir", hangup: "Bitir", pickUser: "Önce bir kullanıcı seçin", inVideo: "Gelen görüntülü arama...", inAudio: "Gelen sesli arama...", rejected: "Arama reddedildi", ended: "Arama sonlandı", switching: "Geçiş yapılıyor:" }
   };
 
-  function getLangCode() {
-    try {
-      if (typeof lang === 'string' && lang) return lang.toLowerCase().slice(0, 2);
-    } catch (e) {}
-    return (document.documentElement.lang || 'ar').toLowerCase().slice(0, 2);
-  }
-  function L() { return I18N[getLangCode()] || I18N.ar; }
-
-  function cleanU(u) {
-    try {
-      if (typeof DX_NET !== 'undefined' && typeof DX_NET.cleanUser === 'function') return DX_NET.cleanUser(u);
-    } catch (e) {}
-    return String(u || '').trim().replace(/^@+/, '').toLowerCase();
+  function L() {
+    let k = "ar";
+    try { if (typeof lang === "string" && lang) k = lang; } catch {}
+    k = String(k || document.documentElement.lang || "ar").toLowerCase().slice(0, 2);
+    return I18N[k] || I18N.ar;
   }
 
-  function getActiveAccId() {
-    try { return typeof activeAccountId !== 'undefined' ? activeAccountId : null; } catch (e) { return null; }
+  function getSeen() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch { return {}; }
   }
-
-  function getActivePartner() {
-    try { return typeof activeChatPartnerUser !== 'undefined' ? activeChatPartnerUser : ''; } catch (e) { return ''; }
-  }
-
-  function myU() {
-    try {
-      if (typeof DX_NET !== 'undefined' && DX_NET.myUser) return cleanU(DX_NET.myUser);
-    } catch (e) {}
-    var aid = getActiveAccId();
-    if (aid && typeof findAccountById === 'function') {
-      var a = findAccountById(aid);
-      if (a && a.username) return cleanU(a.username);
-    }
-    return '';
-  }
-
-  function getSeenCalls() {
-    try { return JSON.parse(localStorage.getItem(SEEN_CALLS_KEY) || '{}') || {}; } catch (e) { return {}; }
-  }
-  function isCallSeen(id) {
-    return !!(id && getSeenCalls()[String(id)]);
-  }
-  function markCallSeen(id) {
+  function isSeen(id) { return !!(id && getSeen()[String(id)]); }
+  function markSeen(id) {
     if (!id) return;
     try {
-      var map = getSeenCalls();
-      map[String(id)] = Date.now();
-      var keys = Object.keys(map);
-      if (keys.length > 80) {
-        keys.sort(function (a, b) { return map[a] - map[b]; });
-        for (var i = 0; i < keys.length - 60; i++) delete map[keys[i]];
+      const m = getSeen();
+      m[String(id)] = Date.now();
+      const ks = Object.keys(m);
+      if (ks.length > 80) {
+        ks.sort((a, b) => m[a] - m[b]);
+        for (let i = 0; i < ks.length - 60; i++) delete m[ks[i]];
       }
-      localStorage.setItem(SEEN_CALLS_KEY, JSON.stringify(map));
-    } catch (e) {}
+      localStorage.setItem(SEEN_KEY, JSON.stringify(m));
+    } catch {}
   }
 
-  function safeEsc(s) {
-    if (typeof escapeHtml === 'function') return escapeHtml(s);
-    return String(s || '').replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  const JITSI_SVG = {
+    callGold: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxJG4" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#d4af37"/><stop offset="1" stop-color="#926c15"/></linearGradient></defs><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="rgba(212,175,55,0.22)" stroke="url(#dxJG4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    swapGold: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke="#fef08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    hangup: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.2 14.9c-2.9-2.4-6.4-3.7-10.2-3.7s-7.3 1.3-10.2 3.7a1.5 1.5 0 0 0-.2 2.1l1.5 1.7a1.5 1.5 0 0 0 1.9.3l2.4-1.2a1.5 1.5 0 0 0 .8-1.3v-1.7a13.2 13.2 0 0 1 7.6 0v1.7c0 .5.3 1 .8 1.3l2.4 1.2c.6.3 1.4.2 1.9-.3l1.5-1.7c.5-.6.4-1.6-.2-2.1Z" fill="#ffffff"/></svg>`
+  };
+
+  function loadScriptUrl(url) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = url;
+      s.onload = () => resolve(true);
+      s.onerror = () => reject(new Error("load_err"));
+      document.head.appendChild(s);
     });
   }
 
-  function toast(msg) {
-    try { if (typeof showToast === 'function') showToast(msg); } catch (e) {}
+  async function ensureJitsiSdk(preferredDomain) {
+    if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
+    const order = [preferredDomain, ...JITSI_SERVERS.filter(d => d !== preferredDomain)];
+    for (const d of order) {
+      try {
+        await loadScriptUrl(`https://${d}/external_api.js`);
+        if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
+      } catch {}
+    }
+    return null;
   }
 
   function stopRing() {
     if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
-    if (ringCtx) { try { ringCtx.close(); } catch (e) {} ringCtx = null; }
-    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    if (ringCtx) { try { ringCtx.close(); } catch {} ringCtx = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch {}
   }
 
-  function startRing(isOutgoing) {
+  function startRing() {
     stopRing();
-    var beep = function () {
+    const beep = () => {
       try {
-        var AC = window.AudioContext || window.webkitAudioContext;
+        const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         if (!ringCtx) ringCtx = new AC();
-        if (ringCtx.state === 'suspended') ringCtx.resume().catch(function () {});
-        var now = ringCtx.currentTime;
-        var freqs = isOutgoing ? [440, 480] : [660, 880];
-        freqs.forEach(function (f, i) {
-          var o = ringCtx.createOscillator();
-          var g = ringCtx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(f, now + (isOutgoing ? 0 : i * 0.18));
-          g.gain.setValueAtTime(isOutgoing ? 0.06 : 0.14, now + (isOutgoing ? 0 : i * 0.18));
-          g.gain.exponentialRampToValueAtTime(0.001, now + (isOutgoing ? 0.5 : i * 0.18 + 0.25));
+        if (ringCtx.state === "suspended") ringCtx.resume().catch(() => {});
+        const now = ringCtx.currentTime;
+        [660, 880].forEach((f, i) => {
+          const o = ringCtx.createOscillator();
+          const g = ringCtx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(f, now + i * 0.18);
+          g.gain.setValueAtTime(0.14, now + i * 0.18);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.25);
           o.connect(g); g.connect(ringCtx.destination);
-          o.start(now + (isOutgoing ? 0 : i * 0.18));
-          o.stop(now + (isOutgoing ? 0.55 : i * 0.18 + 0.27));
+          o.start(now + i * 0.18); o.stop(now + i * 0.18 + 0.27);
         });
-      } catch (e) {}
-      if (!isOutgoing) {
-        try { if (navigator.vibrate) navigator.vibrate([260, 140, 260]); } catch (e) {}
-      }
+      } catch {}
+      try { if (navigator.vibrate) navigator.vibrate([260, 140, 260]); } catch {}
     };
     beep();
-    ringTimer = setInterval(beep, isOutgoing ? 2400 : 1700);
+    ringTimer = setInterval(beep, 1700);
   }
 
-  function injectStyles() {
-    if (document.getElementById('dxV9Css')) return;
-    var st = document.createElement('style');
-    st.id = 'dxV9Css';
-    st.textContent =
-      '#dxJitsiOverlay{position:fixed;inset:0;z-index:1000000;background:radial-gradient(circle at top,rgba(20,30,55,0.96),rgba(5,8,18,0.98));backdrop-filter:blur(18px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#F8FAFC}' +
-      '#dxJitsiOverlay.open{display:flex}' +
-      '.dx-call-card{width:100%;max-width:480px;border-radius:28px;background:linear-gradient(165deg,rgba(15,23,42,0.95),rgba(9,13,26,0.98));border:1px solid rgba(212,175,55,0.5);box-shadow:0 24px 70px rgba(0,0,0,0.8),inset 0 1px 0 rgba(253,230,138,0.2);padding:22px 16px;text-align:center}' +
-      '.dx-call-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);font-size:12px;font-weight:700;color:#FDE68A;margin-bottom:14px}' +
-      '.dx-pulse-wrap{position:relative;width:108px;height:108px;margin:4px auto 14px;display:flex;align-items:center;justify-content:center}' +
-      '.dx-pulse-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(212,175,55,0.55);animation:dxPulse 2.1s infinite ease-out}' +
-      '.dx-pulse-ring.r2{animation-delay:.7s;border-color:rgba(52,211,153,0.45)}' +
-      '@keyframes dxPulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.45);opacity:0}}' +
-      '.dx-call-avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2.5px solid #D4AF37;box-shadow:0 0 24px rgba(212,175,55,0.4);position:relative;z-index:2;background:#1E293B;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#FDE68A}' +
-      '.dx-call-name{font-size:20px;font-weight:900;color:#fff;margin-bottom:4px}' +
-      '.dx-call-sub{font-size:13px;color:#34D399;font-weight:600;margin-bottom:12px}' +
-      '.dx-call-actions{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}' +
-      '.dx-cbtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:#E2E8F0;cursor:pointer;font-size:12px;font-weight:700}' +
-      '.dx-cbtn-circle{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,0.45);transition:transform .16s ease}' +
-      '.dx-cbtn-circle:hover{transform:scale(1.06)}' +
-      '.dx-cbtn-accept{background:linear-gradient(135deg,#10B981,#047857);border:1px solid #6EE7B7}' +
-      '.dx-cbtn-reject{background:linear-gradient(135deg,#EF4444,#B91C1C);border:1px solid #FCA5A5}' +
-      '.dx-cbtn-mini{background:rgba(30,41,59,0.9);border:1px solid rgba(212,175,55,0.45)}' +
-      '#dxJitsiMount{width:100%;height:50vh;min-height:240px;border-radius:18px;overflow:hidden;border:1px solid rgba(212,175,55,0.45);background:#020617;margin:10px auto;display:none}' +
-      '#dxV8CallFrame{width:100%;height:100%;border:0}' +
-      '#dxV8Dock{position:fixed;bottom:18px;right:18px;z-index:1000001;display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:linear-gradient(135deg,#0F172A,#1E293B);border:1px solid rgba(212,175,55,0.6);box-shadow:0 10px 30px rgba(0,0,0,0.6);color:#FDE68A;cursor:pointer;font-size:13px;font-weight:800}' +
-      '#dxChatProBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:rgba(15,23,42,0.75);border-bottom:1px solid rgba(212,175,55,0.22)}' +
-      '.dx-cp-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid rgba(212,175,55,0.35);background:rgba(30,41,59,0.7);color:#FDE68A}' +
-      '.dx-cp-btn.danger{border-color:rgba(248,113,113,0.45);color:#FCA5A5}' +
-      '#dxChatProfileModal{position:fixed;inset:0;z-index:1000002;background:rgba(2,6,23,0.82);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:14px}' +
-      '#dxChatProfileModal.open{display:flex}' +
-      '.dx-prof-box{width:100%;max-width:400px;border-radius:22px;background:linear-gradient(160deg,#0F172A,#090D16);border:1px solid rgba(212,175,55,0.5);padding:20px;text-align:center;color:#F8FAFC}';
-    document.head.appendChild(st);
-  }
-
-  function svgPhone(isVideo) {
-    if (isVideo) {
-      return '<svg viewBox="0 0 28 28" width="24" height="24" fill="none"><rect x="3" y="7" width="15" height="14" rx="3" stroke="#fff" stroke-width="2.2"/><path d="M18 11.5L25 8V20L18 16.5V11.5Z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>';
-    }
-    return '<svg viewBox="0 0 28 28" width="24" height="24" fill="none"><path d="M6.5 4.5H10.5L12.5 9.5L10 11.5C11.2 14.1 13.4 16.3 16 17.5L18 15L23 17V21C23 22.1 22.1 23 21 23C12.2 23 5 15.8 5 7C5 5.9 5.9 4.5 6.5 4.5Z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>';
-  }
-  function svgHangup() {
-    return '<svg viewBox="0 0 28 28" width="24" height="24" fill="none"><path d="M4 16.5C7.5 13 11.2 11.5 14 11.5C16.8 11.5 20.5 13 24 16.5L21.5 19.5C20.7 20.2 19.5 20.2 18.7 19.6L16.5 17.8V15.5C14.8 15.2 13.2 15.2 11.5 15.5V17.8L9.3 19.6C8.5 20.2 7.3 20.2 6.5 19.5L4 16.5Z" fill="#fff"/></svg>';
-  }
-  function svgShieldMini() {
-    return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.4 12 23C16.6 21.4 20 16.8 20 11.5V5.5L12 2Z" stroke="#34D399" stroke-width="2"/><path d="M8.5 12L11 14.5L15.8 9.5" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/></svg>';
-  }
-
-  function ensureCallDom() {
-    injectStyles();
-    if (!document.getElementById('dxJitsiOverlay')) {
-      var ov = document.createElement('div');
-      ov.id = 'dxJitsiOverlay';
+  function ensureJitsiOverlay() {
+    let ov = document.getElementById("dxJitsiOverlay");
+    const t = L();
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "dxJitsiOverlay";
+      ov.style.cssText = "position:fixed;inset:0;z-index:1000000;background:#060913;display:none;flex-direction:column;";
       document.body.appendChild(ov);
     }
-    if (!document.getElementById('dxV8Dock')) {
-      var dk = document.createElement('div');
-      dk.id = 'dxV8Dock';
-      dk.onclick = function () {
-        var ov = document.getElementById('dxJitsiOverlay');
-        if (ov) ov.classList.add('open');
-        dk.style.display = 'none';
-      };
-      document.body.appendChild(dk);
+    ov.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(12,18,34,0.98),rgba(22,30,52,0.96));backdrop-filter:blur(16px);border-bottom:1px solid rgba(212,175,55,0.38);color:#fff;flex-wrap:wrap;box-shadow:0 8px 28px rgba(0,0,0,0.5);">
+        <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:0.95rem;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,rgba(212,175,55,0.22),rgba(212,175,55,0.06));border:1px solid rgba(212,175,55,0.5);box-shadow:0 0 14px rgba(212,175,55,0.25);">${JITSI_SVG.callGold}</span>
+          <span id="dxJitsiPeerTitle" style="color:#fef08a;">DARK_X Call</span>
+          <span id="dxJitsiSrvBadge" style="font-size:0.72rem;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.42);direction:ltr;">meet.jit.si</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="btnDxJitsiSwitch" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(212,175,55,0.25),rgba(212,175,55,0.1));color:#fef08a;border:1px solid rgba(212,175,55,0.5);border-radius:12px;padding:8px 13px;font-weight:800;font-size:0.8rem;cursor:pointer;font-family:inherit;">
+            ${JITSI_SVG.swapGold}<span>${t.switchSrv}</span>
+          </button>
+          <button type="button" id="btnDxJitsiHangup" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:8px 14px;font-weight:800;font-size:0.82rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(239,68,68,0.4);">
+            ${JITSI_SVG.hangup}<span>${t.hangup}</span>
+          </button>
+        </div>
+      </div>
+      <div id="dxJitsiMount" style="flex:1;width:100%;height:100%;background:#000;"></div>
+    `;
+    document.getElementById("btnDxJitsiHangup").onclick = () => closeJitsiCall(true);
+    document.getElementById("btnDxJitsiSwitch").onclick = () => switchJitsiServer(true);
+    return ov;
+  }
+
+  function switchJitsiServer(notifyPeer) {
+    if (!activeJitsiCall) return;
+    const curIdx = Math.max(0, JITSI_SERVERS.indexOf(activeJitsiCall.domain));
+    const nextDomain = JITSI_SERVERS[(curIdx + 1) % JITSI_SERVERS.length];
+    activeJitsiCall.domain = nextDomain;
+    if (typeof showToast === "function") showToast(`${L().switching} ${nextDomain}...`);
+    if (notifyPeer && activeJitsiCall.peerUser && typeof DX_NET !== "undefined") {
+      DX_NET.sendToUsername(activeJitsiCall.peerUser, {
+        type: "call_switch",
+        callId: activeJitsiCall.callId,
+        domain: nextDomain,
+        roomName: activeJitsiCall.room,
+        fromUser: DX_NET.myUser || ""
+      }).catch(() => {});
     }
+    openJitsiRoom(activeJitsiCall.room, activeJitsiCall.withVideo, activeJitsiCall.peerLabel, nextDomain);
   }
 
-  function buildVdoUrl(room, withVideo, pushId, viewId) {
-    var base = 'https://vdo.ninja/?push=' + encodeURIComponent(pushId) +
-      '&view=' + encodeURIComponent(viewId) +
-      '&room=' + encodeURIComponent(room) +
-      '&autostart&nopreview&cleanoutput&noheader&quality=1&stereo=1&aec=1&agc=1&ns=1';
-    if (withVideo) base += '&webcam';
-    else base += '&novideo&audioonly';
-    return base;
-  }
+  async function openJitsiRoom(roomName, withVideo, peerLabel, forcedDomain) {
+    if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
+    joinedOk = false;
 
-  function mountVdoFrame() {
-    if (!activeCall) return;
-    var mount = document.getElementById('dxJitsiMount');
-    if (!mount) return;
-    mount.style.display = 'block';
-    if (!activeCall.withVideo) {
-      mount.style.height = '96px';
-      mount.style.minHeight = '96px';
+    const ov = ensureJitsiOverlay();
+    const mount = document.getElementById("dxJitsiMount");
+    const titleEl = document.getElementById("dxJitsiPeerTitle");
+    const srvEl = document.getElementById("dxJitsiSrvBadge");
+    const domain = forcedDomain || (activeJitsiCall && activeJitsiCall.domain) || JITSI_SERVERS[0];
+
+    if (activeJitsiCall) {
+      activeJitsiCall.domain = domain;
+      activeJitsiCall.peerLabel = peerLabel || activeJitsiCall.peerLabel;
     }
-    var me = myU() || 'user';
-    var peer = cleanU(activeCall.peerUser) || 'peer';
-    var room = activeCall.room || ('DarkX_' + activeCall.callId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 18));
-    var pushId = room + '_' + me;
-    var viewId = activeCall.testMode ? pushId : (room + '_' + peer);
-    mount.innerHTML = '<iframe id="dxV8CallFrame" allow="camera *; microphone *; fullscreen *; display-capture *; autoplay *" src="' + buildVdoUrl(room, activeCall.withVideo, pushId, viewId) + '"></iframe>';
-  }
+    if (titleEl) titleEl.textContent = peerLabel || "DARK_X Call";
+    if (srvEl) srvEl.textContent = domain;
 
-  function renderCallOverlay(mode) {
-    ensureCallDom();
-    if (!activeCall) return;
-    var t = L();
-    var ov = document.getElementById('dxJitsiOverlay');
-    ov.dir = t.dir;
-    ov.classList.add('open');
+    if (jitsiApi) { try { jitsiApi.dispose(); } catch {} jitsiApi = null; }
+    mount.innerHTML = "";
+    ov.style.display = "flex";
 
-    var titleTxt = mode === 'incoming'
-      ? (activeCall.withVideo ? t.incomingVideo : t.incomingAudio)
-      : (mode === 'connected' ? t.connected : (activeCall.withVideo ? t.callingVideo : t.callingAudio));
+    const JitsiAPI = await ensureJitsiSdk(domain);
+    if (!JitsiAPI) {
+      const ifr = document.createElement("iframe");
+      ifr.src = `https://${domain}/${encodeURIComponent(roomName)}#config.startWithAudioMuted=false&config.startWithVideoMuted=${!withVideo}&config.prejoinPageEnabled=false&config.disableDeepLinking=true`;
+      ifr.style.cssText = "width:100%;height:100%;border:0;";
+      ifr.setAttribute("allow", "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *");
+      mount.appendChild(ifr);
+      return;
+    }
 
-    var peerName = safeEsc(activeCall.peerLabel || activeCall.peerUser || t.noUser);
-    var avHtml = activeCall.peerAvatar
-      ? '<img class="dx-call-avatar" src="' + safeEsc(activeCall.peerAvatar) + '" alt=""/>'
-      : '<div class="dx-call-avatar">' + safeEsc((peerName || 'D').charAt(0).toUpperCase()) + '</div>';
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
+      ? findAccountById(activeAccountId) : null;
 
-    var btns = mode === 'incoming'
-      ? '<button type="button" class="dx-cbtn" id="btnDxAcc"><span class="dx-cbtn-circle dx-cbtn-accept">' + svgPhone(activeCall.withVideo) + '</span><span>' + t.accept + '</span></button>' +
-        '<button type="button" class="dx-cbtn" id="btnDxRej"><span class="dx-cbtn-circle dx-cbtn-reject">' + svgHangup() + '</span><span>' + t.reject + '</span></button>'
-      : '<button type="button" class="dx-cbtn" id="btnDxMin"><span class="dx-cbtn-circle dx-cbtn-mini"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M5 12H19" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>' + t.minimize + '</span></button>' +
-        '<button type="button" class="dx-cbtn" id="btnDxEnd"><span class="dx-cbtn-circle dx-cbtn-reject">' + svgHangup() + '</span><span>' + t.hangup + '</span></button>';
-
-    ov.innerHTML =
-      '<div class="dx-call-card">' +
-        '<div class="dx-call-pill">' + svgShieldMini() + '<span>' + t.encryptedNote + '</span></div>' +
-        '<div class="dx-pulse-wrap"><div class="dx-pulse-ring"></div><div class="dx-pulse-ring r2"></div>' + avHtml + '</div>' +
-        '<div class="dx-call-name">' + peerName + '</div>' +
-        '<div class="dx-call-sub">' + titleTxt + '</div>' +
-        '<div id="dxJitsiMount"></div>' +
-        '<div class="dx-call-actions">' + btns + '</div>' +
-      '</div>';
-
-    if (mode === 'connected') mountVdoFrame();
-
-    var acc = document.getElementById('btnDxAcc');
-    var rej = document.getElementById('btnDxRej');
-    var end = document.getElementById('btnDxEnd');
-    var min = document.getElementById('btnDxMin');
-
-    if (acc) acc.onclick = function () {
-      stopRing();
-      if (!activeCall) return;
-      markCallSeen(activeCall.callId);
-      sendNet(activeCall.peerUser, 'call_accept', { callId: activeCall.callId });
-      renderCallOverlay('connected');
-    };
-    if (rej) rej.onclick = function () {
-      closeCall(true, 'call_reject');
-      toast(L().callRejected);
-    };
-    if (end) end.onclick = function () { closeCall(true, 'call_end'); };
-    if (min) min.onclick = function () {
-      ov.classList.remove('open');
-      var dk = document.getElementById('dxV8Dock');
-      if (dk) {
-        dk.style.display = 'flex';
-        dk.innerHTML = svgShieldMini() + '<span>' + peerName + ' • ' + t.expand + '</span>';
-      }
-    };
-  }
-
-  function sendNet(toUser, type, extra) {
     try {
-      if (typeof DX_NET === 'undefined' || typeof DX_NET.sendToUsername !== 'function') return;
-      var payload = Object.assign({
-        type: type,
-        fromUser: myU(),
-        sentAt: Date.now()
-      }, extra || {});
-      var res = DX_NET.sendToUsername(cleanU(toUser), payload);
-      if (res && typeof res.catch === 'function') res.catch(function () {});
-    } catch (e) {}
+      jitsiApi = new JitsiAPI(domain, {
+        roomName: roomName,
+        parentNode: mount,
+        width: "100%",
+        height: "100%",
+        userInfo: { displayName: (me && (me.fullName || me.username)) || "DARK_X User" },
+        configOverwrite: {
+          startWithAudioMuted: false,
+          startWithVideoMuted: !withVideo,
+          prejoinPageEnabled: false,
+          disableDeepLinking: true
+        },
+        interfaceConfigOverwrite: { MOBILE_APP_PROMO: false }
+      });
+
+      const iframe = mount.querySelector("iframe");
+      if (iframe) iframe.setAttribute("allow", "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *");
+
+      jitsiApi.addListener("videoConferenceJoined", () => {
+        joinedOk = true;
+        if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
+      });
+      jitsiApi.addListener("errorOccurred", () => {
+        if (activeJitsiCall && !joinedOk) switchJitsiServer(true);
+      });
+      jitsiApi.addListener("readyToClose", () => closeJitsiCall(true));
+
+      joinTimeout = setTimeout(() => {
+        if (activeJitsiCall && !joinedOk && activeJitsiCall.retries < JITSI_SERVERS.length - 1) {
+          activeJitsiCall.retries += 1;
+          switchJitsiServer(true);
+        }
+      }, 10000);
+    } catch {
+      if (activeJitsiCall && activeJitsiCall.retries < JITSI_SERVERS.length - 1) {
+        activeJitsiCall.retries += 1;
+        switchJitsiServer(true);
+      } else {
+        closeJitsiCall(true);
+      }
+    }
   }
 
-  function closeCall(notifyPeer, sigType) {
+  function closeJitsiCall(notifyPeer) {
     stopRing();
-    var cur = activeCall;
-    if (cur && cur.callId) markCallSeen(cur.callId);
-    activeCall = null;
-    if (notifyPeer && cur && cur.peerUser && !cur.testMode) {
-      sendNet(cur.peerUser, sigType || 'call_end', { callId: cur.callId });
+    if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
+    joinedOk = false;
+
+    const callInfo = activeJitsiCall || (pendingOffer ? { callId: pendingOffer.callId, peerUser: pendingOffer.fromUser } : null);
+    if (callInfo && callInfo.callId) markSeen(callInfo.callId);
+    activeJitsiCall = null;
+    pendingOffer = null;
+
+    if (jitsiApi) { try { jitsiApi.dispose(); } catch {} jitsiApi = null; }
+    const ov = document.getElementById("dxJitsiOverlay");
+    if (ov) ov.style.display = "none";
+    const mount = document.getElementById("dxJitsiMount");
+    if (mount) mount.innerHTML = "";
+
+    const modal = document.getElementById("webrtcCallModal");
+    if (modal) modal.classList.remove("open");
+
+    if (notifyPeer && callInfo && callInfo.peerUser && typeof DX_NET !== "undefined") {
+      DX_NET.sendToUsername(callInfo.peerUser, {
+        type: "call_end",
+        callId: callInfo.callId,
+        fromUser: DX_NET.myUser || ""
+      }).catch(() => {});
     }
-    var ov = document.getElementById('dxJitsiOverlay');
-    if (ov) { ov.classList.remove('open'); ov.innerHTML = ''; }
-    var dk = document.getElementById('dxV8Dock');
-    if (dk) dk.style.display = 'none';
-    var modal = document.getElementById('webrtcCallModal');
-    if (modal) modal.classList.remove('open');
   }
 
   window.startRealRtcCall = async function (targetUsername, withVideo, testMode) {
-    var meU = myU();
-    var target = testMode ? meU : cleanU(targetUsername || getActivePartner());
-    if (!target) { toast(L().pickUser); return; }
+    const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
+    const target = testMode ? myU : (typeof DX_NET !== "undefined" ? DX_NET.cleanUser(targetUsername) : "");
+    if (!target) {
+      if (typeof showToast === "function") showToast(L().pickUser);
+      return;
+    }
 
-    var aid = getActiveAccId();
-    var me = (aid && typeof findAccountById === 'function') ? findAccountById(aid) : null;
-    var peerAcc = (typeof findAccountByUsername === 'function') ? findAccountByUsername(target, false) : null;
+    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
+      ? findAccountById(activeAccountId) : null;
 
-    var callId = 'dxv_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-    var roomName = 'DarkX_' + callId;
-    var label = (peerAcc && peerAcc.fullName) ? (peerAcc.fullName + ' (@' + target + ')') : ('@' + target);
+    const callId = "dxj_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    markSeen(callId);
+    const roomName = "DarkX_Room_" + callId;
+    const peerAcc = (typeof findAccountByUsername === "function") ? findAccountByUsername(target, false) : null;
+    const label = (peerAcc && peerAcc.fullName) ? `${peerAcc.fullName} (@${target})` : `@${target}`;
 
-    markCallSeen(callId);
-    activeCall = {
-      callId: callId,
+    activeJitsiCall = {
+      callId,
       room: roomName,
+      domain: JITSI_SERVERS[0],
       peerUser: target,
       peerLabel: label,
-      peerAvatar: (peerAcc && peerAcc.avatar) || '',
       withVideo: !!withVideo,
-      testMode: !!testMode
+      isCaller: true,
+      retries: 0
     };
 
-    if (!testMode) {
-      sendNet(target, 'call_offer', {
-        callId: callId,
-        vdoRoom: roomName,
+    if (!testMode && typeof DX_NET !== "undefined") {
+      await DX_NET.sendToUsername(target, {
+        type: "call_offer",
+        callId,
+        sentAt: Date.now(),
+        jitsiRoom: roomName,
+        jitsiDomain: JITSI_SERVERS[0],
         withVideo: !!withVideo,
-        fromUser: meU,
-        fromName: (me && me.fullName) || ('@' + meU),
-        fromAvatar: (me && me.avatar) || ''
+        fromUser: myU,
+        fromName: (me && me.fullName) || ("@" + myU)
       });
-      startRing(true);
-      renderCallOverlay('outgoing');
-    } else {
-      renderCallOverlay('connected');
     }
+
+    await openJitsiRoom(roomName, !!withVideo, label, JITSI_SERVERS[0]);
   };
 
-  window.endActiveCall = function (notifyPeer) {
-    closeCall(notifyPeer !== false, 'call_end');
+  window.endActiveCall = function (notifyPeer = true) {
+    closeJitsiCall(notifyPeer);
   };
 
-  var prevHandlePkt = window.handleIncomingNetPacket;
+  const prevHandlePkt = window.handleIncomingNetPacket;
   window.handleIncomingNetPacket = function (pkt) {
-    var meU = myU();
-    var toU = pkt && pkt.toUser ? cleanU(pkt.toUser) : '';
-    var isForMe = !toU || (meU && toU === meU);
+    const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
+    const toU = (pkt && pkt.toUser && typeof DX_NET !== "undefined") ? DX_NET.cleanUser(pkt.toUser) : "";
+    const isForMe = !toU || (myU && toU === myU);
 
-    if (isForMe && pkt && pkt.type && pkt.type.indexOf('call_') === 0) {
-      var callId = pkt.callId || '';
-      var sentAt = Number(pkt.sentAt || 0);
-
-      if (pkt.type === 'call_offer') {
-        if (!callId || isCallSeen(callId)) return;
-        if (sentAt && (Date.now() - sentAt) > 120000) {
-          markCallSeen(callId);
-          return;
-        }
-        if (activeCall) { markCallSeen(callId); return; }
-        var fromU = cleanU(pkt.fromUser || pkt.from);
-        if (!fromU || fromU === meU) return;
-
-        markCallSeen(callId);
-        activeCall = {
-          callId: callId,
-          room: pkt.vdoRoom || pkt.jitsiRoom || ('DarkX_' + callId),
-          peerUser: fromU,
-          peerLabel: pkt.fromName || ('@' + fromU),
-          peerAvatar: pkt.fromAvatar || '',
-          withVideo: !!pkt.withVideo,
-          testMode: false
-        };
-        startRing(false);
-        renderCallOverlay('incoming');
+    if (isForMe && pkt && pkt.jitsiRoom && pkt.type === "call_offer") {
+      if (!pkt.callId || isSeen(pkt.callId)) return;
+      if (pkt.sentAt && (Date.now() - Number(pkt.sentAt)) > 90000) {
+        markSeen(pkt.callId);
         return;
       }
+      if (activeJitsiCall || pendingOffer) { markSeen(pkt.callId); return; }
 
-      if (pkt.type === 'call_accept') {
-        if (activeCall && activeCall.callId === callId) {
-          stopRing();
-          renderCallOverlay('connected');
-        }
+      markSeen(pkt.callId);
+      pendingOffer = pkt;
+      startRing();
+
+      const modal = document.getElementById("webrtcCallModal");
+      const badge = document.getElementById("callStatusBadge");
+      const nameEl = document.getElementById("callPeerName");
+      const btnAcc = document.getElementById("btnCallAccept");
+      const btnRej = document.getElementById("btnCallReject");
+      const btnEnd = document.getElementById("btnCallEnd");
+      if (nameEl) nameEl.textContent = pkt.fromName || ("@" + pkt.fromUser);
+      if (badge) badge.textContent = pkt.withVideo ? L().inVideo : L().inAudio;
+      if (btnAcc) { btnAcc.style.display = "inline-flex"; btnAcc.disabled = false; }
+      if (btnRej) { btnRej.style.display = "inline-flex"; btnRej.disabled = false; }
+      if (btnEnd) btnEnd.style.display = "none";
+      if (modal) modal.classList.add("open");
+      if (typeof showToast === "function") showToast(`📞 ${pkt.fromName || ("@" + pkt.fromUser)}`);
+      return;
+    }
+
+    if (isForMe && pkt && pkt.type === "call_switch") {
+      if (pendingOffer && pendingOffer.callId === pkt.callId) {
+        pendingOffer.jitsiDomain = pkt.domain;
         return;
       }
-
-      if (pkt.type === 'call_end' || pkt.type === 'call_reject') {
-        if (callId) markCallSeen(callId);
-        if (activeCall && (!callId || activeCall.callId === callId)) {
-          closeCall(false);
-          toast(pkt.type === 'call_reject' ? L().callRejected : L().callEnded);
-        }
+      if (activeJitsiCall && activeJitsiCall.callId === pkt.callId && pkt.domain) {
+        activeJitsiCall.domain = pkt.domain;
+        if (typeof showToast === "function") showToast(`${L().switching} ${pkt.domain}`);
+        openJitsiRoom(activeJitsiCall.room, activeJitsiCall.withVideo, activeJitsiCall.peerLabel, pkt.domain);
         return;
       }
     }
 
-    if (typeof prevHandlePkt === 'function') return prevHandlePkt(pkt);
+    if (isForMe && pkt && (pkt.type === "call_end" || pkt.type === "call_reject")) {
+      if (pkt.callId) markSeen(pkt.callId);
+      const matchActive = activeJitsiCall && (!pkt.callId || pkt.callId === activeJitsiCall.callId);
+      const matchPending = pendingOffer && (!pkt.callId || pkt.callId === pendingOffer.callId);
+      if (matchActive || matchPending) {
+        closeJitsiCall(false);
+        if (typeof showToast === "function") showToast(pkt.type === "call_reject" ? L().rejected : L().ended);
+        return;
+      }
+    }
+
+    if (typeof prevHandlePkt === "function") return prevHandlePkt(pkt);
   };
 
-  /* Chat Pro Bar + Block + Profile + Delete */
-  function getBlockedList() {
-    try {
-      var aid = getActiveAccId();
-      var me = (aid && typeof findAccountById === 'function') ? findAccountById(aid) : null;
-      return (me && Array.isArray(me.blockedUsers)) ? me.blockedUsers : [];
-    } catch (e) { return []; }
-  }
-  function toggleBlockPartner() {
-    var peer = cleanU(getActivePartner());
-    var aid = getActiveAccId();
-    if (!peer || typeof updateAccountById !== 'function' || !aid) return;
-    var list = getBlockedList().slice();
-    var idx = list.indexOf(peer);
-    if (idx === -1) { list.push(peer); toast(L().blockedOk); }
-    else { list.splice(idx, 1); toast(L().unblockedOk); }
-    updateAccountById(aid, { blockedUsers: list });
-    renderChatBar();
-  }
-  function deleteCurrentChat() {
-    var peer = cleanU(getActivePartner());
-    if (!peer || !confirm(L().confirmDel)) return;
-    try {
-      var keys = Object.keys(localStorage);
-      for (var i = 0; i < keys.length; i++) {
-        if (keys[i].indexOf('wa_') !== -1 || keys[i].indexOf('chat') !== -1) {
-          var raw = localStorage.getItem(keys[i]);
-          if (raw && raw.indexOf(peer) !== -1 && raw.charAt(0) === '{') {
-            var obj = JSON.parse(raw);
-            if (obj && typeof obj === 'object' && obj[peer]) {
-              delete obj[peer];
-              localStorage.setItem(keys[i], JSON.stringify(obj));
-            }
-          }
-        }
-      }
-    } catch (e) {}
-    if (typeof renderWaThreads === 'function') renderWaThreads();
-    toast(L().deletedOk);
-  }
-  function openPartnerProfile() {
-    var peer = cleanU(getActivePartner());
-    if (!peer) return;
-    var t = L();
-    var acc = (typeof findAccountByUsername === 'function' ? findAccountByUsername(peer, false) : null) || {};
-    var m = document.getElementById('dxChatProfileModal');
-    if (!m) {
-      m = document.createElement('div');
-      m.id = 'dxChatProfileModal';
-      m.onclick = function (e) { if (e.target === m) m.classList.remove('open'); };
-      document.body.appendChild(m);
-    }
-    var badges = '';
-    if (acc.verified && typeof getInstagramBadgeMarkup === 'function') badges += getInstagramBadgeMarkup();
-    if (acc.isProtected && typeof getProtectedShieldBadgeMarkup === 'function') badges += getProtectedShieldBadgeMarkup();
-    if (acc.isFake && typeof getFakeBadgeMarkup === 'function') badges += getFakeBadgeMarkup();
-    if (acc.impersonating && typeof getImpersonationBadgeMarkup === 'function') badges += getImpersonationBadgeMarkup();
-    m.dir = t.dir;
-    m.innerHTML =
-      '<div class="dx-prof-box">' +
-        (acc.avatar ? '<img src="' + safeEsc(acc.avatar) + '" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #D4AF37;margin-bottom:10px"/>' : '') +
-        '<div style="font-size:18px;font-weight:900;color:#FDE68A">' + safeEsc(acc.fullName || acc.name || peer) + ' ' + badges + '</div>' +
-        '<div style="font-size:13px;color:#94A3B8;margin-bottom:10px">@' + safeEsc(peer) + '</div>' +
-        '<div style="font-size:12.5px;color:#CBD5E1;margin-bottom:16px">' + safeEsc(acc.bioText || acc.bio || '') + '</div>' +
-        '<button type="button" id="btnDxProfClose" style="padding:10px 22px;border-radius:12px;border:1px solid #D4AF37;background:rgba(212,175,55,0.2);color:#FDE68A;font-weight:800;cursor:pointer">' + t.close + '</button>' +
-      '</div>';
-    m.classList.add('open');
-    document.getElementById('btnDxProfClose').onclick = function () { m.classList.remove('open'); };
-  }
-  function renderChatBar() {
-    injectStyles();
-    if (!document.getElementById('modChatModal')) return;
-    var t = L();
-    var bar = document.getElementById('dxChatProBar');
-    var anchor = document.getElementById('waActiveName');
-    if (!bar && anchor && anchor.parentNode && anchor.parentNode.parentNode) {
-      bar = document.createElement('div');
-      bar.id = 'dxChatProBar';
-      anchor.parentNode.parentNode.insertAdjacentElement('afterend', bar);
-    }
-    if (!bar) return;
-    var peer = cleanU(getActivePartner());
-    var blocked = getBlockedList().indexOf(peer) !== -1;
-    bar.dir = t.dir;
-    bar.innerHTML =
-      '<button type="button" class="dx-cp-btn" id="btnDxProfOpen">' + svgShieldMini() + '<span>' + t.profileBtn + '</span></button>' +
-      '<button type="button" class="dx-cp-btn danger" id="btnDxBlock">' + (blocked ? t.unblockBtn : t.blockBtn) + '</button>' +
-      '<button type="button" class="dx-cp-btn danger" id="btnDxDelChat">' + t.delChatBtn + '</button>';
-    document.getElementById('btnDxProfOpen').onclick = openPartnerProfile;
-    document.getElementById('btnDxBlock').onclick = toggleBlockPartner;
-    document.getElementById('btnDxDelChat').onclick = deleteCurrentChat;
-  }
+  window.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("#btnCallAccept, #btnCallReject, #btnCallEnd") : null;
+    if (!btn) return;
 
-  setInterval(function () {
-    if (document.getElementById('modChatModal') && getActivePartner()) {
-      if (!document.getElementById('dxChatProBar')) renderChatBar();
+    if (btn.id === "btnCallAccept" && pendingOffer && pendingOffer.jitsiRoom) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      stopRing();
+      const offer = pendingOffer;
+      pendingOffer = null;
+      markSeen(offer.callId);
+      const dom = offer.jitsiDomain || JITSI_SERVERS[0];
+      const lbl = offer.fromName || ("@" + offer.fromUser);
+      activeJitsiCall = {
+        callId: offer.callId,
+        room: offer.jitsiRoom,
+        domain: dom,
+        peerUser: offer.fromUser,
+        peerLabel: lbl,
+        withVideo: !!offer.withVideo,
+        isCaller: false,
+        retries: 0
+      };
+      document.getElementById("webrtcCallModal")?.classList.remove("open");
+      openJitsiRoom(offer.jitsiRoom, !!offer.withVideo, lbl, dom);
+      return;
     }
-  }, 1200);
+
+    if (btn.id === "btnCallReject" && pendingOffer && pendingOffer.jitsiRoom) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const fromU = pendingOffer.fromUser;
+      const cId = pendingOffer.callId;
+      markSeen(cId);
+      closeJitsiCall(false);
+      if (fromU && typeof DX_NET !== "undefined") {
+        DX_NET.sendToUsername(fromU, { type: "call_reject", callId: cId, fromUser: DX_NET.myUser || "" }).catch(() => {});
+      }
+      return;
+    }
+
+    if (btn.id === "btnCallEnd" && activeJitsiCall) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeJitsiCall(true);
+    }
+  }, true);
 })();
 </script>
 <script id="darkx-auth-disclaimer">
 (function(){
-  if (window.__DX_AUTH_NOTICE_V31__) return;
-  window.__DX_AUTH_NOTICE_V31__ = true;
+  if (window.__DX_AUTH_NOTICE_V4__) return;
+  window.__DX_AUTH_NOTICE_V4__ = true;
 
   var I18N = {
     ar: {
       dir: 'rtl',
       badgeTitle: 'تنويه الهوية المستقلة',
-      badgeText: 'الحسابات خاصة بتطبيق DARK_X فقط ولا تتبع لأي جهة أو شركة خارجية.',
+      badgeText: 'الحسابات خاصة بتطبيق DARK_X فقط ولا تتبع لأي جهة خارجية.',
       btnPrivacy: 'خصوصية DARK_X',
       btnSub: 'ميثاق الأمان وإرشادات الحماية',
       modalTitle: 'ميثاق خصوصية وأمان DARK_X',
-      modalSub: 'إرشادات الاستخدام الآمن والامتثال الصارم لسياسات حماية الهوية الرقمية',
+      modalSub: 'إرشادات الحماية الرسمية لمنع الانتحال وضمان أمان حساباتك',
       close: 'إغلاق وفهمت',
       cards: [
-        { title: 'تطبيق مستقل 100%', desc: 'منصة DARK_X مستقلة بالكامل. الحسابات والبيانات خاصة بالتطبيق فقط ولا ترتبط بأي بنك أو شركة أو جهة خارجية.' },
-        { title: 'لا جمع لكلمات المرور الخارجية', desc: 'يُمنع استخدام كلمات مرور حساباتك الخارجية (مثل البريد أو البنوك). أنشئ كلمة مرور فريدة مخصصة لـ DARK_X فقط.' },
-        { title: 'عزل وحماية البيانات', desc: 'تُحفظ الجلسات ضمن خزنة معزولة، مع تحكم كامل بالحظر الفوري، حذف المحادثات، وإدارة الخصوصية من داخل حسابك.' },
-        { title: 'الامتثال لسياسات الأمان', desc: 'نطبق شارات كشف الانتحال والاحتيال، ونمنع أي روابط أو صفحات خادعة أو توجيهات خارجية لضمان بيئة آمنة وموثوقة.' }
+        { title: 'تطبيق مستقل 100%', desc: 'منصة DARK_X مستقلة بالكامل. الحسابات خاصة بالتطبيق فقط ولا ترتبط بأي شركة أو بنك أو جهة خارجية.' },
+        { title: 'لا جمع لكلمات المرور الخارجية', desc: 'يُمنع استخدام كلمات مرور بريدك أو حساباتك الأخرى. أنشئ كلمة مرور فريدة مخصصة لـ DARK_X فقط.' },
+        { title: 'عزل وحماية البيانات', desc: 'تُحفظ الجلسات ضمن خزنة معزولة، مع تحكم كامل بالحظر الفوري، حذف المحادثات، وإدارة الخصوصية.' },
+        { title: 'الامتثال لسياسات الأمان', desc: 'تطبيق شارات كشف الانتحال والاحتيال ومنع أي روابط خادعة أو توجيهات خارجية لضمان بيئة موثوقة.' }
       ]
     },
     en: {
@@ -16154,57 +15915,57 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       badgeTitle: 'Independent Identity Notice',
       badgeText: 'Accounts belong exclusively to DARK_X and are not affiliated with any external entity.',
       btnPrivacy: 'DARK_X Privacy',
-      btnSub: 'Security Charter & Safety Guidelines',
+      btnSub: 'Security Charter & Guidelines',
       modalTitle: 'DARK_X Privacy & Security Charter',
-      modalSub: 'Safe usage guidelines and strict compliance with anti-phishing & digital safety standards',
+      modalSub: 'Official safety guidelines to prevent impersonation and protect your account',
       close: 'Close & Understood',
       cards: [
-        { title: '100% Independent Platform', desc: 'DARK_X operates independently. Accounts and profiles belong strictly to DARK_X with zero affiliation to external companies.' },
+        { title: '100% Independent Platform', desc: 'DARK_X operates independently. Accounts belong strictly to DARK_X with zero affiliation to external companies.' },
         { title: 'No External Passwords', desc: 'Never enter passwords from external services or banks. Always use a dedicated, unique password for DARK_X.' },
-        { title: 'Isolated Data Vault', desc: 'Sessions run in an isolated vault with full control over instant blocking, chat deletion, and profile visibility.' },
-        { title: 'Safety & Anti-Phishing Compliance', desc: 'Strict impersonation badges, transparent ownership notices, and zero deceptive redirects keep the platform compliant.' }
+        { title: 'Isolated Data Vault', desc: 'Sessions run in an isolated vault with full control over instant blocking, chat deletion, and privacy.' },
+        { title: 'Safety & Anti-Phishing Compliance', desc: 'Strict impersonation badges, transparent ownership notices, and zero deceptive redirects.' }
       ]
     },
     fr: {
       dir: 'ltr',
-      badgeTitle: 'Avis d’identité indépendante',
-      badgeText: 'Les comptes appartiennent uniquement à DARK_X et ne sont liés à aucune entité externe.',
+      badgeTitle: 'Identité indépendante',
+      badgeText: 'Comptes exclusifs à DARK_X, sans aucun lien avec une entité externe.',
       btnPrivacy: 'Confidentialité DARK_X',
       btnSub: 'Charte de sécurité et directives',
       modalTitle: 'Charte de confidentialité DARK_X',
-      modalSub: 'Directives d’utilisation sûre et conformité stricte contre l’hameçonnage',
+      modalSub: 'Directives officielles de sécurité et protection contre l’hameçonnage',
       close: 'Fermer',
       cards: [
         { title: 'Application 100% indépendante', desc: 'DARK_X est totalement autonome. Les comptes sont exclusifs à l’application sans aucun lien externe.' },
-        { title: 'Aucun mot de passe externe', desc: 'N’utilisez jamais vos mots de passe bancaires ou externes. Créez un mot de passe unique dédié à DARK_X.' },
-        { title: 'Coffre-fort de données isolé', desc: 'Vos sessions sont isolées avec blocage instantané, suppression des discussions et contrôle de confidentialité.' },
-        { title: 'Conformité et sécurité', desc: 'Badges anti-usurpation, transparence d’identité et aucune redirection trompeuse pour garantir la sécurité.' }
+        { title: 'Aucun mot de passe externe', desc: 'N’utilisez jamais vos mots de passe bancaires ou externes. Créez un mot de passe unique pour DARK_X.' },
+        { title: 'Coffre-fort isolé', desc: 'Sessions isolées avec blocage instantané, suppression des discussions et contrôle complet.' },
+        { title: 'Conformité et sécurité', desc: 'Badges anti-usurpation, transparence d’identité et aucune redirection trompeuse.' }
       ]
     },
     ru: {
       dir: 'ltr',
       badgeTitle: 'Независимая платформа',
-      badgeText: 'Аккаунты принадлежат только DARK_X и не связаны ни с какими внешними сервисами.',
+      badgeText: 'Аккаунты принадлежат только DARK_X и не связаны со сторонними сервисами.',
       btnPrivacy: 'Конфиденциальность DARK_X',
       btnSub: 'Хартия безопасности и правила',
       modalTitle: 'Хартия безопасности DARK_X',
-      modalSub: 'Правила безопасного использования и строгое соответствие политике защиты от фишинга',
+      modalSub: 'Официальные правила защиты аккаунта и соответствия нормам безопасности',
       close: 'Закрыть',
       cards: [
         { title: '100% независимое приложение', desc: 'DARK_X работает автономно. Все учетные записи создаются исключительно для DARK_X.' },
-        { title: 'Без внешних паролей', desc: 'Не вводите пароли от сторонних сайтов или банков. Используйте отдельный уникальный пароль для DARK_X.' },
-        { title: 'Изолированное хранилище', desc: 'Сессии защищены в изолированном контуре с мгновенной блокировкой и удалением переписок.' },
+        { title: 'Без внешних паролей', desc: 'Не вводите пароли от сторонних сайтов или банков. Используйте отдельный пароль для DARK_X.' },
+        { title: 'Изолированное хранилище', desc: 'Сессии защищены в изолированном контуре с мгновенной блокировкой и удалением чатов.' },
         { title: 'Соблюдение норм безопасности', desc: 'Метки защиты от подмены, прозрачность владельца и отсутствие скрытых переадресаций.' }
       ]
     },
     de: {
       dir: 'ltr',
       badgeTitle: 'Unabhängige Identität',
-      badgeText: 'Konten gehören ausschließlich zu DARK_X und stehen in keiner Verbindung zu Dritten.',
+      badgeText: 'Konten gehören ausschließlich zu DARK_X und nicht zu Drittanbietern.',
       btnPrivacy: 'DARK_X Datenschutz',
       btnSub: 'Sicherheitscharta & Richtlinien',
       modalTitle: 'DARK_X Datenschutz- & Sicherheitscharta',
-      modalSub: 'Richtlinien für sichere Nutzung und strikte Anti-Phishing-Konformität',
+      modalSub: 'Offizielle Sicherheitsrichtlinien zum Schutz vor Phishing und Missbrauch',
       close: 'Schließen',
       cards: [
         { title: '100% unabhängige App', desc: 'DARK_X ist vollständig eigenständig. Konten gelten nur innerhalb von DARK_X ohne Drittanbieter-Bezug.' },
@@ -16215,17 +15976,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     },
     tr: {
       dir: 'ltr',
-      badgeTitle: 'Bağımsız Kimlik Bildirimi',
-      badgeText: 'Hesaplar yalnızca DARK_X uygulamasına aittir ve hiçbir dış kurumla bağlantılı değildir.',
+      badgeTitle: 'Bağımsız Kimlik',
+      badgeText: 'Hesaplar yalnızca DARK_X uygulamasına aittir, dış kurumlarla ilgisi yoktur.',
       btnPrivacy: 'DARK_X Gizlilik',
       btnSub: 'Güvenlik Tüzüğü ve Rehber',
       modalTitle: 'DARK_X Gizlilik ve Güvenlik Tüzüğü',
-      modalSub: 'Güvenli kullanım ilkeleri ve kimlik avına karşı tam uyumluluk standartları',
+      modalSub: 'Hesap güvenliği ve kimlik avına karşı resmi koruma ilkeleri',
       close: 'Kapat',
       cards: [
         { title: '%100 Bağımsız Uygulama', desc: 'DARK_X tamamen bağımsızdır. Hesaplar yalnızca DARK_X içindir ve dış şirketlerle ilişkili değildir.' },
-        { title: 'Harici Şifre Toplanmaz', desc: 'Banka veya dış servis şifrelerinizi asla girmeyin. Yalnızca DARK_X için benzersiz bir şifre belirleyin.' },
-        { title: 'İzole Veri Kasası', desc: 'Oturumlar izole kasada korunur; anında engelleme ve sohbet silme kontrolü tamamen sizdedir.' },
+        { title: 'Harici Şifre Toplanmaz', desc: 'Banka veya dış servis şifrelerinizi asla girmeyin. Yalnızca DARK_X için benzersiz şifre belirleyin.' },
+        { title: 'İzole Veri Kasası', desc: 'Oturumlar izole kasada korunur; anında engelleme ve sohbet silme kontrolü sizdedir.' },
         { title: 'Güvenlik Politikası Uyumu', desc: 'Taklit karşıtı rozetler, şeffaf kimlik bildirimi ve aldatıcı yönlendirmelerden arındırılmış yapı.' }
       ]
     }
@@ -16239,17 +16000,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function svgShieldGold() {
-    return '<svg viewBox="0 0 48 48" width="28" height="28" fill="none"><defs><linearGradient id="dxG1" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE68A"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#926C15"/></linearGradient><linearGradient id="dxE1" x1="16" y1="14" x2="32" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><path d="M24 4L8 10.5V22.5C8 33.2 14.9 42.1 24 45C33.1 42.1 40 33.2 40 22.5V10.5L24 4Z" fill="rgba(212,175,55,0.14)" stroke="url(#dxG1)" stroke-width="2.2" stroke-linejoin="round"/><path d="M18.5 24.2L22.2 27.9L30 20.1" stroke="url(#dxE1)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return '<svg viewBox="0 0 48 48" width="26" height="26" fill="none"><defs><linearGradient id="dxG4" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#926C15"/></linearGradient></defs><path d="M24 4L8 10.5V22.5C8 33.2 14.9 42.1 24 45C33.1 42.1 40 33.2 40 22.5V10.5L24 4Z" fill="rgba(212,175,55,0.16)" stroke="url(#dxG4)" stroke-width="2.2" stroke-linejoin="round"/><path d="M18.5 24.2L22.2 27.9L30 20.1" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
   function svgPrivacyBtnIcon() {
-    return '<svg viewBox="0 0 40 40" width="22" height="22" fill="none"><defs><linearGradient id="dxPB" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE68A"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs><rect x="7" y="16" width="26" height="19" rx="5" fill="rgba(212,175,55,0.16)" stroke="url(#dxPB)" stroke-width="2"/><path d="M13 16V12C13 8.13 16.13 5 20 5C23.87 5 27 8.13 27 12V16" stroke="url(#dxPB)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="24.5" r="2.6" fill="#34D399"/></svg>';
+    return '<svg viewBox="0 0 40 40" width="20" height="20" fill="none"><defs><linearGradient id="dxPB4" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs><rect x="7" y="16" width="26" height="19" rx="5" fill="rgba(212,175,55,0.18)" stroke="url(#dxPB4)" stroke-width="2"/><path d="M13 16V12C13 8.13 16.13 5 20 5C23.87 5 27 8.13 27 12V16" stroke="url(#dxPB4)" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="24.5" r="2.6" fill="#34D399"/></svg>';
   }
   function svgModalEmblem() {
-    return '<svg viewBox="0 0 88 88" width="66" height="66" fill="none"><defs><linearGradient id="dxME1" x1="10" y1="8" x2="78" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#854D0E"/></linearGradient></defs><circle cx="44" cy="44" r="40" stroke="url(#dxME1)" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M44 16L22 25V41C22 55.6 31.4 67.9 44 72C56.6 67.9 66 55.6 66 41V25L44 16Z" fill="rgba(15,23,42,0.9)" stroke="url(#dxME1)" stroke-width="2.4" stroke-linejoin="round"/><path d="M36.5 44L41.8 49.3L52.5 38.6" stroke="#34D399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return '<svg viewBox="0 0 96 96" width="72" height="72" fill="none"><defs><linearGradient id="dxME4" x1="10" y1="8" x2="86" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#854D0E"/></linearGradient><linearGradient id="dxME4G" x1="28" y1="26" x2="68" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="48" cy="48" r="44" stroke="url(#dxME4)" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="5 5"/><circle cx="48" cy="48" r="36" fill="rgba(212,175,55,0.08)" stroke="url(#dxME4)" stroke-opacity="0.55" stroke-width="1.2"/><path d="M48 16L24 26V43C24 58.5 34.2 71.8 48 76C61.8 71.8 72 58.5 72 43V26L48 16Z" fill="rgba(15,23,42,0.92)" stroke="url(#dxME4)" stroke-width="2.5" stroke-linejoin="round"/><path d="M48 24L30 31.5V43C30 54.4 37.4 64.1 48 67.6C58.6 64.1 66 54.4 66 43V31.5L48 24Z" fill="rgba(16,185,129,0.12)" stroke="url(#dxME4G)" stroke-width="1.5"/><path d="M39.5 48L45.2 53.7L57 41.8" stroke="#34D399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
   function svgCardIcon(idx) {
     var icons = [
-      '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(212,175,55,0.12)" stroke="#D4AF37" stroke-width="1.6"/><polygon points="28,13 32,22 42,23 34.5,29.5 36.5,39.5 28,34.5 19.5,39.5 21.5,29.5 14,23 24,22" fill="rgba(253,230,138,0.22)" stroke="#FDE68A" stroke-width="1.8"/></svg>',
+      '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(212,175,55,0.12)" stroke="#D4AF37" stroke-width="1.6"/><polygon points="28,13 32,22 42,23 34.5,29.5 36.5,39.5 28,34.5 19.5,39.5 21.5,29.5 14,23 24,22" fill="rgba(253,230,138,0.22)" stroke="#FDE68A" stroke-width="1.8" stroke-linejoin="round"/></svg>',
       '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3B82F6" stroke-width="1.6"/><circle cx="23" cy="28" r="7" stroke="#93C5FD" stroke-width="2"/><path d="M29.5 28H42M37 28V33M41 28V32" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round"/><path d="M14 40L42 16" stroke="#F87171" stroke-width="2" stroke-linecap="round"/></svg>',
       '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10B981" stroke-width="1.6"/><rect x="16" y="17" width="24" height="22" rx="4" fill="rgba(16,185,129,0.16)" stroke="#6EE7B7" stroke-width="1.8"/><circle cx="28" cy="28" r="5" stroke="#FDE68A" stroke-width="1.8"/><circle cx="28" cy="28" r="1.8" fill="#34D399"/></svg>',
       '<svg viewBox="0 0 56 56" width="44" height="44" fill="none"><rect x="6" y="6" width="44" height="44" rx="14" fill="rgba(139,92,246,0.12)" stroke="#8B5CF6" stroke-width="1.6"/><path d="M28 14L17 18.8V27.4C17 34.8 21.7 41.3 28 43.5C34.3 41.3 39 34.8 39 27.4V18.8L28 14Z" fill="rgba(167,139,250,0.2)" stroke="#DDD6FE" stroke-width="1.8"/><path d="M23.5 28.5L26.8 31.8L33 25.5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -16262,26 +16023,27 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var st = document.createElement('style');
     st.id = 'dxAuthSafeCss';
     st.textContent =
-      '#dxAuthSafeWrap{margin:12px auto 10px;max-width:410px;width:100%;display:flex;flex-direction:column;gap:9px;z-index:5;position:relative}' +
-      '.dx-safe-pill{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(23,31,52,0.86));border:1px solid rgba(212,175,55,0.42);box-shadow:0 8px 24px rgba(0,0,0,0.45);backdrop-filter:blur(12px)}' +
-      '.dx-safe-pill-icon{flex-shrink:0;width:40px;height:40px;border-radius:12px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);display:flex;align-items:center;justify-content:center}' +
-      '.dx-safe-pill-title{font-size:11.5px;font-weight:800;color:#FDE68A;margin-bottom:2px}' +
-      '.dx-safe-pill-desc{font-size:12px;line-height:1.45;color:#E2E8F0;font-weight:500}' +
-      '#btnDxAuthPriv{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 15px;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,rgba(212,175,55,0.18),rgba(16,185,129,0.14));border:1px solid rgba(212,175,55,0.55);color:#FEF3C7;box-shadow:0 6px 20px rgba(0,0,0,0.35)}' +
-      '.dx-priv-btn-left{display:flex;align-items:center;gap:10px}' +
-      '.dx-priv-btn-title{font-size:13.5px;font-weight:800;color:#FDE68A}' +
-      '.dx-priv-btn-sub{font-size:11px;color:#A7F3D0}' +
-      '#dxPrivacySafeModal{position:fixed;inset:0;z-index:999999;background:rgba(3,7,18,0.84);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:14px}' +
+      '#dxAuthSafeWrap{margin:8px auto 6px;width:100%;display:flex;flex-direction:column;gap:6px;z-index:5;position:relative}' +
+      '.dx-safe-card{border-radius:16px;background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(20,28,48,0.88));border:1px solid rgba(212,175,55,0.45);box-shadow:0 8px 22px rgba(0,0,0,0.45);overflow:hidden;backdrop-filter:blur(12px)}' +
+      '.dx-safe-pill{display:flex;align-items:center;gap:10px;padding:9px 12px}' +
+      '.dx-safe-pill-icon{flex-shrink:0;width:36px;height:36px;border-radius:10px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.32);display:flex;align-items:center;justify-content:center}' +
+      '.dx-safe-pill-title{font-size:11px;font-weight:800;color:#FDE68A;margin-bottom:1px}' +
+      '.dx-safe-pill-desc{font-size:11.2px;line-height:1.38;color:#E2E8F0;font-weight:500}' +
+      '#btnDxAuthPriv{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 12px;cursor:pointer;background:linear-gradient(135deg,rgba(212,175,55,0.16),rgba(16,185,129,0.14));border:0;border-top:1px solid rgba(212,175,55,0.28);color:#FEF3C7}' +
+      '.dx-priv-btn-left{display:flex;align-items:center;gap:9px}' +
+      '.dx-priv-btn-title{font-size:12.5px;font-weight:800;color:#FDE68A}' +
+      '.dx-priv-btn-sub{font-size:10.5px;color:#A7F3D0}' +
+      '#dxPrivacySafeModal{position:fixed;inset:0;z-index:999999;background:rgba(3,7,18,0.86);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:14px}' +
       '#dxPrivacySafeModal.open{display:flex}' +
-      '.dx-pm-box{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:24px;background:linear-gradient(165deg,#0B1120 0%,#111827 55%,#090E1A 100%);border:1px solid rgba(212,175,55,0.48);box-shadow:0 24px 60px rgba(0,0,0,0.75);padding:22px 18px;color:#F8FAFC}' +
-      '.dx-pm-head{text-align:center;margin-bottom:16px}' +
-      '.dx-pm-title{font-size:19px;font-weight:900;background:linear-gradient(90deg,#FEF08A,#D4AF37,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:8px 0 4px}' +
-      '.dx-pm-sub{font-size:12.5px;color:#94A3B8;line-height:1.5}' +
-      '.dx-pm-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0 18px}' +
-      '.dx-pm-card{display:flex;align-items:flex-start;gap:12px;padding:12px 13px;border-radius:16px;background:rgba(30,41,59,0.52);border:1px solid rgba(148,163,184,0.2)}' +
-      '.dx-pm-card-t{font-size:13.5px;font-weight:800;color:#FDE68A;margin-bottom:3px}' +
-      '.dx-pm-card-d{font-size:12px;color:#CBD5E1;line-height:1.55}' +
-      '.dx-pm-close{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(52,211,153,0.5);background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:14px;font-weight:800;cursor:pointer}';
+      '.dx-pm-box{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:24px;background:linear-gradient(165deg,#0B1120 0%,#111827 55%,#090E1A 100%);border:1px solid rgba(212,175,55,0.5);box-shadow:0 24px 60px rgba(0,0,0,0.75);padding:20px 16px;color:#F8FAFC}' +
+      '.dx-pm-head{text-align:center;margin-bottom:14px}' +
+      '.dx-pm-title{font-size:18px;font-weight:900;background:linear-gradient(90deg,#FEF08A,#D4AF37,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:6px 0 4px}' +
+      '.dx-pm-sub{font-size:12px;color:#94A3B8;line-height:1.45}' +
+      '.dx-pm-grid{display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0 16px}' +
+      '.dx-pm-card{display:flex;align-items:flex-start;gap:12px;padding:11px 12px;border-radius:16px;background:rgba(30,41,59,0.55);border:1px solid rgba(148,163,184,0.22)}' +
+      '.dx-pm-card-t{font-size:13px;font-weight:800;color:#FDE68A;margin-bottom:3px}' +
+      '.dx-pm-card-d{font-size:11.8px;color:#CBD5E1;line-height:1.5}' +
+      '.dx-pm-close{width:100%;padding:11px;border-radius:14px;border:1px solid rgba(52,211,153,0.5);background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer}';
     document.head.appendChild(st);
   }
 
@@ -16301,17 +16063,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function renderAuthSafe() {
     injectStyles();
-    var allOld = document.querySelectorAll('div, p');
-    for (var i = 0; i < allOld.length; i++) {
-      var o = allOld[i];
-      if (o.id !== 'dxAuthSafeWrap' && !o.closest('#dxAuthSafeWrap')) {
-        var tx = (o.textContent || '').trim();
-        if (tx.indexOf('توضيح: الحسابات خاصة بتطبيق DARK_X') !== -1 && tx.length < 120) {
-          o.style.display = 'none';
-        }
-      }
-    }
-
     var t = I18N[getLang()];
     var wrap = document.getElementById('dxAuthSafeWrap');
     var anchor = findFooterAnchor();
@@ -16319,28 +16070,35 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       wrap = document.createElement('div');
       wrap.id = 'dxAuthSafeWrap';
       anchor.parentNode.insertBefore(wrap, anchor);
+      if (anchor.parentElement) {
+        anchor.parentElement.style.height = 'auto';
+        anchor.parentElement.style.maxHeight = 'none';
+        anchor.parentElement.style.overflow = 'visible';
+      }
     }
     if (!wrap) return;
 
     wrap.dir = t.dir;
     wrap.innerHTML =
-      '<div class="dx-safe-pill">' +
-        '<div class="dx-safe-pill-icon">' + svgShieldGold() + '</div>' +
-        '<div style="flex:1;min-width:0">' +
-          '<div class="dx-safe-pill-title">' + t.badgeTitle + '</div>' +
-          '<div class="dx-safe-pill-desc">' + t.badgeText + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<button type="button" id="btnDxAuthPriv">' +
-        '<div class="dx-priv-btn-left">' +
-          svgPrivacyBtnIcon() +
-          '<div style="text-align:' + (t.dir === 'rtl' ? 'right' : 'left') + '">' +
-            '<div class="dx-priv-btn-title">' + t.btnPrivacy + '</div>' +
-            '<div class="dx-priv-btn-sub">' + t.btnSub + '</div>' +
+      '<div class="dx-safe-card">' +
+        '<div class="dx-safe-pill">' +
+          '<div class="dx-safe-pill-icon">' + svgShieldGold() + '</div>' +
+          '<div style="flex:1;min-width:0">' +
+            '<div class="dx-safe-pill-title">' + t.badgeTitle + '</div>' +
+            '<div class="dx-safe-pill-desc">' + t.badgeText + '</div>' +
           '</div>' +
         '</div>' +
-        '<span style="color:#FDE68A;font-size:16px;font-weight:900">' + (t.dir === 'rtl' ? '❮' : '❯') + '</span>' +
-      '</button>';
+        '<button type="button" id="btnDxAuthPriv">' +
+          '<div class="dx-priv-btn-left">' +
+            svgPrivacyBtnIcon() +
+            '<div style="text-align:' + (t.dir === 'rtl' ? 'right' : 'left') + '">' +
+              '<div class="dx-priv-btn-title">' + t.btnPrivacy + '</div>' +
+              '<div class="dx-priv-btn-sub">' + t.btnSub + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<span style="color:#FDE68A;font-size:15px;font-weight:900">' + (t.dir === 'rtl' ? '❮' : '❯') + '</span>' +
+        '</button>' +
+      '</div>';
 
     document.getElementById('btnDxAuthPriv').onclick = function () {
       renderModal();
