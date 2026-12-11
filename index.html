@@ -16210,12 +16210,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-auth">
 (function () {
-  if (window.__DX_CLOUD_AUTH_V5__) return;
-  window.__DX_CLOUD_AUTH_V5__ = true;
+  if (window.__DX_CLOUD_AUTH_V5_2__) return;
+  window.__DX_CLOUD_AUTH_V5_2__ = true;
 
-  const SB_URL = "https://zdbhxugwobozwqvoxlpk.supabase.co";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkYmh4dWd3b2Jvendxdm94bHBrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMzU4NzQsImV4cCI6MjA5MDYxMTg3NH0.y078R3d1p5_fK18G5R9fR_tS7Z_a1M3vQ-1h6L0K_2E";
-  const SEEN_ALERT_KEY = "dx_seen_cloud_alerts_v5";
+  const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
   const HANDLED_REQ_KEY = "dx_handled_login_reqs_v5";
 
   let waitPollTimer = null;
@@ -16371,11 +16370,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function sbHeaders(extra) {
-    return Object.assign({
+    const h = {
       "apikey": SB_KEY,
-      "Authorization": "Bearer " + SB_KEY,
       "Content-Type": "application/json"
-    }, extra || {});
+    };
+    if (SB_KEY.indexOf("eyJ") === 0) {
+      h["Authorization"] = "Bearer " + SB_KEY;
+    }
+    return Object.assign(h, extra || {});
   }
 
   function parseBio(rawBio) {
@@ -16402,8 +16404,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   async function sbFetchProfile(uKey, timeoutMs) {
     const ctrl = typeof AbortController === "function" ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 6000) : null;
+    const escaped = String(uKey || "").replace(/[%_\\]/g, "\\$&");
     try {
-      const res = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}&select=*`, {
+      const res = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=ilike.${encodeURIComponent(escaped)}&select=*&limit=1`, {
         method: "GET",
         headers: sbHeaders(),
         signal: ctrl ? ctrl.signal : undefined
@@ -16421,12 +16424,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   async function sbPatchAuth(uKey, mutator) {
     const row = await sbFetchProfile(uKey, 6000);
-    if (!row) return null;
+    if (!row || !row.id) return null;
     const bioObj = parseBio(row.bio);
     const auth = (bioObj.dxAuth && typeof bioObj.dxAuth === "object") ? bioObj.dxAuth : {};
     mutator(auth, bioObj);
     bioObj.dxAuth = auth;
-    await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}`, {
+    await fetch(`${SB_URL}/rest/v1/dx_profiles?id=eq.${encodeURIComponent(row.id)}`, {
       method: "PATCH",
       headers: sbHeaders({ "Prefer": "return=minimal" }),
       body: JSON.stringify({ bio: JSON.stringify(bioObj) })
@@ -16468,7 +16471,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       };
 
       const payload = {
-        username: uKey,
+        username: (existing && existing.username) ? existing.username : (acc.username || uKey),
         full_name: acc.fullName || uKey,
         bio: JSON.stringify(bioObj),
         avatar_url: acc.coverImage || (existing ? existing.avatar_url : "") || "",
@@ -16476,16 +16479,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         is_protected: !!acc.isProtected
       };
 
-      if (existing) {
-        await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}`, {
+      if (existing && existing.id) {
+        await fetch(`${SB_URL}/rest/v1/dx_profiles?id=eq.${encodeURIComponent(existing.id)}`, {
           method: "PATCH",
           headers: sbHeaders({ "Prefer": "return=minimal" }),
           body: JSON.stringify(payload)
         });
       } else {
+        payload.id = "umx" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         await fetch(`${SB_URL}/rest/v1/dx_profiles`, {
           method: "POST",
-          headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+          headers: sbHeaders({ "Prefer": "return=minimal" }),
           body: JSON.stringify(payload)
         });
       }
@@ -16640,10 +16644,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   async function deleteCloudAccount(uKey) {
     if (!uKey) return;
     try {
-      await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}`, {
-        method: "DELETE",
-        headers: sbHeaders({ "Prefer": "return=minimal" })
-      });
+      const row = await sbFetchProfile(uKey, 5000);
+      if (row && row.id) {
+        await fetch(`${SB_URL}/rest/v1/dx_profiles?id=eq.${encodeURIComponent(row.id)}`, {
+          method: "DELETE",
+          headers: sbHeaders({ "Prefer": "return=minimal" })
+        });
+      }
     } catch {}
   }
 
