@@ -17220,5 +17220,35 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, 1200);
 })();
 </script>
+  <script id="darkx-one-time-reset">
+(function () {
+  var FLAG = "dx_clean_reset_v14_1";
+  try {
+    if (localStorage.getItem(FLAG) === "1") return;
+
+    var toRemove = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k) continue;
+      if (
+        k.indexOf("dark_x_v13_") === 0 ||
+        k.indexOf("dx_vault_") === 0 ||
+        k === "dx_handled_login_reqs_v5" ||
+        k === "dx_seen_cloud_alerts_v4" ||
+        k === "dx_seen_jitsi_calls_v4"
+      ) {
+        toRemove.push(k);
+      }
+    }
+    for (var j = 0; j < toRemove.length; j++) {
+      localStorage.removeItem(toRemove[j]);
+    }
+    try { sessionStorage.clear(); } catch (e) {}
+    try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase("DX_IDB"); } catch (e) {}
+
+    localStorage.setItem(FLAG, "1");
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
