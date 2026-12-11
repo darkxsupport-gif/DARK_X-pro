@@ -16210,371 +16210,492 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-auth">
 (function () {
-  if (window.__DX_CLOUD_AUTH_V2__) return;
-  window.__DX_CLOUD_AUTH_V2__ = true;
+  if (window.__DX_CLOUD_AUTH_V4__) return;
+  window.__DX_CLOUD_AUTH_V4__ = true;
 
-  var SB_URL = 'https://nkrrombonctizqrcfncw.supabase.co';
-  var SB_KEY = 'sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT';
-  var ws = null;
-  var hbTimer = null;
+  const SB_URL = "https://zdbhxugwobozwqvoxlpk.supabase.co";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkYmh4dWd3b2Jvendxdm94bHBrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMzU4NzQsImV4cCI6MjA5MDYxMTg3NH0.y078R3d1p5_fK18G5R9fR_tS7Z_a1M3vQ-1h6L0K_2E";
+  const SEEN_ALERT_KEY = "dx_seen_cloud_alerts_v4";
 
-  var I18N = {
+  const I18N = {
     ar: {
-      dir: 'rtl',
-      checking: 'جاري التحقق من الخزنة السحابية...',
-      ok: 'تم تسجيل الدخول من السحابة بنجاح ✓',
-      badPass: 'كلمة المرور غير صحيحة!',
-      notSynced: 'الحساب موجود بالموقع — افتح الموقع وسجّل خروج ثم دخول مرة واحدة لتفعيل الدخول السحابي.',
-      secTitle: 'تنبيه أمني • دخول جديد',
-      secBody: 'تم تسجيل دخول جديد إلى حسابك من جهاز آخر. إذا لم تكن أنت، غيّر كلمة المرور فوراً!',
-      secDevApk: 'تطبيق DARK_X (APK)',
-      secDevWeb: 'متصفح الويب (DARK_X)',
-      secOk: 'هذا أنا (إغلاق)',
-      secWarn: 'إذا لم تقم بهذا الدخول، يرجى تغيير كلمة المرور فوراً لحماية خزنتك.'
+      checkingCloud: "جاري التحقق من الحساب السحابي...",
+      notFound: "الحساب غير موجود",
+      wrongPass: "كلمة المرور غير صحيحة",
+      maxAcc: "وصلت للحد الأقصى (4 حسابات على هذا الجهاز)",
+      loginOk: "تم تسجيل الدخول السحابي بنجاح",
+      userTaken: "اسم المستخدم موجود مسبقاً",
+      netErr: "تعذر الاتصال بالسحابة، حاول مجدداً",
+      newLoginTitle: "تنبيه أمني: تسجيل دخول جديد",
+      newLoginBody: "تم تسجيل دخول جديد إلى حسابك من جهاز آخر. إذا لم تكن أنت، غيّر كلمة السر فوراً."
     },
     en: {
-      dir: 'ltr',
-      checking: 'Verifying with Cloud Vault...',
-      ok: 'Signed in from Cloud Vault ✓',
-      badPass: 'Incorrect password!',
-      notSynced: 'Account exists on web — sign out and back in once on the website to enable Cloud Login.',
-      secTitle: 'Security Alert • New Sign-In',
-      secBody: 'A new sign-in to your account occurred from another device. If this wasn’t you, change your password immediately!',
-      secDevApk: 'DARK_X App (APK)',
-      secDevWeb: 'Web Browser (DARK_X)',
-      secOk: 'That Was Me (Close)',
-      secWarn: 'If you don’t recognize this activity, change your password right away.'
+      checkingCloud: "Verifying cloud account...",
+      notFound: "Account not found",
+      wrongPass: "Incorrect password",
+      maxAcc: "Maximum limit reached (4 accounts)",
+      loginOk: "Cloud sign-in successful",
+      userTaken: "Username already exists",
+      netErr: "Cloud connection failed, try again",
+      newLoginTitle: "Security Alert: New Sign-In",
+      newLoginBody: "A new sign-in to your account occurred from another device. If this wasn't you, change your password immediately."
     },
     fr: {
-      dir: 'ltr',
-      checking: 'Vérification dans le coffre cloud...',
-      ok: 'Connexion cloud réussie ✓',
-      badPass: 'Mot de passe incorrect !',
-      notSynced: 'Reconnectez-vous une fois sur le site pour activer la connexion cloud.',
-      secTitle: 'Alerte sécurité • Nouvelle connexion',
-      secBody: 'Une nouvelle connexion à votre compte a été détectée depuis un autre appareil.',
-      secDevApk: 'Application DARK_X (APK)',
-      secDevWeb: 'Navigateur Web (DARK_X)',
-      secOk: 'C’était moi (Fermer)',
-      secWarn: 'Si ce n’est pas vous, changez votre mot de passe immédiatement.'
+      checkingCloud: "Vérification du compte cloud...",
+      notFound: "Compte introuvable",
+      wrongPass: "Mot de passe incorrect",
+      maxAcc: "Limite maximale atteinte (4 comptes)",
+      loginOk: "Connexion cloud réussie",
+      userTaken: "Nom d'utilisateur déjà utilisé",
+      netErr: "Erreur de connexion cloud, réessayez",
+      newLoginTitle: "Alerte de sécurité : Nouvelle connexion",
+      newLoginBody: "Une nouvelle connexion à votre compte a eu lieu depuis un autre appareil. Si ce n'est pas vous, changez votre mot de passe."
     },
     ru: {
-      dir: 'ltr',
-      checking: 'Проверка в облачном хранилище...',
-      ok: 'Вход выполнен из облака ✓',
-      badPass: 'Неверный пароль!',
-      notSynced: 'Перезайдите один раз на сайте, чтобы активировать облачный вход.',
-      secTitle: 'Предупреждение • Новый вход',
-      secBody: 'Выполнен новый вход в ваш аккаунт с другого устройства.',
-      secDevApk: 'Приложение DARK_X (APK)',
-      secDevWeb: 'Веб-браузер (DARK_X)',
-      secOk: 'Это был я (Закрыть)',
-      secWarn: 'Если это были не вы, немедленно смените пароль.'
+      checkingCloud: "Проверка облачного аккаунта...",
+      notFound: "Аккаунт не найден",
+      wrongPass: "Неверный пароль",
+      maxAcc: "Достигнут лимит (4 аккаунта)",
+      loginOk: "Успешный вход через облако",
+      userTaken: "Имя пользователя уже занято",
+      netErr: "Ошибка связи с облаком, повторите попытку",
+      newLoginTitle: "Предупреждение безопасности: Новый вход",
+      newLoginBody: "Выполнен новый вход в ваш аккаунт с другого устройства. Если это были не вы, немедленно смените пароль."
     },
     de: {
-      dir: 'ltr',
-      checking: 'Cloud-Tresor wird geprüft...',
-      ok: 'Cloud-Anmeldung erfolgreich ✓',
-      badPass: 'Falsches Passwort!',
-      notSynced: 'Melden Sie sich einmal auf der Website neu an, um Cloud-Login zu aktivieren.',
-      secTitle: 'Sicherheitswarnung • Neuer Login',
-      secBody: 'Eine neue Anmeldung bei Ihrem Konto wurde von einem anderen Gerät durchgeführt.',
-      secDevApk: 'DARK_X App (APK)',
-      secDevWeb: 'Webbrowser (DARK_X)',
-      secOk: 'Das war ich (Schließen)',
-      secWarn: 'Wenn Sie das nicht waren, ändern Sie bitte sofort Ihr Passwort.'
+      checkingCloud: "Cloud-Konto wird überprüft...",
+      notFound: "Konto nicht gefunden",
+      wrongPass: "Falsches Passwort",
+      maxAcc: "Maximales Limit erreicht (4 Konten)",
+      loginOk: "Cloud-Anmeldung erfolgreich",
+      userTaken: "Benutzername existiert bereits",
+      netErr: "Cloud-Verbindungsfehler, bitte erneut versuchen",
+      newLoginTitle: "Sicherheitswarnung: Neue Anmeldung",
+      newLoginBody: "Eine neue Anmeldung in Ihrem Konto erfolgte von einem anderen Gerät. Falls Sie das nicht waren, ändern Sie sofort Ihr Passwort."
     },
     tr: {
-      dir: 'ltr',
-      checking: 'Bulut Kasası doğrulanıyor...',
-      ok: 'Buluttan giriş başarılı ✓',
-      badPass: 'Şifre hatalı!',
-      notSynced: 'Bulut girişini açmak için sitede bir kez çıkış yapıp tekrar girin.',
-      secTitle: 'Güvenlik Uyarısı • Yeni Giriş',
-      secBody: 'Hesabınıza başka bir cihazdan yeni bir giriş yapıldı.',
-      secDevApk: 'DARK_X Uygulaması (APK)',
-      secDevWeb: 'Web Tarayıcı (DARK_X)',
-      secOk: 'Bendim (Kapat)',
-      secWarn: 'Bu giriş size ait değilse lütfen hemen şifrenizi değiştirin.'
+      checkingCloud: "Bulut hesabı doğrulanıyor...",
+      notFound: "Hesap bulunamadı",
+      wrongPass: "Hatalı şifre",
+      maxAcc: "Maksimum sınıra ulaşıldı (4 hesap)",
+      loginOk: "Bulut girişi başarılı",
+      userTaken: "Kullanıcı adı zaten mevcut",
+      netErr: "Bulut bağlantı hatası, tekrar deneyin",
+      newLoginTitle: "Güvenlik Uyarısı: Yeni Giriş",
+      newLoginBody: "Hesabınıza başka bir cihazdan yeni bir giriş yapıldı. Bu siz değilseniz şifrenizi hemen değiştirin."
     }
   };
 
-  function getL() {
-    var k = 'ar';
-    try { if (typeof lang === 'string' && lang) k = lang; } catch (e) {}
-    k = String(k || document.documentElement.lang || 'ar').toLowerCase().slice(0, 2);
-    return I18N[k] || I18N.ar;
-  }
-  function cleanU(u) { return String(u || '').trim().replace(/^@+/, '').toLowerCase(); }
-  function myU() {
-    try { if (typeof DX_NET !== 'undefined' && DX_NET.myUser) return cleanU(DX_NET.myUser); } catch (e) {}
+  const SVG = {
+    cloudGold: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-inline-end:6px" aria-hidden="true"><defs><linearGradient id="dxCG4" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#d4af37"/><stop offset="1" stop-color="#926c15"/></linearGradient></defs><path d="M17.5 19H7a5 5 0 0 1-.4-9.98A6.5 6.5 0 0 1 19.3 10a4.5 4.5 0 0 1-1.8 9Z" fill="rgba(212,175,55,0.18)" stroke="url(#dxCG4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    checkGold: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-inline-end:6px" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="rgba(16,185,129,0.18)" stroke="#34d399" stroke-width="1.8"/><path d="m8.5 12.3 2.4 2.4 4.8-5.1" stroke="#a7f3d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    warnRuby: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-inline-end:6px" aria-hidden="true"><path d="M12 3.2 21 19a1.4 1.4 0 0 1-1.2 2.1H4.2A1.4 1.4 0 0 1 3 19L12 3.2Z" fill="rgba(244,63,94,0.18)" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 17.2h.01" stroke="#fecdd3" stroke-width="2" stroke-linecap="round"/></svg>`,
+    shieldAlertGold: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxSG4" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#d4af37"/><stop offset="1" stop-color="#926c15"/></linearGradient></defs><path d="M12 2.5 4 6v5.5c0 5 3.4 9.6 8 10.9 4.6-1.3 8-5.9 8-10.9V6l-8-3.5Z" fill="rgba(212,175,55,0.2)" stroke="url(#dxSG4)" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8.2v4.3M12 15.8h.01" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/></svg>`
+  };
+
+  function getLangKey() {
+    let k = "ar";
     try {
-      if (typeof activeAccountId !== 'undefined' && activeAccountId && typeof findAccountById === 'function') {
-        var a = findAccountById(activeAccountId);
-        if (a && a.username) return cleanU(a.username);
-      }
-    } catch (e) {}
-    return '';
-  }
-  function isApk() {
-    return !!(window.Capacitor || /wv|Capacitor/i.test(navigator.userAgent) || location.protocol === 'capacitor:' || location.hostname === 'localhost');
+      if (typeof lang === "string" && lang) k = lang;
+      else k = localStorage.getItem("dx_lang") || document.documentElement.lang || "ar";
+    } catch {}
+    k = String(k).toLowerCase().slice(0, 2);
+    return I18N[k] ? k : "ar";
   }
 
-  function svgSecurityShield() {
-    return '<svg viewBox="0 0 112 112" width="84" height="84" fill="none">' +
-      '<defs>' +
-        '<linearGradient id="secG1" x1="10" y1="10" x2="102" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient>' +
-        '<linearGradient id="secR1" x1="36" y1="30" x2="76" y2="78" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE68A"/><stop offset="1" stop-color="#EF4444"/></linearGradient>' +
-      '</defs>' +
-      '<circle cx="56" cy="56" r="50" stroke="url(#secG1)" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-      '<circle cx="56" cy="56" r="42" stroke="url(#secG1)" stroke-opacity="0.72" stroke-width="2"/>' +
-      '<path d="M56 17L26 29.5V49C26 66.5 38.8 81.8 56 86.8C73.2 81.8 86 66.5 86 49V29.5L56 17Z" fill="url(#secG1)"/>' +
-      '<path d="M56 22.5L31 33V48.8C31 63.6 41.6 76.5 56 80.8C70.4 76.5 81 63.6 81 48.8V33L56 22.5Z" fill="#070B14"/>' +
-      '<path d="M56 36V56" stroke="url(#secR1)" stroke-width="5" stroke-linecap="round"/>' +
-      '<circle cx="56" cy="66" r="3.4" fill="#FDE68A"/>' +
-    '</svg>';
+  function L() {
+    return I18N[getLangKey()] || I18N.ar;
   }
 
-  function svgDevIco(fromApk) {
-    if (fromApk) {
-      return '<svg viewBox="0 0 32 32" width="20" height="20" fill="none"><rect x="8" y="3" width="16" height="26" rx="4" fill="rgba(212,175,55,0.22)" stroke="#FDE68A" stroke-width="2"/><rect x="11" y="7" width="10" height="15" rx="1.5" fill="#090E1A"/><circle cx="16" cy="25" r="1.5" fill="#34D399"/></svg>';
-    }
-    return '<svg viewBox="0 0 32 32" width="20" height="20" fill="none"><circle cx="16" cy="16" r="12" fill="rgba(16,185,129,0.16)" stroke="#FDE68A" stroke-width="2"/><ellipse cx="16" cy="16" rx="5.5" ry="12" stroke="#6EE7B7" stroke-width="1.6"/><path d="M4.5 16H27.5" stroke="#FDE68A" stroke-width="1.6"/></svg>';
+  function cleanUser(u) {
+    return String(u || "").trim().replace(/^@+/, "").toLowerCase();
   }
 
-  function showSecurityModal(pkt) {
-    var L = getL();
-    var m = document.getElementById('dxSecAlertModal');
-    if (!m) {
-      m = document.createElement('div');
-      m.id = 'dxSecAlertModal';
-      m.style.cssText = 'position:fixed;inset:0;z-index:1000015;background:rgba(4,7,14,0.88);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:16px;';
-      document.body.appendChild(m);
-    }
-    var devLabel = pkt.isApk ? L.secDevApk : L.secDevWeb;
-    var timeStr = new Date(pkt.sentAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    m.dir = L.dir;
-    m.style.display = 'flex';
-    m.innerHTML =
-      '<div style="width:100%;max-width:410px;border-radius:26px;background:linear-gradient(165deg,rgba(14,19,34,0.98),rgba(6,9,17,0.99));border:1px solid rgba(212,175,55,0.62);padding:24px 18px;text-align:center;color:#F8FAFC;box-shadow:0 28px 75px rgba(0,0,0,0.9),inset 0 1px 0 rgba(255,255,255,0.14);">' +
-        svgSecurityShield() +
-        '<div style="font-size:18px;font-weight:900;background:linear-gradient(90deg,#FFF7CC,#FBBF24,#F87171);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0 6px;">' + L.secTitle + '</div>' +
-        '<div style="font-size:12.6px;color:#E2E8F0;line-height:1.5;margin-bottom:12px;">' + L.secBody + '</div>' +
-        '<div style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.45);color:#FDE68A;font-size:12.4px;font-weight:800;margin-bottom:12px;">' +
-          svgDevIco(!!pkt.isApk) + '<span>' + devLabel + ' • ' + timeStr + '</span>' +
-        '</div>' +
-        '<div style="font-size:11.3px;color:#FCA5A5;line-height:1.45;margin-bottom:16px;">' + L.secWarn + '</div>' +
-        '<button type="button" id="btnDxSecOk" style="width:100%;padding:12px;border-radius:14px;border:1px solid #D4AF37;background:linear-gradient(135deg,#FDE68A,#D4AF37);color:#090E1A;font-size:13.5px;font-weight:900;cursor:pointer;">' + L.secOk + '</button>' +
-      '</div>';
-    document.getElementById('btnDxSecOk').onclick = function () { m.style.display = 'none'; };
+  function sbHeaders(extra) {
+    return Object.assign({
+      "apikey": SB_KEY,
+      "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json"
+    }, extra || {});
   }
 
-  function handleSecPkt(pkt) {
-    if (!pkt || pkt.type !== 'dx_sec_login_alert') return;
-    var me = myU();
-    if (!me || cleanU(pkt.toUser) !== me) return;
-    var L = getL();
-    try {
-      if (typeof activeAccountId !== 'undefined' && activeAccountId && typeof pushNotification === 'function') {
-        pushNotification(activeAccountId, { title: L.secTitle, body: L.secBody, type: 'security' });
-      }
-    } catch (e) {}
-    try {
-      if (typeof window.__DX_NOTIFY__ === 'function') {
-        window.__DX_NOTIFY__(L.secTitle, L.secBody, true);
-      }
-    } catch (e) {}
-    showSecurityModal(pkt);
-  }
-
-  function startSecListener() {
-    if (ws && ws.readyState === 1) return;
-    if (ws) { try { ws.close(); } catch (e) {} ws = null; }
-    try {
-      ws = new WebSocket(SB_URL.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB_KEY) + '&vsn=1.0.0');
-      ws.onopen = function () {
-        ws.send(JSON.stringify({ topic: 'realtime:dx_live_rtc_v1', event: 'phx_join', payload: { config: { broadcast: { self: false } } }, ref: '1' }));
-        if (hbTimer) clearInterval(hbTimer);
-        hbTimer = setInterval(function () { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb' })); }, 25000);
-      };
-      ws.onmessage = function (ev) {
-        try {
-          var f = JSON.parse(ev.data);
-          var p = null;
-          if (f.event === 'dx_pkt' && f.payload) p = f.payload;
-          else if (f.event === 'broadcast' && f.payload && f.payload.event === 'dx_pkt') p = f.payload.payload;
-          if (p && p.type === 'dx_sec_login_alert') handleSecPkt(p);
-        } catch (e) {}
-      };
-      ws.onclose = function () { ws = null; setTimeout(startSecListener, 4000); };
-    } catch (e) {}
-  }
-
-  async function sendSecAlert(username) {
-    var pkt = {
-      type: 'dx_sec_login_alert',
-      toUser: cleanU(username),
-      isApk: isApk(),
-      sentAt: Date.now()
-    };
-    try {
-      await fetch(SB_URL + '/realtime/v1/api/broadcast', {
-        method: 'POST',
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [{ topic: 'realtime:dx_live_rtc_v1', event: 'dx_pkt', payload: pkt }] })
-      });
-    } catch (e) {}
-  }
-
-  async function sha256Hex(str) {
-    try {
-      if (window.crypto && window.crypto.subtle) {
-        var buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-      }
-    } catch (e) {}
-    var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
-    for (var i = 0; i < str.length; i++) {
-      var c = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ c, 0x01000193);
-      h2 = Math.imul(h2 ^ c, 0x85ebca6b);
-    }
-    return (h1 >>> 0).toString(16) + '_' + (h2 >>> 0).toString(16);
-  }
-
-  function findAccountsStorage() {
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
+  function parseBio(rawBio) {
+    if (!rawBio) return {};
+    if (typeof rawBio === "object") return Object.assign({}, rawBio);
+    if (typeof rawBio === "string") {
       try {
-        var v = JSON.parse(localStorage.getItem(k));
-        if (Array.isArray(v) && v.length && v[0] && v[0].username && v[0].id) return { key: k, list: v };
-      } catch (e) {}
+        const parsed = JSON.parse(rawBio);
+        if (parsed && typeof parsed === "object") return parsed;
+      } catch {}
+      return { bioText: rawBio };
     }
-    return { key: 'dx_accounts_v1', list: [] };
+    return {};
   }
 
-  function hasLocalAccount(u) {
-    var cu = cleanU(u);
-    if (!cu) return false;
-    try {
-      if (typeof loadAccounts === 'function') {
-        return loadAccounts().some(function (a) { return cleanU(a.username) === cu; });
-      }
-    } catch (e) {}
-    return findAccountsStorage().list.some(function (a) { return cleanU(a.username) === cu; });
+  function setStatus(htmlText, isError) {
+    const el = document.getElementById("statusMsg");
+    if (!el) return;
+    el.innerHTML = htmlText;
+    el.style.color = isError ? "#fb7185" : "#fef08a";
+    el.style.display = "block";
   }
 
-  function trimAcc(acc) {
-    var copy = JSON.parse(JSON.stringify(acc));
-    if (copy.coverImage && String(copy.coverImage).length > 50000) copy.coverImage = '';
-    if (copy.royalCardPhoto && String(copy.royalCardPhoto).length > 50000) copy.royalCardPhoto = '';
-    delete copy.password;
-    delete copy.pass;
-    delete copy.pwd;
-    return copy;
-  }
-
-  async function fetchCloudProfile(u) {
-    var url = SB_URL + '/rest/v1/dx_profiles?username=ilike.' + encodeURIComponent(u) + '&select=*&limit=1';
-    var res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } });
-    if (!res.ok) return null;
-    var rows = await res.json();
-    return (Array.isArray(rows) && rows.length) ? rows[0] : null;
-  }
-
-  async function saveCloudAuthForActive() {
-    if (typeof activeAccountId === 'undefined' || !activeAccountId || typeof findAccountById !== 'function') return;
-    var acc = findAccountById(activeAccountId);
-    if (!acc || !acc.username) return;
-    var uKey = cleanU(acc.username);
-    var passToUse = acc.password || acc.pass || acc.pwd || sessionStorage.getItem('dx_tmp_p_' + uKey) || '';
-    if (!passToUse) return;
-    sessionStorage.removeItem('dx_tmp_p_' + uKey);
-
-    var passHash = await sha256Hex(uKey + '::' + passToUse);
-    var row = await fetchCloudProfile(acc.username);
-    var meta = {};
-    if (row && row.bio) { try { meta = JSON.parse(row.bio) || {}; } catch (e) { meta = {}; } }
-    if (meta.dxAuth && meta.dxAuth.passHash === passHash) return;
-
-    meta.dxAuth = { v: 1, passHash: passHash, account: trimAcc(acc) };
-    if (row && row.id) {
-      await fetch(SB_URL + '/rest/v1/dx_profiles?id=eq.' + encodeURIComponent(row.id), {
-        method: 'PATCH',
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bio: JSON.stringify(meta) })
-      });
+  function showLuxuryAlertBanner(title, body, deviceText) {
+    let host = document.getElementById("dxCloudSecToast");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "dxCloudSecToast";
+      host.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;width:410px;background:linear-gradient(145deg,#13151f,#0a0c12);border:1px solid rgba(212,175,55,0.55);border-radius:16px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,0.65);color:#f8fafc;font-family:inherit;display:flex;gap:12px;align-items:flex-start;";
+      document.body.appendChild(host);
     }
+    const dir = getLangKey() === "ar" ? "rtl" : "ltr";
+    host.dir = dir;
+    host.innerHTML = `
+      <div style="flex-shrink:0;width:40px;height:40px;border-radius:12px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);display:flex;align-items:center;justify-content:center;">
+        ${SVG.shieldAlertGold}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:14px;color:#fef08a;margin-bottom:4px;">${title}</div>
+        <div style="font-size:12.5px;line-height:1.45;color:#cbd5e1;">${body}</div>
+        ${deviceText ? `<div style="margin-top:6px;font-size:11.5px;color:#94a3b8;">${deviceText}</div>` : ""}
+      </div>
+      <button type="button" aria-label="Close" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px;line-height:1;padding:2px 4px;">×</button>
+    `;
+    const closeBtn = host.querySelector("button");
+    if (closeBtn) closeBtn.onclick = () => host.remove();
+    clearTimeout(host._t);
+    host._t = setTimeout(() => { if (host && host.parentNode) host.remove(); }, 10000);
   }
 
-  async function restoreAccountAndReload(acc, avatarUrl) {
-    if (!acc.coverImage && avatarUrl) acc.coverImage = avatarUrl;
-    if (typeof loadAccounts === 'function' && typeof saveAccounts === 'function') {
-      var list = loadAccounts().filter(function (a) { return cleanU(a.username) !== cleanU(acc.username); });
-      list.unshift(acc);
-      saveAccounts(list);
-    } else {
-      var st = findAccountsStorage();
-      var l2 = st.list.filter(function (a) { return cleanU(a.username) !== cleanU(acc.username); });
-      l2.unshift(acc);
-      localStorage.setItem(st.key, JSON.stringify(l2));
-    }
-    ['dx_active_account', 'activeAccountId', 'darkx_active_account'].forEach(function (ak) {
-      if (localStorage.getItem(ak) !== null || ak === 'dx_active_account') localStorage.setItem(ak, acc.id);
+  async function sbFetchProfile(uKey) {
+    const res = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}&select=*`, {
+      method: "GET",
+      headers: sbHeaders()
     });
-    var L = getL();
-    try {
-      if (typeof pushNotification === 'function') {
-        pushNotification(acc.id, { title: L.secTitle, body: L.secBody, type: 'security' });
-      }
-    } catch (e) {}
-    await sendSecAlert(acc.username);
-    if (typeof showToast === 'function') showToast(L.ok);
-    setTimeout(function () { location.reload(); }, 450);
+    if (!res.ok) throw new Error("sb_get_" + res.status);
+    const rows = await res.json();
+    return Array.isArray(rows) && rows.length ? rows[0] : null;
   }
 
-  document.addEventListener('submit', async function (e) {
-    var form = e.target;
-    if (!form || !form.querySelector) return;
-    var userInp = form.querySelector('input[placeholder*="المستخدم"], input[placeholder*="username"], input[placeholder*="User"], input[type="text"]');
-    var passInp = form.querySelector('input[type="password"]');
-    if (!userInp || !passInp) return;
+  async function syncAccountToCloud(acc, extraAlert) {
+    if (!acc || !acc.passHash) return;
+    const uKey = cleanUser(acc.usernameKey || acc.username);
+    if (!uKey) return;
 
-    var u = cleanU(userInp.value);
-    var p = String(passInp.value || '');
-    if (!u || !p) return;
-
-    sessionStorage.setItem('dx_tmp_p_' + u, p);
-
-    if (myU() || hasLocalAccount(u)) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    var L = getL();
-    if (typeof showToast === 'function') showToast(L.checking);
     try {
-      var row = await fetchCloudProfile(u);
-      var meta = (row && row.bio) ? JSON.parse(row.bio) : null;
-      if (!meta || !meta.dxAuth || !meta.dxAuth.passHash) {
-        if (typeof showToast === 'function') showToast(L.notSynced);
-        return;
-      }
-      var enteredHash = await sha256Hex(u + '::' + p);
-      if (enteredHash !== meta.dxAuth.passHash) {
-        if (typeof showToast === 'function') showToast(L.badPass);
-        return;
-      }
-      var acc = meta.dxAuth.account;
-      acc.password = p;
-      await restoreAccountAndReload(acc, row.avatar_url || '');
-    } catch (err) {
-      if (typeof showToast === 'function') showToast(L.notSynced);
-    }
-  }, true);
+      const existing = await sbFetchProfile(uKey);
+      const bioObj = parseBio(existing ? existing.bio : null);
+      const prevAuth = (bioObj.dxAuth && typeof bioObj.dxAuth === "object") ? bioObj.dxAuth : {};
 
-  setTimeout(function () { saveCloudAuthForActive(); startSecListener(); }, 2000);
-  setInterval(saveCloudAuthForActive, 8000);
+      bioObj.dxAuth = {
+        v: 4,
+        passHash: acc.passHash,
+        fullName: acc.fullName || uKey,
+        username: acc.username || uKey,
+        usernameKey: uKey,
+        email: acc.email || "",
+        emailKey: acc.emailKey || "",
+        recoveryKey: acc.recoveryKey || "",
+        twoFA: !!acc.twoFA,
+        twoFAPinHash: acc.twoFAPinHash || "",
+        isPrivate: !!acc.isPrivate,
+        isProtected: !!acc.isProtected,
+        verified: !!acc.verified,
+        verifiedUntil: acc.verifiedUntil || 0,
+        coverImage: acc.coverImage || "",
+        lastLoginAlert: extraAlert || prevAuth.lastLoginAlert || null,
+        updatedAt: Date.now()
+      };
+
+      const payload = {
+        username: uKey,
+        full_name: acc.fullName || uKey,
+        bio: JSON.stringify(bioObj),
+        avatar_url: acc.coverImage || (existing ? existing.avatar_url : "") || "",
+        is_verified: !!acc.verified,
+        is_protected: !!acc.isProtected
+      };
+
+      if (existing) {
+        await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}`, {
+          method: "PATCH",
+          headers: sbHeaders({ "Prefer": "return=minimal" }),
+          body: JSON.stringify(payload)
+        });
+      } else {
+        await fetch(`${SB_URL}/rest/v1/dx_profiles`, {
+          method: "POST",
+          headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify(payload)
+        });
+      }
+    } catch {}
+  }
+
+  async function syncAllVisibleAccounts() {
+    if (typeof loadVisibleAccounts !== "function") return;
+    const list = loadVisibleAccounts() || [];
+    for (const acc of list) {
+      await syncAccountToCloud(acc);
+    }
+  }
+
+  async function checkIncomingSecurityAlerts() {
+    if (typeof loadVisibleAccounts !== "function") return;
+    const list = loadVisibleAccounts() || [];
+    const devId = typeof CURRENT_DEVICE_ID === "string" ? CURRENT_DEVICE_ID : "";
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem(SEEN_ALERT_KEY) || "{}") || {}; } catch {}
+
+    for (const acc of list) {
+      const uKey = cleanUser(acc.usernameKey || acc.username);
+      if (!uKey) continue;
+      try {
+        const row = await sbFetchProfile(uKey);
+        const bioObj = parseBio(row ? row.bio : null);
+        const alert = bioObj && bioObj.dxAuth ? bioObj.dxAuth.lastLoginAlert : null;
+        if (alert && alert.id && alert.deviceId && alert.deviceId !== devId && !seen[alert.id]) {
+          seen[alert.id] = Date.now();
+          localStorage.setItem(SEEN_ALERT_KEY, JSON.stringify(seen));
+          const t = L();
+          const devInfo = `@${uKey} • ${alert.deviceLabel || "Device"} • ${alert.time || ""}`;
+          showLuxuryAlertBanner(t.newLoginTitle, t.newLoginBody, devInfo);
+          if (typeof loadAccounts === "function" && typeof saveAccounts === "function") {
+            const all = loadAccounts();
+            const target = all.find(a => cleanUser(a.usernameKey || a.username) === uKey);
+            if (target) {
+              target.notifications = Array.isArray(target.notifications) ? target.notifications : [];
+              target.notifications.unshift({
+                id: alert.id,
+                type: "security",
+                text: `${t.newLoginTitle}: ${t.newLoginBody} (${alert.deviceLabel || ""})`,
+                time: alert.time || "",
+                read: false
+              });
+              saveAccounts(all);
+            }
+          }
+        }
+      } catch {}
+    }
+  }
+
+  async function deleteCloudAccount(uKey) {
+    if (!uKey) return;
+    try {
+      await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}`, {
+        method: "DELETE",
+        headers: sbHeaders({ "Prefer": "return=minimal" })
+      });
+    } catch {}
+  }
+
+  function buildLocalAccountFromCloud(uKey, auth, passHash) {
+    const devId = typeof CURRENT_DEVICE_ID === "string" ? CURRENT_DEVICE_ID : ("dev_" + Date.now());
+    const devLabel = typeof detectDeviceLabel === "function" ? detectDeviceLabel() : navigator.userAgent.slice(0, 32);
+    const nowTxt = typeof nowTimeFormatted === "function" ? nowTimeFormatted() : new Date().toLocaleString();
+    const clientIp = typeof getEffectiveClientIp === "function" ? getEffectiveClientIp() : "cloud-sync";
+    const all = typeof loadAccounts === "function" ? loadAccounts() : [];
+    const t = L();
+
+    const alertObj = {
+      id: "sec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      deviceId: devId,
+      deviceLabel: devLabel,
+      time: nowTxt
+    };
+
+    const acc = {
+      id: "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      slot: all.length + 1,
+      fullName: auth.fullName || auth.username || uKey,
+      username: auth.username || uKey,
+      usernameKey: uKey,
+      email: auth.email || "",
+      emailKey: auth.emailKey || "",
+      passHash: passHash,
+      recoveryKey: auth.recoveryKey || "",
+      createdIp: clientIp,
+      lastIp: clientIp,
+      ipHidden: false,
+      ipHideAt: 0,
+      creatorDeviceId: devId,
+      creatorDeviceLabel: devLabel,
+      devices: [{ id: devId, label: devLabel, ip: clientIp, lastActive: nowTxt }],
+      coverImage: auth.coverImage || "",
+      coverHash: "",
+      isPrivate: !!auth.isPrivate,
+      twoFA: !!auth.twoFA,
+      twoFAPinHash: auth.twoFAPinHash || "",
+      isProtected: !!auth.isProtected,
+      protectRequested: false,
+      verified: !!auth.verified,
+      verifiedUntil: auth.verifiedUntil || 0,
+      isFake: false,
+      impersonating: false,
+      banned: false,
+      banState: "none",
+      appealEndsAt: 0,
+      restrictedUntil: 0,
+      followers: [],
+      bonusFollowers: 0,
+      following: [],
+      blocked: [],
+      notifications: [{
+        id: alertObj.id,
+        type: "security",
+        text: `${t.newLoginTitle}: ${t.newLoginBody} (${devLabel})`,
+        time: nowTxt,
+        read: false
+      }],
+      createdAt: Date.now()
+    };
+
+    return { acc, alertObj };
+  }
+
+  function isLoginModeActive() {
+    try { if (typeof mode === "string") return mode === "login"; } catch {}
+    const row = document.getElementById("rowFullName");
+    return row ? row.classList.contains("hidden-row") : true;
+  }
+
+  function bindAuthHooks() {
+    const authForm = document.getElementById("authForm");
+    if (authForm && !authForm.dataset.dxCloudV4) {
+      authForm.dataset.dxCloudV4 = "1";
+      authForm.addEventListener("submit", async function (e) {
+        if (authForm.dataset.dxCloudBypass === "1") {
+          delete authForm.dataset.dxCloudBypass;
+          return;
+        }
+
+        const inUser = document.getElementById("inUsername");
+        const inPass = document.getElementById("inPass");
+        const uKey = cleanUser(inUser ? inUser.value : "");
+        const pass = inPass ? inPass.value : "";
+        if (!uKey || !pass) return;
+
+        const t = L();
+        const localAcc = typeof findAccountByUsername === "function" ? findAccountByUsername(uKey) : null;
+
+        if (isLoginModeActive()) {
+          if (localAcc) {
+            setTimeout(() => { syncAccountToCloud(localAcc); }, 400);
+            return;
+          }
+
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setStatus(SVG.cloudGold + t.checkingCloud, false);
+
+          try {
+            const row = await sbFetchProfile(uKey);
+            const bioObj = parseBio(row ? row.bio : null);
+            const auth = bioObj && bioObj.dxAuth ? bioObj.dxAuth : null;
+            if (!row || !auth || !auth.passHash) {
+              setStatus(SVG.warnRuby + t.notFound, true);
+              return;
+            }
+
+            const inputHash = typeof hashStr === "function"
+              ? await Promise.resolve(hashStr(uKey + "::" + pass))
+              : "";
+            if (!inputHash || inputHash !== auth.passHash) {
+              setStatus(SVG.warnRuby + t.wrongPass, true);
+              return;
+            }
+
+            const vis = typeof loadVisibleAccounts === "function" ? loadVisibleAccounts() : [];
+            const maxAcc = typeof MAX_ACCOUNTS === "number" ? MAX_ACCOUNTS : 4;
+            if (vis.length >= maxAcc) {
+              setStatus(SVG.warnRuby + t.maxAcc, true);
+              return;
+            }
+
+            const { acc, alertObj } = buildLocalAccountFromCloud(uKey, auth, inputHash);
+            const all = typeof loadAccounts === "function" ? loadAccounts() : [];
+            all.push(acc);
+            if (typeof saveAccounts === "function") saveAccounts(all);
+
+            if (typeof createEmptyVaultTemplate === "function" && typeof saveUserVaultData === "function") {
+              try { saveUserVaultData(acc.id, createEmptyVaultTemplate()); } catch {}
+            }
+
+            syncAccountToCloud(acc, alertObj);
+            setStatus(SVG.checkGold + t.loginOk, false);
+
+            if (acc.twoFA && typeof openVerify2FALoginModal === "function") {
+              openVerify2FALoginModal(acc);
+            } else if (typeof enterDashboardForAccount === "function") {
+              enterDashboardForAccount(acc.id);
+            }
+          } catch {
+            setStatus(SVG.warnRuby + t.netErr, true);
+          }
+        } else {
+          if (localAcc) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          setStatus(SVG.cloudGold + t.checkingCloud, false);
+
+          try {
+            const existing = await sbFetchProfile(uKey);
+            if (existing) {
+              setStatus(SVG.warnRuby + t.userTaken, true);
+              return;
+            }
+            authForm.dataset.dxCloudBypass = "1";
+            if (typeof authForm.requestSubmit === "function") {
+              authForm.requestSubmit();
+            } else {
+              authForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+            }
+            setTimeout(syncAllVisibleAccounts, 600);
+          } catch {
+            setStatus(SVG.warnRuby + t.netErr, true);
+          }
+        }
+      }, true);
+    }
+
+    const delBtn = document.getElementById("btnConfirmDeleteYes");
+    if (delBtn && !delBtn.dataset.dxCloudV4) {
+      delBtn.dataset.dxCloudV4 = "1";
+      delBtn.addEventListener("click", function () {
+        try {
+          if (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") {
+            const acc = findAccountById(activeAccountId);
+            if (acc) deleteCloudAccount(cleanUser(acc.usernameKey || acc.username));
+          }
+        } catch {}
+      }, true);
+    }
+
+    ["changePassForm", "setup2FAForm", "forgotKeyForm", "adminApprovedResetForm"].forEach(id => {
+      const f = document.getElementById(id);
+      if (f && !f.dataset.dxCloudV4) {
+        f.dataset.dxCloudV4 = "1";
+        f.addEventListener("submit", () => {
+          setTimeout(syncAllVisibleAccounts, 300);
+          setTimeout(syncAllVisibleAccounts, 1200);
+        });
+      }
+    });
+  }
+
+  function init() {
+    bindAuthHooks();
+    setTimeout(syncAllVisibleAccounts, 900);
+    setTimeout(checkIncomingSecurityAlerts, 1800);
+    setInterval(checkIncomingSecurityAlerts, 25000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
 </script>
 <script id="darkx-luxury-notifications">
