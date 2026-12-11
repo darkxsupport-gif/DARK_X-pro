@@ -16208,125 +16208,94 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, 1500);
 })();
 </script>
-<script id="darkx-device-auth">
+<script id="darkx-cloud-auth">
 (function () {
-  if (window.__DX_DEV_AUTH_V6__) return;
-  window.__DX_DEV_AUTH_V6__ = true;
+  if (window.__DX_CLOUD_AUTH_V2__) return;
+  window.__DX_CLOUD_AUTH_V2__ = true;
 
   var SB_URL = 'https://nkrrombonctizqrcfncw.supabase.co';
   var SB_KEY = 'sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT';
-  var pendingReq = null;
   var ws = null;
   var hbTimer = null;
 
   var I18N = {
     ar: {
       dir: 'rtl',
-      loginViaDev: 'الدخول بموافقة جهازك الآخر',
-      loginViaSub: 'مزامنة فورية لحسابك من الموقع أو التطبيق',
-      askUser: 'اكتب اسم المستخدم (@username) المراد الدخول إليه:',
-      waitTitle: 'بانتظار موافقة جهازك الآخر',
-      waitSub: 'افتح DARK_X على الجهاز المفتوح بحسابك واضغط "سماح" للدخول فوراً.',
-      cancelBtn: 'إلغاء الطلب',
-      reqTitle: 'طلب تسجيل دخول ومزامنة',
-      reqSub: 'يحاول جهاز آخر تسجيل الدخول إلى حسابك الآن:',
-      approveBtn: 'سماح والدخول للحساب',
-      denyBtn: 'رفض الدخول',
-      okToast: 'تم السماح والدخول إلى حسابك بنجاح!',
-      sentToast: 'تم إرسال السماح للجهاز الآخر ✓',
-      noToast: 'تم رفض طلب الدخول.',
-      devApk: 'تطبيق DARK_X (APK)',
-      devWeb: 'متصفح الويب (DARK_X)'
+      checking: 'جاري التحقق من الخزنة السحابية...',
+      ok: 'تم تسجيل الدخول من السحابة بنجاح ✓',
+      badPass: 'كلمة المرور غير صحيحة!',
+      notSynced: 'الحساب موجود بالموقع — افتح الموقع وسجّل خروج ثم دخول مرة واحدة لتفعيل الدخول السحابي.',
+      secTitle: 'تنبيه أمني • دخول جديد',
+      secBody: 'تم تسجيل دخول جديد إلى حسابك من جهاز آخر. إذا لم تكن أنت، غيّر كلمة المرور فوراً!',
+      secDevApk: 'تطبيق DARK_X (APK)',
+      secDevWeb: 'متصفح الويب (DARK_X)',
+      secOk: 'هذا أنا (إغلاق)',
+      secWarn: 'إذا لم تقم بهذا الدخول، يرجى تغيير كلمة المرور فوراً لحماية خزنتك.'
     },
     en: {
       dir: 'ltr',
-      loginViaDev: 'Sign in via Your Other Device',
-      loginViaSub: 'Instant sync from your web or app session',
-      askUser: 'Enter the username (@username) to sign into:',
-      waitTitle: 'Waiting for Device Approval',
-      waitSub: 'Open DARK_X on your logged-in device and tap "Allow" to sign in.',
-      cancelBtn: 'Cancel Request',
-      reqTitle: 'Login & Account Sync Request',
-      reqSub: 'Another device is trying to sign into your account:',
-      approveBtn: 'Allow & Sign In',
-      denyBtn: 'Deny Login',
-      okToast: 'Approved! Signed into your account.',
-      sentToast: 'Approval sent to your other device ✓',
-      noToast: 'Login request was denied.',
-      devApk: 'DARK_X App (APK)',
-      devWeb: 'Web Browser (DARK_X)'
+      checking: 'Verifying with Cloud Vault...',
+      ok: 'Signed in from Cloud Vault ✓',
+      badPass: 'Incorrect password!',
+      notSynced: 'Account exists on web — sign out and back in once on the website to enable Cloud Login.',
+      secTitle: 'Security Alert • New Sign-In',
+      secBody: 'A new sign-in to your account occurred from another device. If this wasn’t you, change your password immediately!',
+      secDevApk: 'DARK_X App (APK)',
+      secDevWeb: 'Web Browser (DARK_X)',
+      secOk: 'That Was Me (Close)',
+      secWarn: 'If you don’t recognize this activity, change your password right away.'
     },
     fr: {
       dir: 'ltr',
-      loginViaDev: 'Connexion via votre autre appareil',
-      loginViaSub: 'Synchronisation instantanée du compte',
-      askUser: 'Entrez le nom d’utilisateur (@username) :',
-      waitTitle: 'En attente d’approbation',
-      waitSub: 'Ouvrez DARK_X sur votre appareil connecté et appuyez sur "Autoriser".',
-      cancelBtn: 'Annuler la demande',
-      reqTitle: 'Demande de connexion',
-      reqSub: 'Un autre appareil tente de se connecter à votre compte :',
-      approveBtn: 'Autoriser et connecter',
-      denyBtn: 'Refuser',
-      okToast: 'Connexion autorisée et réussie !',
-      sentToast: 'Autorisation envoyée ✓',
-      noToast: 'Connexion refusée.',
-      devApk: 'Application DARK_X (APK)',
-      devWeb: 'Navigateur Web (DARK_X)'
+      checking: 'Vérification dans le coffre cloud...',
+      ok: 'Connexion cloud réussie ✓',
+      badPass: 'Mot de passe incorrect !',
+      notSynced: 'Reconnectez-vous une fois sur le site pour activer la connexion cloud.',
+      secTitle: 'Alerte sécurité • Nouvelle connexion',
+      secBody: 'Une nouvelle connexion à votre compte a été détectée depuis un autre appareil.',
+      secDevApk: 'Application DARK_X (APK)',
+      secDevWeb: 'Navigateur Web (DARK_X)',
+      secOk: 'C’était moi (Fermer)',
+      secWarn: 'Si ce n’est pas vous, changez votre mot de passe immédiatement.'
     },
     ru: {
       dir: 'ltr',
-      loginViaDev: 'Вход через другое устройство',
-      loginViaSub: 'Мгновенная синхронизация аккаунта',
-      askUser: 'Введите имя пользователя (@username):',
-      waitTitle: 'Ожидание подтверждения',
-      waitSub: 'Откройте DARK_X на другом устройстве и нажмите «Разрешить».',
-      cancelBtn: 'Отменить запрос',
-      reqTitle: 'Запрос на вход в аккаунт',
-      reqSub: 'Другое устройство пытается войти в ваш аккаунт:',
-      approveBtn: 'Разрешить вход',
-      denyBtn: 'Отклонить',
-      okToast: 'Вход подтверждён!',
-      sentToast: 'Разрешение отправлено ✓',
-      noToast: 'Вход отклонён.',
-      devApk: 'Приложение DARK_X (APK)',
-      devWeb: 'Веб-браузер (DARK_X)'
+      checking: 'Проверка в облачном хранилище...',
+      ok: 'Вход выполнен из облака ✓',
+      badPass: 'Неверный пароль!',
+      notSynced: 'Перезайдите один раз на сайте, чтобы активировать облачный вход.',
+      secTitle: 'Предупреждение • Новый вход',
+      secBody: 'Выполнен новый вход в ваш аккаунт с другого устройства.',
+      secDevApk: 'Приложение DARK_X (APK)',
+      secDevWeb: 'Веб-браузер (DARK_X)',
+      secOk: 'Это был я (Закрыть)',
+      secWarn: 'Если это были не вы, немедленно смените пароль.'
     },
     de: {
       dir: 'ltr',
-      loginViaDev: 'Anmelden über anderes Gerät',
-      loginViaSub: 'Sofortige Konto-Synchronisierung',
-      askUser: 'Benutzernamen (@username) eingeben:',
-      waitTitle: 'Warte auf Gerätebestätigung',
-      waitSub: 'Öffnen Sie DARK_X auf Ihrem aktiven Gerät und tippen Sie auf "Erlauben".',
-      cancelBtn: 'Anfrage abbrechen',
-      reqTitle: 'Anmelde-Anfrage',
-      reqSub: 'Ein anderes Gerät möchte sich bei Ihrem Konto anmelden:',
-      approveBtn: 'Erlauben & Anmelden',
-      denyBtn: 'Ablehnen',
-      okToast: 'Anmeldung erlaubt!',
-      sentToast: 'Freigabe gesendet ✓',
-      noToast: 'Anmeldung abgelehnt.',
-      devApk: 'DARK_X App (APK)',
-      devWeb: 'Webbrowser (DARK_X)'
+      checking: 'Cloud-Tresor wird geprüft...',
+      ok: 'Cloud-Anmeldung erfolgreich ✓',
+      badPass: 'Falsches Passwort!',
+      notSynced: 'Melden Sie sich einmal auf der Website neu an, um Cloud-Login zu aktivieren.',
+      secTitle: 'Sicherheitswarnung • Neuer Login',
+      secBody: 'Eine neue Anmeldung bei Ihrem Konto wurde von einem anderen Gerät durchgeführt.',
+      secDevApk: 'DARK_X App (APK)',
+      secDevWeb: 'Webbrowser (DARK_X)',
+      secOk: 'Das war ich (Schließen)',
+      secWarn: 'Wenn Sie das nicht waren, ändern Sie bitte sofort Ihr Passwort.'
     },
     tr: {
       dir: 'ltr',
-      loginViaDev: 'Diğer Cihazla Giriş Yap',
-      loginViaSub: 'Anında hesap ve sohbet eşitleme',
-      askUser: 'Kullanıcı adını (@username) girin:',
-      waitTitle: 'Cihaz Onayı Bekleniyor',
-      waitSub: 'Açık cihazınızda DARK_X’i açıp "İzin Ver"e dokunun.',
-      cancelBtn: 'İsteği İptal Et',
-      reqTitle: 'Giriş ve Hesap Onay İsteği',
-      reqSub: 'Başka bir cihaz hesabınıza giriş yapmak istiyor:',
-      approveBtn: 'İzin Ver ve Giriş Yap',
-      denyBtn: 'Reddet',
-      okToast: 'İzin verildi, giriş yapılıyor!',
-      sentToast: 'Onay gönderildi ✓',
-      noToast: 'Giriş reddedildi.',
-      devApk: 'DARK_X Uygulaması (APK)',
-      devWeb: 'Web Tarayıcı (DARK_X)'
+      checking: 'Bulut Kasası doğrulanıyor...',
+      ok: 'Buluttan giriş başarılı ✓',
+      badPass: 'Şifre hatalı!',
+      notSynced: 'Bulut girişini açmak için sitede bir kez çıkış yapıp tekrar girin.',
+      secTitle: 'Güvenlik Uyarısı • Yeni Giriş',
+      secBody: 'Hesabınıza başka bir cihazdan yeni bir giriş yapıldı.',
+      secDevApk: 'DARK_X Uygulaması (APK)',
+      secDevWeb: 'Web Tarayıcı (DARK_X)',
+      secOk: 'Bendim (Kapat)',
+      secWarn: 'Bu giriş size ait değilse lütfen hemen şifrenizi değiştirin.'
     }
   };
 
@@ -16351,110 +16320,126 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return !!(window.Capacitor || /wv|Capacitor/i.test(navigator.userAgent) || location.protocol === 'capacitor:' || location.hostname === 'localhost');
   }
 
-  /* أيقونات فخمة ثلاثية الأبعاد (درع ذهبي + قفل زمردي + خزنة) */
-  function svgSyncEmblem() {
-    return '<svg viewBox="0 0 44 44" width="28" height="28" fill="none">' +
-      '<defs><linearGradient id="dsG6" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient></defs>' +
-      '<path d="M22 3L7 9.5V20.5C7 30.8 13.4 39.2 22 41.8C30.6 39.2 37 30.8 37 20.5V9.5L22 3Z" fill="url(#dsG6)"/>' +
-      '<path d="M22 6.5L10 11.8V20.4C10 28.8 15.2 35.8 22 38C28.8 35.8 34 28.8 34 20.4V11.8L22 6.5Z" fill="#080D1A"/>' +
-      '<path d="M16 20A6 6 0 0 1 26.5 16M28 24A6 6 0 0 1 17.5 28" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<polyline points="24,14 27,16 25,19" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<polyline points="20,30 17,28 19,25" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '</svg>';
-  }
-
-  function svgHeroVault() {
+  function svgSecurityShield() {
     return '<svg viewBox="0 0 112 112" width="84" height="84" fill="none">' +
-      '<defs><linearGradient id="dhG6" x1="10" y1="10" x2="102" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient></defs>' +
-      '<circle cx="56" cy="56" r="50" stroke="url(#dhG6)" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-      '<circle cx="56" cy="56" r="42" stroke="url(#dhG6)" stroke-opacity="0.72" stroke-width="2"/>' +
-      '<path d="M56 17L26 29.5V49C26 66.5 38.8 81.8 56 86.8C73.2 81.8 86 66.5 86 49V29.5L56 17Z" fill="url(#dhG6)"/>' +
+      '<defs>' +
+        '<linearGradient id="secG1" x1="10" y1="10" x2="102" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient>' +
+        '<linearGradient id="secR1" x1="36" y1="30" x2="76" y2="78" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE68A"/><stop offset="1" stop-color="#EF4444"/></linearGradient>' +
+      '</defs>' +
+      '<circle cx="56" cy="56" r="50" stroke="url(#secG1)" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+      '<circle cx="56" cy="56" r="42" stroke="url(#secG1)" stroke-opacity="0.72" stroke-width="2"/>' +
+      '<path d="M56 17L26 29.5V49C26 66.5 38.8 81.8 56 86.8C73.2 81.8 86 66.5 86 49V29.5L56 17Z" fill="url(#secG1)"/>' +
       '<path d="M56 22.5L31 33V48.8C31 63.6 41.6 76.5 56 80.8C70.4 76.5 81 63.6 81 48.8V33L56 22.5Z" fill="#070B14"/>' +
-      '<rect x="44" y="48" width="24" height="19" rx="5" fill="url(#dhG6)"/>' +
-      '<rect x="47" y="51" width="18" height="13" rx="3" fill="#090E1A"/>' +
-      '<path d="M49 48V43C49 39.13 52.13 36 56 36C59.87 36 63 39.13 63 43V48" stroke="url(#dhG6)" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle cx="56" cy="56.5" r="2.8" fill="#34D399"/>' +
+      '<path d="M56 36V56" stroke="url(#secR1)" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="56" cy="66" r="3.4" fill="#FDE68A"/>' +
     '</svg>';
   }
 
-  function svgDevice(isA) {
-    if (isA) {
-      return '<svg viewBox="0 0 32 32" width="22" height="22" fill="none"><rect x="8" y="3" width="16" height="26" rx="4" fill="rgba(212,175,55,0.2)" stroke="#FDE68A" stroke-width="2"/><rect x="11" y="7" width="10" height="15" rx="1.5" fill="#090E1A"/><circle cx="16" cy="25" r="1.5" fill="#34D399"/></svg>';
+  function svgDevIco(fromApk) {
+    if (fromApk) {
+      return '<svg viewBox="0 0 32 32" width="20" height="20" fill="none"><rect x="8" y="3" width="16" height="26" rx="4" fill="rgba(212,175,55,0.22)" stroke="#FDE68A" stroke-width="2"/><rect x="11" y="7" width="10" height="15" rx="1.5" fill="#090E1A"/><circle cx="16" cy="25" r="1.5" fill="#34D399"/></svg>';
     }
-    return '<svg viewBox="0 0 32 32" width="22" height="22" fill="none"><circle cx="16" cy="16" r="12" fill="rgba(16,185,129,0.16)" stroke="#FDE68A" stroke-width="2"/><ellipse cx="16" cy="16" rx="5.5" ry="12" stroke="#6EE7B7" stroke-width="1.6"/><path d="M4.5 16H27.5" stroke="#FDE68A" stroke-width="1.6"/></svg>';
+    return '<svg viewBox="0 0 32 32" width="20" height="20" fill="none"><circle cx="16" cy="16" r="12" fill="rgba(16,185,129,0.16)" stroke="#FDE68A" stroke-width="2"/><ellipse cx="16" cy="16" rx="5.5" ry="12" stroke="#6EE7B7" stroke-width="1.6"/><path d="M4.5 16H27.5" stroke="#FDE68A" stroke-width="1.6"/></svg>';
   }
 
-  function svgApprove() {
-    return '<svg viewBox="0 0 28 28" width="20" height="20" fill="none"><path d="M14 2.5L4.5 6.5V13.5C4.5 19.8 8.5 25 14 26.8C19.5 25 23.5 19.8 23.5 13.5V6.5L14 2.5Z" fill="rgba(255,255,255,0.22)" stroke="#FFF7CC" stroke-width="2"/><path d="M9.5 14.2L12.5 17.2L18.5 11.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function showSecurityModal(pkt) {
+    var L = getL();
+    var m = document.getElementById('dxSecAlertModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'dxSecAlertModal';
+      m.style.cssText = 'position:fixed;inset:0;z-index:1000015;background:rgba(4,7,14,0.88);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:16px;';
+      document.body.appendChild(m);
+    }
+    var devLabel = pkt.isApk ? L.secDevApk : L.secDevWeb;
+    var timeStr = new Date(pkt.sentAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    m.dir = L.dir;
+    m.style.display = 'flex';
+    m.innerHTML =
+      '<div style="width:100%;max-width:410px;border-radius:26px;background:linear-gradient(165deg,rgba(14,19,34,0.98),rgba(6,9,17,0.99));border:1px solid rgba(212,175,55,0.62);padding:24px 18px;text-align:center;color:#F8FAFC;box-shadow:0 28px 75px rgba(0,0,0,0.9),inset 0 1px 0 rgba(255,255,255,0.14);">' +
+        svgSecurityShield() +
+        '<div style="font-size:18px;font-weight:900;background:linear-gradient(90deg,#FFF7CC,#FBBF24,#F87171);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0 6px;">' + L.secTitle + '</div>' +
+        '<div style="font-size:12.6px;color:#E2E8F0;line-height:1.5;margin-bottom:12px;">' + L.secBody + '</div>' +
+        '<div style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.45);color:#FDE68A;font-size:12.4px;font-weight:800;margin-bottom:12px;">' +
+          svgDevIco(!!pkt.isApk) + '<span>' + devLabel + ' • ' + timeStr + '</span>' +
+        '</div>' +
+        '<div style="font-size:11.3px;color:#FCA5A5;line-height:1.45;margin-bottom:16px;">' + L.secWarn + '</div>' +
+        '<button type="button" id="btnDxSecOk" style="width:100%;padding:12px;border-radius:14px;border:1px solid #D4AF37;background:linear-gradient(135deg,#FDE68A,#D4AF37);color:#090E1A;font-size:13.5px;font-weight:900;cursor:pointer;">' + L.secOk + '</button>' +
+      '</div>';
+    document.getElementById('btnDxSecOk').onclick = function () { m.style.display = 'none'; };
   }
 
-  function svgDeny() {
-    return '<svg viewBox="0 0 28 28" width="20" height="20" fill="none"><circle cx="14" cy="14" r="11" fill="rgba(248,113,113,0.22)" stroke="#FCA5A5" stroke-width="2"/><path d="M10 10L18 18M18 10L10 18" stroke="#FECACA" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  }
-
-  function injectCss() {
-    if (document.getElementById('dxDevAuthCss')) return;
-    var s = document.createElement('style');
-    s.id = 'dxDevAuthCss';
-    s.textContent =
-      '#btnDxDevLogin{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:9px 12px;border-radius:15px;background:rgba(8,12,22,0.55);border:1px solid rgba(212,175,55,0.52);box-shadow:0 8px 22px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12);color:#FDE68A;cursor:pointer;backdrop-filter:blur(12px)}' +
-      '.dx-dl-left{display:flex;align-items:center;gap:10px}' +
-      '.dx-dl-ico{width:38px;height:38px;border-radius:11px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.45);display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
-      '.dx-dl-t{font-size:12.4px;font-weight:800;color:#FEF08A}' +
-      '.dx-dl-s{font-size:10.3px;color:#A7F3D0;opacity:.92}' +
-      '#dxDevAuthModal{position:fixed;inset:0;z-index:1000010;background:rgba(4,7,14,0.9);backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:16px}' +
-      '#dxDevAuthModal.open{display:flex}' +
-      '.dx-da-box{width:100%;max-width:420px;border-radius:26px;background:linear-gradient(165deg,rgba(13,19,33,0.98),rgba(6,9,17,0.99));border:1px solid rgba(212,175,55,0.6);padding:24px 18px;text-align:center;color:#F8FAFC;box-shadow:0 28px 75px rgba(0,0,0,0.88),inset 0 1px 0 rgba(255,255,255,0.15)}' +
-      '.dx-da-title{font-size:18.5px;font-weight:900;background:linear-gradient(90deg,#FFF7CC,#D4AF37,#6EE7B7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0 6px}' +
-      '.dx-da-sub{font-size:12.6px;color:#CBD5E1;line-height:1.5;margin-bottom:14px}' +
-      '.dx-da-pill{display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:14px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.48);color:#FDE68A;font-size:12.8px;font-weight:800;margin-bottom:16px}' +
-      '.dx-da-ok,.dx-da-no{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12.5px;border-radius:14px;font-size:13.8px;font-weight:800;cursor:pointer;margin-top:8px}' +
-      '.dx-da-ok{border:1px solid #34D399;background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 8px 24px rgba(16,185,129,0.32)}' +
-      '.dx-da-no{border:1px solid rgba(248,113,113,0.52);background:rgba(127,29,29,0.38);color:#FECACA}';
-    document.head.appendChild(s);
-  }
-
-  function broadcastPacket(pkt) {
+  function handleSecPkt(pkt) {
+    if (!pkt || pkt.type !== 'dx_sec_login_alert') return;
+    var me = myU();
+    if (!me || cleanU(pkt.toUser) !== me) return;
+    var L = getL();
     try {
-      if (typeof DX_NET !== 'undefined' && typeof DX_NET.sendToUsername === 'function') {
-        DX_NET.sendToUsername(pkt.toUser, pkt).catch(function () {});
+      if (typeof activeAccountId !== 'undefined' && activeAccountId && typeof pushNotification === 'function') {
+        pushNotification(activeAccountId, { title: L.secTitle, body: L.secBody, type: 'security' });
       }
     } catch (e) {}
-    return fetch(SB_URL + '/realtime/v1/api/broadcast', {
-      method: 'POST',
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ topic: 'realtime:dx_live_rtc_v1', event: 'dx_pkt', payload: pkt }] })
-    }).catch(function () {});
+    try {
+      if (typeof window.__DX_NOTIFY__ === 'function') {
+        window.__DX_NOTIFY__(L.secTitle, L.secBody, true);
+      }
+    } catch (e) {}
+    showSecurityModal(pkt);
   }
 
-  function ensureAnonListener(cbReady) {
-    if (ws && ws.readyState === 1) { if (cbReady) cbReady(); return; }
+  function startSecListener() {
+    if (ws && ws.readyState === 1) return;
     if (ws) { try { ws.close(); } catch (e) {} ws = null; }
     try {
-      var wsUrl = SB_URL.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB_KEY) + '&vsn=1.0.0';
-      ws = new WebSocket(wsUrl);
+      ws = new WebSocket(SB_URL.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB_KEY) + '&vsn=1.0.0');
       ws.onopen = function () {
         ws.send(JSON.stringify({ topic: 'realtime:dx_live_rtc_v1', event: 'phx_join', payload: { config: { broadcast: { self: false } } }, ref: '1' }));
         if (hbTimer) clearInterval(hbTimer);
-        hbTimer = setInterval(function () {
-          if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb' }));
-        }, 20000);
-        if (cbReady) setTimeout(cbReady, 350);
+        hbTimer = setInterval(function () { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb' })); }, 25000);
       };
       ws.onmessage = function (ev) {
         try {
-          var msg = JSON.parse(ev.data);
-          var pkt = null;
-          if (msg && msg.event === 'dx_pkt' && msg.payload) pkt = msg.payload;
-          else if (msg && msg.event === 'broadcast' && msg.payload && msg.payload.event === 'dx_pkt') pkt = msg.payload.payload;
-          if (pkt) handlePkt(pkt);
+          var f = JSON.parse(ev.data);
+          var p = null;
+          if (f.event === 'dx_pkt' && f.payload) p = f.payload;
+          else if (f.event === 'broadcast' && f.payload && f.payload.event === 'dx_pkt') p = f.payload.payload;
+          if (p && p.type === 'dx_sec_login_alert') handleSecPkt(p);
         } catch (e) {}
       };
-      ws.onclose = function () {
-        ws = null;
-        if (pendingReq) setTimeout(function () { ensureAnonListener(); }, 2000);
-      };
+      ws.onclose = function () { ws = null; setTimeout(startSecListener, 4000); };
     } catch (e) {}
+  }
+
+  async function sendSecAlert(username) {
+    var pkt = {
+      type: 'dx_sec_login_alert',
+      toUser: cleanU(username),
+      isApk: isApk(),
+      sentAt: Date.now()
+    };
+    try {
+      await fetch(SB_URL + '/realtime/v1/api/broadcast', {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [{ topic: 'realtime:dx_live_rtc_v1', event: 'dx_pkt', payload: pkt }] })
+      });
+    } catch (e) {}
+  }
+
+  async function sha256Hex(str) {
+    try {
+      if (window.crypto && window.crypto.subtle) {
+        var buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      }
+    } catch (e) {}
+    var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+    }
+    return (h1 >>> 0).toString(16) + '_' + (h2 >>> 0).toString(16);
   }
 
   function findAccountsStorage() {
@@ -16479,241 +16464,117 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return findAccountsStorage().list.some(function (a) { return cleanU(a.username) === cu; });
   }
 
-  function trimAccountForSync(acc) {
-    if (!acc) return null;
+  function trimAcc(acc) {
     var copy = JSON.parse(JSON.stringify(acc));
-    if (copy.coverImage && String(copy.coverImage).length > 60000) copy.coverImage = '';
-    if (copy.royalCardPhoto && String(copy.royalCardPhoto).length > 60000) copy.royalCardPhoto = '';
+    if (copy.coverImage && String(copy.coverImage).length > 50000) copy.coverImage = '';
+    if (copy.royalCardPhoto && String(copy.royalCardPhoto).length > 50000) copy.royalCardPhoto = '';
+    delete copy.password;
+    delete copy.pass;
+    delete copy.pwd;
     return copy;
   }
 
-  function collectChatsSafe() {
-    var out = {};
-    var total = 0;
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (k && (k.indexOf('wa_') !== -1 || k.indexOf('chat') !== -1 || k.indexOf('dx_msg') !== -1)) {
-        var val = localStorage.getItem(k) || '';
-        if (val.length < 40000 && total + val.length < 120000) {
-          out[k] = val;
-          total += val.length;
-        }
-      }
-    }
-    return out;
+  async function fetchCloudProfile(u) {
+    var url = SB_URL + '/rest/v1/dx_profiles?username=ilike.' + encodeURIComponent(u) + '&select=*&limit=1';
+    var res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY } });
+    if (!res.ok) return null;
+    var rows = await res.json();
+    return (Array.isArray(rows) && rows.length) ? rows[0] : null;
   }
 
-  function applyTransferredAccount(pkt) {
-    if (!pkt || !pkt.account) return;
-    var acc = pkt.account;
-    if (typeof loadAccounts === 'function' && typeof saveAccounts === 'function') {
-      var curList = loadAccounts().filter(function (a) { return cleanU(a.username) !== cleanU(acc.username); });
-      curList.unshift(acc);
-      saveAccounts(curList);
-    } else {
-      var st = findAccountsStorage();
-      var list = st.list.filter(function (a) { return cleanU(a.username) !== cleanU(acc.username); });
-      list.unshift(acc);
-      localStorage.setItem(st.key, JSON.stringify(list));
-    }
-    if (pkt.activeKey && acc.id) localStorage.setItem(pkt.activeKey, acc.id);
-    ['dx_active_account', 'activeAccountId', 'darkx_active_account'].forEach(function (ak) {
-      if (localStorage.getItem(ak) !== null || ak === pkt.activeKey) localStorage.setItem(ak, acc.id);
-    });
-    if (pkt.chats) {
-      Object.keys(pkt.chats).forEach(function (k) {
-        if (!localStorage.getItem(k)) localStorage.setItem(k, pkt.chats[k]);
+  async function saveCloudAuthForActive() {
+    if (typeof activeAccountId === 'undefined' || !activeAccountId || typeof findAccountById !== 'function') return;
+    var acc = findAccountById(activeAccountId);
+    if (!acc || !acc.username) return;
+    var uKey = cleanU(acc.username);
+    var passToUse = acc.password || acc.pass || acc.pwd || sessionStorage.getItem('dx_tmp_p_' + uKey) || '';
+    if (!passToUse) return;
+    sessionStorage.removeItem('dx_tmp_p_' + uKey);
+
+    var passHash = await sha256Hex(uKey + '::' + passToUse);
+    var row = await fetchCloudProfile(acc.username);
+    var meta = {};
+    if (row && row.bio) { try { meta = JSON.parse(row.bio) || {}; } catch (e) { meta = {}; } }
+    if (meta.dxAuth && meta.dxAuth.passHash === passHash) return;
+
+    meta.dxAuth = { v: 1, passHash: passHash, account: trimAcc(acc) };
+    if (row && row.id) {
+      await fetch(SB_URL + '/rest/v1/dx_profiles?id=eq.' + encodeURIComponent(row.id), {
+        method: 'PATCH',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bio: JSON.stringify(meta) })
       });
     }
-    if (typeof showToast === 'function') showToast(getL().okToast);
+  }
+
+  async function restoreAccountAndReload(acc, avatarUrl) {
+    if (!acc.coverImage && avatarUrl) acc.coverImage = avatarUrl;
+    if (typeof loadAccounts === 'function' && typeof saveAccounts === 'function') {
+      var list = loadAccounts().filter(function (a) { return cleanU(a.username) !== cleanU(acc.username); });
+      list.unshift(acc);
+      saveAccounts(list);
+    } else {
+      var st = findAccountsStorage();
+      var l2 = st.list.filter(function (a) { return cleanU(a.username) !== cleanU(acc.username); });
+      l2.unshift(acc);
+      localStorage.setItem(st.key, JSON.stringify(l2));
+    }
+    ['dx_active_account', 'activeAccountId', 'darkx_active_account'].forEach(function (ak) {
+      if (localStorage.getItem(ak) !== null || ak === 'dx_active_account') localStorage.setItem(ak, acc.id);
+    });
+    var L = getL();
+    try {
+      if (typeof pushNotification === 'function') {
+        pushNotification(acc.id, { title: L.secTitle, body: L.secBody, type: 'security' });
+      }
+    } catch (e) {}
+    await sendSecAlert(acc.username);
+    if (typeof showToast === 'function') showToast(L.ok);
     setTimeout(function () { location.reload(); }, 450);
   }
 
-  function showModal(html) {
-    injectCss();
-    var m = document.getElementById('dxDevAuthModal');
-    if (!m) { m = document.createElement('div'); m.id = 'dxDevAuthModal'; document.body.appendChild(m); }
-    m.dir = getL().dir;
-    m.innerHTML = '<div class="dx-da-box">' + html + '</div>';
-    m.classList.add('open');
-  }
-
-  function closeModal() {
-    var m = document.getElementById('dxDevAuthModal');
-    if (m) m.classList.remove('open');
-  }
-
-  function startDeviceSyncRequest(username) {
-    var u = cleanU(username);
-    if (!u) return;
-    var t = getL();
-    var reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    pendingReq = { reqId: reqId, user: u };
-    showModal(
-      svgHeroVault() +
-      '<div class="dx-da-title">' + t.waitTitle + '</div>' +
-      '<div class="dx-da-sub">' + t.waitSub + '</div>' +
-      '<div class="dx-da-pill">@' + u + '</div>' +
-      '<button type="button" class="dx-da-no" id="btnDaCan">' + svgDeny() + '<span>' + t.cancelBtn + '</span></button>'
-    );
-    document.getElementById('btnDaCan').onclick = function () { pendingReq = null; closeModal(); };
-    ensureAnonListener(function () {
-      broadcastPacket({
-        type: 'dx_login_req',
-        toUser: u,
-        reqId: reqId,
-        isApk: isApk(),
-        deviceName: isApk() ? t.devApk : t.devWeb,
-        sentAt: Date.now()
-      });
-    });
-  }
-
-  function handlePkt(pkt) {
-    if (!pkt || !pkt.type) return;
-    var me = myU();
-    if (pkt.type === 'dx_login_req' && me && cleanU(pkt.toUser) === me) {
-      var t = getL();
-      showModal(
-        svgHeroVault() +
-        '<div class="dx-da-title">' + t.reqTitle + '</div>' +
-        '<div class="dx-da-sub">' + t.reqSub + '</div>' +
-        '<div class="dx-da-pill">' + svgDevice(!!pkt.isApk) + '<span>' + (pkt.deviceName || t.devApk) + '</span></div>' +
-        '<button type="button" class="dx-da-ok" id="btnDaApp">' + svgApprove() + '<span>' + t.approveBtn + '</span></button>' +
-        '<button type="button" class="dx-da-no" id="btnDaDen">' + svgDeny() + '<span>' + t.denyBtn + '</span></button>'
-      );
-      document.getElementById('btnDaApp').onclick = function () {
-        var acc = (typeof findAccountById === 'function' && typeof activeAccountId !== 'undefined') ? findAccountById(activeAccountId) : null;
-        var activeKey = '';
-        for (var i = 0; i < localStorage.length; i++) {
-          var k = localStorage.key(i);
-          if (acc && localStorage.getItem(k) === String(acc.id)) { activeKey = k; break; }
-        }
-        broadcastPacket({
-          type: 'dx_login_res',
-          toUser: me,
-          reqId: pkt.reqId,
-          approved: true,
-          account: trimAccountForSync(acc),
-          activeKey: activeKey,
-          sentAt: Date.now()
-        });
-        var chats = collectChatsSafe();
-        if (Object.keys(chats).length) {
-          broadcastPacket({ type: 'dx_login_chats', toUser: me, reqId: pkt.reqId, chats: chats, sentAt: Date.now() });
-        }
-        if (typeof showToast === 'function') showToast(t.sentToast);
-        closeModal();
-      };
-      document.getElementById('btnDaDen').onclick = function () {
-        broadcastPacket({ type: 'dx_login_res', toUser: me, reqId: pkt.reqId, approved: false, sentAt: Date.now() });
-        closeModal();
-      };
-      return;
-    }
-
-    if (pkt.type === 'dx_login_chats' && pkt.chats) {
-      Object.keys(pkt.chats).forEach(function (k) {
-        if (!localStorage.getItem(k)) localStorage.setItem(k, pkt.chats[k]);
-      });
-      return;
-    }
-
-    if (pkt.type === 'dx_login_res' && pendingReq && pkt.reqId === pendingReq.reqId) {
-      pendingReq = null;
-      closeModal();
-      if (pkt.approved) applyTransferredAccount(pkt);
-      else if (typeof showToast === 'function') showToast(getL().noToast);
-    }
-  }
-
-  var prevPkt = window.handleIncomingNetPacket;
-  window.handleIncomingNetPacket = function (pkt) {
-    if (pkt && (pkt.type === 'dx_login_req' || pkt.type === 'dx_login_res' || pkt.type === 'dx_login_chats')) {
-      handlePkt(pkt);
-      return;
-    }
-    if (typeof prevPkt === 'function') return prevPkt(pkt);
-  };
-
-  /* 1. اعتراض نموذج تسجيل الدخول تلقائياً إذا الحساب غير موجود محلياً (موجود بالموقع) */
-  document.addEventListener('submit', function (e) {
-    if (myU()) return;
+  document.addEventListener('submit', async function (e) {
     var form = e.target;
     if (!form || !form.querySelector) return;
-    var formText = (form.textContent || '');
-    var isCreate = formText.indexOf('إنشاء حساب') !== -1 || formText.indexOf('Create') !== -1 || formText.indexOf('Sign Up') !== -1;
-    if (isCreate && formText.indexOf('تسجيل الدخول') === -1) return;
-
     var userInp = form.querySelector('input[placeholder*="المستخدم"], input[placeholder*="username"], input[placeholder*="User"], input[type="text"]');
-    if (!userInp) return;
+    var passInp = form.querySelector('input[type="password"]');
+    if (!userInp || !passInp) return;
+
     var u = cleanU(userInp.value);
-    if (!u || hasLocalAccount(u)) return;
+    var p = String(passInp.value || '');
+    if (!u || !p) return;
+
+    sessionStorage.setItem('dx_tmp_p_' + u, p);
+
+    if (myU() || hasLocalAccount(u)) return;
 
     e.preventDefault();
     e.stopImmediatePropagation();
-    startDeviceSyncRequest(u);
+
+    var L = getL();
+    if (typeof showToast === 'function') showToast(L.checking);
+    try {
+      var row = await fetchCloudProfile(u);
+      var meta = (row && row.bio) ? JSON.parse(row.bio) : null;
+      if (!meta || !meta.dxAuth || !meta.dxAuth.passHash) {
+        if (typeof showToast === 'function') showToast(L.notSynced);
+        return;
+      }
+      var enteredHash = await sha256Hex(u + '::' + p);
+      if (enteredHash !== meta.dxAuth.passHash) {
+        if (typeof showToast === 'function') showToast(L.badPass);
+        return;
+      }
+      var acc = meta.dxAuth.account;
+      acc.password = p;
+      await restoreAccountAndReload(acc, row.avatar_url || '');
+    } catch (err) {
+      if (typeof showToast === 'function') showToast(L.notSynced);
+    }
   }, true);
 
-  /* 2. إظهار الزر فقط داخل شاشة تسجيل الدخول وليس إنشاء حساب */
-  function findLoginSubmitBtn() {
-    var btns = document.querySelectorAll('button');
-    for (var i = 0; i < btns.length; i++) {
-      var btn = btns[i];
-      if (btn.id === 'btnDxDevLogin' || btn.offsetParent === null) continue;
-      var tx = (btn.textContent || '').trim();
-      var isLoginBtn = (tx === 'تسجيل الدخول' || tx === 'Sign In' || tx === 'Login' || tx === 'Log In' || tx.indexOf('دخول') !== -1);
-      var isRegisterBtn = (tx.indexOf('إنشاء') !== -1 || tx.indexOf('Create') !== -1 || tx.indexOf('Sign Up') !== -1 || tx.indexOf('Register') !== -1);
-      if (isLoginBtn && !isRegisterBtn) {
-        var form = btn.closest('form') || btn.parentElement;
-        if (form && form.querySelector('input[type="password"]')) return btn;
-      }
-    }
-    return null;
-  }
-
-  function injectLoginButton() {
-    injectCss();
-    var oldBtn = document.getElementById('btnDxDevLogin');
-    if (myU()) { if (oldBtn) oldBtn.remove(); return; }
-
-    var loginBtn = findLoginSubmitBtn();
-    if (!loginBtn || !loginBtn.parentNode) {
-      if (oldBtn) oldBtn.remove();
-      return;
-    }
-
-    var t = getL();
-    var b = oldBtn;
-    if (!b || b.previousElementSibling !== loginBtn) {
-      if (b) b.remove();
-      b = document.createElement('button');
-      b.type = 'button';
-      b.id = 'btnDxDevLogin';
-      loginBtn.insertAdjacentElement('afterend', b);
-    }
-
-    b.dir = t.dir;
-    b.innerHTML =
-      '<div class="dx-dl-left">' +
-        '<div class="dx-dl-ico">' + svgSyncEmblem() + '</div>' +
-        '<div style="text-align:' + (t.dir === 'rtl' ? 'right' : 'left') + '">' +
-          '<div class="dx-dl-t">' + t.loginViaDev + '</div>' +
-          '<div class="dx-dl-s">' + t.loginViaSub + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<span style="color:#FDE68A;font-size:14px;font-weight:900">' + (t.dir === 'rtl' ? '❮' : '❯') + '</span>';
-
-    b.onclick = function () {
-      var form = loginBtn.closest('form') || loginBtn.parentElement;
-      var inp = form ? form.querySelector('input[placeholder*="المستخدم"], input[placeholder*="username"], input[type="text"]') : null;
-      var pre = inp ? cleanU(inp.value) : '';
-      var u = cleanU(pre || prompt(t.askUser) || '');
-      if (u) startDeviceSyncRequest(u);
-    };
-  }
-
-  setInterval(injectLoginButton, 700);
+  setTimeout(function () { saveCloudAuthForActive(); startSecListener(); }, 2000);
+  setInterval(saveCloudAuthForActive, 8000);
 })();
 </script>
 <script id="darkx-luxury-notifications">
