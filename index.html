@@ -16210,8 +16210,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-auth">
 (function () {
-  if (window.__DX_CLOUD_AUTH_V5_2__) return;
-  window.__DX_CLOUD_AUTH_V5_2__ = true;
+  if (window.__DX_CLOUD_AUTH_V5_3__) return;
+  window.__DX_CLOUD_AUTH_V5_3__ = true;
 
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
@@ -16224,6 +16224,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     ar: {
       checkingCloud: "جاري التحقق من الحساب السحابي...",
       notFound: "الحساب غير موجود",
+      notSynced: "الحساب موجود بس لسا ما تزامن؛ افتحه مرة من الجهاز الأصلي",
       wrongPass: "كلمة المرور غير صحيحة",
       maxAcc: "وصلت للحد الأقصى (4 حسابات على هذا الجهاز)",
       loginOk: "تم تأكيد الموافقة والدخول بنجاح",
@@ -16243,6 +16244,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     en: {
       checkingCloud: "Verifying cloud account...",
       notFound: "Account not found",
+      notSynced: "Account not synced yet; open it once on the original device",
       wrongPass: "Incorrect password",
       maxAcc: "Maximum limit reached (4 accounts)",
       loginOk: "Approved and signed in successfully",
@@ -16262,6 +16264,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     fr: {
       checkingCloud: "Vérification du compte cloud...",
       notFound: "Compte introuvable",
+      notSynced: "Compte non synchronisé ; ouvrez-le une fois sur l'appareil d'origine",
       wrongPass: "Mot de passe incorrect",
       maxAcc: "Limite maximale atteinte (4 comptes)",
       loginOk: "Connexion approuvée avec succès",
@@ -16281,6 +16284,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     ru: {
       checkingCloud: "Проверка облачного аккаунта...",
       notFound: "Аккаунт не найден",
+      notSynced: "Аккаунт ещё не синхронизирован; откройте его на исходном устройстве",
       wrongPass: "Неверный пароль",
       maxAcc: "Достигнут лимит (4 аккаунта)",
       loginOk: "Вход подтверждён успешно",
@@ -16300,6 +16304,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     de: {
       checkingCloud: "Cloud-Konto wird überprüft...",
       notFound: "Konto nicht gefunden",
+      notSynced: "Konto noch nicht synchronisiert; einmal auf dem Originalgerät öffnen",
       wrongPass: "Falsches Passwort",
       maxAcc: "Maximales Limit erreicht (4 Konten)",
       loginOk: "Anmeldung erfolgreich bestätigt",
@@ -16319,6 +16324,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     tr: {
       checkingCloud: "Bulut hesabı doğrulanıyor...",
       notFound: "Hesap bulunamadı",
+      notSynced: "Hesap henüz eşitlenmedi; orijinal cihazda bir kez açın",
       wrongPass: "Hatalı şifre",
       maxAcc: "Maksimum sınıra ulaşıldı (4 hesap)",
       loginOk: "Onaylandı ve giriş yapıldı",
@@ -16404,16 +16410,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   async function sbFetchProfile(uKey, timeoutMs) {
     const ctrl = typeof AbortController === "function" ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 6000) : null;
-    const escaped = String(uKey || "").replace(/[%_\\]/g, "\\$&");
+    const target = cleanUser(uKey);
     try {
-      const res = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=ilike.${encodeURIComponent(escaped)}&select=*&limit=1`, {
+      const res = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=ilike.${encodeURIComponent(target)}&select=*&limit=10`, {
         method: "GET",
         headers: sbHeaders(),
         signal: ctrl ? ctrl.signal : undefined
       });
       if (!res.ok) throw new Error(String(res.status));
       const rows = await res.json();
-      return Array.isArray(rows) && rows.length ? rows[0] : null;
+      if (!Array.isArray(rows) || !rows.length) return null;
+      return rows.find(r => cleanUser(r.username) === target) || rows[0];
     } catch (err) {
       if (err && err.name === "AbortError") throw new Error("TIMEOUT");
       throw new Error(err && /^\d+$/.test(err.message) ? err.message : "NET");
@@ -16765,10 +16772,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
         try {
           const row = await sbFetchProfile(uKey, 6500);
-          const bioObj = parseBio(row ? row.bio : null);
-          const auth = bioObj && bioObj.dxAuth ? bioObj.dxAuth : null;
-          if (!row || !auth || !auth.passHash) {
+          if (!row) {
             setStatus(SVG.warnRuby + t.notFound, true);
+            return;
+          }
+          const bioObj = parseBio(row.bio);
+          const auth = bioObj && bioObj.dxAuth ? bioObj.dxAuth : null;
+          if (!auth || !auth.passHash) {
+            setStatus(SVG.warnRuby + t.notSynced, true);
             return;
           }
 
