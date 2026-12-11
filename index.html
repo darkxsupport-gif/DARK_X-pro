@@ -16210,12 +16210,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-auth">
 (function () {
-  if (window.__DX_CLOUD_AUTH_V4__) return;
-  window.__DX_CLOUD_AUTH_V4__ = true;
+  if (window.__DX_CLOUD_AUTH_V5__) return;
+  window.__DX_CLOUD_AUTH_V5__ = true;
 
   const SB_URL = "https://zdbhxugwobozwqvoxlpk.supabase.co";
   const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkYmh4dWd3b2Jvendxdm94bHBrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMzU4NzQsImV4cCI6MjA5MDYxMTg3NH0.y078R3d1p5_fK18G5R9fR_tS7Z_a1M3vQ-1h6L0K_2E";
-  const SEEN_ALERT_KEY = "dx_seen_cloud_alerts_v4";
+  const SEEN_ALERT_KEY = "dx_seen_cloud_alerts_v5";
+  const HANDLED_REQ_KEY = "dx_handled_login_reqs_v5";
+
+  let waitPollTimer = null;
+  let activeWaitReqId = null;
 
   const I18N = {
     ar: {
@@ -16223,74 +16227,125 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       notFound: "الحساب غير موجود",
       wrongPass: "كلمة المرور غير صحيحة",
       maxAcc: "وصلت للحد الأقصى (4 حسابات على هذا الجهاز)",
-      loginOk: "تم تسجيل الدخول السحابي بنجاح",
-      userTaken: "اسم المستخدم موجود مسبقاً",
+      loginOk: "تم تأكيد الموافقة والدخول بنجاح",
       netErr: "تعذر الاتصال بالسحابة، حاول مجدداً",
+      waitTitle: "بانتظار موافقة جهازك الآخر",
+      waitBody: "افتح DARK_X على الجهاز المفتوح بحسابك واضغط \"سماح\" للدخول فوراً.",
+      cancelBtn: "إلغاء الطلب",
+      deniedMsg: "تم رفض طلب الدخول من جهازك الآخر",
+      cancelledMsg: "تم إلغاء طلب الدخول",
+      approveTitle: "طلب تسجيل دخول لحسابك",
+      approveBody: "يوجد جهاز آخر يحاول الدخول إلى حسابك الآن. هل تسمح له بالدخول؟",
+      approveBtn: "سماح بالدخول",
+      denyBtn: "رفض",
       newLoginTitle: "تنبيه أمني: تسجيل دخول جديد",
-      newLoginBody: "تم تسجيل دخول جديد إلى حسابك من جهاز آخر. إذا لم تكن أنت، غيّر كلمة السر فوراً."
+      newLoginBody: "تم تسجيل دخول جديد إلى حسابك بعد موافقتك."
     },
     en: {
       checkingCloud: "Verifying cloud account...",
       notFound: "Account not found",
       wrongPass: "Incorrect password",
       maxAcc: "Maximum limit reached (4 accounts)",
-      loginOk: "Cloud sign-in successful",
-      userTaken: "Username already exists",
+      loginOk: "Approved and signed in successfully",
       netErr: "Cloud connection failed, try again",
+      waitTitle: "Waiting for Other Device Approval",
+      waitBody: "Open DARK_X on your signed-in device and tap \"Allow\" to sign in immediately.",
+      cancelBtn: "Cancel Request",
+      deniedMsg: "Sign-in request was declined by your other device",
+      cancelledMsg: "Sign-in request cancelled",
+      approveTitle: "Account Sign-In Request",
+      approveBody: "Another device is trying to access your account right now. Allow sign-in?",
+      approveBtn: "Allow Sign-In",
+      denyBtn: "Decline",
       newLoginTitle: "Security Alert: New Sign-In",
-      newLoginBody: "A new sign-in to your account occurred from another device. If this wasn't you, change your password immediately."
+      newLoginBody: "A new device signed in to your account after approval."
     },
     fr: {
       checkingCloud: "Vérification du compte cloud...",
       notFound: "Compte introuvable",
       wrongPass: "Mot de passe incorrect",
       maxAcc: "Limite maximale atteinte (4 comptes)",
-      loginOk: "Connexion cloud réussie",
-      userTaken: "Nom d'utilisateur déjà utilisé",
+      loginOk: "Connexion approuvée avec succès",
       netErr: "Erreur de connexion cloud, réessayez",
+      waitTitle: "En attente d'approbation",
+      waitBody: "Ouvrez DARK_X sur votre autre appareil et appuyez sur « Autoriser » pour vous connecter.",
+      cancelBtn: "Annuler la demande",
+      deniedMsg: "Demande refusée par votre autre appareil",
+      cancelledMsg: "Demande annulée",
+      approveTitle: "Demande de connexion",
+      approveBody: "Un autre appareil tente d'accéder à votre compte. Autoriser la connexion ?",
+      approveBtn: "Autoriser",
+      denyBtn: "Refuser",
       newLoginTitle: "Alerte de sécurité : Nouvelle connexion",
-      newLoginBody: "Une nouvelle connexion à votre compte a eu lieu depuis un autre appareil. Si ce n'est pas vous, changez votre mot de passe."
+      newLoginBody: "Un nouvel appareil s'est connecté à votre compte après approbation."
     },
     ru: {
       checkingCloud: "Проверка облачного аккаунта...",
       notFound: "Аккаунт не найден",
       wrongPass: "Неверный пароль",
       maxAcc: "Достигнут лимит (4 аккаунта)",
-      loginOk: "Успешный вход через облако",
-      userTaken: "Имя пользователя уже занято",
+      loginOk: "Вход подтверждён успешно",
       netErr: "Ошибка связи с облаком, повторите попытку",
-      newLoginTitle: "Предупреждение безопасности: Новый вход",
-      newLoginBody: "Выполнен новый вход в ваш аккаунт с другого устройства. Если это были не вы, немедленно смените пароль."
+      waitTitle: "Ожидание подтверждения",
+      waitBody: "Откройте DARK_X на другом устройстве и нажмите «Разрешить» для мгновенного входа.",
+      cancelBtn: "Отменить запрос",
+      deniedMsg: "Запрос на вход отклонён другим устройством",
+      cancelledMsg: "Запрос отменён",
+      approveTitle: "Запрос на вход в аккаунт",
+      approveBody: "Другое устройство пытается войти в ваш аккаунт. Разрешить вход?",
+      approveBtn: "Разрешить",
+      denyBtn: "Отклонить",
+      newLoginTitle: "Предупреждение: Новый вход",
+      newLoginBody: "Выполнен вход с другого устройства после вашего подтверждения."
     },
     de: {
       checkingCloud: "Cloud-Konto wird überprüft...",
       notFound: "Konto nicht gefunden",
       wrongPass: "Falsches Passwort",
       maxAcc: "Maximales Limit erreicht (4 Konten)",
-      loginOk: "Cloud-Anmeldung erfolgreich",
-      userTaken: "Benutzername existiert bereits",
+      loginOk: "Anmeldung erfolgreich bestätigt",
       netErr: "Cloud-Verbindungsfehler, bitte erneut versuchen",
+      waitTitle: "Warten auf Bestätigung",
+      waitBody: "Öffnen Sie DARK_X auf Ihrem anderen Gerät und tippen Sie auf „Erlauben“.",
+      cancelBtn: "Anfrage abbrechen",
+      deniedMsg: "Anmeldeanfrage vom anderen Gerät abgelehnt",
+      cancelledMsg: "Anfrage abgebrochen",
+      approveTitle: "Anmeldeanfrage",
+      approveBody: "Ein anderes Gerät versucht auf Ihr Konto zuzugreifen. Anmeldung erlauben?",
+      approveBtn: "Erlauben",
+      denyBtn: "Ablehnen",
       newLoginTitle: "Sicherheitswarnung: Neue Anmeldung",
-      newLoginBody: "Eine neue Anmeldung in Ihrem Konto erfolgte von einem anderen Gerät. Falls Sie das nicht waren, ändern Sie sofort Ihr Passwort."
+      newLoginBody: "Ein neues Gerät hat sich nach Ihrer Bestätigung angemeldet."
     },
     tr: {
       checkingCloud: "Bulut hesabı doğrulanıyor...",
       notFound: "Hesap bulunamadı",
       wrongPass: "Hatalı şifre",
       maxAcc: "Maksimum sınıra ulaşıldı (4 hesap)",
-      loginOk: "Bulut girişi başarılı",
-      userTaken: "Kullanıcı adı zaten mevcut",
+      loginOk: "Onaylandı ve giriş yapıldı",
       netErr: "Bulut bağlantı hatası, tekrar deneyin",
+      waitTitle: "Diğer Cihaz Onayı Bekleniyor",
+      waitBody: "Diğer cihazınızda DARK_X'i açın ve hemen giriş yapmak için \"İzin Ver\"e dokunun.",
+      cancelBtn: "İsteği İptal Et",
+      deniedMsg: "Giriş isteği diğer cihazınız tarafından reddedildi",
+      cancelledMsg: "Giriş isteği iptal edildi",
+      approveTitle: "Hesap Giriş İsteği",
+      approveBody: "Başka bir cihaz hesabınıza giriş yapmaya çalışıyor. İzin verilsin mi?",
+      approveBtn: "İzin Ver",
+      denyBtn: "Reddet",
       newLoginTitle: "Güvenlik Uyarısı: Yeni Giriş",
-      newLoginBody: "Hesabınıza başka bir cihazdan yeni bir giriş yapıldı. Bu siz değilseniz şifrenizi hemen değiştirin."
+      newLoginBody: "Onayınızın ardından başka bir cihazdan giriş yapıldı."
     }
   };
 
   const SVG = {
-    cloudGold: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-inline-end:6px" aria-hidden="true"><defs><linearGradient id="dxCG4" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#d4af37"/><stop offset="1" stop-color="#926c15"/></linearGradient></defs><path d="M17.5 19H7a5 5 0 0 1-.4-9.98A6.5 6.5 0 0 1 19.3 10a4.5 4.5 0 0 1-1.8 9Z" fill="rgba(212,175,55,0.18)" stroke="url(#dxCG4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    cloudGold: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-inline-end:6px" aria-hidden="true"><defs><linearGradient id="dxCG5" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#d4af37"/><stop offset="1" stop-color="#926c15"/></linearGradient></defs><path d="M17.5 19H7a5 5 0 0 1-.4-9.98A6.5 6.5 0 0 1 19.3 10a4.5 4.5 0 0 1-1.8 9Z" fill="rgba(212,175,55,0.18)" stroke="url(#dxCG5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     checkGold: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-inline-end:6px" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="rgba(16,185,129,0.18)" stroke="#34d399" stroke-width="1.8"/><path d="m8.5 12.3 2.4 2.4 4.8-5.1" stroke="#a7f3d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     warnRuby: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:-4px;margin-inline-end:6px" aria-hidden="true"><path d="M12 3.2 21 19a1.4 1.4 0 0 1-1.2 2.1H4.2A1.4 1.4 0 0 1 3 19L12 3.2Z" fill="rgba(244,63,94,0.18)" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 17.2h.01" stroke="#fecdd3" stroke-width="2" stroke-linecap="round"/></svg>`,
-    shieldAlertGold: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxSG4" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#d4af37"/><stop offset="1" stop-color="#926c15"/></linearGradient></defs><path d="M12 2.5 4 6v5.5c0 5 3.4 9.6 8 10.9 4.6-1.3 8-5.9 8-10.9V6l-8-3.5Z" fill="rgba(212,175,55,0.2)" stroke="url(#dxSG4)" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8.2v4.3M12 15.8h.01" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/></svg>`
+    shieldLockGold: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxSL5" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#d4af37"/><stop offset="1" stop-color="#926c15"/></linearGradient></defs><path d="M12 2.5 4.5 5.8v5.4c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5Z" fill="rgba(212,175,55,0.14)" stroke="url(#dxSL5)" stroke-width="1.7" stroke-linejoin="round"/><rect x="8.8" y="10.8" width="6.4" height="5" rx="1.2" stroke="#fef08a" stroke-width="1.6" fill="rgba(212,175,55,0.18)"/><path d="M10.2 10.8V9.2a1.8 1.8 0 0 1 3.6 0v1.6" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="13.3" r="0.8" fill="#34d399"/></svg>`,
+    btnCheck: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#a7f3d0" stroke-width="1.9"/><path d="m8.3 12.2 2.5 2.5 4.9-5.1" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    btnClose: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#fecdd3" stroke-width="1.9"/><path d="m9.2 9.2 5.6 5.6m0-5.6-5.6 5.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>`,
+    deviceGold: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;margin-inline-end:5px" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.4" stroke="#d4af37" stroke-width="1.8"/><path d="M10.5 18.2h3" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/></svg>`
   };
 
   function getLangKey() {
@@ -16309,6 +16364,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function cleanUser(u) {
     return String(u || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   }
 
   function sbHeaders(extra) {
@@ -16340,55 +16399,54 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     el.style.display = "block";
   }
 
-  function showLuxuryAlertBanner(title, body, deviceText) {
-    let host = document.getElementById("dxCloudSecToast");
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "dxCloudSecToast";
-      host.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92vw;width:410px;background:linear-gradient(145deg,#13151f,#0a0c12);border:1px solid rgba(212,175,55,0.55);border-radius:16px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,0.65);color:#f8fafc;font-family:inherit;display:flex;gap:12px;align-items:flex-start;";
-      document.body.appendChild(host);
+  async function sbFetchProfile(uKey, timeoutMs) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 6000) : null;
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}&select=*`, {
+        method: "GET",
+        headers: sbHeaders(),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length ? rows[0] : null;
+    } catch (err) {
+      if (err && err.name === "AbortError") throw new Error("TIMEOUT");
+      throw new Error(err && /^\d+$/.test(err.message) ? err.message : "NET");
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    const dir = getLangKey() === "ar" ? "rtl" : "ltr";
-    host.dir = dir;
-    host.innerHTML = `
-      <div style="flex-shrink:0;width:40px;height:40px;border-radius:12px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);display:flex;align-items:center;justify-content:center;">
-        ${SVG.shieldAlertGold}
-      </div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-weight:700;font-size:14px;color:#fef08a;margin-bottom:4px;">${title}</div>
-        <div style="font-size:12.5px;line-height:1.45;color:#cbd5e1;">${body}</div>
-        ${deviceText ? `<div style="margin-top:6px;font-size:11.5px;color:#94a3b8;">${deviceText}</div>` : ""}
-      </div>
-      <button type="button" aria-label="Close" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px;line-height:1;padding:2px 4px;">×</button>
-    `;
-    const closeBtn = host.querySelector("button");
-    if (closeBtn) closeBtn.onclick = () => host.remove();
-    clearTimeout(host._t);
-    host._t = setTimeout(() => { if (host && host.parentNode) host.remove(); }, 10000);
   }
 
-  async function sbFetchProfile(uKey) {
-    const res = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}&select=*`, {
-      method: "GET",
-      headers: sbHeaders()
+  async function sbPatchAuth(uKey, mutator) {
+    const row = await sbFetchProfile(uKey, 6000);
+    if (!row) return null;
+    const bioObj = parseBio(row.bio);
+    const auth = (bioObj.dxAuth && typeof bioObj.dxAuth === "object") ? bioObj.dxAuth : {};
+    mutator(auth, bioObj);
+    bioObj.dxAuth = auth;
+    await fetch(`${SB_URL}/rest/v1/dx_profiles?username=eq.${encodeURIComponent(uKey)}`, {
+      method: "PATCH",
+      headers: sbHeaders({ "Prefer": "return=minimal" }),
+      body: JSON.stringify({ bio: JSON.stringify(bioObj) })
     });
-    if (!res.ok) throw new Error("sb_get_" + res.status);
-    const rows = await res.json();
-    return Array.isArray(rows) && rows.length ? rows[0] : null;
+    return auth;
   }
 
   async function syncAccountToCloud(acc, extraAlert) {
     if (!acc || !acc.passHash) return;
     const uKey = cleanUser(acc.usernameKey || acc.username);
     if (!uKey) return;
+    const devId = typeof CURRENT_DEVICE_ID === "string" ? CURRENT_DEVICE_ID : "";
 
     try {
-      const existing = await sbFetchProfile(uKey);
+      const existing = await sbFetchProfile(uKey, 6000);
       const bioObj = parseBio(existing ? existing.bio : null);
       const prevAuth = (bioObj.dxAuth && typeof bioObj.dxAuth === "object") ? bioObj.dxAuth : {};
 
       bioObj.dxAuth = {
-        v: 4,
+        v: 5,
         passHash: acc.passHash,
         fullName: acc.fullName || uKey,
         username: acc.username || uKey,
@@ -16403,6 +16461,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         verified: !!acc.verified,
         verifiedUntil: acc.verifiedUntil || 0,
         coverImage: acc.coverImage || "",
+        activeDeviceId: devId || prevAuth.activeDeviceId || "",
+        loginReq: prevAuth.loginReq || null,
         lastLoginAlert: extraAlert || prevAuth.lastLoginAlert || null,
         updatedAt: Date.now()
       };
@@ -16440,41 +16500,138 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  async function checkIncomingSecurityAlerts() {
+  function closeWaitModal() {
+    if (waitPollTimer) { clearInterval(waitPollTimer); waitPollTimer = null; }
+    activeWaitReqId = null;
+    const m = document.getElementById("dxCloudWaitModal");
+    if (m) m.remove();
+  }
+
+  function openWaitModal(uKey, reqId, onCancel) {
+    closeWaitModal();
+    activeWaitReqId = reqId;
+    const t = L();
+    const dir = getLangKey() === "ar" ? "rtl" : "ltr";
+
+    const m = document.createElement("div");
+    m.id = "dxCloudWaitModal";
+    m.dir = dir;
+    m.style.cssText = "position:fixed;inset:0;z-index:99998;background:rgba(5,7,12,0.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;";
+    m.innerHTML = `
+      <div style="width:100%;max-width:360px;background:linear-gradient(160deg,#121521,#090b12);border:1px solid rgba(212,175,55,0.45);border-radius:22px;padding:26px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.75);color:#f8fafc;">
+        <div style="width:68px;height:68px;margin:0 auto 14px;border-radius:50%;border:1.5px dashed rgba(212,175,55,0.55);background:rgba(212,175,55,0.08);display:flex;align-items:center;justify-content:center;">
+          ${SVG.shieldLockGold}
+        </div>
+        <div style="font-size:18px;font-weight:800;color:#fef08a;margin-bottom:8px;">${esc(t.waitTitle)}</div>
+        <div style="font-size:13px;line-height:1.55;color:#cbd5e1;margin-bottom:14px;">${esc(t.waitBody)}</div>
+        <div style="display:inline-block;padding:6px 14px;border-radius:10px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);color:#fef08a;font-weight:700;font-size:13px;margin-bottom:18px;">@${esc(uKey)}</div>
+        <button id="dxCloudWaitCancelBtn" type="button" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(244,63,94,0.55);background:linear-gradient(135deg,rgba(127,29,29,0.55),rgba(69,10,10,0.75));color:#fff;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+          ${SVG.btnClose}<span>${esc(t.cancelBtn)}</span>
+        </button>
+      </div>
+    `;
+    document.body.appendChild(m);
+    const btn = document.getElementById("dxCloudWaitCancelBtn");
+    if (btn) btn.onclick = () => { closeWaitModal(); if (onCancel) onCancel(); };
+  }
+
+  function showApproveModal(uKey, req) {
+    if (document.getElementById("dxCloudApproveModal")) return;
+    const t = L();
+    const dir = getLangKey() === "ar" ? "rtl" : "ltr";
+
+    const m = document.createElement("div");
+    m.id = "dxCloudApproveModal";
+    m.dir = dir;
+    m.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(5,7,12,0.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;";
+    m.innerHTML = `
+      <div style="width:100%;max-width:370px;background:linear-gradient(160deg,#121521,#090b12);border:1px solid rgba(212,175,55,0.55);border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.8);color:#f8fafc;">
+        <div style="width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.45);display:flex;align-items:center;justify-content:center;">
+          ${SVG.shieldLockGold}
+        </div>
+        <div style="font-size:17px;font-weight:800;color:#fef08a;margin-bottom:8px;">${esc(t.approveTitle)}</div>
+        <div style="font-size:13px;line-height:1.5;color:#cbd5e1;margin-bottom:12px;">${esc(t.approveBody)}</div>
+        <div style="padding:8px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.25);font-size:12.5px;color:#e2e8f0;margin-bottom:16px;">
+          <div style="font-weight:700;color:#fef08a;margin-bottom:3px;">@${esc(uKey)}</div>
+          <div>${SVG.deviceGold}${esc(req.fromDeviceLabel || "Device")} • ${esc(req.time || "")}</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button id="dxCloudBtnApprove" type="button" style="flex:1;padding:12px 10px;border-radius:12px;border:1px solid rgba(52,211,153,0.6);background:linear-gradient(135deg,#059669,#047857);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+            ${SVG.btnCheck}<span>${esc(t.approveBtn)}</span>
+          </button>
+          <button id="dxCloudBtnDeny" type="button" style="flex:1;padding:12px 10px;border-radius:12px;border:1px solid rgba(244,63,94,0.55);background:linear-gradient(135deg,#be123c,#881337);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+            ${SVG.btnClose}<span>${esc(t.denyBtn)}</span>
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(m);
+
+    const markHandled = () => {
+      try {
+        const h = JSON.parse(sessionStorage.getItem(HANDLED_REQ_KEY) || "{}") || {};
+        h[req.id] = Date.now();
+        sessionStorage.setItem(HANDLED_REQ_KEY, JSON.stringify(h));
+      } catch {}
+    };
+
+    const btnYes = document.getElementById("dxCloudBtnApprove");
+    const btnNo = document.getElementById("dxCloudBtnDeny");
+
+    if (btnYes) btnYes.onclick = async () => {
+      btnYes.disabled = true;
+      markHandled();
+      try {
+        await sbPatchAuth(uKey, (auth) => {
+          if (auth.loginReq && auth.loginReq.id === req.id) {
+            auth.loginReq.status = "approved";
+            auth.loginReq.resolvedAt = Date.now();
+          }
+        });
+      } catch {}
+      m.remove();
+    };
+
+    if (btnNo) btnNo.onclick = async () => {
+      btnNo.disabled = true;
+      markHandled();
+      try {
+        await sbPatchAuth(uKey, (auth) => {
+          if (auth.loginReq && auth.loginReq.id === req.id) {
+            auth.loginReq.status = "denied";
+            auth.loginReq.resolvedAt = Date.now();
+          }
+        });
+      } catch {}
+      m.remove();
+    };
+  }
+
+  async function checkIncomingCloudRequests() {
     if (typeof loadVisibleAccounts !== "function") return;
     const list = loadVisibleAccounts() || [];
     const devId = typeof CURRENT_DEVICE_ID === "string" ? CURRENT_DEVICE_ID : "";
-    let seen = {};
-    try { seen = JSON.parse(localStorage.getItem(SEEN_ALERT_KEY) || "{}") || {}; } catch {}
+    let handled = {};
+    try { handled = JSON.parse(sessionStorage.getItem(HANDLED_REQ_KEY) || "{}") || {}; } catch {}
 
     for (const acc of list) {
       const uKey = cleanUser(acc.usernameKey || acc.username);
       if (!uKey) continue;
       try {
-        const row = await sbFetchProfile(uKey);
+        const row = await sbFetchProfile(uKey, 4500);
         const bioObj = parseBio(row ? row.bio : null);
-        const alert = bioObj && bioObj.dxAuth ? bioObj.dxAuth.lastLoginAlert : null;
-        if (alert && alert.id && alert.deviceId && alert.deviceId !== devId && !seen[alert.id]) {
-          seen[alert.id] = Date.now();
-          localStorage.setItem(SEEN_ALERT_KEY, JSON.stringify(seen));
-          const t = L();
-          const devInfo = `@${uKey} • ${alert.deviceLabel || "Device"} • ${alert.time || ""}`;
-          showLuxuryAlertBanner(t.newLoginTitle, t.newLoginBody, devInfo);
-          if (typeof loadAccounts === "function" && typeof saveAccounts === "function") {
-            const all = loadAccounts();
-            const target = all.find(a => cleanUser(a.usernameKey || a.username) === uKey);
-            if (target) {
-              target.notifications = Array.isArray(target.notifications) ? target.notifications : [];
-              target.notifications.unshift({
-                id: alert.id,
-                type: "security",
-                text: `${t.newLoginTitle}: ${t.newLoginBody} (${alert.deviceLabel || ""})`,
-                time: alert.time || "",
-                read: false
-              });
-              saveAccounts(all);
-            }
-          }
+        const req = bioObj && bioObj.dxAuth ? bioObj.dxAuth.loginReq : null;
+        if (
+          req &&
+          req.id &&
+          req.status === "pending" &&
+          req.fromDeviceId &&
+          req.fromDeviceId !== devId &&
+          !handled[req.id] &&
+          (Date.now() - (req.createdAt || 0)) < 180000
+        ) {
+          showApproveModal(uKey, req);
+          break;
         }
       } catch {}
     }
@@ -16490,20 +16647,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } catch {}
   }
 
-  function buildLocalAccountFromCloud(uKey, auth, passHash) {
+  function completeCloudTransfer(uKey, auth, inputHash) {
     const devId = typeof CURRENT_DEVICE_ID === "string" ? CURRENT_DEVICE_ID : ("dev_" + Date.now());
     const devLabel = typeof detectDeviceLabel === "function" ? detectDeviceLabel() : navigator.userAgent.slice(0, 32);
     const nowTxt = typeof nowTimeFormatted === "function" ? nowTimeFormatted() : new Date().toLocaleString();
     const clientIp = typeof getEffectiveClientIp === "function" ? getEffectiveClientIp() : "cloud-sync";
     const all = typeof loadAccounts === "function" ? loadAccounts() : [];
     const t = L();
-
-    const alertObj = {
-      id: "sec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      deviceId: devId,
-      deviceLabel: devLabel,
-      time: nowTxt
-    };
 
     const acc = {
       id: "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -16513,7 +16663,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       usernameKey: uKey,
       email: auth.email || "",
       emailKey: auth.emailKey || "",
-      passHash: passHash,
+      passHash: inputHash,
       recoveryKey: auth.recoveryKey || "",
       createdIp: clientIp,
       lastIp: clientIp,
@@ -16542,7 +16692,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       following: [],
       blocked: [],
       notifications: [{
-        id: alertObj.id,
+        id: "sec_" + Date.now(),
         type: "security",
         text: `${t.newLoginTitle}: ${t.newLoginBody} (${devLabel})`,
         time: nowTxt,
@@ -16551,7 +16701,25 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       createdAt: Date.now()
     };
 
-    return { acc, alertObj };
+    all.push(acc);
+    if (typeof saveAccounts === "function") saveAccounts(all);
+
+    if (typeof createEmptyVaultTemplate === "function" && typeof saveUserVaultData === "function") {
+      try { saveUserVaultData(acc.id, createEmptyVaultTemplate()); } catch {}
+    }
+
+    sbPatchAuth(uKey, (a) => {
+      a.activeDeviceId = devId;
+      a.loginReq = null;
+    }).catch(() => {});
+
+    setStatus(SVG.checkGold + t.loginOk, false);
+
+    if (acc.twoFA && typeof openVerify2FALoginModal === "function") {
+      openVerify2FALoginModal(acc);
+    } else if (typeof enterDashboardForAccount === "function") {
+      enterDashboardForAccount(acc.id);
+    }
   }
 
   function isLoginModeActive() {
@@ -16562,106 +16730,114 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function bindAuthHooks() {
     const authForm = document.getElementById("authForm");
-    if (authForm && !authForm.dataset.dxCloudV4) {
-      authForm.dataset.dxCloudV4 = "1";
+    if (authForm && !authForm.dataset.dxCloudV5) {
+      authForm.dataset.dxCloudV5 = "1";
       authForm.addEventListener("submit", async function (e) {
-        if (authForm.dataset.dxCloudBypass === "1") {
-          delete authForm.dataset.dxCloudBypass;
-          return;
-        }
-
         const inUser = document.getElementById("inUsername");
         const inPass = document.getElementById("inPass");
         const uKey = cleanUser(inUser ? inUser.value : "");
         const pass = inPass ? inPass.value : "";
         if (!uKey || !pass) return;
 
-        const t = L();
-        const localAcc = typeof findAccountByUsername === "function" ? findAccountByUsername(uKey) : null;
+        if (!isLoginModeActive()) {
+          setTimeout(syncAllVisibleAccounts, 700);
+          setTimeout(syncAllVisibleAccounts, 2000);
+          return;
+        }
 
-        if (isLoginModeActive()) {
-          if (localAcc) {
-            setTimeout(() => { syncAccountToCloud(localAcc); }, 400);
+        const localAcc = typeof findAccountByUsername === "function" ? findAccountByUsername(uKey) : null;
+        if (localAcc) {
+          setTimeout(() => { syncAccountToCloud(localAcc); }, 400);
+          return;
+        }
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const t = L();
+        setStatus(SVG.cloudGold + t.checkingCloud, false);
+
+        try {
+          const row = await sbFetchProfile(uKey, 6500);
+          const bioObj = parseBio(row ? row.bio : null);
+          const auth = bioObj && bioObj.dxAuth ? bioObj.dxAuth : null;
+          if (!row || !auth || !auth.passHash) {
+            setStatus(SVG.warnRuby + t.notFound, true);
             return;
           }
 
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          setStatus(SVG.cloudGold + t.checkingCloud, false);
-
-          try {
-            const row = await sbFetchProfile(uKey);
-            const bioObj = parseBio(row ? row.bio : null);
-            const auth = bioObj && bioObj.dxAuth ? bioObj.dxAuth : null;
-            if (!row || !auth || !auth.passHash) {
-              setStatus(SVG.warnRuby + t.notFound, true);
-              return;
-            }
-
-            const inputHash = typeof hashStr === "function"
-              ? await Promise.resolve(hashStr(uKey + "::" + pass))
-              : "";
-            if (!inputHash || inputHash !== auth.passHash) {
-              setStatus(SVG.warnRuby + t.wrongPass, true);
-              return;
-            }
-
-            const vis = typeof loadVisibleAccounts === "function" ? loadVisibleAccounts() : [];
-            const maxAcc = typeof MAX_ACCOUNTS === "number" ? MAX_ACCOUNTS : 4;
-            if (vis.length >= maxAcc) {
-              setStatus(SVG.warnRuby + t.maxAcc, true);
-              return;
-            }
-
-            const { acc, alertObj } = buildLocalAccountFromCloud(uKey, auth, inputHash);
-            const all = typeof loadAccounts === "function" ? loadAccounts() : [];
-            all.push(acc);
-            if (typeof saveAccounts === "function") saveAccounts(all);
-
-            if (typeof createEmptyVaultTemplate === "function" && typeof saveUserVaultData === "function") {
-              try { saveUserVaultData(acc.id, createEmptyVaultTemplate()); } catch {}
-            }
-
-            syncAccountToCloud(acc, alertObj);
-            setStatus(SVG.checkGold + t.loginOk, false);
-
-            if (acc.twoFA && typeof openVerify2FALoginModal === "function") {
-              openVerify2FALoginModal(acc);
-            } else if (typeof enterDashboardForAccount === "function") {
-              enterDashboardForAccount(acc.id);
-            }
-          } catch {
-            setStatus(SVG.warnRuby + t.netErr, true);
+          const inputHash = typeof hashStr === "function"
+            ? await Promise.resolve(hashStr(uKey + "::" + pass))
+            : "";
+          if (!inputHash || inputHash !== auth.passHash) {
+            setStatus(SVG.warnRuby + t.wrongPass, true);
+            return;
           }
-        } else {
-          if (localAcc) return;
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          setStatus(SVG.cloudGold + t.checkingCloud, false);
 
-          try {
-            const existing = await sbFetchProfile(uKey);
-            if (existing) {
-              setStatus(SVG.warnRuby + t.userTaken, true);
-              return;
-            }
-            authForm.dataset.dxCloudBypass = "1";
-            if (typeof authForm.requestSubmit === "function") {
-              authForm.requestSubmit();
-            } else {
-              authForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
-            }
-            setTimeout(syncAllVisibleAccounts, 600);
-          } catch {
-            setStatus(SVG.warnRuby + t.netErr, true);
+          const vis = typeof loadVisibleAccounts === "function" ? loadVisibleAccounts() : [];
+          const maxAcc = typeof MAX_ACCOUNTS === "number" ? MAX_ACCOUNTS : 4;
+          if (vis.length >= maxAcc) {
+            setStatus(SVG.warnRuby + t.maxAcc, true);
+            return;
           }
+
+          const devId = typeof CURRENT_DEVICE_ID === "string" ? CURRENT_DEVICE_ID : ("dev_" + Date.now());
+          const devLabel = typeof detectDeviceLabel === "function" ? detectDeviceLabel() : navigator.userAgent.slice(0, 32);
+          const nowTxt = typeof nowTimeFormatted === "function" ? nowTimeFormatted() : new Date().toLocaleString();
+
+          if (auth.activeDeviceId && auth.activeDeviceId !== devId) {
+            const reqId = "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            await sbPatchAuth(uKey, (a) => {
+              a.loginReq = {
+                id: reqId,
+                fromDeviceId: devId,
+                fromDeviceLabel: devLabel,
+                time: nowTxt,
+                status: "pending",
+                createdAt: Date.now()
+              };
+            });
+
+            openWaitModal(uKey, reqId, () => {
+              sbPatchAuth(uKey, (a) => {
+                if (a.loginReq && a.loginReq.id === reqId) a.loginReq.status = "cancelled";
+              }).catch(() => {});
+              setStatus(SVG.warnRuby + L().cancelledMsg, true);
+            });
+
+            waitPollTimer = setInterval(async () => {
+              if (!activeWaitReqId) return;
+              try {
+                const r = await sbFetchProfile(uKey, 4000);
+                const b = parseBio(r ? r.bio : null);
+                const latestAuth = b && b.dxAuth ? b.dxAuth : null;
+                const req = latestAuth ? latestAuth.loginReq : null;
+                if (!req || req.id !== reqId) return;
+
+                if (req.status === "approved") {
+                  closeWaitModal();
+                  completeCloudTransfer(uKey, latestAuth, inputHash);
+                } else if (req.status === "denied") {
+                  closeWaitModal();
+                  setStatus(SVG.warnRuby + L().deniedMsg, true);
+                } else if (req.status === "cancelled") {
+                  closeWaitModal();
+                  setStatus(SVG.warnRuby + L().cancelledMsg, true);
+                }
+              } catch {}
+            }, 1500);
+          } else {
+            completeCloudTransfer(uKey, auth, inputHash);
+          }
+        } catch (err) {
+          const code = err && err.message ? ` (${err.message})` : "";
+          setStatus(SVG.warnRuby + t.netErr + code, true);
         }
       }, true);
     }
 
     const delBtn = document.getElementById("btnConfirmDeleteYes");
-    if (delBtn && !delBtn.dataset.dxCloudV4) {
-      delBtn.dataset.dxCloudV4 = "1";
+    if (delBtn && !delBtn.dataset.dxCloudV5) {
+      delBtn.dataset.dxCloudV5 = "1";
       delBtn.addEventListener("click", function () {
         try {
           if (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") {
@@ -16674,8 +16850,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
     ["changePassForm", "setup2FAForm", "forgotKeyForm", "adminApprovedResetForm"].forEach(id => {
       const f = document.getElementById(id);
-      if (f && !f.dataset.dxCloudV4) {
-        f.dataset.dxCloudV4 = "1";
+      if (f && !f.dataset.dxCloudV5) {
+        f.dataset.dxCloudV5 = "1";
         f.addEventListener("submit", () => {
           setTimeout(syncAllVisibleAccounts, 300);
           setTimeout(syncAllVisibleAccounts, 1200);
@@ -16686,9 +16862,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function init() {
     bindAuthHooks();
-    setTimeout(syncAllVisibleAccounts, 900);
-    setTimeout(checkIncomingSecurityAlerts, 1800);
-    setInterval(checkIncomingSecurityAlerts, 25000);
+    setTimeout(syncAllVisibleAccounts, 800);
+    setTimeout(checkIncomingCloudRequests, 1200);
+    setInterval(checkIncomingCloudRequests, 2500);
+    window.addEventListener("focus", checkIncomingCloudRequests);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkIncomingCloudRequests();
+    });
   }
 
   if (document.readyState === "loading") {
