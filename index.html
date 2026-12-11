@@ -16210,8 +16210,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-device-auth">
 (function () {
-  if (window.__DX_DEV_AUTH_V5__) return;
-  window.__DX_DEV_AUTH_V5__ = true;
+  if (window.__DX_DEV_AUTH_V6__) return;
+  window.__DX_DEV_AUTH_V6__ = true;
 
   var SB_URL = 'https://nkrrombonctizqrcfncw.supabase.co';
   var SB_KEY = 'sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT';
@@ -16223,17 +16223,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     ar: {
       dir: 'rtl',
       loginViaDev: 'الدخول بموافقة جهازك الآخر',
-      loginViaSub: 'مزامنة الحساب والمحادثات من الموقع أو التطبيق',
+      loginViaSub: 'مزامنة فورية لحسابك من الموقع أو التطبيق',
       askUser: 'اكتب اسم المستخدم (@username) المراد الدخول إليه:',
       waitTitle: 'بانتظار موافقة جهازك الآخر',
-      waitSub: 'افتح DARK_X على الجهاز المفتوح بحسابك واضغط "موافقة ونقل الحساب".',
+      waitSub: 'افتح DARK_X على الجهاز المفتوح بحسابك واضغط "سماح" للدخول فوراً.',
       cancelBtn: 'إلغاء الطلب',
       reqTitle: 'طلب تسجيل دخول ومزامنة',
-      reqSub: 'يحاول جهاز آخر الدخول إلى حسابك ونقل المحادثات:',
-      approveBtn: 'موافقة ونقل الحساب والمحادثات',
+      reqSub: 'يحاول جهاز آخر تسجيل الدخول إلى حسابك الآن:',
+      approveBtn: 'سماح والدخول للحساب',
       denyBtn: 'رفض الدخول',
-      okToast: 'تم نقل الحساب والمحادثات بنجاح!',
-      sentToast: 'تم إرسال الموافقة للجهاز الآخر ✓',
+      okToast: 'تم السماح والدخول إلى حسابك بنجاح!',
+      sentToast: 'تم إرسال السماح للجهاز الآخر ✓',
       noToast: 'تم رفض طلب الدخول.',
       devApk: 'تطبيق DARK_X (APK)',
       devWeb: 'متصفح الويب (DARK_X)'
@@ -16241,16 +16241,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     en: {
       dir: 'ltr',
       loginViaDev: 'Sign in via Your Other Device',
-      loginViaSub: 'Sync account & chats from web or app',
+      loginViaSub: 'Instant sync from your web or app session',
       askUser: 'Enter the username (@username) to sign into:',
       waitTitle: 'Waiting for Device Approval',
-      waitSub: 'Open DARK_X on your logged-in device and tap "Approve & Transfer".',
+      waitSub: 'Open DARK_X on your logged-in device and tap "Allow" to sign in.',
       cancelBtn: 'Cancel Request',
       reqTitle: 'Login & Account Sync Request',
-      reqSub: 'Another device is requesting access to your account:',
-      approveBtn: 'Approve & Transfer Account',
+      reqSub: 'Another device is trying to sign into your account:',
+      approveBtn: 'Allow & Sign In',
       denyBtn: 'Deny Login',
-      okToast: 'Account & chats synced successfully!',
+      okToast: 'Approved! Signed into your account.',
       sentToast: 'Approval sent to your other device ✓',
       noToast: 'Login request was denied.',
       devApk: 'DARK_X App (APK)',
@@ -16259,17 +16259,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     fr: {
       dir: 'ltr',
       loginViaDev: 'Connexion via votre autre appareil',
-      loginViaSub: 'Synchroniser compte et discussions',
+      loginViaSub: 'Synchronisation instantanée du compte',
       askUser: 'Entrez le nom d’utilisateur (@username) :',
       waitTitle: 'En attente d’approbation',
-      waitSub: 'Ouvrez DARK_X sur votre appareil connecté et appuyez sur "Approuver".',
+      waitSub: 'Ouvrez DARK_X sur votre appareil connecté et appuyez sur "Autoriser".',
       cancelBtn: 'Annuler la demande',
-      reqTitle: 'Demande de connexion et synchro',
-      reqSub: 'Un autre appareil souhaite accéder à votre compte :',
-      approveBtn: 'Approuver et transférer',
-      denyBtn: 'Refuser l’accès',
-      okToast: 'Compte et discussions synchronisés !',
-      sentToast: 'Approbation envoyée ✓',
+      reqTitle: 'Demande de connexion',
+      reqSub: 'Un autre appareil tente de se connecter à votre compte :',
+      approveBtn: 'Autoriser et connecter',
+      denyBtn: 'Refuser',
+      okToast: 'Connexion autorisée et réussie !',
+      sentToast: 'Autorisation envoyée ✓',
       noToast: 'Connexion refusée.',
       devApk: 'Application DARK_X (APK)',
       devWeb: 'Navigateur Web (DARK_X)'
@@ -16277,35 +16277,35 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     ru: {
       dir: 'ltr',
       loginViaDev: 'Вход через другое устройство',
-      loginViaSub: 'Синхронизация аккаунта и чатов',
+      loginViaSub: 'Мгновенная синхронизация аккаунта',
       askUser: 'Введите имя пользователя (@username):',
       waitTitle: 'Ожидание подтверждения',
-      waitSub: 'Откройте DARK_X на другом устройстве и нажмите «Одобрить».',
+      waitSub: 'Откройте DARK_X на другом устройстве и нажмите «Разрешить».',
       cancelBtn: 'Отменить запрос',
-      reqTitle: 'Запрос на вход и перенос',
-      reqSub: 'Другое устройство запрашивает доступ к аккаунту:',
-      approveBtn: 'Одобрить и перенести',
-      denyBtn: 'Отклонить вход',
-      okToast: 'Аккаунт и чаты перенесены!',
-      sentToast: 'Подтверждение отправлено ✓',
-      noToast: 'Вход отклонен.',
+      reqTitle: 'Запрос на вход в аккаунт',
+      reqSub: 'Другое устройство пытается войти в ваш аккаунт:',
+      approveBtn: 'Разрешить вход',
+      denyBtn: 'Отклонить',
+      okToast: 'Вход подтверждён!',
+      sentToast: 'Разрешение отправлено ✓',
+      noToast: 'Вход отклонён.',
       devApk: 'Приложение DARK_X (APK)',
       devWeb: 'Веб-браузер (DARK_X)'
     },
     de: {
       dir: 'ltr',
       loginViaDev: 'Anmelden über anderes Gerät',
-      loginViaSub: 'Konto & Chats synchronisieren',
+      loginViaSub: 'Sofortige Konto-Synchronisierung',
       askUser: 'Benutzernamen (@username) eingeben:',
       waitTitle: 'Warte auf Gerätebestätigung',
-      waitSub: 'Öffnen Sie DARK_X auf Ihrem aktiven Gerät und tippen Sie auf "Genehmigen".',
+      waitSub: 'Öffnen Sie DARK_X auf Ihrem aktiven Gerät und tippen Sie auf "Erlauben".',
       cancelBtn: 'Anfrage abbrechen',
-      reqTitle: 'Anmelde- & Sync-Anfrage',
-      reqSub: 'Ein anderes Gerät möchte auf Ihr Konto zugreifen:',
-      approveBtn: 'Genehmigen & Übertragen',
-      denyBtn: 'Anmeldung ablehnen',
-      okToast: 'Konto & Chats übertragen!',
-      sentToast: 'Bestätigung gesendet ✓',
+      reqTitle: 'Anmelde-Anfrage',
+      reqSub: 'Ein anderes Gerät möchte sich bei Ihrem Konto anmelden:',
+      approveBtn: 'Erlauben & Anmelden',
+      denyBtn: 'Ablehnen',
+      okToast: 'Anmeldung erlaubt!',
+      sentToast: 'Freigabe gesendet ✓',
       noToast: 'Anmeldung abgelehnt.',
       devApk: 'DARK_X App (APK)',
       devWeb: 'Webbrowser (DARK_X)'
@@ -16313,16 +16313,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     tr: {
       dir: 'ltr',
       loginViaDev: 'Diğer Cihazla Giriş Yap',
-      loginViaSub: 'Hesap ve sohbetleri eşitle',
+      loginViaSub: 'Anında hesap ve sohbet eşitleme',
       askUser: 'Kullanıcı adını (@username) girin:',
       waitTitle: 'Cihaz Onayı Bekleniyor',
-      waitSub: 'Açık cihazınızda DARK_X’i açıp "Onayla"ya dokunun.',
+      waitSub: 'Açık cihazınızda DARK_X’i açıp "İzin Ver"e dokunun.',
       cancelBtn: 'İsteği İptal Et',
-      reqTitle: 'Giriş ve Hesap Aktarım İsteği',
-      reqSub: 'Başka bir cihaz hesabınıza erişmek istiyor:',
-      approveBtn: 'Onayla ve Aktar',
-      denyBtn: 'Girişi Reddet',
-      okToast: 'Hesap ve sohbetler aktarıldı!',
+      reqTitle: 'Giriş ve Hesap Onay İsteği',
+      reqSub: 'Başka bir cihaz hesabınıza giriş yapmak istiyor:',
+      approveBtn: 'İzin Ver ve Giriş Yap',
+      denyBtn: 'Reddet',
+      okToast: 'İzin verildi, giriş yapılıyor!',
       sentToast: 'Onay gönderildi ✓',
       noToast: 'Giriş reddedildi.',
       devApk: 'DARK_X Uygulaması (APK)',
@@ -16351,10 +16351,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return !!(window.Capacitor || /wv|Capacitor/i.test(navigator.userAgent) || location.protocol === 'capacitor:' || location.hostname === 'localhost');
   }
 
+  /* أيقونات فخمة ثلاثية الأبعاد (درع ذهبي + قفل زمردي + خزنة) */
   function svgSyncEmblem() {
-    return '<svg viewBox="0 0 44 44" width="26" height="26" fill="none">' +
-      '<defs><linearGradient id="dsG" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient></defs>' +
-      '<path d="M22 3L7 9.5V20.5C7 30.8 13.4 39.2 22 41.8C30.6 39.2 37 30.8 37 20.5V9.5L22 3Z" fill="url(#dsG)"/>' +
+    return '<svg viewBox="0 0 44 44" width="28" height="28" fill="none">' +
+      '<defs><linearGradient id="dsG6" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient></defs>' +
+      '<path d="M22 3L7 9.5V20.5C7 30.8 13.4 39.2 22 41.8C30.6 39.2 37 30.8 37 20.5V9.5L22 3Z" fill="url(#dsG6)"/>' +
       '<path d="M22 6.5L10 11.8V20.4C10 28.8 15.2 35.8 22 38C28.8 35.8 34 28.8 34 20.4V11.8L22 6.5Z" fill="#080D1A"/>' +
       '<path d="M16 20A6 6 0 0 1 26.5 16M28 24A6 6 0 0 1 17.5 28" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>' +
       '<polyline points="24,14 27,16 25,19" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -16363,15 +16364,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function svgHeroVault() {
-    return '<svg viewBox="0 0 112 112" width="80" height="80" fill="none">' +
-      '<defs><linearGradient id="dhG5" x1="10" y1="10" x2="102" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient></defs>' +
-      '<circle cx="56" cy="56" r="50" stroke="url(#dhG5)" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-      '<circle cx="56" cy="56" r="42" stroke="url(#dhG5)" stroke-opacity="0.72" stroke-width="2"/>' +
-      '<path d="M56 17L26 29.5V49C26 66.5 38.8 81.8 56 86.8C73.2 81.8 86 66.5 86 49V29.5L56 17Z" fill="url(#dhG5)"/>' +
+    return '<svg viewBox="0 0 112 112" width="84" height="84" fill="none">' +
+      '<defs><linearGradient id="dhG6" x1="10" y1="10" x2="102" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient></defs>' +
+      '<circle cx="56" cy="56" r="50" stroke="url(#dhG6)" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+      '<circle cx="56" cy="56" r="42" stroke="url(#dhG6)" stroke-opacity="0.72" stroke-width="2"/>' +
+      '<path d="M56 17L26 29.5V49C26 66.5 38.8 81.8 56 86.8C73.2 81.8 86 66.5 86 49V29.5L56 17Z" fill="url(#dhG6)"/>' +
       '<path d="M56 22.5L31 33V48.8C31 63.6 41.6 76.5 56 80.8C70.4 76.5 81 63.6 81 48.8V33L56 22.5Z" fill="#070B14"/>' +
-      '<rect x="44" y="48" width="24" height="19" rx="5" fill="url(#dhG5)"/>' +
+      '<rect x="44" y="48" width="24" height="19" rx="5" fill="url(#dhG6)"/>' +
       '<rect x="47" y="51" width="18" height="13" rx="3" fill="#090E1A"/>' +
-      '<path d="M49 48V43C49 39.13 52.13 36 56 36C59.87 36 63 39.13 63 43V48" stroke="url(#dhG5)" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M49 48V43C49 39.13 52.13 36 56 36C59.87 36 63 39.13 63 43V48" stroke="url(#dhG6)" stroke-width="3" stroke-linecap="round"/>' +
       '<circle cx="56" cy="56.5" r="2.8" fill="#34D399"/>' +
     '</svg>';
   }
@@ -16384,11 +16385,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function svgApprove() {
-    return '<svg viewBox="0 0 28 28" width="20" height="20" fill="none"><path d="M14 2.5L4.5 6.5V13.5C4.5 19.8 8.5 25 14 26.8C19.5 25 23.5 19.8 23.5 13.5V6.5L14 2.5Z" fill="rgba(255,255,255,0.2)" stroke="#FFF7CC" stroke-width="2"/><path d="M9.5 14.2L12.5 17.2L18.5 11.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return '<svg viewBox="0 0 28 28" width="20" height="20" fill="none"><path d="M14 2.5L4.5 6.5V13.5C4.5 19.8 8.5 25 14 26.8C19.5 25 23.5 19.8 23.5 13.5V6.5L14 2.5Z" fill="rgba(255,255,255,0.22)" stroke="#FFF7CC" stroke-width="2"/><path d="M9.5 14.2L12.5 17.2L18.5 11.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
   function svgDeny() {
-    return '<svg viewBox="0 0 28 28" width="20" height="20" fill="none"><circle cx="14" cy="14" r="11" fill="rgba(248,113,113,0.2)" stroke="#FCA5A5" stroke-width="2"/><path d="M10 10L18 18M18 10L10 18" stroke="#FECACA" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    return '<svg viewBox="0 0 28 28" width="20" height="20" fill="none"><circle cx="14" cy="14" r="11" fill="rgba(248,113,113,0.22)" stroke="#FCA5A5" stroke-width="2"/><path d="M10 10L18 18M18 10L10 18" stroke="#FECACA" stroke-width="2.4" stroke-linecap="round"/></svg>';
   }
 
   function injectCss() {
@@ -16396,20 +16397,20 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var s = document.createElement('style');
     s.id = 'dxDevAuthCss';
     s.textContent =
-      '#btnDxDevLogin{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:8px 12px;border-radius:15px;background:rgba(8,12,22,0.5);border:1px solid rgba(212,175,55,0.48);box-shadow:0 6px 20px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.1);color:#FDE68A;cursor:pointer;backdrop-filter:blur(10px)}' +
+      '#btnDxDevLogin{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:9px 12px;border-radius:15px;background:rgba(8,12,22,0.55);border:1px solid rgba(212,175,55,0.52);box-shadow:0 8px 22px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12);color:#FDE68A;cursor:pointer;backdrop-filter:blur(12px)}' +
       '.dx-dl-left{display:flex;align-items:center;gap:10px}' +
-      '.dx-dl-ico{width:36px;height:36px;border-radius:10px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
-      '.dx-dl-t{font-size:12.2px;font-weight:800;color:#FEF08A}' +
-      '.dx-dl-s{font-size:10.2px;color:#A7F3D0;opacity:.92}' +
-      '#dxDevAuthModal{position:fixed;inset:0;z-index:1000010;background:rgba(4,7,14,0.88);backdrop-filter:blur(16px);display:none;align-items:center;justify-content:center;padding:16px}' +
+      '.dx-dl-ico{width:38px;height:38px;border-radius:11px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.45);display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
+      '.dx-dl-t{font-size:12.4px;font-weight:800;color:#FEF08A}' +
+      '.dx-dl-s{font-size:10.3px;color:#A7F3D0;opacity:.92}' +
+      '#dxDevAuthModal{position:fixed;inset:0;z-index:1000010;background:rgba(4,7,14,0.9);backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:16px}' +
       '#dxDevAuthModal.open{display:flex}' +
-      '.dx-da-box{width:100%;max-width:420px;border-radius:26px;background:linear-gradient(165deg,rgba(13,19,33,0.98),rgba(6,9,17,0.99));border:1px solid rgba(212,175,55,0.55);padding:24px 18px;text-align:center;color:#F8FAFC;box-shadow:0 26px 70px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.14)}' +
-      '.dx-da-title{font-size:18px;font-weight:900;background:linear-gradient(90deg,#FFF7CC,#D4AF37,#6EE7B7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0 6px}' +
-      '.dx-da-sub{font-size:12.5px;color:#CBD5E1;line-height:1.5;margin-bottom:14px}' +
-      '.dx-da-pill{display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:14px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.42);color:#FDE68A;font-size:12.8px;font-weight:800;margin-bottom:16px}' +
-      '.dx-da-ok,.dx-da-no{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:14px;font-size:13.5px;font-weight:800;cursor:pointer;margin-top:8px}' +
-      '.dx-da-ok{border:1px solid #34D399;background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 8px 22px rgba(16,185,129,0.28)}' +
-      '.dx-da-no{border:1px solid rgba(248,113,113,0.5);background:rgba(127,29,29,0.35);color:#FECACA}';
+      '.dx-da-box{width:100%;max-width:420px;border-radius:26px;background:linear-gradient(165deg,rgba(13,19,33,0.98),rgba(6,9,17,0.99));border:1px solid rgba(212,175,55,0.6);padding:24px 18px;text-align:center;color:#F8FAFC;box-shadow:0 28px 75px rgba(0,0,0,0.88),inset 0 1px 0 rgba(255,255,255,0.15)}' +
+      '.dx-da-title{font-size:18.5px;font-weight:900;background:linear-gradient(90deg,#FFF7CC,#D4AF37,#6EE7B7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0 6px}' +
+      '.dx-da-sub{font-size:12.6px;color:#CBD5E1;line-height:1.5;margin-bottom:14px}' +
+      '.dx-da-pill{display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:14px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.48);color:#FDE68A;font-size:12.8px;font-weight:800;margin-bottom:16px}' +
+      '.dx-da-ok,.dx-da-no{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12.5px;border-radius:14px;font-size:13.8px;font-weight:800;cursor:pointer;margin-top:8px}' +
+      '.dx-da-ok{border:1px solid #34D399;background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 8px 24px rgba(16,185,129,0.32)}' +
+      '.dx-da-no{border:1px solid rgba(248,113,113,0.52);background:rgba(127,29,29,0.38);color:#FECACA}';
     document.head.appendChild(s);
   }
 
@@ -16467,6 +16468,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return { key: 'dx_accounts_v1', list: [] };
   }
 
+  function hasLocalAccount(u) {
+    var cu = cleanU(u);
+    if (!cu) return false;
+    try {
+      if (typeof loadAccounts === 'function') {
+        return loadAccounts().some(function (a) { return cleanU(a.username) === cu; });
+      }
+    } catch (e) {}
+    return findAccountsStorage().list.some(function (a) { return cleanU(a.username) === cu; });
+  }
+
   function trimAccountForSync(acc) {
     if (!acc) return null;
     var copy = JSON.parse(JSON.stringify(acc));
@@ -16514,7 +16526,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       });
     }
     if (typeof showToast === 'function') showToast(getL().okToast);
-    setTimeout(function () { location.reload(); }, 500);
+    setTimeout(function () { location.reload(); }, 450);
   }
 
   function showModal(html) {
@@ -16529,6 +16541,32 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function closeModal() {
     var m = document.getElementById('dxDevAuthModal');
     if (m) m.classList.remove('open');
+  }
+
+  function startDeviceSyncRequest(username) {
+    var u = cleanU(username);
+    if (!u) return;
+    var t = getL();
+    var reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    pendingReq = { reqId: reqId, user: u };
+    showModal(
+      svgHeroVault() +
+      '<div class="dx-da-title">' + t.waitTitle + '</div>' +
+      '<div class="dx-da-sub">' + t.waitSub + '</div>' +
+      '<div class="dx-da-pill">@' + u + '</div>' +
+      '<button type="button" class="dx-da-no" id="btnDaCan">' + svgDeny() + '<span>' + t.cancelBtn + '</span></button>'
+    );
+    document.getElementById('btnDaCan').onclick = function () { pendingReq = null; closeModal(); };
+    ensureAnonListener(function () {
+      broadcastPacket({
+        type: 'dx_login_req',
+        toUser: u,
+        reqId: reqId,
+        isApk: isApk(),
+        deviceName: isApk() ? t.devApk : t.devWeb,
+        sentAt: Date.now()
+      });
+    });
   }
 
   function handlePkt(pkt) {
@@ -16598,25 +16636,61 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (typeof prevPkt === 'function') return prevPkt(pkt);
   };
 
+  /* 1. اعتراض نموذج تسجيل الدخول تلقائياً إذا الحساب غير موجود محلياً (موجود بالموقع) */
+  document.addEventListener('submit', function (e) {
+    if (myU()) return;
+    var form = e.target;
+    if (!form || !form.querySelector) return;
+    var formText = (form.textContent || '');
+    var isCreate = formText.indexOf('إنشاء حساب') !== -1 || formText.indexOf('Create') !== -1 || formText.indexOf('Sign Up') !== -1;
+    if (isCreate && formText.indexOf('تسجيل الدخول') === -1) return;
+
+    var userInp = form.querySelector('input[placeholder*="المستخدم"], input[placeholder*="username"], input[placeholder*="User"], input[type="text"]');
+    if (!userInp) return;
+    var u = cleanU(userInp.value);
+    if (!u || hasLocalAccount(u)) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    startDeviceSyncRequest(u);
+  }, true);
+
+  /* 2. إظهار الزر فقط داخل شاشة تسجيل الدخول وليس إنشاء حساب */
+  function findLoginSubmitBtn() {
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      if (btn.id === 'btnDxDevLogin' || btn.offsetParent === null) continue;
+      var tx = (btn.textContent || '').trim();
+      var isLoginBtn = (tx === 'تسجيل الدخول' || tx === 'Sign In' || tx === 'Login' || tx === 'Log In' || tx.indexOf('دخول') !== -1);
+      var isRegisterBtn = (tx.indexOf('إنشاء') !== -1 || tx.indexOf('Create') !== -1 || tx.indexOf('Sign Up') !== -1 || tx.indexOf('Register') !== -1);
+      if (isLoginBtn && !isRegisterBtn) {
+        var form = btn.closest('form') || btn.parentElement;
+        if (form && form.querySelector('input[type="password"]')) return btn;
+      }
+    }
+    return null;
+  }
+
   function injectLoginButton() {
     injectCss();
-    if (myU()) return;
+    var oldBtn = document.getElementById('btnDxDevLogin');
+    if (myU()) { if (oldBtn) oldBtn.remove(); return; }
+
+    var loginBtn = findLoginSubmitBtn();
+    if (!loginBtn || !loginBtn.parentNode) {
+      if (oldBtn) oldBtn.remove();
+      return;
+    }
+
     var t = getL();
-    var b = document.getElementById('btnDxDevLogin');
-    if (!b) {
-      var btns = document.querySelectorAll('button');
-      var targetBtn = null;
-      for (var i = 0; i < btns.length; i++) {
-        var tx = (btns[i].textContent || '').trim();
-        if (tx.indexOf('الدخول بالبريد') !== -1 || tx.indexOf('Email') !== -1 || tx.indexOf('تسجيل الدخول') !== -1) {
-          if (btns[i].offsetParent !== null) targetBtn = btns[i];
-        }
-      }
-      if (!targetBtn || !targetBtn.parentNode) return;
+    var b = oldBtn;
+    if (!b || b.previousElementSibling !== loginBtn) {
+      if (b) b.remove();
       b = document.createElement('button');
       b.type = 'button';
       b.id = 'btnDxDevLogin';
-      targetBtn.insertAdjacentElement('afterend', b);
+      loginBtn.insertAdjacentElement('afterend', b);
     }
 
     b.dir = t.dir;
@@ -16631,33 +16705,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       '<span style="color:#FDE68A;font-size:14px;font-weight:900">' + (t.dir === 'rtl' ? '❮' : '❯') + '</span>';
 
     b.onclick = function () {
-      var inp = document.querySelector('input[placeholder*="المستخدم"], input[placeholder*="username"], input[type="text"]');
+      var form = loginBtn.closest('form') || loginBtn.parentElement;
+      var inp = form ? form.querySelector('input[placeholder*="المستخدم"], input[placeholder*="username"], input[type="text"]') : null;
       var pre = inp ? cleanU(inp.value) : '';
       var u = cleanU(pre || prompt(t.askUser) || '');
-      if (!u) return;
-      var reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      pendingReq = { reqId: reqId, user: u };
-      showModal(
-        svgHeroVault() +
-        '<div class="dx-da-title">' + t.waitTitle + '</div>' +
-        '<div class="dx-da-sub">' + t.waitSub + '</div>' +
-        '<button type="button" class="dx-da-no" id="btnDaCan">' + svgDeny() + '<span>' + t.cancelBtn + '</span></button>'
-      );
-      document.getElementById('btnDaCan').onclick = function () { pendingReq = null; closeModal(); };
-      ensureAnonListener(function () {
-        broadcastPacket({
-          type: 'dx_login_req',
-          toUser: u,
-          reqId: reqId,
-          isApk: isApk(),
-          deviceName: isApk() ? t.devApk : t.devWeb,
-          sentAt: Date.now()
-        });
-      });
+      if (u) startDeviceSyncRequest(u);
     };
   }
 
-  setInterval(injectLoginButton, 1200);
+  setInterval(injectLoginButton, 700);
 })();
 </script>
 <script id="darkx-luxury-notifications">
