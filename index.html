@@ -8,36 +8,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Cinzel:wght@700;800;900&family=Orbitron:wght@800;900&family=JetBrains+Mono:wght@500;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
- <script id="darkx-one-time-reset">
+<script id="darkx-one-time-reset">
 (function () {
-  var FLAG = "dx_clean_reset_v14_4";
+  var FLAG = "dx_clean_reset_v14_5";
   try {
     if (localStorage.getItem(FLAG) === "1") return;
-    var hadData = false;
-    var toRemove = [];
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (!k) continue;
-      if (
-        k.indexOf("dark_x_v13_") === 0 ||
-        k.indexOf("dx_vault_") === 0 ||
-        k === "dx_handled_login_reqs_v5" ||
-        k === "dx_seen_cloud_alerts_v4" ||
-        k === "dx_seen_jitsi_calls_v4"
-      ) {
-        toRemove.push(k);
-        hadData = true;
-      }
-    }
-    for (var j = 0; j < toRemove.length; j++) localStorage.removeItem(toRemove[j]);
+    var keepLang = localStorage.getItem("dx_lang");
+    var keepTheme = localStorage.getItem("dx_theme");
+    localStorage.clear();
+    if (keepLang) localStorage.setItem("dx_lang", keepLang);
+    if (keepTheme) localStorage.setItem("dx_theme", keepTheme);
     try { sessionStorage.clear(); } catch (e) {}
     try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase("DX_IDB"); } catch (e) {}
     localStorage.setItem(FLAG, "1");
-    if (hadData) location.reload();
+    location.reload();
   } catch (e) {}
 })();
 </script>
-
   <!-- المحركات الحقيقية: Excel + PDF + Charts + QR/Barcode + OCR -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
