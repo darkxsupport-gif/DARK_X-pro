@@ -7,24 +7,8 @@
   <title>DARK_X | V14.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Cinzel:wght@700;800;900&family=Orbitron:wght@800;900&family=JetBrains+Mono:wght@500;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-<script id="darkx-one-time-reset">
-(function () {
-  var FLAG = "dx_clean_reset_v14_5";
-  try {
-    if (localStorage.getItem(FLAG) === "1") return;
-    var keepLang = localStorage.getItem("dx_lang");
-    var keepTheme = localStorage.getItem("dx_theme");
-    localStorage.clear();
-    if (keepLang) localStorage.setItem("dx_lang", keepLang);
-    if (keepTheme) localStorage.setItem("dx_theme", keepTheme);
-    try { sessionStorage.clear(); } catch (e) {}
-    try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase("DX_IDB"); } catch (e) {}
-    localStorage.setItem(FLAG, "1");
-    location.reload();
-  } catch (e) {}
-})();
-</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Cinzel:wght@700;800;900&family=Orbitron:wght@800;900&family=JetBrains+Mono:wght@500;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+
   <!-- المحركات الحقيقية: Excel + PDF + Charts + QR/Barcode + OCR -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
@@ -14756,6 +14740,22 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!force && syncedSigs.get(acc.id) === sig) return;
     syncedSigs.set(acc.id, sig);
 
+    let prevDxAuth = null;
+    try {
+      const { data: exRows } = await client
+        .from("dx_profiles")
+        .select("id,bio")
+        .or(`id.eq.${acc.id},username.ilike.${uClean}`)
+        .limit(2);
+      if (Array.isArray(exRows)) {
+        for (const r of exRows) {
+          const pm = parseMeta(r.bio);
+          if (pm && pm.dxAuth && pm.dxAuth.passHash) { prevDxAuth = pm.dxAuth; break; }
+        }
+      }
+    } catch {}
+    if (prevDxAuth) meta.dxAuth = prevDxAuth;
+
     const avatar = await compressAvatar(acc.coverImage || "");
     const payload = {
       id: acc.id,
@@ -16498,8 +16498,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         full_name: acc.fullName || uKey,
         bio: JSON.stringify(bioObj),
         avatar_url: acc.coverImage || (existing ? existing.avatar_url : "") || "",
-        is_verified: !!acc.verified,
-        is_protected: !!acc.isProtected
+        verified: !!acc.verified
       };
 
       if (existing && existing.id) {
@@ -16509,7 +16508,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           body: JSON.stringify(payload)
         });
       } else {
-        payload.id = "umx" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        payload.id = acc.id || ("umx" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
         await fetch(`${SB_URL}/rest/v1/dx_profiles`, {
           method: "POST",
           headers: sbHeaders({ "Prefer": "return=minimal" }),
@@ -16896,7 +16895,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function init() {
     bindAuthHooks();
-    setTimeout(syncAllVisibleAccounts, 800);
+    setTimeout(syncAllLocalAccounts, 800);
     setTimeout(checkIncomingCloudRequests, 1200);
     setInterval(checkIncomingCloudRequests, 2500);
     window.addEventListener("focus", checkIncomingCloudRequests);
@@ -17236,5 +17235,5 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, 1200);
 })();
 </script>
-</body>
+  </body>
 </html>
