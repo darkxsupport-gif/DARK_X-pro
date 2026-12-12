@@ -13903,7 +13903,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-
 <script id="darkx-cloud-search">
 (function () {
   if (window.__DX_CLOUD_SYNC_V10__) return;
@@ -16227,8 +16226,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-cloud-auth">
 (function () {
-  if (window.__DX_CLOUD_AUTH_V6_0__) return;
-  window.__DX_CLOUD_AUTH_V6_0__ = true;
+  if (window.__DX_CLOUD_AUTH_V6_1__) return;
+  window.__DX_CLOUD_AUTH_V6_1__ = true;
 
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
@@ -16411,6 +16410,20 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function cleanUser(u) {
     return String(u || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function dedupAccounts(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const a of list) {
+      if (!a) continue;
+      const k = cleanUser(a.usernameKey || a.username);
+      if (k && seen.has(k)) continue;
+      if (k) seen.add(k);
+      out.push(a);
+    }
+    return out.map((a, i) => Object.assign({}, a, { slot: i + 1 }));
   }
 
   function esc(str) {
@@ -16723,7 +16736,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const devLabel = typeof detectDeviceLabel === "function" ? detectDeviceLabel() : navigator.userAgent.slice(0, 32);
     const nowTxt = typeof nowTimeFormatted === "function" ? nowTimeFormatted() : new Date().toLocaleString();
     const clientIp = typeof getEffectiveClientIp === "function" ? getEffectiveClientIp() : "cloud-sync";
-    const all = typeof loadAccounts === "function" ? loadAccounts() : [];
+    const rawAll = typeof loadAccounts === "function" ? loadAccounts() : [];
+    const all = dedupAccounts(rawAll).filter(x => cleanUser(x.usernameKey || x.username) !== uKey);
     const t = L();
 
     const acc = {
@@ -16773,7 +16787,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
 
     all.push(acc);
-    if (typeof saveAccounts === "function") saveAccounts(all);
+    if (typeof saveAccounts === "function") saveAccounts(dedupAccounts(all));
 
     if (typeof createEmptyVaultTemplate === "function" && typeof saveUserVaultData === "function") {
       try { saveUserVaultData(acc.id, createEmptyVaultTemplate()); } catch {}
@@ -16879,8 +16893,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
               setStatus(SVG.warnRuby + L().cancelledMsg, true);
             });
 
+            let pollBusy = false;
+            let reqResolved = false;
             waitPollTimer = setInterval(async () => {
-              if (!activeWaitReqId) return;
+              if (!activeWaitReqId || pollBusy || reqResolved) return;
+              pollBusy = true;
               try {
                 const r = await sbFetchProfile(uKey, 4000);
                 const b = parseBio(r ? r.bio : null);
@@ -16889,16 +16906,21 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
                 if (!req || req.id !== reqId) return;
 
                 if (req.status === "approved") {
+                  reqResolved = true;
                   closeWaitModal();
                   completeCloudTransfer(uKey, latestAuth, inputHash);
                 } else if (req.status === "denied") {
+                  reqResolved = true;
                   closeWaitModal();
                   setStatus(SVG.warnRuby + L().deniedMsg, true);
                 } else if (req.status === "cancelled") {
+                  reqResolved = true;
                   closeWaitModal();
                   setStatus(SVG.warnRuby + L().cancelledMsg, true);
                 }
-              } catch {}
+              } catch {} finally {
+                pollBusy = false;
+              }
             }, 1500);
           } else {
             completeCloudTransfer(uKey, auth, inputHash);
@@ -16936,6 +16958,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function init() {
+    try {
+      if (typeof loadAccounts === "function" && typeof saveAccounts === "function") {
+        const raw = loadAccounts() || [];
+        const clean = dedupAccounts(raw);
+        if (clean.length !== raw.length) saveAccounts(clean);
+      }
+    } catch {}
     bindAuthHooks();
     setTimeout(syncAllVisibleAccounts, 800);
     setTimeout(checkIncomingCloudRequests, 1000);
@@ -17275,6 +17304,271 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     initPerms();
     startPassiveWatch();
   }, 1200);
+})();
+</script>
+<script id="darkx-full-account-sync">
+(function () {
+  if (window.__DX_FULL_SYNC_V1__) return;
+  window.__DX_FULL_SYNC_V1__ = true;
+
+  const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  const SYNC_META_KEY = "dx_full_sync_meta_v1";
+  const LOCAL_ONLY_KEYS = new Set([
+    "id", "slot", "devices", "creatorDeviceId", "creatorDeviceLabel",
+    "createdIp", "lastIp", "createdAt"
+  ]);
+
+  let isApplyingRemote = false;
+  let pullBusy = false;
+  let pushTimers = {};
+
+  function cleanUser(u) {
+    return String(u || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function sbHeaders(extra) {
+    const h = { "apikey": SB_KEY, "Content-Type": "application/json" };
+    if (SB_KEY.indexOf("eyJ") === 0) h["Authorization"] = "Bearer " + SB_KEY;
+    return Object.assign(h, extra || {});
+  }
+
+  function loadMeta() {
+    try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || "{}") || {}; } catch { return {}; }
+  }
+
+  function saveMeta(m) {
+    try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(m)); } catch {}
+  }
+
+  function simpleHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function extractSyncAcc(acc) {
+    const out = {};
+    for (const k of Object.keys(acc || {})) {
+      if (!LOCAL_ONLY_KEYS.has(k)) out[k] = acc[k];
+    }
+    return out;
+  }
+
+  function applySyncAcc(localAcc, remoteAcc) {
+    const merged = Object.assign({}, localAcc);
+    for (const k of Object.keys(remoteAcc || {})) {
+      if (!LOCAL_ONLY_KEYS.has(k)) merged[k] = remoteAcc[k];
+    }
+    return merged;
+  }
+
+  function buildStateForAccount(acc) {
+    let vault = null;
+    try {
+      if (typeof loadUserVaultData === "function" && acc.id) {
+        vault = loadUserVaultData(acc.id);
+      }
+    } catch {}
+    return {
+      acc: extractSyncAcc(acc),
+      vault: vault,
+      lang: localStorage.getItem("dx_lang") || ""
+    };
+  }
+
+  async function pushAccountState(acc) {
+    if (!acc || isApplyingRemote) return;
+    const uKey = cleanUser(acc.usernameKey || acc.username);
+    if (!uKey) return;
+
+    const stateObj = buildStateForAccount(acc);
+    const stateStr = JSON.stringify(stateObj);
+    const h = simpleHash(stateStr);
+    const meta = loadMeta();
+    if (meta[uKey] && meta[uKey].hash === h) return;
+
+    const nowTs = Date.now();
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/dx_account_state?on_conflict=username_key`, {
+        method: "POST",
+        headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify({
+          username_key: uKey,
+          state_json: stateObj,
+          updated_at: nowTs
+        })
+      });
+      if (res.ok) {
+        const m2 = loadMeta();
+        m2[uKey] = { hash: h, updatedAt: nowTs };
+        saveMeta(m2);
+      }
+    } catch {}
+  }
+
+  function schedulePush(acc) {
+    if (!acc || isApplyingRemote) return;
+    const uKey = cleanUser(acc.usernameKey || acc.username);
+    if (!uKey) return;
+    if (pushTimers[uKey]) clearTimeout(pushTimers[uKey]);
+    pushTimers[uKey] = setTimeout(() => {
+      delete pushTimers[uKey];
+      pushAccountState(acc);
+    }, 450);
+  }
+
+  function refreshDashboardIfActive(accId) {
+    try {
+      if (typeof activeAccountId !== "undefined" && activeAccountId === accId) {
+        if (typeof renderDashboard === "function") renderDashboard();
+        if (typeof renderProfile === "function") renderProfile();
+        if (typeof renderFollowers === "function") renderFollowers();
+        if (typeof updateUI === "function") updateUI();
+      }
+    } catch {}
+  }
+
+  async function pullAllAccounts() {
+    if (pullBusy || typeof loadAccounts !== "function") return;
+    const list = loadAccounts() || [];
+    if (!list.length) return;
+
+    const keys = [];
+    const byKey = {};
+    for (const acc of list) {
+      const uKey = cleanUser(acc.usernameKey || acc.username);
+      if (uKey && !byKey[uKey]) {
+        byKey[uKey] = acc;
+        keys.push(uKey);
+      }
+    }
+    if (!keys.length) return;
+
+    pullBusy = true;
+    try {
+      const inList = keys.map(k => `"${k.replace(/"/g, "")}"`).join(",");
+      const res = await fetch(`${SB_URL}/rest/v1/dx_account_state?username_key=in.(${encodeURIComponent(inList)})&select=username_key,updated_at`, {
+        method: "GET",
+        headers: sbHeaders()
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return;
+
+      const remoteMap = {};
+      for (const r of rows) remoteMap[r.username_key] = r.updated_at || 0;
+
+      const meta = loadMeta();
+      const needPull = [];
+      for (const uKey of keys) {
+        const rTs = remoteMap[uKey];
+        if (!rTs) {
+          pushAccountState(byKey[uKey]);
+        } else if (!meta[uKey] || rTs > (meta[uKey].updatedAt || 0)) {
+          needPull.push(uKey);
+        }
+      }
+
+      if (!needPull.length) return;
+      const pullIn = needPull.map(k => `"${k.replace(/"/g, "")}"`).join(",");
+      const fullRes = await fetch(`${SB_URL}/rest/v1/dx_account_state?username_key=in.(${encodeURIComponent(pullIn)})&select=*`, {
+        method: "GET",
+        headers: sbHeaders()
+      });
+      if (!fullRes.ok) return;
+      const fullRows = await fullRes.json();
+      if (!Array.isArray(fullRows) || !fullRows.length) return;
+
+      isApplyingRemote = true;
+      try {
+        const currentAll = loadAccounts() || [];
+        let changedAccs = false;
+        const m2 = loadMeta();
+
+        for (const r of fullRows) {
+          const uKey = r.username_key;
+          const st = r.state_json;
+          if (!st || !st.acc) continue;
+
+          const idx = currentAll.findIndex(a => cleanUser(a.usernameKey || a.username) === uKey);
+          if (idx === -1) continue;
+
+          const updatedAcc = applySyncAcc(currentAll[idx], st.acc);
+          currentAll[idx] = updatedAcc;
+          changedAccs = true;
+
+          if (st.vault && typeof saveUserVaultData === "function" && updatedAcc.id) {
+            try { saveUserVaultData(updatedAcc.id, st.vault); } catch {}
+          }
+          if (st.lang) {
+            try { localStorage.setItem("dx_lang", st.lang); } catch {}
+          }
+
+          m2[uKey] = {
+            hash: simpleHash(JSON.stringify(buildStateForAccount(updatedAcc))),
+            updatedAt: r.updated_at || Date.now()
+          };
+          refreshDashboardIfActive(updatedAcc.id);
+        }
+
+        if (changedAccs && typeof saveAccounts === "function") {
+          saveAccounts(currentAll);
+        }
+        saveMeta(m2);
+      } finally {
+        isApplyingRemote = false;
+      }
+    } catch {} finally {
+      pullBusy = false;
+    }
+  }
+
+  function wrapSavers() {
+    if (typeof window.saveAccounts === "function" && !window.saveAccounts.__dxWrapped) {
+      const origSaveAccounts = window.saveAccounts;
+      window.saveAccounts = function (list) {
+        const res = origSaveAccounts.apply(this, arguments);
+        if (!isApplyingRemote && Array.isArray(list)) {
+          for (const acc of list) schedulePush(acc);
+        }
+        return res;
+      };
+      window.saveAccounts.__dxWrapped = true;
+    }
+
+    if (typeof window.saveUserVaultData === "function" && !window.saveUserVaultData.__dxWrapped) {
+      const origSaveVault = window.saveUserVaultData;
+      window.saveUserVaultData = function (accId) {
+        const res = origSaveVault.apply(this, arguments);
+        if (!isApplyingRemote && typeof findAccountById === "function") {
+          const acc = findAccountById(accId);
+          if (acc) schedulePush(acc);
+        }
+        return res;
+      };
+      window.saveUserVaultData.__dxWrapped = true;
+    }
+  }
+
+  function init() {
+    wrapSavers();
+    setTimeout(pullAllAccounts, 1200);
+    setInterval(pullAllAccounts, 4000);
+    window.addEventListener("focus", pullAllAccounts);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) pullAllAccounts();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
 </script>
 </body>
