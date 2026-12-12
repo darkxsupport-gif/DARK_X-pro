@@ -17308,8 +17308,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-full-account-sync">
 (function () {
-  if (window.__DX_FULL_SYNC_V1__) return;
-  window.__DX_FULL_SYNC_V1__ = true;
+  if (window.__DX_FULL_SYNC_V1_2__) return;
+  window.__DX_FULL_SYNC_V1_2__ = true;
 
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
@@ -17350,6 +17350,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return (h >>> 0).toString(36);
   }
 
+  function countFol(acc) {
+    if (!acc) return 0;
+    const arrLen = Array.isArray(acc.followers) ? acc.followers.length : 0;
+    const bonus = Number(acc.bonusFollowers) || 0;
+    return arrLen + bonus;
+  }
+
   function extractSyncAcc(acc) {
     const out = {};
     for (const k of Object.keys(acc || {})) {
@@ -17380,7 +17387,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  async function pushAccountState(acc) {
+  async function pushAccountState(acc, force) {
     if (!acc || isApplyingRemote) return;
     const uKey = cleanUser(acc.usernameKey || acc.username);
     if (!uKey) return;
@@ -17389,7 +17396,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const stateStr = JSON.stringify(stateObj);
     const h = simpleHash(stateStr);
     const meta = loadMeta();
-    if (meta[uKey] && meta[uKey].hash === h) return;
+    if (!force && meta[uKey] && meta[uKey].hash === h) return;
 
     const nowTs = Date.now();
     try {
@@ -17417,13 +17424,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (pushTimers[uKey]) clearTimeout(pushTimers[uKey]);
     pushTimers[uKey] = setTimeout(() => {
       delete pushTimers[uKey];
-      pushAccountState(acc);
+      pushAccountState(acc, false);
     }, 450);
   }
 
-  function refreshDashboardIfActive(accId) {
+  function refreshDashboardIfActive(acc) {
     try {
-      if (typeof activeAccountId !== "undefined" && activeAccountId === accId) {
+      if (acc && typeof activeAccountId !== "undefined" && activeAccountId === acc.id) {
+        if (typeof updateDashboardHeaderUI === "function") updateDashboardHeaderUI(acc);
         if (typeof renderDashboard === "function") renderDashboard();
         if (typeof renderProfile === "function") renderProfile();
         if (typeof renderFollowers === "function") renderFollowers();
@@ -17467,7 +17475,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       for (const uKey of keys) {
         const rTs = remoteMap[uKey];
         if (!rTs) {
-          pushAccountState(byKey[uKey]);
+          pushAccountState(byKey[uKey], false);
         } else if (!meta[uKey] || rTs > (meta[uKey].updatedAt || 0)) {
           needPull.push(uKey);
         }
@@ -17483,6 +17491,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       const fullRows = await fullRes.json();
       if (!Array.isArray(fullRows) || !fullRows.length) return;
 
+      const forcePushList = [];
       isApplyingRemote = true;
       try {
         const currentAll = loadAccounts() || [];
@@ -17497,7 +17506,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           const idx = currentAll.findIndex(a => cleanUser(a.usernameKey || a.username) === uKey);
           if (idx === -1) continue;
 
-          const updatedAcc = applySyncAcc(currentAll[idx], st.acc);
+          const localAcc = currentAll[idx];
+          if (!m2[uKey] && countFol(localAcc) > countFol(st.acc)) {
+            forcePushList.push(localAcc);
+            continue;
+          }
+
+          const updatedAcc = applySyncAcc(localAcc, st.acc);
           currentAll[idx] = updatedAcc;
           changedAccs = true;
 
@@ -17512,7 +17527,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
             hash: simpleHash(JSON.stringify(buildStateForAccount(updatedAcc))),
             updatedAt: r.updated_at || Date.now()
           };
-          refreshDashboardIfActive(updatedAcc.id);
+          refreshDashboardIfActive(updatedAcc);
         }
 
         if (changedAccs && typeof saveAccounts === "function") {
@@ -17521,6 +17536,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         saveMeta(m2);
       } finally {
         isApplyingRemote = false;
+      }
+
+      for (const acc of forcePushList) {
+        await pushAccountState(acc, true);
       }
     } catch {} finally {
       pullBusy = false;
@@ -17554,8 +17573,36 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
+  function bindLogoutFix() {
+    const clearSess = () => {
+      try {
+        if (typeof SAVED_SESSION_KEY === "string") localStorage.removeItem(SAVED_SESSION_KEY);
+      } catch {}
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k && /saved_session|active_session/i.test(k)) localStorage.removeItem(k);
+        }
+      } catch {}
+    };
+    const btn = document.getElementById("btnDrawerLogout");
+    if (btn && !btn.dataset.dxLogoutFix) {
+      btn.dataset.dxLogoutFix = "1";
+      btn.addEventListener("click", clearSess, true);
+    }
+    if (typeof window.exitDashboardToAuth === "function" && !window.exitDashboardToAuth.__dxLogoutWrapped) {
+      const origExit = window.exitDashboardToAuth;
+      window.exitDashboardToAuth = function () {
+        clearSess();
+        return origExit.apply(this, arguments);
+      };
+      window.exitDashboardToAuth.__dxLogoutWrapped = true;
+    }
+  }
+
   function init() {
     wrapSavers();
+    bindLogoutFix();
     setTimeout(pullAllAccounts, 1200);
     setInterval(pullAllAccounts, 4000);
     window.addEventListener("focus", pullAllAccounts);
