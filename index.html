@@ -17306,11 +17306,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, 1200);
 })();
 </script>
-<script id="darkx-full-account-sync">
+<script id="darkx-all-fixes">
 (function () {
-  if (window.__DX_FULL_SYNC_V1_3__) return;
-  window.__DX_FULL_SYNC_V1_3__ = true;
+  if (window.__DX_ALL_FIXES_V3__) return;
+  window.__DX_ALL_FIXES_V3__ = true;
 
+  const LOGOUT_FLAG_KEY = "dx_force_logout_v1";
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
   const SYNC_META_KEY = "dx_full_sync_meta_v1";
@@ -17320,9 +17321,40 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   ]);
 
   let isApplyingRemote = false;
-  let syncBusy = false;
-  let quickSyncTimer = null;
+  let pullBusy = false;
+  let pushTimers = {};
+  let useNumericUpdatedAt = false;
 
+  /* 1) إصلاح تسجيل الخروج + مسح التبويب النشط */
+  if (typeof window.exitDashboardToAuth === "function") {
+    const _origExit = window.exitDashboardToAuth;
+    window.exitDashboardToAuth = function () {
+      try {
+        if (typeof ACTIVE_TAB_KEY !== "undefined") {
+          localStorage.removeItem(ACTIVE_TAB_KEY);
+        }
+      } catch (e) {}
+      return _origExit.apply(this, arguments);
+    };
+  }
+
+  const logoutBtn = document.getElementById("btnLogoutAnyway");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", function () {
+      try { localStorage.setItem(LOGOUT_FLAG_KEY, "1"); } catch (e) {}
+    });
+  }
+
+  try {
+    if (localStorage.getItem(LOGOUT_FLAG_KEY) === "1") {
+      document.querySelectorAll(".overlay-modal.open").forEach(m => m.classList.remove("open"));
+      if (typeof window.exitDashboardToAuth === "function") {
+        window.exitDashboardToAuth();
+      }
+    }
+  } catch (e) {}
+
+  /* 2) أدوات المزامنة */
   function cleanUser(u) {
     return String(u || "").trim().replace(/^@+/, "").toLowerCase();
   }
@@ -17350,13 +17382,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return (h >>> 0).toString(36);
   }
 
-  function countFol(acc) {
-    if (!acc) return 0;
-    const arrLen = Array.isArray(acc.followers) ? acc.followers.length : 0;
-    const bonus = Number(acc.bonusFollowers) || 0;
-    return arrLen + bonus;
-  }
-
   function extractSyncAcc(acc) {
     const out = {};
     for (const k of Object.keys(acc || {})) {
@@ -17373,242 +17398,192 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return merged;
   }
 
-  function buildStateForAccount(acc) {
-    let vault = null;
+  function refreshActiveUi(localId) {
     try {
-      if (typeof loadUserVaultData === "function" && acc.id) {
-        vault = loadUserVaultData(acc.id);
-      }
-    } catch {}
-    return {
-      acc: extractSyncAcc(acc),
-      vault: vault,
-      lang: localStorage.getItem("dx_lang") || ""
-    };
+      const fresh = typeof findAccountById === "function" ? findAccountById(localId, false) : null;
+      if (!fresh) return;
+      if (typeof updateDashboardHeaderUI === "function") updateDashboardHeaderUI(fresh);
+      if (typeof updateLiveKPIs === "function") updateLiveKPIs();
+      if (document.getElementById("modTxModal")?.classList.contains("open") && typeof renderTxPreviewTable === "function") renderTxPreviewTable();
+      if (document.getElementById("modArchivesModal")?.classList.contains("open") && typeof renderArchivesTable === "function") renderArchivesTable();
+      if (document.getElementById("modActivityModal")?.classList.contains("open") && typeof renderActivityModal === "function") renderActivityModal();
+    } catch (e) {}
   }
 
-  async function pushAccountState(acc, force) {
-    if (!acc || isApplyingRemote) return;
-    const uKey = cleanUser(acc.usernameKey || acc.username);
-    if (!uKey) return;
+  async function pushAccountState(acc) {
+    if (!acc || !acc.username || isApplyingRemote) return;
+    const uname = cleanUser(acc.username);
+    if (!uname) return;
 
-    const stateObj = buildStateForAccount(acc);
-    const stateStr = JSON.stringify(stateObj);
-    const h = simpleHash(stateStr);
-    const meta = loadMeta();
-    if (!force && meta[uKey] && meta[uKey].hash === h) return;
-
-    const nowTs = Date.now();
+    let vault = {};
     try {
-      const res = await fetch(`${SB_URL}/rest/v1/dx_account_state?on_conflict=username_key`, {
-        method: "POST",
-        headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
-        body: JSON.stringify({
-          username_key: uKey,
-          state_json: stateObj,
-          updated_at: nowTs
-        })
-      });
+      if (typeof loadUserVaultData === "function") vault = loadUserVaultData(acc.id) || {};
+    } catch (e) {}
+
+    const stateObj = { acc_data: extractSyncAcc(acc), vault_data: vault };
+    const send = async (numericTs) => fetch(`${SB_URL}/rest/v1/dx_account_state?on_conflict=username_key`, {
+      method: "POST",
+      headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify({
+        username_key: uname,
+        state_json: stateObj,
+        updated_at: numericTs ? Date.now() : new Date().toISOString()
+      })
+    });
+
+    try {
+      let res = await send(useNumericUpdatedAt);
+      if (res.status === 400 && !useNumericUpdatedAt) {
+        useNumericUpdatedAt = true;
+        res = await send(true);
+      }
       if (res.ok) {
-        const m2 = loadMeta();
-        m2[uKey] = { hash: h, updatedAt: nowTs };
-        saveMeta(m2);
+        const meta = loadMeta();
+        meta[uname] = simpleHash(JSON.stringify(stateObj));
+        saveMeta(meta);
       }
-    } catch {}
+    } catch (e) {}
   }
 
-  function refreshDashboardIfActive(acc) {
-    try {
-      if (acc && typeof activeAccountId !== "undefined" && activeAccountId === acc.id) {
-        if (typeof updateDashboardHeaderUI === "function") updateDashboardHeaderUI(acc);
-        if (typeof renderDashboard === "function") renderDashboard();
-        if (typeof renderProfile === "function") renderProfile();
-        if (typeof renderFollowers === "function") renderFollowers();
-        if (typeof updateUI === "function") updateUI();
-      }
-    } catch {}
+  function schedulePushByAcc(acc) {
+    if (!acc || !acc.username || isApplyingRemote) return;
+    const uname = cleanUser(acc.username);
+    clearTimeout(pushTimers[uname]);
+    pushTimers[uname] = setTimeout(() => pushAccountState(acc), 350);
   }
 
-  async function syncAllAccounts() {
-    if (syncBusy || isApplyingRemote || typeof loadAccounts !== "function") return;
-    const list = loadAccounts() || [];
-    if (!list.length) return;
-
-    const keys = [];
-    const byKey = {};
-    for (const acc of list) {
-      const uKey = cleanUser(acc.usernameKey || acc.username);
-      if (uKey && !byKey[uKey]) {
-        byKey[uKey] = acc;
-        keys.push(uKey);
-      }
-    }
-    if (!keys.length) return;
-
-    syncBusy = true;
+  function schedulePushById(accId) {
+    if (!accId || isApplyingRemote) return;
     try {
+      const list = typeof loadAccounts === "function" ? loadAccounts() : [];
+      const acc = list.find(a => a.id === accId);
+      if (acc) schedulePushByAcc(acc);
+    } catch (e) {}
+  }
+
+  async function pullAll(force) {
+    if (pullBusy) return;
+    pullBusy = true;
+    try {
+      if (typeof loadAccounts !== "function" || typeof saveAccounts !== "function") return;
+      const accounts = loadAccounts();
+      const targets = accounts.filter(a => a && a.username);
+      if (!targets.length) return;
+
+      const keys = [...new Set(targets.map(a => cleanUser(a.username)).filter(Boolean))];
+      if (!keys.length) return;
+
       const inList = keys.map(k => `"${k.replace(/"/g, "")}"`).join(",");
-      const res = await fetch(`${SB_URL}/rest/v1/dx_account_state?username_key=in.(${encodeURIComponent(inList)})&select=username_key,updated_at`, {
-        method: "GET",
-        headers: sbHeaders()
-      });
+      const url = `${SB_URL}/rest/v1/dx_account_state?select=username_key,state_json,updated_at&username_key=in.(${encodeURIComponent(inList)})`;
+      const res = await fetch(url, { headers: sbHeaders(), cache: "no-store" });
       if (!res.ok) return;
-      const rows = await res.json();
-      if (!Array.isArray(rows)) return;
 
-      const remoteMap = {};
-      for (const r of rows) remoteMap[r.username_key] = r.updated_at || 0;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
 
       const meta = loadMeta();
-      const needPull = [];
-      const needPush = [];
+      let changedAccs = false;
+      let metaChanged = false;
+      let activeUpdatedId = null;
+      const curActiveId = (typeof activeAccountId !== "undefined") ? activeAccountId : null;
 
-      for (const uKey of keys) {
-        const acc = byKey[uKey];
-        const rTs = remoteMap[uKey];
-        const localHash = simpleHash(JSON.stringify(buildStateForAccount(acc)));
-        const lastMeta = meta[uKey];
+      isApplyingRemote = true;
+      try {
+        const updatedAccounts = accounts.map(localAcc => {
+          const uname = cleanUser(localAcc.username);
+          const row = rows.find(r => r.username_key === uname);
+          if (!row || !row.state_json) return localAcc;
 
-        if (!rTs) {
-          needPush.push({ acc, force: true });
-        } else if (!lastMeta || rTs > (lastMeta.updatedAt || 0)) {
-          needPull.push(uKey);
-        } else if (localHash !== lastMeta.hash) {
-          needPush.push({ acc, force: true });
-        }
-      }
+          let st = row.state_json;
+          if (typeof st === "string") { try { st = JSON.parse(st); } catch { return localAcc; } }
+          if (!st || typeof st !== "object") return localAcc;
 
-      if (needPull.length) {
-        const pullIn = needPull.map(k => `"${k.replace(/"/g, "")}"`).join(",");
-        const fullRes = await fetch(`${SB_URL}/rest/v1/dx_account_state?username_key=in.(${encodeURIComponent(pullIn)})&select=*`, {
-          method: "GET",
-          headers: sbHeaders()
-        });
-        if (fullRes.ok) {
-          const fullRows = await fullRes.json();
-          if (Array.isArray(fullRows) && fullRows.length) {
-            isApplyingRemote = true;
-            try {
-              const currentAll = loadAccounts() || [];
-              let changedAccs = false;
-              const m2 = loadMeta();
+          const accData = st.acc_data || st.account;
+          const vaultData = st.vault_data || st.vault;
+          const remoteHash = simpleHash(JSON.stringify({ acc_data: accData || {}, vault_data: vaultData || {} }));
+          if (!force && meta[uname] === remoteHash) return localAcc;
 
-              for (const r of fullRows) {
-                const uKey = r.username_key;
-                const st = r.state_json;
-                if (!st || !st.acc) continue;
-
-                const idx = currentAll.findIndex(a => cleanUser(a.usernameKey || a.username) === uKey);
-                if (idx === -1) continue;
-
-                const localAcc = currentAll[idx];
-                if (countFol(localAcc) > 0 && countFol(st.acc) === 0) {
-                  needPush.push({ acc: localAcc, force: true });
-                  continue;
-                }
-
-                const updatedAcc = applySyncAcc(localAcc, st.acc);
-                currentAll[idx] = updatedAcc;
-                changedAccs = true;
-
-                if (st.vault && typeof saveUserVaultData === "function" && updatedAcc.id) {
-                  try { saveUserVaultData(updatedAcc.id, st.vault); } catch {}
-                }
-                if (st.lang) {
-                  try { localStorage.setItem("dx_lang", st.lang); } catch {}
-                }
-
-                m2[uKey] = {
-                  hash: simpleHash(JSON.stringify(buildStateForAccount(updatedAcc))),
-                  updatedAt: r.updated_at || Date.now()
-                };
-                refreshDashboardIfActive(updatedAcc);
-              }
-
-              if (changedAccs && typeof saveAccounts === "function") {
-                saveAccounts(currentAll);
-              }
-              saveMeta(m2);
-            } finally {
-              isApplyingRemote = false;
-            }
+          let nextAcc = localAcc;
+          if (accData && typeof accData === "object") {
+            nextAcc = applySyncAcc(localAcc, accData);
+            changedAccs = true;
           }
-        }
+          if (vaultData && typeof vaultData === "object" && typeof userDataKey === "function") {
+            try {
+              localStorage.setItem(userDataKey(localAcc.id), JSON.stringify(vaultData));
+              metaChanged = true;
+            } catch (e) {}
+          }
+          meta[uname] = remoteHash;
+          metaChanged = true;
+          if (curActiveId && localAcc.id === curActiveId) activeUpdatedId = localAcc.id;
+          return nextAcc;
+        });
+
+        if (changedAccs) saveAccounts(updatedAccounts);
+        if (metaChanged) saveMeta(meta);
+      } finally {
+        isApplyingRemote = false;
       }
 
-      for (const item of needPush) {
-        await pushAccountState(item.acc, item.force);
-      }
-    } catch {} finally {
-      syncBusy = false;
+      if (activeUpdatedId) refreshActiveUi(activeUpdatedId);
+    } catch (e) {
+    } finally {
+      pullBusy = false;
     }
   }
 
-  function scheduleQuickSync() {
-    if (isApplyingRemote) return;
-    if (quickSyncTimer) clearTimeout(quickSyncTimer);
-    quickSyncTimer = setTimeout(() => {
-      quickSyncTimer = null;
-      syncAllAccounts();
-    }, 450);
-  }
-
-  function hookStorage() {
-    if (Storage.prototype.__dxSyncHooked) return;
-    const origSet = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k, v) {
-      const res = origSet.apply(this, arguments);
-      if (this === localStorage && !isApplyingRemote && k !== SYNC_META_KEY) {
-        scheduleQuickSync();
+  /* 3) ربط الدوال */
+  if (typeof window.saveAccounts === "function") {
+    const _origSaveAcc = window.saveAccounts;
+    window.saveAccounts = function (list) {
+      const r = _origSaveAcc.apply(this, arguments);
+      if (!isApplyingRemote && Array.isArray(list)) {
+        const curId = (typeof activeAccountId !== "undefined") ? activeAccountId : null;
+        const target = list.find(a => a && a.id === curId) || list[0];
+        if (target) schedulePushByAcc(target);
       }
-      return res;
+      return r;
     };
-    Storage.prototype.__dxSyncHooked = true;
   }
 
-  function bindLogoutFix() {
-    const clearSess = () => {
-      try {
-        if (typeof SAVED_SESSION_KEY === "string") localStorage.removeItem(SAVED_SESSION_KEY);
-      } catch {}
-      try {
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-          const k = localStorage.key(i);
-          if (k && /saved_session|active_session/i.test(k)) localStorage.removeItem(k);
-        }
-      } catch {}
+  if (typeof window.saveUserVaultData === "function") {
+    const _origSaveVault = window.saveUserVaultData;
+    window.saveUserVaultData = function (accId) {
+      const r = _origSaveVault.apply(this, arguments);
+      if (!isApplyingRemote && accId) schedulePushById(accId);
+      return r;
     };
-    const btn = document.getElementById("btnDrawerLogout");
-    if (btn && !btn.dataset.dxLogoutFix) {
-      btn.dataset.dxLogoutFix = "1";
-      btn.addEventListener("click", clearSess, true);
-    }
-    if (typeof window.exitDashboardToAuth === "function" && !window.exitDashboardToAuth.__dxLogoutWrapped) {
-      const origExit = window.exitDashboardToAuth;
-      window.exitDashboardToAuth = function () {
-        clearSess();
-        return origExit.apply(this, arguments);
-      };
-      window.exitDashboardToAuth.__dxLogoutWrapped = true;
-    }
   }
 
-  function init() {
-    hookStorage();
-    bindLogoutFix();
-    setTimeout(syncAllAccounts, 1000);
-    setInterval(syncAllAccounts, 3000);
-    window.addEventListener("focus", syncAllAccounts);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) syncAllAccounts();
-    });
+  if (typeof window.logActivity === "function") {
+    const _origLogAct = window.logActivity;
+    window.logActivity = function () {
+      const r = _origLogAct.apply(this, arguments);
+      try {
+        if (!isApplyingRemote && typeof activeAccountId !== "undefined" && activeAccountId) {
+          schedulePushById(activeAccountId);
+        }
+      } catch (e) {}
+      return r;
+    };
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
+  if (typeof window.enterDashboardForAccount === "function") {
+    const _origEnter = window.enterDashboardForAccount;
+    window.enterDashboardForAccount = function () {
+      try { localStorage.removeItem(LOGOUT_FLAG_KEY); } catch (e) {}
+      const r = _origEnter.apply(this, arguments);
+      pullAll(true);
+      return r;
+    };
   }
+
+  setTimeout(() => pullAll(true), 600);
+  setInterval(() => pullAll(false), 5000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pullAll(false);
+  });
 })();
 </script>
 </body>
