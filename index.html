@@ -17308,8 +17308,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-all-fixes">
 (function () {
-  if (window.__DX_ALL_FIXES_V4__) return;
-  window.__DX_ALL_FIXES_V4__ = true;
+  if (window.__DX_ALL_FIXES_V5__) return;
+  window.__DX_ALL_FIXES_V5__ = true;
 
   const LOGOUT_FLAG_KEY = "dx_force_logout_v1";
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
@@ -17323,7 +17323,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   let isApplyingRemote = false;
   let pullBusy = false;
   let pushTimers = {};
-  let useNumericUpdatedAt = false;
+  let tsMode = 0; // 0: ISO, 1: ms, 2: sec (int4), 3: omit
   let userTriggeredLogin = false;
   let errShown = false;
 
@@ -17333,9 +17333,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     try { if (typeof showToast === "function") showToast(msg, "error"); } catch (e) {}
   }
 
-  /* =========================================================
-     1) منع الدخول التلقائي نهائياً بعد تسجيل الخروج
-     ========================================================= */
+  /* 1) منع الدخول التلقائي بعد تسجيل الخروج */
   document.addEventListener("pointerdown", function (e) {
     if (e.target && e.target.closest && e.target.closest("#authForm, #savedSessionBox, .auth-card, #btnQuickLogin, #btnAuthSubmit")) {
       userTriggeredLogin = true;
@@ -17387,9 +17385,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   } catch (e) {}
 
-  /* =========================================================
-     2) أدوات المزامنة مع Supabase
-     ========================================================= */
+  /* 2) أدوات المزامنة */
   function cleanUser(u) {
     return String(u || "").trim().replace(/^@+/, "").toLowerCase();
   }
@@ -17464,31 +17460,36 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } catch (e) {}
 
     const stateObj = { acc_data: extractSyncAcc(acc), vault_data: vault };
-    const send = async (numericTs) => fetch(`${SB_URL}/rest/v1/dx_account_state?on_conflict=username_key`, {
-      method: "POST",
-      headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
-      body: JSON.stringify({
-        username_key: uname,
-        state_json: stateObj,
-        updated_at: numericTs ? Date.now() : new Date().toISOString()
-      })
-    });
+
+    const sendWithMode = async (m) => {
+      const row = { username_key: uname, state_json: stateObj };
+      if (m === 0) row.updated_at = new Date().toISOString();
+      else if (m === 1) row.updated_at = Date.now();
+      else if (m === 2) row.updated_at = Math.floor(Date.now() / 1000);
+      return fetch(`${SB_URL}/rest/v1/dx_account_state?on_conflict=username_key`, {
+        method: "POST",
+        headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify(row)
+      });
+    };
 
     try {
-      let res = await send(useNumericUpdatedAt);
-      if (res.status === 400 && !useNumericUpdatedAt) {
-        useNumericUpdatedAt = true;
-        res = await send(true);
+      let res = await sendWithMode(tsMode);
+      while (res.status === 400 && tsMode < 3) {
+        tsMode += 1;
+        res = await sendWithMode(tsMode);
       }
       if (!res.ok) {
-        showErrOnce("Sync Push Error: " + res.status);
+        let errTxt = "";
+        try { errTxt = await res.text(); } catch (e) {}
+        showErrOnce("Push " + res.status + ": " + errTxt.slice(0, 70));
         return;
       }
       const meta = loadMeta();
       meta[uname] = simpleHash(JSON.stringify(stateObj));
       saveMeta(meta);
     } catch (e) {
-      showErrOnce("Sync Network Error");
+      showErrOnce("Push Network Error");
     }
   }
 
@@ -17520,19 +17521,22 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       const keys = [...new Set(targets.map(a => cleanUser(a.username)).filter(Boolean))];
       if (!keys.length) return;
 
-      const inList = keys.map(k => k.replace(/[^a-z0-9._-]/g, "")).filter(Boolean).join(",");
-      if (!inList) return;
-      const url = `${SB_URL}/rest/v1/dx_account_state?select=username_key,state_json,updated_at&username_key=in.(${inList})`;
+      const filter = keys.length === 1
+        ? `username_key=eq.${encodeURIComponent(keys[0])}`
+        : `or=(${keys.map(k => `username_key.eq.${encodeURIComponent(k)}`).join(",")})`;
+
+      const url = `${SB_URL}/rest/v1/dx_account_state?select=username_key,state_json,updated_at&${filter}`;
       const res = await fetch(url, { headers: sbHeaders(), cache: "no-store" });
       if (!res.ok) {
-        showErrOnce("Sync Pull Error: " + res.status);
+        let errTxt = "";
+        try { errTxt = await res.text(); } catch (e) {}
+        showErrOnce("Pull " + res.status + ": " + errTxt.slice(0, 70));
         return;
       }
 
       const rows = await res.json();
       if (!Array.isArray(rows)) return;
 
-      // إذا الحساب مو موجود بالسحابة وعنده بيانات محلية حقيقية (متابعين أو مصاريف) نرفعه فوراً
       for (const acc of targets) {
         const uname = cleanUser(acc.username);
         const exists = rows.some(r => r.username_key === uname);
@@ -17572,9 +17576,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
             nextAcc = applySyncAcc(localAcc, accData);
             changedAccs = true;
           }
-          if (vaultData && typeof vaultData === "object" && typeof userDataKey === "function") {
+          if (vaultData && typeof vaultData === "object") {
             try {
-              localStorage.setItem(userDataKey(localAcc.id), JSON.stringify(vaultData));
+              if (typeof saveUserVaultData === "function") saveUserVaultData(localAcc.id, vaultData);
+              else if (typeof userDataKey === "function") localStorage.setItem(userDataKey(localAcc.id), JSON.stringify(vaultData));
               metaChanged = true;
             } catch (e) {}
           }
@@ -17597,9 +17602,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  /* =========================================================
-     3) ربط الدوال
-     ========================================================= */
+  /* 3) ربط الدوال */
   if (typeof window.saveAccounts === "function") {
     const _origSaveAcc = window.saveAccounts;
     window.saveAccounts = function (list) {
