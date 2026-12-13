@@ -17308,8 +17308,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-all-fixes">
 (function () {
-  if (window.__DX_ALL_FIXES_V3__) return;
-  window.__DX_ALL_FIXES_V3__ = true;
+  if (window.__DX_ALL_FIXES_V4__) return;
+  window.__DX_ALL_FIXES_V4__ = true;
 
   const LOGOUT_FLAG_KEY = "dx_force_logout_v1";
   const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
@@ -17324,16 +17324,40 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   let pullBusy = false;
   let pushTimers = {};
   let useNumericUpdatedAt = false;
+  let userTriggeredLogin = false;
+  let errShown = false;
 
-  /* 1) إصلاح تسجيل الخروج + مسح التبويب النشط */
+  function showErrOnce(msg) {
+    if (errShown) return;
+    errShown = true;
+    try { if (typeof showToast === "function") showToast(msg, "error"); } catch (e) {}
+  }
+
+  /* =========================================================
+     1) منع الدخول التلقائي نهائياً بعد تسجيل الخروج
+     ========================================================= */
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#authForm, #savedSessionBox, .auth-card, #btnQuickLogin, #btnAuthSubmit")) {
+      userTriggeredLogin = true;
+      try { localStorage.removeItem(LOGOUT_FLAG_KEY); } catch (err) {}
+    }
+  }, true);
+
+  document.addEventListener("submit", function (e) {
+    if (e.target && e.target.id === "authForm") {
+      userTriggeredLogin = true;
+      try { localStorage.removeItem(LOGOUT_FLAG_KEY); } catch (err) {}
+    }
+  }, true);
+
   if (typeof window.exitDashboardToAuth === "function") {
     const _origExit = window.exitDashboardToAuth;
     window.exitDashboardToAuth = function () {
       try {
-        if (typeof ACTIVE_TAB_KEY !== "undefined") {
-          localStorage.removeItem(ACTIVE_TAB_KEY);
-        }
+        if (typeof ACTIVE_TAB_KEY !== "undefined") localStorage.removeItem(ACTIVE_TAB_KEY);
+        localStorage.setItem(LOGOUT_FLAG_KEY, "1");
       } catch (e) {}
+      userTriggeredLogin = false;
       return _origExit.apply(this, arguments);
     };
   }
@@ -17341,20 +17365,31 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const logoutBtn = document.getElementById("btnLogoutAnyway");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", function () {
+      userTriggeredLogin = false;
       try { localStorage.setItem(LOGOUT_FLAG_KEY, "1"); } catch (e) {}
     });
   }
 
+  if (typeof window.openVerify2FALoginModal === "function") {
+    const _orig2FA = window.openVerify2FALoginModal;
+    window.openVerify2FALoginModal = function () {
+      try {
+        if (localStorage.getItem(LOGOUT_FLAG_KEY) === "1" && !userTriggeredLogin) return;
+      } catch (e) {}
+      return _orig2FA.apply(this, arguments);
+    };
+  }
+
   try {
-    if (localStorage.getItem(LOGOUT_FLAG_KEY) === "1") {
+    if (localStorage.getItem(LOGOUT_FLAG_KEY) === "1" && !userTriggeredLogin) {
       document.querySelectorAll(".overlay-modal.open").forEach(m => m.classList.remove("open"));
-      if (typeof window.exitDashboardToAuth === "function") {
-        window.exitDashboardToAuth();
-      }
+      if (typeof window.exitDashboardToAuth === "function") window.exitDashboardToAuth();
     }
   } catch (e) {}
 
-  /* 2) أدوات المزامنة */
+  /* =========================================================
+     2) أدوات المزامنة مع Supabase
+     ========================================================= */
   function cleanUser(u) {
     return String(u || "").trim().replace(/^@+/, "").toLowerCase();
   }
@@ -17398,6 +17433,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return merged;
   }
 
+  function hasMeaningfulData(acc, vault) {
+    const fol = (Array.isArray(acc?.followers) ? acc.followers.length : 0) + (Number(acc?.bonusFollowers) || 0);
+    const txs = Array.isArray(vault?.txs) ? vault.txs.length : 0;
+    const acts = Array.isArray(vault?.activities) ? vault.activities.length : 0;
+    const notes = Array.isArray(vault?.notes) ? vault.notes.length : 0;
+    return fol > 0 || txs > 0 || acts > 0 || notes > 0;
+  }
+
   function refreshActiveUi(localId) {
     try {
       const fresh = typeof findAccountById === "function" ? findAccountById(localId, false) : null;
@@ -17437,19 +17480,23 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         useNumericUpdatedAt = true;
         res = await send(true);
       }
-      if (res.ok) {
-        const meta = loadMeta();
-        meta[uname] = simpleHash(JSON.stringify(stateObj));
-        saveMeta(meta);
+      if (!res.ok) {
+        showErrOnce("Sync Push Error: " + res.status);
+        return;
       }
-    } catch (e) {}
+      const meta = loadMeta();
+      meta[uname] = simpleHash(JSON.stringify(stateObj));
+      saveMeta(meta);
+    } catch (e) {
+      showErrOnce("Sync Network Error");
+    }
   }
 
   function schedulePushByAcc(acc) {
     if (!acc || !acc.username || isApplyingRemote) return;
     const uname = cleanUser(acc.username);
     clearTimeout(pushTimers[uname]);
-    pushTimers[uname] = setTimeout(() => pushAccountState(acc), 350);
+    pushTimers[uname] = setTimeout(() => pushAccountState(acc), 300);
   }
 
   function schedulePushById(accId) {
@@ -17473,13 +17520,30 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       const keys = [...new Set(targets.map(a => cleanUser(a.username)).filter(Boolean))];
       if (!keys.length) return;
 
-      const inList = keys.map(k => `"${k.replace(/"/g, "")}"`).join(",");
-      const url = `${SB_URL}/rest/v1/dx_account_state?select=username_key,state_json,updated_at&username_key=in.(${encodeURIComponent(inList)})`;
+      const inList = keys.map(k => k.replace(/[^a-z0-9._-]/g, "")).filter(Boolean).join(",");
+      if (!inList) return;
+      const url = `${SB_URL}/rest/v1/dx_account_state?select=username_key,state_json,updated_at&username_key=in.(${inList})`;
       const res = await fetch(url, { headers: sbHeaders(), cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) {
+        showErrOnce("Sync Pull Error: " + res.status);
+        return;
+      }
 
       const rows = await res.json();
-      if (!Array.isArray(rows) || !rows.length) return;
+      if (!Array.isArray(rows)) return;
+
+      // إذا الحساب مو موجود بالسحابة وعنده بيانات محلية حقيقية (متابعين أو مصاريف) نرفعه فوراً
+      for (const acc of targets) {
+        const uname = cleanUser(acc.username);
+        const exists = rows.some(r => r.username_key === uname);
+        if (!exists) {
+          let v = {};
+          try { if (typeof loadUserVaultData === "function") v = loadUserVaultData(acc.id) || {}; } catch (e) {}
+          if (hasMeaningfulData(acc, v)) pushAccountState(acc);
+        }
+      }
+
+      if (!rows.length) return;
 
       const meta = loadMeta();
       let changedAccs = false;
@@ -17533,7 +17597,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  /* 3) ربط الدوال */
+  /* =========================================================
+     3) ربط الدوال
+     ========================================================= */
   if (typeof window.saveAccounts === "function") {
     const _origSaveAcc = window.saveAccounts;
     window.saveAccounts = function (list) {
@@ -17543,6 +17609,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         const target = list.find(a => a && a.id === curId) || list[0];
         if (target) schedulePushByAcc(target);
       }
+      return r;
+    };
+  }
+
+  if (typeof window.updateAccountById === "function") {
+    const _origUpd = window.updateAccountById;
+    window.updateAccountById = function (accId) {
+      const r = _origUpd.apply(this, arguments);
+      if (!isApplyingRemote && accId) schedulePushById(accId);
       return r;
     };
   }
@@ -17572,14 +17647,19 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   if (typeof window.enterDashboardForAccount === "function") {
     const _origEnter = window.enterDashboardForAccount;
     window.enterDashboardForAccount = function () {
-      try { localStorage.removeItem(LOGOUT_FLAG_KEY); } catch (e) {}
+      try {
+        if (localStorage.getItem(LOGOUT_FLAG_KEY) === "1" && !userTriggeredLogin) {
+          return;
+        }
+        localStorage.removeItem(LOGOUT_FLAG_KEY);
+      } catch (e) {}
       const r = _origEnter.apply(this, arguments);
       pullAll(true);
       return r;
     };
   }
 
-  setTimeout(() => pullAll(true), 600);
+  setTimeout(() => pullAll(true), 1000);
   setInterval(() => pullAll(false), 5000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) pullAll(false);
