@@ -17669,5 +17669,367 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   });
 })();
 </script>
+  <script id="darkx-fcm-push">
+(function () {
+  if (window.__DX_FCM_PUSH_V3__) return;
+  window.__DX_FCM_PUSH_V3__ = true;
+
+  var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  var TOKEN_KEY = "dx_fcm_token_v1";
+  var lastSavedPair = "";
+
+  var I18N = {
+    ar: {
+      dir: "rtl",
+      secTitle: "أمان DARK_X",
+      videoCall: "مكالمة فيديو واردة عبر DARK_X",
+      audioCall: "مكالمة صوتية واردة عبر DARK_X",
+      liked: "أعجب بمنشورك",
+      followed: "بدأ بمتابعتك",
+      commented: "علّق على منشورك",
+      loginReq: "طلب تسجيل دخول جديد لحسابك",
+      loginReqDevice: "جهاز آخر يطلب الموافقة للدخول إلى حسابك",
+      newMsg: "لديك إشعار جديد في DARK_X"
+    },
+    en: {
+      dir: "ltr",
+      secTitle: "DARK_X Security",
+      videoCall: "Incoming DARK_X video call",
+      audioCall: "Incoming DARK_X audio call",
+      liked: "liked your post",
+      followed: "started following you",
+      commented: "commented on your post",
+      loginReq: "New sign-in request for your account",
+      loginReqDevice: "Another device is requesting approval to sign in",
+      newMsg: "You have a new notification on DARK_X"
+    },
+    fr: {
+      dir: "ltr",
+      secTitle: "Sécurité DARK_X",
+      videoCall: "Appel vidéo DARK_X entrant",
+      audioCall: "Appel audio DARK_X entrant",
+      liked: "a aimé votre publication",
+      followed: "a commencé à vous suivre",
+      commented: "a commenté votre publication",
+      loginReq: "Nouvelle demande de connexion à votre compte",
+      loginReqDevice: "Un autre appareil demande l'autorisation de se connecter",
+      newMsg: "Vous avez une nouvelle notification sur DARK_X"
+    },
+    ru: {
+      dir: "ltr",
+      secTitle: "Безопасность DARK_X",
+      videoCall: "Входящий видеозвонок DARK_X",
+      audioCall: "Входящий аудиозвонок DARK_X",
+      liked: "понравилась ваша публикация",
+      followed: "подписался(-ась) на вас",
+      commented: "прокомментировал(а) вашу публикацию",
+      loginReq: "Новый запрос на вход в ваш аккаунт",
+      loginReqDevice: "Другое устройство запрашивает разрешение на вход",
+      newMsg: "У вас новое уведомление в DARK_X"
+    },
+    de: {
+      dir: "ltr",
+      secTitle: "DARK_X Sicherheit",
+      videoCall: "Eingehender DARK_X-Videoanruf",
+      audioCall: "Eingehender DARK_X-Audioanruf",
+      liked: "hat deinen Beitrag gelikt",
+      followed: "folgt dir jetzt",
+      commented: "hat deinen Beitrag kommentiert",
+      loginReq: "Neue Anmeldeanfrage für dein Konto",
+      loginReqDevice: "Ein anderes Gerät bittet um Anmeldebestätigung",
+      newMsg: "Du hast eine neue Benachrichtigung in DARK_X"
+    },
+    tr: {
+      dir: "ltr",
+      secTitle: "DARK_X Güvenlik",
+      videoCall: "Gelen DARK_X görüntülü araması",
+      audioCall: "Gelen DARK_X sesli araması",
+      liked: "gönderini beğendi",
+      followed: "seni takip etmeye başladı",
+      commented: "gönderine yorum yaptı",
+      loginReq: "Hesabın için yeni giriş isteği",
+      loginReqDevice: "Başka bir cihaz giriş için onay istiyor",
+      newMsg: "DARK_X üzerinde yeni bir bildirimin var"
+    }
+  };
+
+  var LUX_ICONS = {
+    msg: {
+      border: "rgba(56,189,248,0.52)",
+      titleColor: "#7DD3FC",
+      svg: '<svg viewBox="0 0 36 36" width="28" height="28" fill="none" style="flex-shrink:0"><defs><linearGradient id="dxIMsg" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD"/><stop offset="0.5" stop-color="#38BDF8"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><circle cx="18" cy="18" r="16.5" fill="#071324" stroke="url(#dxIMsg)" stroke-width="1.4"/><path d="M10.5 13.5C10.5 11.8 11.8 10.5 13.5 10.5H22.5C24.2 10.5 25.5 11.8 25.5 13.5V19.5C25.5 21.2 24.2 22.5 22.5 22.5H16L11.5 26V22.2C10.9 21.6 10.5 20.6 10.5 19.5V13.5Z" fill="rgba(56,189,248,0.18)" stroke="url(#dxIMsg)" stroke-width="1.7" stroke-linejoin="round"/><circle cx="15" cy="16.5" r="1.2" fill="#E0F2FE"/><circle cx="18" cy="16.5" r="1.2" fill="#E0F2FE"/><circle cx="21" cy="16.5" r="1.2" fill="#E0F2FE"/></svg>'
+    },
+    call: {
+      border: "rgba(52,211,153,0.55)",
+      titleColor: "#6EE7B7",
+      svg: '<svg viewBox="0 0 36 36" width="28" height="28" fill="none" style="flex-shrink:0"><defs><linearGradient id="dxICall" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#A7F3D0"/><stop offset="0.5" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="18" cy="18" r="16.5" fill="#051812" stroke="url(#dxICall)" stroke-width="1.4"/><path d="M24.8 21.3V23.4C24.8 24.2 24.1 24.9 23.3 24.9C16.2 24.4 10.6 18.8 10.1 11.7C10.1 10.9 10.8 10.2 11.6 10.2H13.7C14.4 10.2 15 10.7 15.1 11.4C15.2 12.1 15.4 12.8 15.6 13.4C15.8 13.9 15.7 14.5 15.3 14.9L14.3 15.9C15.4 17.8 17 19.4 18.9 20.5L19.9 19.5C20.3 19.1 20.9 19 21.4 19.2C22 19.4 22.7 19.6 23.4 19.7C24.1 19.8 24.8 20.5 24.8 21.3Z" fill="rgba(52,211,153,0.22)" stroke="url(#dxICall)" stroke-width="1.7" stroke-linejoin="round"/></svg>'
+    },
+    like: {
+      border: "rgba(251,113,133,0.55)",
+      titleColor: "#FDA4AF",
+      svg: '<svg viewBox="0 0 36 36" width="28" height="28" fill="none" style="flex-shrink:0"><defs><linearGradient id="dxILike" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#FECDD3"/><stop offset="0.5" stop-color="#FB7185"/><stop offset="1" stop-color="#E11D48"/></linearGradient></defs><circle cx="18" cy="18" r="16.5" fill="#1C0710" stroke="url(#dxILike)" stroke-width="1.4"/><path d="M18 25.4L16.9 24.4C12.8 20.7 10.2 18.3 10.2 15.3C10.2 12.9 12.1 11 14.5 11C15.9 11 17.2 11.7 18 12.7C18.8 11.7 20.1 11 21.5 11C23.9 11 25.8 12.9 25.8 15.3C25.8 18.3 23.2 20.7 19.1 24.4L18 25.4Z" fill="url(#dxILike)"/></svg>'
+    },
+    follow: {
+      border: "rgba(167,139,250,0.55)",
+      titleColor: "#C4B5FD",
+      svg: '<svg viewBox="0 0 36 36" width="28" height="28" fill="none" style="flex-shrink:0"><defs><linearGradient id="dxIFol" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#DDD6FE"/><stop offset="0.5" stop-color="#A78BFA"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><circle cx="18" cy="18" r="16.5" fill="#120B24" stroke="url(#dxIFol)" stroke-width="1.4"/><circle cx="16" cy="14" r="3.4" fill="rgba(167,139,250,0.25)" stroke="url(#dxIFol)" stroke-width="1.6"/><path d="M10.5 24.5C10.5 21.5 12.9 19.5 16 19.5C19.1 19.5 21.5 21.5 21.5 24.5" stroke="url(#dxIFol)" stroke-width="1.7" stroke-linecap="round"/><path d="M24.2 14.2V18.8M21.9 16.5H26.5" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/></svg>'
+    },
+    comment: {
+      border: "rgba(251,191,36,0.55)",
+      titleColor: "#FDE68A",
+      svg: '<svg viewBox="0 0 36 36" width="28" height="28" fill="none" style="flex-shrink:0"><defs><linearGradient id="dxICom" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF3C7"/><stop offset="0.5" stop-color="#FBBF24"/><stop offset="1" stop-color="#D97706"/></linearGradient></defs><circle cx="18" cy="18" r="16.5" fill="#1B1306" stroke="url(#dxICom)" stroke-width="1.4"/><path d="M10.5 13C10.5 11.6 11.6 10.5 13 10.5H23C24.4 10.5 25.5 11.6 25.5 13V19.5C25.5 20.9 24.4 22 23 22H16.5L12 25.5V22H13C11.6 22 10.5 20.9 10.5 19.5V13Z" fill="rgba(251,191,36,0.18)" stroke="url(#dxICom)" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 15H22M14 18H19" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/></svg>'
+    },
+    security: {
+      border: "rgba(212,175,55,0.58)",
+      titleColor: "#FEF08A",
+      svg: '<svg viewBox="0 0 36 36" width="28" height="28" fill="none" style="flex-shrink:0"><defs><linearGradient id="dxISec" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#78520A"/></linearGradient></defs><circle cx="18" cy="18" r="16.5" fill="#0B1120" stroke="url(#dxISec)" stroke-width="1.4"/><path d="M18 8.5L10.5 11.6V17.4C10.5 22.3 13.7 26.5 18 27.8C22.3 26.5 25.5 22.3 25.5 17.4V11.6L18 8.5Z" fill="rgba(212,175,55,0.2)" stroke="url(#dxISec)" stroke-width="1.7"/><path d="M14.8 18L17 20.2L21.5 15.7" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    }
+  };
+
+  function getL() {
+    var k = "ar";
+    try {
+      if (typeof lang === "string" && lang) k = lang;
+      else k = localStorage.getItem("dx_lang") || document.documentElement.lang || "ar";
+    } catch (e) {}
+    k = String(k || "ar").toLowerCase().slice(0, 2);
+    return I18N[k] || I18N.ar;
+  }
+
+  function cleanU(u) {
+    return String(u || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function myU() {
+    try { if (typeof DX_NET !== "undefined" && DX_NET.myUser) return cleanU(DX_NET.myUser); } catch (e) {}
+    try {
+      if (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") {
+        var a = findAccountById(activeAccountId);
+        if (a && a.username) return cleanU(a.username);
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function sbHeaders(extra) {
+    var h = { "apikey": SB_KEY, "Content-Type": "application/json" };
+    if (SB_KEY.indexOf("eyJ") === 0) h["Authorization"] = "Bearer " + SB_KEY;
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    return h;
+  }
+
+  function resolveVisual(kind, title, body) {
+    var k = String(kind || "").toLowerCase();
+    var txt = (String(title || "") + " " + String(body || "")).toLowerCase();
+    if (k === "call" || k.indexOf("call") !== -1 || txt.indexOf("call") !== -1 || txt.indexOf("مكالمة") !== -1) return LUX_ICONS.call;
+    if (k === "like" || txt.indexOf("أعجب") !== -1 || txt.indexOf("liked") !== -1) return LUX_ICONS.like;
+    if (k === "follow" || txt.indexOf("متابعتك") !== -1 || txt.indexOf("follow") !== -1) return LUX_ICONS.follow;
+    if (k === "comment" || txt.indexOf("علّق") !== -1 || txt.indexOf("comment") !== -1) return LUX_ICONS.comment;
+    if (k === "security" || k === "dx_login_req" || txt.indexOf("security") !== -1 || txt.indexOf("أمان") !== -1 || txt.indexOf("دخول") !== -1) return LUX_ICONS.security;
+    return LUX_ICONS.msg;
+  }
+
+  function showLuxInAppBanner(title, body, kind) {
+    var old = document.getElementById("dx-fcm-lux-toast");
+    if (old) old.remove();
+    var L = getL();
+    var vis = resolveVisual(kind, title, body);
+    var box = document.createElement("div");
+    box.id = "dx-fcm-lux-toast";
+    box.setAttribute("dir", L.dir);
+    box.style.cssText =
+      "position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:999998;" +
+      "width:min(92vw,395px);padding:11px 14px;border-radius:16px;" +
+      "background:linear-gradient(155deg,rgba(14,19,32,0.96),rgba(7,10,18,0.98));" +
+      "border:1px solid " + vis.border + ";box-shadow:0 16px 40px rgba(0,0,0,0.75);" +
+      "backdrop-filter:blur(14px);display:flex;align-items:center;gap:11px;color:#F8FAFC;";
+    box.innerHTML =
+      vis.svg +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:12.5px;font-weight:800;color:' + vis.titleColor + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(title) + '</div>' +
+        '<div style="font-size:11.5px;color:#CBD5E1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(body) + '</div>' +
+      '</div>';
+    document.body.appendChild(box);
+    setTimeout(function () { if (box.parentNode) box.remove(); }, 4200);
+  }
+
+  async function saveFcmToken(token) {
+    var u = myU();
+    if (!token || !u) return;
+    var pair = u + "::" + token;
+    if (lastSavedPair === pair) return;
+    try {
+      var res = await fetch(
+        SB_URL + "/rest/v1/dx_profiles?username=ilike." + encodeURIComponent(u),
+        {
+          method: "PATCH",
+          headers: sbHeaders({ "Prefer": "return=minimal" }),
+          body: JSON.stringify({ fcm_token: token })
+        }
+      );
+      if (res.ok) lastSavedPair = pair;
+    } catch (e) {}
+  }
+
+  async function enqueuePush(toUser, title, body, fromUser) {
+    var to = cleanU(toUser);
+    var from = cleanU(fromUser || myU() || "dark_x");
+    if (!to || to === from) return;
+    try {
+      await fetch(SB_URL + "/rest/v1/dx_push_queue", {
+        method: "POST",
+        headers: sbHeaders({ "Prefer": "return=minimal" }),
+        body: JSON.stringify({
+          to_username: to,
+          from_username: from,
+          title: String(title || "DARK_X").slice(0, 100),
+          body: String(body || getL().newMsg).slice(0, 220)
+        })
+      });
+    } catch (e) {}
+  }
+
+  window.__DX_PUSH_QUEUE__ = enqueuePush;
+
+  function initFcm() {
+    var PN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+    if (!PN) return;
+
+    if (!window.__dxFcmListenersBound) {
+      window.__dxFcmListenersBound = true;
+
+      PN.addListener("registration", function (tok) {
+        var val = tok && tok.value ? tok.value : "";
+        if (val) {
+          try { localStorage.setItem(TOKEN_KEY, val); } catch (e) {}
+          saveFcmToken(val);
+        }
+      });
+
+      PN.addListener("pushNotificationReceived", function (notif) {
+        var title = (notif && notif.title) || "DARK_X";
+        var body = (notif && notif.body) || "";
+        var kind = (notif && notif.data && notif.data.type) || "";
+        showLuxInAppBanner(title, body, kind);
+        if (typeof window.__DX_NOTIFY__ === "function") {
+          window.__DX_NOTIFY__(title, body, false);
+        }
+      });
+    }
+
+    PN.checkPermissions().then(function (perm) {
+      if (perm && perm.receive === "granted") {
+        PN.register();
+      } else {
+        PN.requestPermissions().then(function (res) {
+          if (res && res.receive === "granted") PN.register();
+        }).catch(function () {});
+      }
+    }).catch(function () {});
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.id === "dx-notif-go") {
+      setTimeout(initFcm, 400);
+    }
+  });
+
+  var SKIP_TYPES = {
+    call_ice: 1, call_answer: 1, call_end: 1, call_reject: 1, call_switch: 1,
+    typing: 1, seen: 1, read: 1, ping: 1, pong: 1, presence: 1, ack: 1, receipt: 1
+  };
+
+  function wrapNetSend() {
+    if (typeof DX_NET === "undefined" || !DX_NET.sendToUsername || DX_NET.__dxFcmWrapped) return;
+    DX_NET.__dxFcmWrapped = true;
+    var origSend = DX_NET.sendToUsername.bind(DX_NET);
+
+    DX_NET.sendToUsername = async function (targetUsername, payload) {
+      var res = await origSend(targetUsername, payload);
+      try {
+        var p = payload || {};
+        var L = getL();
+        var kind = String(p.type || p.kind || "").toLowerCase();
+        if (!SKIP_TYPES[kind]) {
+          var fromU = cleanU(p.fromUser || p.from || myU() || "DARK_X");
+          var senderLabel = p.fromName ? p.fromName : ("@" + fromU);
+          var title = "DARK_X • " + senderLabel;
+          var body = "";
+
+          if (kind === "call_offer" || kind === "jitsi_invite" || kind === "rtc_offer") {
+            body = p.withVideo ? L.videoCall : L.audioCall;
+          } else if (kind === "like") {
+            body = senderLabel + " " + L.liked;
+          } else if (kind === "follow") {
+            body = senderLabel + " " + L.followed;
+          } else if (kind === "comment") {
+            body = p.text || p.comment ? (senderLabel + ": " + String(p.text || p.comment)) : (senderLabel + " " + L.commented);
+          } else if (kind === "dx_login_req") {
+            title = L.secTitle;
+            body = L.loginReq;
+          } else {
+            var txt = p.text || p.body || p.message || p.msg || p.notifText || "";
+            if (txt || kind === "chat_msg" || kind === "dm" || kind === "wa_msg" || kind === "notif" || kind === "alert") {
+              title = p.title || ("DARK_X • " + senderLabel);
+              body = txt || L.newMsg;
+            }
+          }
+
+          if (body) enqueuePush(targetUsername, title, body, fromU);
+        }
+      } catch (e) {}
+      return res;
+    };
+  }
+
+  if (typeof window.fetch === "function" && !window.__dxFcmFetchWrapped) {
+    window.__dxFcmFetchWrapped = true;
+    var origFetch = window.fetch;
+    window.fetch = function (url, opts) {
+      try {
+        if (
+          typeof url === "string" &&
+          url.indexOf("/rest/v1/dx_profiles") !== -1 &&
+          opts && opts.method === "PATCH" &&
+          typeof opts.body === "string" &&
+          opts.body.indexOf('"status":"pending"') !== -1
+        ) {
+          var bioMatch = opts.body.match(/"username"\s*:\s*"([^"]+)"/i);
+          if (bioMatch && bioMatch[1]) {
+            var L = getL();
+            enqueuePush(bioMatch[1], L.secTitle, L.loginReqDevice, "security");
+          }
+        }
+      } catch (e) {}
+      return origFetch.apply(this, arguments);
+    };
+  }
+
+  function syncSavedToken() {
+    wrapNetSend();
+    try {
+      var tok = localStorage.getItem(TOKEN_KEY);
+      if (tok) saveFcmToken(tok);
+    } catch (e) {}
+  }
+
+  setTimeout(function () {
+    initFcm();
+    syncSavedToken();
+  }, 1500);
+
+  setInterval(syncSavedToken, 4000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) syncSavedToken();
+  });
+})();
+</script>
 </body>
 </html>
