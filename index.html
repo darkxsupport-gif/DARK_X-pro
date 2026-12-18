@@ -15483,10 +15483,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-jitsi-calls">
 (function () {
-  if (window.__DX_RTC_STUDIO_V2__) return;
-  window.__DX_RTC_STUDIO_V2__ = true;
+  if (window.__DX_RTC_STUDIO_V3__) return;
+  window.__DX_RTC_STUDIO_V3__ = true;
+
+  const SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  const SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  const MISSED_KEY = "dx_missed_calls_v1";
+  const RING_TIMEOUT_MS = 30000;
 
   const RTC_CFG = {
+    iceCandidatePoolSize: 8,
     iceServers: [
       { urls: "stun:stun.l.google.com:19302" },
       { urls: "stun:stun1.l.google.com:19302" },
@@ -15548,93 +15554,125 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       { id: "w_aurora", ar: "أفق الشفق", en: "Aurora", ov: "background:linear-gradient(160deg,rgba(16,185,129,0.28),transparent 42%,rgba(168,85,247,0.34));" }
     ]
   };
-
   const ALL_FILTERS = {};
-  Object.keys(FILTER_CATALOG).forEach(cat => FILTER_CATALOG[cat].forEach(item => { ALL_FILTERS[item.id] = item; }));
+  Object.keys(FILTER_CATALOG).forEach(c => FILTER_CATALOG[c].forEach(it => { ALL_FILTERS[it.id] = it; }));
 
   const I18N = {
     ar: {
-      pickUser: "اختر مستخدماً أولاً", calling: "جاري الاتصال...", ringing: "يرن الآن...",
+      dir: "rtl", pickUser: "اختر مستخدماً أولاً", calling: "جاري تجهيز الاتصال...", ringing: "يرن الآن...",
       connected: "متصل • جودة عالية", reconnecting: "جاري إعادة الاتصال...",
-      inVideo: "مكالمة فيديو واردة", inAudio: "مكالمة صوتية واردة",
-      ended: "انتهت المكالمة", declined: "تم رفض المكالمة",
-      mic: "الصوت", cam: "الكاميرا", flip: "قلب", filter: "فلتر", hand: "رفع اليد", add: "إضافة", end: "إنهاء",
-      handRaisedMe: "رفعت يدك", handRaisedPeer: "رفع يده للتحدث",
-      addPh: "اكتب @username", inviteSend: "دعوة", inviteSent: "تم إرسال الدعوة إلى",
-      camErr: "تعذر فتح الكاميرا — متابعة بالصوت",
-      tabs: { beauty: "تجميل", cinema: "سينما", masks: "أقنعة", walls: "جدران" }
+      inVideo: "مكالمة فيديو واردة", inAudio: "مكالمة صوتية واردة", accept: "رد", decline: "رفض",
+      ended: "انتهت المكالمة", declined: "تم رفض المكالمة", noAnswer: "لم يرد الطرف الآخر",
+      missedTitle: "مكالمة فائتة", missedVideo: "مكالمة فيديو فائتة من", missedAudio: "مكالمة صوتية فائتة من",
+      mic: "الصوت", spk: "السماعة", cam: "الكاميرا", flip: "قلب", filter: "فلتر", hand: "يد", end: "إنهاء",
+      handRaisedMe: "رفعت يدك للتحدث", handRaisedPeer: "رفع يده للتحدث",
+      camErr: "تعذر فتح الكاميرا — متابعة بالصوت فقط",
+      tabs: { beauty: "تجميل", cinema: "سينما", masks: "أقنعة", walls: "جدران" },
+      badges: { verified: "موثق", protected: "محمي", fake: "مزيف", impersonating: "منتحل", banned: "محظور" }
     },
     en: {
-      pickUser: "Select a user first", calling: "Calling...", ringing: "Ringing...",
+      dir: "ltr", pickUser: "Select a user first", calling: "Connecting...", ringing: "Ringing...",
       connected: "Connected • HD", reconnecting: "Reconnecting...",
-      inVideo: "Incoming video call", inAudio: "Incoming audio call",
-      ended: "Call ended", declined: "Call declined",
-      mic: "Mic", cam: "Camera", flip: "Flip", filter: "Filter", hand: "Hand", add: "Add", end: "End",
+      inVideo: "Incoming video call", inAudio: "Incoming audio call", accept: "Accept", decline: "Decline",
+      ended: "Call ended", declined: "Call declined", noAnswer: "No answer",
+      missedTitle: "Missed Call", missedVideo: "Missed video call from", missedAudio: "Missed audio call from",
+      mic: "Mic", spk: "Speaker", cam: "Camera", flip: "Flip", filter: "Filter", hand: "Hand", end: "End",
       handRaisedMe: "Hand raised", handRaisedPeer: "raised their hand",
-      addPh: "Enter @username", inviteSend: "Invite", inviteSent: "Invite sent to",
       camErr: "Camera unavailable — audio only",
-      tabs: { beauty: "Beauty", cinema: "Cinema", masks: "Masks", walls: "Walls" }
+      tabs: { beauty: "Beauty", cinema: "Cinema", masks: "Masks", walls: "Walls" },
+      badges: { verified: "Verified", protected: "Protected", fake: "Fake", impersonating: "Impersonator", banned: "Banned" }
     },
     fr: {
-      pickUser: "Choisissez un utilisateur", calling: "Appel...", ringing: "Sonnerie...",
+      dir: "ltr", pickUser: "Choisissez un utilisateur", calling: "Connexion...", ringing: "Sonnerie...",
       connected: "Connecté • HD", reconnecting: "Reconnexion...",
-      inVideo: "Appel vidéo entrant", inAudio: "Appel audio entrant",
-      ended: "Appel terminé", declined: "Appel refusé",
-      mic: "Micro", cam: "Caméra", flip: "Tourner", filter: "Filtre", hand: "Main", add: "Ajouter", end: "Fin",
+      inVideo: "Appel vidéo entrant", inAudio: "Appel audio entrant", accept: "Répondre", decline: "Refuser",
+      ended: "Appel terminé", declined: "Appel refusé", noAnswer: "Sans réponse",
+      missedTitle: "Appel manqué", missedVideo: "Appel vidéo manqué de", missedAudio: "Appel audio manqué de",
+      mic: "Micro", spk: "Haut-parleur", cam: "Caméra", flip: "Tourner", filter: "Filtre", hand: "Main", end: "Fin",
       handRaisedMe: "Main levée", handRaisedPeer: "a levé la main",
-      addPh: "@username", inviteSend: "Inviter", inviteSent: "Invitation envoyée à",
       camErr: "Caméra indisponible — audio seul",
-      tabs: { beauty: "Beauté", cinema: "Cinéma", masks: "Masques", walls: "Fonds" }
+      tabs: { beauty: "Beauté", cinema: "Cinéma", masks: "Masques", walls: "Fonds" },
+      badges: { verified: "Vérifié", protected: "Protégé", fake: "Faux", impersonating: "Usurpateur", banned: "Banni" }
     },
     ru: {
-      pickUser: "Выберите пользователя", calling: "Вызов...", ringing: "Гудки...",
+      dir: "ltr", pickUser: "Выберите пользователя", calling: "Соединение...", ringing: "Гудки...",
       connected: "В сети • HD", reconnecting: "Переподключение...",
-      inVideo: "Входящий видеозвонок", inAudio: "Входящий аудиозвонок",
-      ended: "Звонок завершён", declined: "Звонок отклонён",
-      mic: "Микр.", cam: "Камера", flip: "Смена", filter: "Фильтр", hand: "Рука", add: "Плюс", end: "Сброс",
+      inVideo: "Входящий видеозвонок", inAudio: "Входящий аудиозвонок", accept: "Ответить", decline: "Отклонить",
+      ended: "Звонок завершён", declined: "Звонок отклонён", noAnswer: "Нет ответа",
+      missedTitle: "Пропущенный вызов", missedVideo: "Пропущенный видеозвонок от", missedAudio: "Пропущенный аудиозвонок от",
+      mic: "Микр.", spk: "Динамик", cam: "Камера", flip: "Смена", filter: "Фильтр", hand: "Рука", end: "Сброс",
       handRaisedMe: "Рука поднята", handRaisedPeer: "поднял(а) руку",
-      addPh: "@username", inviteSend: "Позвать", inviteSent: "Приглашение отправлено",
       camErr: "Камера недоступна — только звук",
-      tabs: { beauty: "Бьюти", cinema: "Кино", masks: "Маски", walls: "Фоны" }
+      tabs: { beauty: "Бьюти", cinema: "Кино", masks: "Маски", walls: "Фоны" },
+      badges: { verified: "Проверен", protected: "Защищён", fake: "Фейк", impersonating: "Самозванец", banned: "Бан" }
     },
     de: {
-      pickUser: "Nutzer wählen", calling: "Rufe an...", ringing: "Klingelt...",
+      dir: "ltr", pickUser: "Nutzer wählen", calling: "Verbinde...", ringing: "Klingelt...",
       connected: "Verbunden • HD", reconnecting: "Neuverbindung...",
-      inVideo: "Eingehender Videoanruf", inAudio: "Eingehender Audioanruf",
-      ended: "Anruf beendet", declined: "Anruf abgelehnt",
-      mic: "Mikro", cam: "Kamera", flip: "Drehen", filter: "Filter", hand: "Hand", add: "Plus", end: "Ende",
+      inVideo: "Eingehender Videoanruf", inAudio: "Eingehender Audioanruf", accept: "Annehmen", decline: "Ablehnen",
+      ended: "Anruf beendet", declined: "Anruf abgelehnt", noAnswer: "Keine Antwort",
+      missedTitle: "Verpasster Anruf", missedVideo: "Verpasster Videoanruf von", missedAudio: "Verpasster Audioanruf von",
+      mic: "Mikro", spk: "Lautspr.", cam: "Kamera", flip: "Drehen", filter: "Filter", hand: "Hand", end: "Ende",
       handRaisedMe: "Hand gehoben", handRaisedPeer: "hat die Hand gehoben",
-      addPh: "@username", inviteSend: "Einladen", inviteSent: "Einladung gesendet an",
       camErr: "Kamera aus — nur Audio",
-      tabs: { beauty: "Beauty", cinema: "Kino", masks: "Masken", walls: "Wände" }
+      tabs: { beauty: "Beauty", cinema: "Kino", masks: "Masken", walls: "Wände" },
+      badges: { verified: "Verifiziert", protected: "Geschützt", fake: "Fake", impersonating: "Imitator", banned: "Gesperrt" }
     },
     tr: {
-      pickUser: "Kullanıcı seçin", calling: "Aranıyor...", ringing: "Çalıyor...",
+      dir: "ltr", pickUser: "Kullanıcı seçin", calling: "Bağlanıyor...", ringing: "Çalıyor...",
       connected: "Bağlandı • HD", reconnecting: "Yeniden bağlanıyor...",
-      inVideo: "Gelen görüntülü arama", inAudio: "Gelen sesli arama",
-      ended: "Arama bitti", declined: "Arama reddedildi",
-      mic: "Mikrofon", cam: "Kamera", flip: "Çevir", filter: "Filtre", hand: "El", add: "Ekle", end: "Bitir",
+      inVideo: "Gelen görüntülü arama", inAudio: "Gelen sesli arama", accept: "Yanıtla", decline: "Reddet",
+      ended: "Arama bitti", declined: "Arama reddedildi", noAnswer: "Cevap yok",
+      missedTitle: "Cevapsız Arama", missedVideo: "Cevapsız görüntülü arama:", missedAudio: "Cevapsız sesli arama:",
+      mic: "Mikrofon", spk: "Hoparlör", cam: "Kamera", flip: "Çevir", filter: "Filtre", hand: "El", end: "Bitir",
       handRaisedMe: "El kaldırıldı", handRaisedPeer: "elini kaldırdı",
-      addPh: "@username", inviteSend: "Davet", inviteSent: "Davet gönderildi:",
       camErr: "Kamera yok — sadece ses",
-      tabs: { beauty: "Güzellik", cinema: "Sinema", masks: "Maske", walls: "Duvar" }
+      tabs: { beauty: "Güzellik", cinema: "Sinema", masks: "Maske", walls: "Duvar" },
+      badges: { verified: "Onaylı", protected: "Korumalı", fake: "Sahte", impersonating: "Taklitçi", banned: "Engelli" }
     }
   };
 
   /* أيقونات SVG فخمة متدرجة بدقة عالية */
   const ICONS = {
-    micOn: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxM1" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#A7F3D0"/><stop offset="0.5" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><rect x="8.8" y="2.8" width="6.4" height="11.2" rx="3.2" fill="url(#dxM1)" fill-opacity="0.28" stroke="url(#dxM1)" stroke-width="1.9"/><path d="M5.4 10.6a6.6 6.6 0 0 0 13.2 0M12 17.2V21M8.6 21h6.8" stroke="url(#dxM1)" stroke-width="1.9" stroke-linecap="round"/></svg>`,
-    micOff: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.4-1.8M5.4 10.6a6.6 6.6 0 0 0 10.8 4.8M12 17.2V21M8.6 21h6.8" stroke="#FDA4AF" stroke-width="1.9" stroke-linecap="round"/><path d="M3.5 3.5l17 17" stroke="#FB7185" stroke-width="2.1" stroke-linecap="round"/></svg>`,
-    camOn: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxC1" x1="2" y1="5" x2="22" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD"/><stop offset="0.5" stop-color="#38BDF8"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><rect x="2.4" y="6" width="13.6" height="12" rx="3.1" fill="url(#dxC1)" fill-opacity="0.28" stroke="url(#dxC1)" stroke-width="1.9"/><path d="M16 10.1l4.8-2.8a.9.9 0 0 1 1.4.8v7.8a.9.9 0 0 1-1.4.8L16 13.9" fill="url(#dxC1)" fill-opacity="0.24" stroke="url(#dxC1)" stroke-width="1.9" stroke-linejoin="round"/></svg>`,
-    camOff: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10.4 6h2.6a3 3 0 0 1 3 3v3M16 15a3 3 0 0 1-3 3H5.4a3 3 0 0 1-3-3V9a3 3 0 0 1 2.2-2.9M16 10.1l4.8-2.8a.9.9 0 0 1 1.4.8v6.2" stroke="#FDA4AF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 3.5l17 17" stroke="#FB7185" stroke-width="2.1" stroke-linecap="round"/></svg>`,
-    flip: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxF1" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#926C15"/></linearGradient></defs><path d="M20 7.4a8.4 8.4 0 0 0-14.2-2L3.5 8M4 16.6a8.4 8.4 0 0 0 14.2 2L20.5 16" stroke="url(#dxF1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 4v4h4M20.5 20v-4h-4" stroke="url(#dxF1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#FEF08A"/></svg>`,
-    filter: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxFl1" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#E9D5FF"/><stop offset="0.5" stop-color="#A855F7"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs><path d="M12 2.6l2.2 5.5 5.5 2.2-5.5 2.2L12 18l-2.2-5.5L4.3 10.3l5.5-2.2L12 2.6Z" fill="url(#dxFl1)" fill-opacity="0.32" stroke="url(#dxFl1)" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.6 15.8l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2Z" fill="#F472B6"/></svg>`,
-    hand: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxH1" x1="5" y1="2" x2="19" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="0.5" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient></defs><path d="M8.5 11.5V5.2a1.3 1.3 0 1 1 2.6 0V11M11.1 10.5V4a1.3 1.3 0 1 1 2.6 0v6.5M13.7 10.8V5.6a1.3 1.3 0 1 1 2.6 0V12M16.3 11.8V8.4a1.3 1.3 0 1 1 2.6 0v5.1c0 4.1-2.8 7.5-7 7.5h-.9c-2.6 0-4.9-1.5-6-3.9l-1.9-4.1a1.4 1.4 0 0 1 2.4-1.4l3 2.9V11.5Z" fill="url(#dxH1)" fill-opacity="0.3" stroke="url(#dxH1)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    add: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxA1" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#99F6E4"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><circle cx="9.5" cy="8.2" r="3.4" fill="url(#dxA1)" fill-opacity="0.28" stroke="url(#dxA1)" stroke-width="1.85"/><path d="M3.5 19.5c0-3.2 2.7-5.6 6-5.6s6 2.4 6 5.6" stroke="url(#dxA1)" stroke-width="1.85" stroke-linecap="round"/><path d="M18.5 8v6M15.5 11h6" stroke="#5EEAD4" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    micOn: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxV3M" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#A7F3D0"/><stop offset="0.5" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><rect x="8.8" y="2.8" width="6.4" height="11.2" rx="3.2" fill="url(#dxV3M)" fill-opacity="0.28" stroke="url(#dxV3M)" stroke-width="1.9"/><path d="M5.4 10.6a6.6 6.6 0 0 0 13.2 0M12 17.2V21M8.6 21h6.8" stroke="url(#dxV3M)" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+    micOff: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.4-1.8M5.4 10.6a6.6 6.6 0 0 0 10.8 4.8M12 17.2V21M8.6 21h6.8" stroke="#FDA4AF" stroke-width="1.9" stroke-linecap="round"/><path d="M3.5 3.5l17 17" stroke="#FB7185" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    spkOn: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxV3S" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#E0F2FE"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs><path d="M11 5L6 9H3v6h3l5 4V5z" fill="url(#dxV3S)" fill-opacity="0.26" stroke="url(#dxV3S)" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 6a8.8 8.8 0 0 1 0 12" stroke="url(#dxV3S)" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    spkOff: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5z" stroke="#FDA4AF" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9l5 6m0-6-5 6" stroke="#FB7185" stroke-width="2" stroke-linecap="round"/></svg>`,
+    camOn: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxV3C" x1="2" y1="5" x2="22" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD"/><stop offset="0.5" stop-color="#38BDF8"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><rect x="2.4" y="6" width="13.6" height="12" rx="3.1" fill="url(#dxV3C)" fill-opacity="0.28" stroke="url(#dxV3C)" stroke-width="1.9"/><path d="M16 10.1l4.8-2.8a.9.9 0 0 1 1.4.8v7.8a.9.9 0 0 1-1.4.8L16 13.9" fill="url(#dxV3C)" fill-opacity="0.24" stroke="url(#dxV3C)" stroke-width="1.9" stroke-linejoin="round"/></svg>`,
+    camOff: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M10.4 6h2.6a3 3 0 0 1 3 3v3M16 15a3 3 0 0 1-3 3H5.4a3 3 0 0 1-3-3V9a3 3 0 0 1 2.2-2.9M16 10.1l4.8-2.8a.9.9 0 0 1 1.4.8v6.2" stroke="#FDA4AF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 3.5l17 17" stroke="#FB7185" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    flip: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxV3F" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#926C15"/></linearGradient></defs><path d="M20 7.4a8.4 8.4 0 0 0-14.2-2L3.5 8M4 16.6a8.4 8.4 0 0 0 14.2 2L20.5 16" stroke="url(#dxV3F)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 4v4h4M20.5 20v-4h-4" stroke="url(#dxV3F)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#FEF08A"/></svg>`,
+    filter: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxV3Fl" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#E9D5FF"/><stop offset="0.5" stop-color="#A855F7"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs><path d="M12 2.6l2.2 5.5 5.5 2.2-5.5 2.2L12 18l-2.2-5.5L4.3 10.3l5.5-2.2L12 2.6Z" fill="url(#dxV3Fl)" fill-opacity="0.32" stroke="url(#dxV3Fl)" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.6 15.8l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2Z" fill="#F472B6"/></svg>`,
+    hand: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxV3H" x1="5" y1="2" x2="19" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="0.5" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient></defs><path d="M8.5 11.5V5.2a1.3 1.3 0 1 1 2.6 0V11M11.1 10.5V4a1.3 1.3 0 1 1 2.6 0v6.5M13.7 10.8V5.6a1.3 1.3 0 1 1 2.6 0V12M16.3 11.8V8.4a1.3 1.3 0 1 1 2.6 0v5.1c0 4.1-2.8 7.5-7 7.5h-.9c-2.6 0-4.9-1.5-6-3.9l-1.9-4.1a1.4 1.4 0 0 1 2.4-1.4l3 2.9V11.5Z" fill="url(#dxV3H)" fill-opacity="0.3" stroke="url(#dxV3H)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    accept: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L9.1 10.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" fill="#FFFFFF"/></svg>`,
     end: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M22.2 14.9c-2.9-2.4-6.4-3.7-10.2-3.7s-7.3 1.3-10.2 3.7a1.5 1.5 0 0 0-.2 2.1l1.5 1.7a1.5 1.5 0 0 0 1.9.3l2.4-1.2a1.5 1.5 0 0 0 .8-1.3v-1.7a13.2 13.2 0 0 1 7.6 0v1.7c0 .5.3 1 .8 1.3l2.4 1.2c.6.3 1.4.2 1.9-.3l1.5-1.7c.5-.6.4-1.6-.2-2.1Z" fill="#FFFFFF"/></svg>`,
-    crown: `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><defs><linearGradient id="dxCr" x1="8" y1="8" x2="88" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8A610C"/></linearGradient></defs><path d="M12 48L6 18l24 14L48 8l18 24 24-14-6 30H12Z" fill="url(#dxCr)" fill-opacity="0.88" stroke="#FFF7CC" stroke-width="2.4" stroke-linejoin="round"/><rect x="12" y="48" width="72" height="9" rx="4" fill="url(#dxCr)" stroke="#FFF7CC" stroke-width="1.6"/><circle cx="48" cy="36" r="4.5" fill="#E11D48"/><circle cx="28" cy="40" r="3.4" fill="#38BDF8"/><circle cx="68" cy="40" r="3.4" fill="#34D399"/></svg>`,
+    missed: `<svg width="28" height="28" viewBox="0 0 36 36" fill="none"><defs><linearGradient id="dxV3Ms" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#FECDD3"/><stop offset="0.5" stop-color="#FB7185"/><stop offset="1" stop-color="#BE123C"/></linearGradient></defs><circle cx="18" cy="18" r="16.5" fill="#1C0710" stroke="url(#dxV3Ms)" stroke-width="1.5"/><path d="M24 21.5l-3.5-1.5-1.2 1.4a11 11 0 0 1-5-5L15.7 15 14.2 11.5h-2.5c-.6 0-1.1.5-1.1 1.1A12.9 12.9 0 0 0 23.4 25.4c.6 0 1.1-.5 1.1-1.1v-2.8z" fill="url(#dxV3Ms)" fill-opacity="0.3" stroke="url(#dxV3Ms)" stroke-width="1.4"/><path d="M20 10l4.5 4.5M24.5 10L20 14.5" stroke="#FEF08A" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    crown: `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><defs><linearGradient id="dxV3Cr" x1="8" y1="8" x2="88" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8A610C"/></linearGradient></defs><path d="M12 48L6 18l24 14L48 8l18 24 24-14-6 30H12Z" fill="url(#dxV3Cr)" fill-opacity="0.88" stroke="#FFF7CC" stroke-width="2.4" stroke-linejoin="round"/><rect x="12" y="48" width="72" height="9" rx="4" fill="url(#dxV3Cr)" stroke="#FFF7CC" stroke-width="1.6"/></svg>`,
     opera: `<svg width="200" height="92" viewBox="0 0 200 92" fill="none"><path d="M14 42C24 16 64 12 100 32C136 12 176 16 186 42C174 78 134 86 100 58C66 86 26 78 14 42Z" fill="rgba(10,12,20,0.88)" stroke="#D4AF37" stroke-width="3"/><ellipse cx="64" cy="44" rx="22" ry="12" fill="rgba(0,0,0,0.85)" stroke="#FDE68A" stroke-width="1.6"/><ellipse cx="136" cy="44" rx="22" ry="12" fill="rgba(0,0,0,0.85)" stroke="#FDE68A" stroke-width="1.6"/></svg>`
   };
+
+  /* شارات التحقق والحالة الفخمة */
+  function buildTrustBadgesHtml(acc) {
+    if (!acc) return "";
+    const b = L().badges;
+    const out = [];
+    if (acc.verified) {
+      out.push(`<span class="dx-tb dx-tb-ver"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.6 2.3 3.4-.2.8 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.8 3.3-3.4-.2L12 22l-2.6-2.3-3.4.2-.8-3.3-3-1.7L3.3 12 2.2 8.8l3-1.7.8-3.3 3.4.2L12 2z" fill="#D4AF37"/><path d="M8.5 12.2l2.4 2.4 4.8-5" stroke="#090E1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${b.verified}</span>`);
+    }
+    if (acc.isProtected) {
+      out.push(`<span class="dx-tb dx-tb-pro"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5.5v6c0 5.3 3.4 10 8 11.5 4.6-1.5 8-6.2 8-11.5v-6L12 2z" fill="#10B981"/><path d="M9 12.2l2 2 4.2-4.4" stroke="#041A12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${b.protected}</span>`);
+    }
+    if (acc.isFake) {
+      out.push(`<span class="dx-tb dx-tb-fake"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 3L21 19.5H3L12 3z" fill="#EF4444"/><path d="M12 9.5v4.5M12 17h.01" stroke="#FFF" stroke-width="2" stroke-linecap="round"/></svg>${b.fake}</span>`);
+    }
+    if (acc.impersonating) {
+      out.push(`<span class="dx-tb dx-tb-imp"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#F59E0B"/><path d="M12 7.5v5.5M12 16.5h.01" stroke="#181002" stroke-width="2.2" stroke-linecap="round"/></svg>${b.impersonating}</span>`);
+    }
+    if (acc.banned) {
+      out.push(`<span class="dx-tb dx-tb-ban">${b.banned}</span>`);
+    }
+    return out.length ? `<div class="dx-tb-row">${out.join("")}</div>` : "";
+  }
+  window.__DX_TRUST_BADGES__ = buildTrustBadgesHtml;
 
   function getLangKey() {
     let k = "ar";
@@ -15644,6 +15682,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
   function L() { return I18N[getLangKey()] || I18N.ar; }
   function cleanU(u) { return String(u || "").trim().replace(/^@+/, "").toLowerCase(); }
+  function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c])); }
   function myU() {
     try { if (typeof DX_NET !== "undefined" && DX_NET.myUser) return cleanU(DX_NET.myUser); } catch {}
     try { if (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") return cleanU((findAccountById(activeAccountId) || {}).username); } catch {}
@@ -15653,20 +15692,64 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     try { if (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") { const a = findAccountById(activeAccountId); return (a && (a.fullName || a.username)) || myU(); } } catch {}
     return myU() || "DARK_X";
   }
+  function findAcc(u) {
+    try { if (typeof findAccountByUsername === "function") return findAccountByUsername(cleanU(u), false); } catch {}
+    return null;
+  }
   function sendSig(to, payload) {
-    if (!to || typeof DX_NET === "undefined") return Promise.resolve(false);
-    return DX_NET.sendToUsername(to, Object.assign({ fromUser: myU(), fromName: myName(), sentAt: Date.now() }, payload)).catch(() => false);
+    if (!to) return Promise.resolve(false);
+    const pkt = Object.assign({ fromUser: myU(), fromName: myName(), sentAt: Date.now() }, payload);
+    if (typeof DX_NET !== "undefined" && typeof DX_NET.sendToUsername === "function") {
+      return DX_NET.sendToUsername(cleanU(to), pkt).catch(() => false);
+    }
+    return Promise.resolve(false);
+  }
+  function recordMissedCall(peerUser, peerName, withVideo) {
+    const t = L();
+    const label = peerName ? `${peerName} (@${cleanU(peerUser)})` : `@${cleanU(peerUser)}`;
+    const body = `${withVideo ? t.missedVideo : t.missedAudio} ${label}`;
+    try {
+      const list = JSON.parse(localStorage.getItem(MISSED_KEY) || "[]");
+      list.unshift({ id: "mc_" + Date.now(), from: cleanU(peerUser), name: peerName || peerUser, withVideo: !!withVideo, at: Date.now() });
+      localStorage.setItem(MISSED_KEY, JSON.stringify(list.slice(0, 40)));
+    } catch {}
+    showMissedBanner(t.missedTitle, body);
+    if (typeof window.__DX_NOTIFY__ === "function") window.__DX_NOTIFY__(t.missedTitle, body, false);
+    if (typeof window.__DX_PUSH_QUEUE__ === "function" && myU()) {
+      window.__DX_PUSH_QUEUE__(myU(), t.missedTitle, body, peerUser);
+    }
+  }
+  function showMissedBanner(title, body) {
+    const old = document.getElementById("dxMissedCallPill");
+    if (old) old.remove();
+    const el = document.createElement("div");
+    el.id = "dxMissedCallPill";
+    el.setAttribute("dir", L().dir);
+    el.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2147483600;width:min(92vw,380px);padding:11px 14px;border-radius:18px;background:linear-gradient(155deg,rgba(28,10,16,0.97),rgba(10,7,14,0.98));border:1px solid rgba(251,113,133,0.58);box-shadow:0 18px 42px rgba(0,0,0,0.8);display:flex;align-items:center;gap:11px;color:#F8FAFC;font-family:inherit;cursor:pointer;";
+    el.innerHTML = ICONS.missed + `<div style="flex:1;min-width:0;"><div style="font-size:12.6px;font-weight:900;color:#FECDD3;">${esc(title)}</div><div style="font-size:11.2px;color:#E2E8F0;margin-top:2px;">${esc(body)}</div></div>`;
+    el.onclick = () => el.remove();
+    document.body.appendChild(el);
+    setTimeout(() => { if (el.parentNode) el.remove(); }, 5500);
   }
 
-  let st = null, pendingOffer = null, ringInt = null, ringCtx = null, activeCat = "beauty";
+  let st = null, pendingOffer = null, ringInt = null, ringCtx = null, ringTimeout = null, activeCat = "beauty", speakerOn = true;
   const earlyIce = new Map(), seenIds = new Set();
 
   function stopRing() {
     if (ringInt) { clearInterval(ringInt); ringInt = null; }
+    if (ringTimeout) { clearTimeout(ringTimeout); ringTimeout = null; }
     if (ringCtx) { try { ringCtx.close(); } catch {} ringCtx = null; }
     try { if (navigator.vibrate) navigator.vibrate(0); } catch {}
   }
-  function startRing(incoming) {
+  function unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { const c = new AC(); if (c.state === "suspended") c.resume().catch(() => {}); setTimeout(() => { try { c.close(); } catch {} }, 150); }
+    } catch {}
+    const sink = document.getElementById("dxRtcAudioSink");
+    if (sink) { sink.muted = false; sink.volume = speakerOn ? 1 : 0.3; sink.play().catch(() => {}); }
+  }
+  function startRing(incoming, onTimeout) {
     stopRing();
     const beep = () => {
       try {
@@ -15678,30 +15761,80 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         (incoming ? [660, 880] : [440]).forEach((f, i) => {
           const o = ringCtx.createOscillator(), g = ringCtx.createGain();
           o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.18);
-          g.gain.setValueAtTime(0.11, now + i * 0.18);
+          g.gain.setValueAtTime(0.12, now + i * 0.18);
           g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.24);
           o.connect(g); g.connect(ringCtx.destination);
           o.start(now + i * 0.18); o.stop(now + i * 0.18 + 0.26);
         });
       } catch {}
-      if (incoming) { try { if (navigator.vibrate) navigator.vibrate([240, 140, 240]); } catch {} }
+      if (incoming) { try { if (navigator.vibrate) navigator.vibrate([260, 140, 260]); } catch {} }
     };
     beep();
     ringInt = setInterval(beep, 1800);
+    if (typeof onTimeout === "function") {
+      ringTimeout = setTimeout(() => { stopRing(); onTimeout(); }, RING_TIMEOUT_MS);
+    }
   }
-  function playChime() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC(), o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.setValueAtTime(880, ctx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.14);
-      g.gain.setValueAtTime(0.1, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + 0.37);
-      setTimeout(() => { try { ctx.close(); } catch {} }, 500);
-    } catch {}
+
+  function injectCss() {
+    if (document.getElementById("dxRtcStudioCssV3")) return;
+    const css = document.createElement("style");
+    css.id = "dxRtcStudioCssV3";
+    css.textContent = `
+      @keyframes dxRingPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,175,55,0.45)}50%{transform:scale(1.04);box-shadow:0 0 0 18px rgba(212,175,55,0)}}
+      .dx-tb-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center;}
+      .dx-tb{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.2;border:1px solid transparent;}
+      .dx-tb-ver{background:rgba(212,175,55,0.16);border-color:rgba(212,175,55,0.55);color:#FEF08A;}
+      .dx-tb-pro{background:rgba(16,185,129,0.15);border-color:rgba(52,211,153,0.52);color:#A7F3D0;}
+      .dx-tb-fake{background:rgba(239,68,68,0.18);border-color:rgba(248,113,113,0.58);color:#FECACA;}
+      .dx-tb-imp{background:rgba(245,158,11,0.18);border-color:rgba(251,191,36,0.58);color:#FDE68A;}
+      .dx-tb-ban{background:rgba(100,116,139,0.22);border-color:rgba(148,163,184,0.45);color:#CBD5E1;}
+      #dxIncomingCallOverlay{position:fixed;inset:0;z-index:2147483500;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:56px 24px 48px;background:radial-gradient(circle at 50% 28%,rgba(212,175,55,0.2),#05070e 66%);backdrop-filter:blur(18px);color:#F8FAFC;font-family:inherit;}
+      #dxIncomingCallOverlay.open{display:flex;}
+      .dx-inc-av{width:124px;height:124px;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:900;color:#FEF08A;background:#0D1322;border:2.5px solid #D4AF37;background-size:cover;background-position:center;animation:dxRingPulse 1.9s infinite;}
+      .dx-inc-actions{display:flex;align-items:center;justify-content:center;gap:48px;width:100%;}
+      .dx-inc-btn{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#F8FAFC;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation;}
+      .dx-inc-circle{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;}
+      .dx-inc-yes{background:linear-gradient(135deg,#10B981,#047857);box-shadow:0 0 28px rgba(16,185,129,0.62);border:2px solid rgba(167,243,208,0.65);}
+      .dx-inc-no{background:linear-gradient(135deg,#EF4444,#991B1B);box-shadow:0 0 28px rgba(239,68,68,0.6);border:2px solid rgba(254,202,202,0.6);}
+      #dxRtcStage{position:fixed;inset:0;z-index:2147483400;background:#05070e;display:none;flex-direction:column;overflow:hidden;font-family:inherit;color:#f8fafc;}
+      #dxRtcStage.open{display:flex;}
+      .dx-rtc-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05070e;}
+      .dx-rtc-avatar{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,rgba(212,175,55,0.16),#05070e 72%);}
+      .dx-rtc-av-ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:900;color:#fef08a;background:rgba(15,20,34,0.92);border:2px solid rgba(212,175,55,0.7);box-shadow:0 0 42px rgba(212,175,55,0.3);background-size:cover;background-position:center;}
+      .dx-rtc-top{position:relative;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;padding:18px 16px 12px;background:linear-gradient(180deg,rgba(5,7,14,0.92),transparent);}
+      .dx-rtc-peer{font-size:16px;font-weight:900;color:#fef08a;}
+      .dx-rtc-status{font-size:11.5px;color:#34d399;margin-top:2px;font-weight:700;}
+      .dx-rtc-timer{padding:5px 12px;border-radius:999px;background:rgba(10,14,26,0.82);border:1px solid rgba(212,175,55,0.5);font-family:monospace;font-size:12.5px;color:#fef08a;}
+      .dx-rtc-local-wrap{position:absolute;top:88px;right:14px;z-index:6;width:108px;height:150px;border-radius:18px;overflow:hidden;border:1.6px solid rgba(212,175,55,0.68);box-shadow:0 12px 32px rgba(0,0,0,0.75);background:#0b101d;}
+      .dx-rtc-local{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+      .dx-rtc-hand-badge{position:absolute;top:92px;left:14px;z-index:7;display:none;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:rgba(20,16,6,0.94);border:1px solid rgba(245,158,11,0.72);color:#fef08a;font-size:12px;font-weight:800;}
+      .dx-rtc-panel{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);z-index:12;width:min(94vw,420px);padding:10px;border-radius:20px;background:rgba(9,13,24,0.96);backdrop-filter:blur(18px);border:1px solid rgba(212,175,55,0.48);display:none;flex-direction:column;gap:8px;box-shadow:0 18px 46px rgba(0,0,0,0.85);}
+      .dx-rtc-panel.show{display:flex;}
+      .dx-rtc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+      .dx-rtc-tab{padding:6px 4px;border-radius:11px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#cbd5e1;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+      .dx-rtc-tab.on{border-color:#d4af37;background:rgba(212,175,55,0.22);color:#fef08a;}
+      .dx-rtc-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+      .dx-rtc-chips::-webkit-scrollbar{display:none;}
+      .dx-rtc-chip{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.05);color:#e2e8f0;font-size:11.8px;font-weight:800;cursor:pointer;font-family:inherit;}
+      .dx-rtc-chip.on{border-color:#d4af37;background:rgba(212,175,55,0.28);color:#fef08a;}
+      .dx-rtc-dock-wrap{position:relative;z-index:10;margin-top:auto;padding:10px 6px 24px;display:flex;justify-content:center;}
+      .dx-rtc-dock{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:999px;background:rgba(12,16,26,0.84);backdrop-filter:blur(16px);border:1px solid rgba(212,175,55,0.36);box-shadow:0 12px 36px rgba(0,0,0,0.78);pointer-events:auto;}
+      .dx-rtc-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#e2e8f0;cursor:pointer;padding:0;font-family:inherit;pointer-events:auto;touch-action:manipulation;}
+      .dx-rtc-ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:transform 0.14s;}
+      .dx-rtc-btn:active .dx-rtc-ico{transform:scale(0.9);}
+      .dx-ico-mic{background:rgba(16,185,129,0.16);border:1.5px solid rgba(52,211,153,0.75);}
+      .dx-ico-spk{background:rgba(14,165,233,0.16);border:1.5px solid rgba(56,189,248,0.72);}
+      .dx-ico-cam{background:rgba(14,165,233,0.16);border:1.5px solid rgba(56,189,248,0.72);}
+      .dx-ico-flip{background:rgba(212,175,55,0.16);border:1.5px solid rgba(243,211,122,0.78);}
+      .dx-ico-filter{background:rgba(168,85,247,0.18);border:1.5px solid rgba(192,132,252,0.78);}
+      .dx-ico-hand{background:rgba(245,158,11,0.16);border:1.5px solid rgba(251,191,36,0.78);}
+      .dx-ico-end{width:44px;height:44px;background:linear-gradient(135deg,#ef4444,#991b1b);border:1.5px solid rgba(254,202,202,0.58);box-shadow:0 0 18px rgba(239,68,68,0.58);}
+      .dx-rtc-btn.off .dx-rtc-ico{background:rgba(159,18,57,0.48)!important;border-color:rgba(251,113,133,0.88)!important;}
+      .dx-rtc-lbl{font-size:9px;font-weight:700;opacity:0.92;white-space:nowrap;}
+      #dxRtcAudioSink{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;}
+    `;
+    document.head.appendChild(css);
   }
 
   function applyEffect(id, isLocal) {
@@ -15715,141 +15848,84 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         : "position:absolute;inset:0;pointer-events:none;z-index:2;display:flex;align-items:flex-start;justify-content:center;";
       ov.innerHTML = "";
       if (item.ov) ov.style.cssText += item.ov;
-      if (item.crown) ov.innerHTML = `<div style="margin-top:${isLocal ? "10px" : "95px"};transform:scale(${isLocal ? "0.45" : "1.15"});filter:drop-shadow(0 6px 18px rgba(212,175,55,0.65));">${ICONS.crown}</div>`;
-      if (item.opera) ov.innerHTML = `<div style="margin-top:${isLocal ? "36px" : "34vh"};transform:scale(${isLocal ? "0.45" : "1.18"});filter:drop-shadow(0 8px 22px rgba(0,0,0,0.75));">${ICONS.opera}</div>`;
+      if (item.crown) ov.innerHTML = `<div style="margin-top:${isLocal ? "10px" : "95px"};transform:scale(${isLocal ? "0.45" : "1.15"});">${ICONS.crown}</div>`;
+      if (item.opera) ov.innerHTML = `<div style="margin-top:${isLocal ? "36px" : "34vh"};transform:scale(${isLocal ? "0.45" : "1.18"});">${ICONS.opera}</div>`;
     }
   }
 
-  function injectCss() {
-    if (document.getElementById("dxRtcStudioCssV2")) return;
-    const css = document.createElement("style");
-    css.id = "dxRtcStudioCssV2";
-    css.textContent = `
-      #dxRtcStage{position:fixed;inset:0;z-index:1000000;background:#05070e;display:none;flex-direction:column;overflow:hidden;font-family:inherit;color:#f8fafc;}
-      #dxRtcStage.open{display:flex;}
-      .dx-rtc-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:radial-gradient(circle at 50% 35%,rgba(212,175,55,0.12),#05070e 70%);}
-      .dx-rtc-avatar{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,rgba(212,175,55,0.14),#05070e 72%);}
-      .dx-rtc-av-ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:900;color:#fef08a;background:rgba(15,20,34,0.9);border:2px solid rgba(212,175,55,0.65);box-shadow:0 0 42px rgba(212,175,55,0.28);background-size:cover;background-position:center;}
-      .dx-rtc-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px;background:linear-gradient(180deg,rgba(5,7,14,0.9),transparent);}
-      .dx-rtc-peer{font-size:16px;font-weight:900;color:#fef08a;}
-      .dx-rtc-status{font-size:11.5px;color:#34d399;margin-top:2px;font-weight:700;}
-      .dx-rtc-timer{padding:5px 12px;border-radius:999px;background:rgba(10,14,26,0.78);border:1px solid rgba(212,175,55,0.45);font-family:monospace;font-size:12.5px;color:#fef08a;}
-      .dx-rtc-local-wrap{position:absolute;top:76px;right:14px;z-index:6;width:110px;height:154px;border-radius:18px;overflow:hidden;border:1.6px solid rgba(212,175,55,0.62);box-shadow:0 12px 32px rgba(0,0,0,0.7);background:#0b101d;}
-      .dx-rtc-local{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
-      .dx-rtc-hand-badge{position:absolute;top:84px;left:14px;z-index:7;display:none;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:rgba(20,16,6,0.92);border:1px solid rgba(245,158,11,0.68);color:#fef08a;font-size:12px;font-weight:800;}
-      .dx-rtc-panel{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);z-index:9;width:min(94vw,420px);padding:10px;border-radius:20px;background:rgba(9,13,24,0.94);backdrop-filter:blur(18px);border:1px solid rgba(212,175,55,0.45);display:none;flex-direction:column;gap:8px;box-shadow:0 18px 46px rgba(0,0,0,0.82);}
-      .dx-rtc-panel.show{display:flex;}
-      .dx-rtc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
-      .dx-rtc-tab{padding:6px 4px;border-radius:11px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#cbd5e1;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
-      .dx-rtc-tab.on{border-color:#d4af37;background:rgba(212,175,55,0.2);color:#fef08a;}
-      .dx-rtc-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
-      .dx-rtc-chips::-webkit-scrollbar{display:none;}
-      .dx-rtc-chip{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.05);color:#e2e8f0;font-size:11.8px;font-weight:800;cursor:pointer;font-family:inherit;}
-      .dx-rtc-chip.on{border-color:#d4af37;background:rgba(212,175,55,0.26);color:#fef08a;box-shadow:0 0 12px rgba(212,175,55,0.3);}
-      .dx-rtc-dock-wrap{position:relative;z-index:7;margin-top:auto;padding:10px 8px 22px;display:flex;justify-content:center;}
-      .dx-rtc-dock{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 11px;border-radius:999px;background:rgba(12,16,26,0.78);backdrop-filter:blur(16px);border:1px solid rgba(212,175,55,0.32);box-shadow:0 12px 36px rgba(0,0,0,0.72),inset 0 1px 0 rgba(255,247,204,0.14);}
-      .dx-rtc-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#e2e8f0;cursor:pointer;padding:0;font-family:inherit;}
-      .dx-rtc-ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:transform 0.16s,box-shadow 0.2s;}
-      .dx-rtc-btn:active .dx-rtc-ico{transform:scale(0.92);}
-      .dx-ico-mic{background:rgba(16,185,129,0.16);border:1.5px solid rgba(52,211,153,0.72);box-shadow:0 0 14px rgba(16,185,129,0.35);}
-      .dx-ico-cam{background:rgba(14,165,233,0.16);border:1.5px solid rgba(56,189,248,0.72);box-shadow:0 0 14px rgba(14,165,233,0.35);}
-      .dx-ico-flip{background:rgba(212,175,55,0.16);border:1.5px solid rgba(243,211,122,0.75);box-shadow:0 0 14px rgba(212,175,55,0.35);}
-      .dx-ico-filter{background:rgba(168,85,247,0.18);border:1.5px solid rgba(192,132,252,0.75);box-shadow:0 0 14px rgba(168,85,247,0.38);}
-      .dx-ico-hand{background:rgba(245,158,11,0.16);border:1.5px solid rgba(251,191,36,0.75);box-shadow:0 0 14px rgba(245,158,11,0.35);}
-      .dx-ico-add{background:rgba(20,184,166,0.16);border:1.5px solid rgba(45,212,191,0.72);box-shadow:0 0 14px rgba(20,184,166,0.35);}
-      .dx-ico-end{width:46px;height:46px;background:linear-gradient(135deg,#ef4444,#991b1b);border:1.5px solid rgba(254,202,202,0.55);box-shadow:0 0 18px rgba(239,68,68,0.55);}
-      .dx-rtc-btn.off .dx-rtc-ico{background:rgba(159,18,57,0.45)!important;border-color:rgba(251,113,133,0.85)!important;box-shadow:0 0 16px rgba(244,63,94,0.45)!important;}
-      .dx-rtc-lbl{font-size:9.5px;font-weight:700;opacity:0.92;white-space:nowrap;}
-      #dxRtcAudioSink{display:none;}
-    `;
-    document.head.appendChild(css);
-  }
-
   function renderFilterChips() {
-    const t = L();
-    const isAr = getLangKey() === "ar";
-    const tabsBox = document.getElementById("dxRtcTabs");
-    const chipsBox = document.getElementById("dxRtcChips");
+    const t = L(), isAr = getLangKey() === "ar";
+    const tabsBox = document.getElementById("dxRtcTabs"), chipsBox = document.getElementById("dxRtcChips");
     if (!tabsBox || !chipsBox) return;
-
     tabsBox.innerHTML = Object.keys(FILTER_CATALOG).map(cat =>
       `<button type="button" class="dx-rtc-tab${activeCat === cat ? " on" : ""}" data-cat="${cat}">${t.tabs[cat] || cat}</button>`
     ).join("");
     tabsBox.querySelectorAll("[data-cat]").forEach(tb => {
-      tb.onclick = () => { activeCat = tb.getAttribute("data-cat"); renderFilterChips(); };
+      tb.onclick = (e) => { e.stopPropagation(); activeCat = tb.getAttribute("data-cat"); renderFilterChips(); };
     });
-
     const cur = st ? st.filter : "none";
-    chipsBox.innerHTML = FILTER_CATALOG[activeCat].map(item =>
-      `<button type="button" class="dx-rtc-chip${cur === item.id ? " on" : ""}" data-f="${item.id}">${isAr ? item.ar : item.en}</button>`
+    chipsBox.innerHTML = FILTER_CATALOG[activeCat].map(it =>
+      `<button type="button" class="dx-rtc-chip${cur === it.id ? " on" : ""}" data-f="${it.id}">${isAr ? it.ar : it.en}</button>`
     ).join("");
     chipsBox.querySelectorAll("[data-f]").forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
         if (!st) return;
         const fid = btn.getAttribute("data-f");
-        st.filter = fid;
-        applyEffect(fid, true);
-        renderFilterChips();
+        st.filter = fid; applyEffect(fid, true); renderFilterChips();
         sendSig(st.peerUser, { type: "call_filter", callId: st.callId, filter: fid });
       };
     });
   }
 
-  function ensureStage() {
-    injectCss();
+  function ensureAudioSink() {
     let sink = document.getElementById("dxRtcAudioSink");
     if (!sink) {
       sink = document.createElement("audio");
-      sink.id = "dxRtcAudioSink";
-      sink.autoplay = true;
-      sink.setAttribute("playsinline", "");
-      sink.setAttribute("webkit-playsinline", "");
+      sink.id = "dxRtcAudioSink"; sink.autoplay = true;
+      sink.setAttribute("playsinline", ""); sink.setAttribute("webkit-playsinline", "");
       document.body.appendChild(sink);
     }
+    return sink;
+  }
+
+  function ensureIncomingOverlay() {
+    injectCss();
+    let ov = document.getElementById("dxIncomingCallOverlay");
+    if (!ov) { ov = document.createElement("div"); ov.id = "dxIncomingCallOverlay"; document.body.appendChild(ov); }
+    return ov;
+  }
+
+  function ensureStage() {
+    injectCss();
+    ensureAudioSink();
     let stage = document.getElementById("dxRtcStage");
+    if (!stage) { stage = document.createElement("div"); stage.id = "dxRtcStage"; document.body.appendChild(stage); }
     const t = L();
-    if (!stage) {
-      stage = document.createElement("div");
-      stage.id = "dxRtcStage";
-      document.body.appendChild(stage);
-    }
-    stage.setAttribute("dir", getLangKey() === "ar" ? "rtl" : "ltr");
+    stage.setAttribute("dir", t.dir);
     stage.innerHTML = `
       <video id="dxRtcRemoteVid" class="dx-rtc-remote" autoplay playsinline webkit-playsinline muted></video>
       <div id="dxRtcRemoteFx"></div>
       <div id="dxRtcAvatar" class="dx-rtc-avatar"><div id="dxRtcAvRing" class="dx-rtc-av-ring">DX</div></div>
       <div class="dx-rtc-top">
-        <div><div id="dxRtcPeer" class="dx-rtc-peer">DARK_X</div><div id="dxRtcStatus" class="dx-rtc-status">${t.calling}</div></div>
+        <div><div id="dxRtcPeer" class="dx-rtc-peer">DARK_X</div><div id="dxRtcPeerBadges"></div><div id="dxRtcStatus" class="dx-rtc-status">${t.calling}</div></div>
         <div id="dxRtcTimer" class="dx-rtc-timer">00:00</div>
       </div>
       <div id="dxRtcHandBadge" class="dx-rtc-hand-badge">${ICONS.hand}<span id="dxRtcHandTxt"></span></div>
-      <div id="dxRtcLocalWrap" class="dx-rtc-local-wrap">
-        <video id="dxRtcLocalVid" class="dx-rtc-local" autoplay playsinline webkit-playsinline muted></video>
-        <div id="dxRtcLocalFx"></div>
-      </div>
-      <div id="dxRtcFilterPanel" class="dx-rtc-panel">
-        <div id="dxRtcTabs" class="dx-rtc-tabs"></div>
-        <div id="dxRtcChips" class="dx-rtc-chips"></div>
-      </div>
-      <div id="dxRtcAddPanel" class="dx-rtc-panel">
-        <div style="display:flex;gap:7px;">
-          <input id="dxRtcAddInp" type="text" placeholder="${t.addPh}" style="flex:1;padding:8px 12px;border-radius:11px;border:1px solid rgba(212,175,55,0.45);background:rgba(255,255,255,0.06);color:#fff;outline:none;font-family:inherit;font-size:12.5px;direction:ltr;">
-          <button type="button" id="dxRtcAddSend" style="padding:8px 14px;border-radius:11px;border:1px solid #f3d37a;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:900;font-size:12px;cursor:pointer;font-family:inherit;">${t.inviteSend}</button>
-        </div>
-      </div>
+      <div id="dxRtcLocalWrap" class="dx-rtc-local-wrap"><video id="dxRtcLocalVid" class="dx-rtc-local" autoplay playsinline webkit-playsinline muted></video><div id="dxRtcLocalFx"></div></div>
+      <div id="dxRtcFilterPanel" class="dx-rtc-panel"><div id="dxRtcTabs" class="dx-rtc-tabs"></div><div id="dxRtcChips" class="dx-rtc-chips"></div></div>
       <div class="dx-rtc-dock-wrap">
         <div class="dx-rtc-dock">
           <button type="button" id="dxBtnMic" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-mic">${ICONS.micOn}</span><span class="dx-rtc-lbl">${t.mic}</span></button>
+          <button type="button" id="dxBtnSpk" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-spk">${ICONS.spkOn}</span><span class="dx-rtc-lbl">${t.spk}</span></button>
           <button type="button" id="dxBtnCam" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-cam">${ICONS.camOn}</span><span class="dx-rtc-lbl">${t.cam}</span></button>
           <button type="button" id="dxBtnFlip" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-flip">${ICONS.flip}</span><span class="dx-rtc-lbl">${t.flip}</span></button>
           <button type="button" id="dxBtnFilter" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-filter">${ICONS.filter}</span><span class="dx-rtc-lbl">${t.filter}</span></button>
           <button type="button" id="dxBtnHand" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-hand">${ICONS.hand}</span><span class="dx-rtc-lbl">${t.hand}</span></button>
-          <button type="button" id="dxBtnAdd" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-add">${ICONS.add}</span><span class="dx-rtc-lbl">${t.add}</span></button>
           <button type="button" id="dxBtnEnd" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-end">${ICONS.end}</span><span class="dx-rtc-lbl">${t.end}</span></button>
         </div>
       </div>
     `;
-
     renderFilterChips();
 
     document.getElementById("dxBtnMic").onclick = () => {
@@ -15860,7 +15936,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       b.classList.toggle("off", !st.micOn);
       b.querySelector(".dx-rtc-ico").innerHTML = st.micOn ? ICONS.micOn : ICONS.micOff;
     };
-
+    document.getElementById("dxBtnSpk").onclick = () => {
+      speakerOn = !speakerOn;
+      const sink = ensureAudioSink();
+      sink.volume = speakerOn ? 1 : 0.25;
+      const b = document.getElementById("dxBtnSpk");
+      b.classList.toggle("off", !speakerOn);
+      b.querySelector(".dx-rtc-ico").innerHTML = speakerOn ? ICONS.spkOn : ICONS.spkOff;
+    };
     document.getElementById("dxBtnCam").onclick = () => {
       if (!st) return;
       st.camOn = !st.camOn;
@@ -15868,57 +15951,29 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       const b = document.getElementById("dxBtnCam");
       b.classList.toggle("off", !st.camOn);
       b.querySelector(".dx-rtc-ico").innerHTML = st.camOn ? ICONS.camOn : ICONS.camOff;
-      const lw = document.getElementById("dxRtcLocalWrap");
-      if (lw) lw.style.opacity = st.camOn ? "1" : "0.28";
+      const lw = document.getElementById("dxRtcLocalWrap"); if (lw) lw.style.opacity = st.camOn ? "1" : "0.28";
     };
-
     document.getElementById("dxBtnFlip").onclick = async () => {
       if (!st || !st.pc || !st.withVideo) return;
       st.facing = st.facing === "user" ? "environment" : "user";
       try {
         const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: st.facing }, audio: false });
-        const newTrack = ns.getVideoTracks()[0];
-        if (!newTrack) return;
+        const newTrack = ns.getVideoTracks()[0]; if (!newTrack) return;
         const sender = st.pc.getSenders().find(s => s.track && s.track.kind === "video");
         if (sender) await sender.replaceTrack(newTrack);
-        if (st.localStream) {
-          st.localStream.getVideoTracks().forEach(tr => { tr.stop(); st.localStream.removeTrack(tr); });
-          st.localStream.addTrack(newTrack);
-        }
-        const lv = document.getElementById("dxRtcLocalVid");
-        if (lv) { lv.srcObject = st.localStream; lv.style.transform = st.facing === "user" ? "scaleX(-1)" : "none"; }
+        if (st.localStream) { st.localStream.getVideoTracks().forEach(tr => { tr.stop(); st.localStream.removeTrack(tr); }); st.localStream.addTrack(newTrack); }
+        const lv = document.getElementById("dxRtcLocalVid"); if (lv) { lv.srcObject = st.localStream; lv.style.transform = st.facing === "user" ? "scaleX(-1)" : "none"; }
       } catch {}
     };
-
     document.getElementById("dxBtnFilter").onclick = () => {
-      document.getElementById("dxRtcAddPanel").classList.remove("show");
       document.getElementById("dxRtcFilterPanel").classList.toggle("show");
     };
-
-    document.getElementById("dxBtnAdd").onclick = () => {
-      document.getElementById("dxRtcFilterPanel").classList.remove("show");
-      document.getElementById("dxRtcAddPanel").classList.toggle("show");
-    };
-
-    document.getElementById("dxRtcAddSend").onclick = () => {
-      if (!st) return;
-      const inp = document.getElementById("dxRtcAddInp");
-      const target = cleanU(inp.value);
-      if (!target || target === myU()) return;
-      sendSig(target, { type: "call_offer", callId: st.callId, withVideo: st.withVideo, fromUser: myU(), fromName: myName() });
-      inp.value = "";
-      document.getElementById("dxRtcAddPanel").classList.remove("show");
-      if (typeof showToast === "function") showToast(`${t.inviteSent} @${target}`);
-    };
-
     document.getElementById("dxBtnHand").onclick = () => {
       if (!st) return;
       st.handOn = !st.handOn;
       showHandBadge(st.handOn ? t.handRaisedMe : "");
       sendSig(st.peerUser, { type: "call_hand", callId: st.callId, raised: st.handOn });
-      if (st.handOn) playChime();
     };
-
     document.getElementById("dxBtnEnd").onclick = () => closeCall(true);
     return stage;
   }
@@ -15927,8 +15982,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const b = document.getElementById("dxRtcHandBadge"), sp = document.getElementById("dxRtcHandTxt");
     if (!b || !sp) return;
     if (!txt) { b.style.display = "none"; return; }
-    sp.textContent = txt;
-    b.style.display = "inline-flex";
+    sp.textContent = txt; b.style.display = "inline-flex";
   }
   function setStatus(txt) { const el = document.getElementById("dxRtcStatus"); if (el) el.textContent = txt; }
   function startTimer() {
@@ -15941,15 +15995,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (el) el.textContent = `${String(Math.floor(st.secs / 60)).padStart(2, "0")}:${String(st.secs % 60).padStart(2, "0")}`;
     }, 1000);
   }
-  function applyAvatar(username) {
-    const ring = document.getElementById("dxRtcAvRing");
-    if (!ring) return;
-    const acc = typeof findAccountByUsername === "function" ? findAccountByUsername(cleanU(username), false) : null;
-    if (acc && acc.coverImage) { ring.style.backgroundImage = `url("${acc.coverImage}")`; ring.textContent = ""; }
-    else { ring.style.backgroundImage = ""; ring.textContent = (username || "DX").slice(0, 2).toUpperCase(); }
+  function applyAvatarAndBadges(username) {
+    const ring = document.getElementById("dxRtcAvRing"), bd = document.getElementById("dxRtcPeerBadges");
+    const acc = findAcc(username);
+    if (ring) {
+      if (acc && acc.coverImage) { ring.style.backgroundImage = `url("${acc.coverImage}")`; ring.textContent = ""; }
+      else { ring.style.backgroundImage = ""; ring.textContent = (username || "DX").slice(0, 2).toUpperCase(); }
+    }
+    if (bd) bd.innerHTML = buildTrustBadgesHtml(acc);
   }
   async function acquireMedia(withVideo, facing) {
-    try { return await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo ? { facingMode: facing || "user" } : false }); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: withVideo ? { facingMode: facing || "user" } : false }); }
     catch {
       if (withVideo) {
         if (typeof showToast === "function") showToast(L().camErr);
@@ -15962,13 +16019,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const pc = new RTCPeerConnection(RTC_CFG);
     const remoteStream = new MediaStream();
     st.remoteStream = remoteStream;
-    pc.onicecandidate = (ev) => { if (ev.candidate && st) sendSig(peerUser, { type: "call_ice", callId, candidate: ev.candidate }); };
+    pc.onicecandidate = (ev) => {
+      if (ev.candidate && st) sendSig(peerUser, { type: "call_ice", callId, candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+    };
     pc.ontrack = (ev) => {
       if (ev.track && !remoteStream.getTracks().some(tr => tr.id === ev.track.id)) remoteStream.addTrack(ev.track);
       const aTracks = remoteStream.getAudioTracks();
       if (aTracks.length) {
-        const sink = document.getElementById("dxRtcAudioSink");
-        if (sink) { sink.srcObject = new MediaStream(aTracks); sink.muted = false; sink.volume = 1; sink.play().catch(() => {}); }
+        const sink = ensureAudioSink();
+        sink.srcObject = new MediaStream(aTracks);
+        sink.muted = false; sink.volume = speakerOn ? 1 : 0.25;
+        sink.play().catch(() => {});
       }
       const rv = document.getElementById("dxRtcRemoteVid");
       if (rv && remoteStream.getVideoTracks().length) {
@@ -16002,24 +16063,77 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       sendSig(pend.fromUser, { type: "call_end", callId: pend.callId });
     }
     document.getElementById("dxRtcStage")?.classList.remove("open");
+    document.getElementById("dxIncomingCallOverlay")?.classList.remove("open");
     document.getElementById("webrtcCallModal")?.classList.remove("open");
     const sink = document.getElementById("dxRtcAudioSink"); if (sink) sink.srcObject = null;
   }
 
+  function showIncomingOverlay(pkt) {
+    const ov = ensureIncomingOverlay(), t = L(), acc = findAcc(pkt.fromUser);
+    ov.setAttribute("dir", t.dir);
+    const avBg = (acc && acc.coverImage) ? `background-image:url('${esc(acc.coverImage)}');` : "";
+    const avTxt = (acc && acc.coverImage) ? "" : esc((pkt.fromUser || "DX").slice(0, 2).toUpperCase());
+    ov.innerHTML = `
+      <div style="text-align:center;">
+        <div style="font-size:12.5px;color:#34D399;font-weight:800;letter-spacing:.4px;margin-bottom:8px;">${pkt.withVideo ? t.inVideo : t.inAudio}</div>
+        <div style="font-size:24px;font-weight:900;color:#FEF08A;">${esc(pkt.fromName || ("@" + pkt.fromUser))}</div>
+        <div style="font-size:12.5px;color:#94A3B8;direction:ltr;margin-top:4px;">@${esc(pkt.fromUser)}</div>
+        <div style="display:flex;justify-content:center;margin-top:6px;">${buildTrustBadgesHtml(acc)}</div>
+      </div>
+      <div class="dx-inc-av" style="${avBg}">${avTxt}</div>
+      <div class="dx-inc-actions">
+        <button type="button" id="dxIncDecline" class="dx-inc-btn"><span class="dx-inc-circle dx-inc-no">${ICONS.end}</span><span>${t.decline}</span></button>
+        <button type="button" id="dxIncAccept" class="dx-inc-btn"><span class="dx-inc-circle dx-inc-yes">${ICONS.accept}</span><span>${t.accept}</span></button>
+      </div>
+    `;
+    ov.classList.add("open");
+    document.getElementById("dxIncDecline").onclick = () => {
+      if (!pendingOffer) return;
+      const offer = pendingOffer; closeCall(false);
+      sendSig(offer.fromUser, { type: "call_reject", callId: offer.callId });
+    };
+    document.getElementById("dxIncAccept").onclick = async () => {
+      if (!pendingOffer) return;
+      unlockAudio();
+      const offer = pendingOffer;
+      stopRing(); pendingOffer = null;
+      ov.classList.remove("open");
+      const label = offer.fromName ? `${offer.fromName} (@${offer.fromUser})` : ("@" + offer.fromUser);
+      st = { callId: offer.callId, peerUser: cleanU(offer.fromUser), peerLabel: label, withVideo: !!offer.withVideo, pc: null, localStream: null, remoteStream: null, pendingIce: [], facing: "user", micOn: true, camOn: !!offer.withVideo, filter: "none", handOn: false, timerInt: null, secs: 0 };
+      const stage = ensureStage(); stage.classList.add("open");
+      document.getElementById("dxRtcPeer").textContent = label;
+      setStatus(L().calling); applyAvatarAndBadges(offer.fromUser);
+      document.getElementById("dxRtcLocalWrap").style.display = st.withVideo ? "block" : "none";
+      const stream = await acquireMedia(st.withVideo, "user");
+      st.localStream = stream;
+      if (stream && st.withVideo) { const lv = document.getElementById("dxRtcLocalVid"); lv.srcObject = stream; lv.play().catch(() => {}); }
+      const pc = createPc(st.callId, st.peerUser); st.pc = pc;
+      if (stream) stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
+      else { try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch {} if (st.withVideo) { try { pc.addTransceiver("video", { direction: "recvonly" }); } catch {} } }
+      await pc.setRemoteDescription(new RTCSessionDescription(offer.sdp));
+      await flushIce(pc, earlyIce.get(st.callId) || []);
+      earlyIce.delete(st.callId);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      const ansSdp = pc.localDescription && pc.localDescription.toJSON ? pc.localDescription.toJSON() : { type: answer.type, sdp: answer.sdp };
+      sendSig(st.peerUser, { type: "call_answer", callId: st.callId, sdp: ansSdp });
+    };
+  }
+
   window.startRealRtcCall = async function (targetUsername, withVideo, testMode) {
+    unlockAudio();
     const target = testMode ? myU() : cleanU(targetUsername);
     if (!target) { if (typeof showToast === "function") showToast(L().pickUser); return; }
     if (st) closeCall(false);
     const callId = "dxr_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
     seenIds.add(callId);
-    const peerAcc = typeof findAccountByUsername === "function" ? findAccountByUsername(target, false) : null;
+    const peerAcc = findAcc(target);
     const label = (peerAcc && peerAcc.fullName) ? `${peerAcc.fullName} (@${target})` : `@${target}`;
     st = { callId, peerUser: target, peerLabel: label, withVideo: !!withVideo, pc: null, localStream: null, remoteStream: null, pendingIce: [], facing: "user", micOn: true, camOn: !!withVideo, filter: "none", handOn: false, timerInt: null, secs: 0 };
 
-    const stage = ensureStage();
-    stage.classList.add("open");
+    const stage = ensureStage(); stage.classList.add("open");
     document.getElementById("dxRtcPeer").textContent = label;
-    setStatus(L().calling); applyAvatar(target);
+    setStatus(L().calling); applyAvatarAndBadges(target);
     document.getElementById("dxRtcLocalWrap").style.display = withVideo ? "block" : "none";
     document.getElementById("dxBtnCam").classList.toggle("off", !withVideo);
     document.getElementById("dxBtnCam").querySelector(".dx-rtc-ico").innerHTML = withVideo ? ICONS.camOn : ICONS.camOff;
@@ -16034,8 +16148,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    sendSig(target, { type: "call_offer", callId, withVideo: !!withVideo, sdp: pc.localDescription, dxRtcV1: true });
-    setStatus(L().ringing); startRing(false);
+    const offSdp = pc.localDescription && pc.localDescription.toJSON ? pc.localDescription.toJSON() : { type: offer.type, sdp: offer.sdp };
+    sendSig(target, { type: "call_offer", callId, withVideo: !!withVideo, sdp: offSdp, dxRtcV3: true });
+    setStatus(L().ringing);
+    startRing(false, () => {
+      if (st && st.callId === callId && !st.timerInt) {
+        sendSig(target, { type: "call_missed", callId, withVideo: !!withVideo });
+        closeCall(true);
+        if (typeof showToast === "function") showToast(L().noAnswer);
+      }
+    });
   };
 
   window.endActiveCall = function (notifyPeer = true) { closeCall(notifyPeer); };
@@ -16046,24 +16168,26 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const toU = cleanU(pkt.toUser || ""), me = myU();
     if (toU && me && toU !== me) return;
 
-    if (pkt.type === "call_offer" && pkt.sdp && pkt.dxRtcV1) {
+    if (pkt.type === "call_offer" && pkt.sdp && (pkt.dxRtcV3 || pkt.dxRtcV1)) {
       if (pkt.callId && seenIds.has(pkt.callId)) return;
       if (pkt.sentAt && Math.abs(Date.now() - Number(pkt.sentAt)) > 90000) return;
       if (st || pendingOffer) return;
       if (pkt.callId) seenIds.add(pkt.callId);
-      pendingOffer = pkt; startRing(true);
-      const modal = document.getElementById("webrtcCallModal");
-      const nameEl = document.getElementById("callPeerName"), badge = document.getElementById("callStatusBadge");
-      const accBtn = document.getElementById("btnCallAccept"), rejBtn = document.getElementById("btnCallReject"), endBtn = document.getElementById("btnCallEnd");
-      if (nameEl) nameEl.textContent = pkt.fromName || ("@" + pkt.fromUser);
-      if (badge) badge.textContent = pkt.withVideo ? L().inVideo : L().inAudio;
-      if (accBtn) { accBtn.style.display = "inline-flex"; accBtn.disabled = false; }
-      if (rejBtn) { rejBtn.style.display = "inline-flex"; rejBtn.disabled = false; }
-      if (endBtn) endBtn.style.display = "none";
-      if (modal) modal.classList.add("open");
+      pendingOffer = pkt;
+      showIncomingOverlay(pkt);
+      startRing(true, () => {
+        if (pendingOffer && pendingOffer.callId === pkt.callId) {
+          recordMissedCall(pkt.fromUser, pkt.fromName, pkt.withVideo);
+          closeCall(false);
+        }
+      });
       return;
     }
-
+    if (pkt.type === "call_missed") {
+      recordMissedCall(pkt.fromUser, pkt.fromName, pkt.withVideo);
+      if (pendingOffer && (!pkt.callId || pkt.callId === pendingOffer.callId)) closeCall(false);
+      return;
+    }
     if (pkt.type === "call_answer" && st && pkt.sdp && (!pkt.callId || pkt.callId === st.callId)) {
       stopRing();
       st.pc.setRemoteDescription(new RTCSessionDescription(pkt.sdp)).then(async () => {
@@ -16080,7 +16204,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
     if (pkt.type === "call_hand" && st && (!pkt.callId || pkt.callId === st.callId)) {
       showHandBadge(pkt.raised ? `${st.peerLabel} ${L().handRaisedPeer}` : "");
-      if (pkt.raised) playChime();
       return;
     }
     if (pkt.type === "call_filter" && st && (!pkt.callId || pkt.callId === st.callId)) {
@@ -16089,6 +16212,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
     if ((pkt.type === "call_end" || pkt.type === "call_reject") &&
         ((st && (!pkt.callId || pkt.callId === st.callId)) || (pendingOffer && (!pkt.callId || pkt.callId === pendingOffer.callId)))) {
+      if (pendingOffer && pkt.type === "call_end") recordMissedCall(pendingOffer.fromUser, pendingOffer.fromName, pendingOffer.withVideo);
       closeCall(false);
       if (typeof showToast === "function") showToast(pkt.type === "call_reject" ? L().declined : L().ended);
       return;
@@ -16096,39 +16220,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (typeof prevHandler === "function") return prevHandler(pkt);
   };
 
-  window.addEventListener("click", async (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest("#btnCallAccept, #btnCallReject") : null;
-    if (!btn || !pendingOffer || !pendingOffer.dxRtcV1) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    const offer = pendingOffer;
-    if (btn.id === "btnCallReject") { closeCall(false); sendSig(offer.fromUser, { type: "call_reject", callId: offer.callId }); return; }
-
-    stopRing(); pendingOffer = null;
-    document.getElementById("webrtcCallModal")?.classList.remove("open");
-    const label = offer.fromName || ("@" + offer.fromUser);
-    st = { callId: offer.callId, peerUser: cleanU(offer.fromUser), peerLabel: label, withVideo: !!offer.withVideo, pc: null, localStream: null, remoteStream: null, pendingIce: [], facing: "user", micOn: true, camOn: !!offer.withVideo, filter: "none", handOn: false, timerInt: null, secs: 0 };
-
-    const stage = ensureStage(); stage.classList.add("open");
-    document.getElementById("dxRtcPeer").textContent = label;
-    setStatus(L().calling); applyAvatar(offer.fromUser);
-    document.getElementById("dxRtcLocalWrap").style.display = st.withVideo ? "block" : "none";
-
-    const stream = await acquireMedia(st.withVideo, "user");
-    st.localStream = stream;
-    if (stream && st.withVideo) { const lv = document.getElementById("dxRtcLocalVid"); lv.srcObject = stream; lv.play().catch(() => {}); }
-
-    const pc = createPc(st.callId, st.peerUser); st.pc = pc;
-    if (stream) stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
-    else { try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch {} if (st.withVideo) { try { pc.addTransceiver("video", { direction: "recvonly" }); } catch {} } }
-
-    await pc.setRemoteDescription(new RTCSessionDescription(offer.sdp));
-    await flushIce(pc, earlyIce.get(st.callId) || []);
-    earlyIce.delete(st.callId);
-
-    const answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
-    sendSig(st.peerUser, { type: "call_answer", callId: st.callId, sdp: pc.localDescription });
-  }, true);
+  injectCss();
 })();
 </script>
 <script id="darkx-auth-disclaimer">
