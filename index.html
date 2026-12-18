@@ -15483,88 +15483,190 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-jitsi-calls">
 (function () {
-  if (window.__DX_JITSI_V4__) return;
-  window.__DX_JITSI_V4__ = true;
+  if (window.__DX_RTC_STUDIO_V2__) return;
+  window.__DX_RTC_STUDIO_V2__ = true;
 
-  const JITSI_SERVERS = ["meet.jit.si", "meet.ffmuc.net", "jitsi.riot.im"];
-  const SEEN_KEY = "dx_seen_jitsi_calls_v4";
-  let jitsiApi = null;
-  let activeJitsiCall = null;
-  let pendingOffer = null;
-  let ringTimer = null;
-  let ringCtx = null;
-  let joinTimeout = null;
-  let joinedOk = false;
+  const RTC_CFG = {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" },
+      { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+    ]
+  };
+
+  /* 40 فلتر وقناع وجدار أجواء مرتبين بـ 4 أقسام */
+  const FILTER_CATALOG = {
+    beauty: [
+      { id: "none", ar: "أصلي", en: "Original", f: "none" },
+      { id: "b_soft", ar: "ناعم", en: "Soft", f: "brightness(1.08) contrast(0.96) saturate(1.06)" },
+      { id: "b_velvet", ar: "مخملي", en: "Velvet", f: "brightness(1.12) contrast(0.92) saturate(1.02) sepia(0.06)" },
+      { id: "b_pearl", ar: "لؤلؤي", en: "Pearl", f: "brightness(1.18) contrast(0.95) saturate(0.96)" },
+      { id: "b_warm", ar: "دافئ", en: "Warm Glow", f: "brightness(1.1) contrast(1.02) saturate(1.15) sepia(0.14)" },
+      { id: "b_royal", ar: "توهج ملكي", en: "Royal Glow", f: "brightness(1.14) contrast(1.04) saturate(1.2) sepia(0.18)" },
+      { id: "b_rose", ar: "نضارة وردية", en: "Rose", f: "brightness(1.09) contrast(1.01) saturate(1.18) hue-rotate(-8deg)" },
+      { id: "b_crystal", ar: "كريستال", en: "Crystal", f: "brightness(1.15) contrast(1.08) saturate(1.05)" },
+      { id: "b_bronze", ar: "برونزي", en: "Bronze", f: "brightness(1.02) contrast(1.08) saturate(1.24) sepia(0.24)" },
+      { id: "b_studio", ar: "استوديو", en: "Studio", f: "brightness(1.16) contrast(1.06) saturate(1.08)" }
+    ],
+    cinema: [
+      { id: "c_gold", ar: "ذهبي فاخر", en: "Luxury Gold", f: "sepia(0.32) saturate(1.28) contrast(1.08) brightness(1.03)" },
+      { id: "c_dark", ar: "سينما داكنة", en: "Dark Cinema", f: "contrast(1.24) brightness(0.9) saturate(0.85)" },
+      { id: "c_bw", ar: "أبيض/أسود", en: "Noir B&W", f: "grayscale(1) contrast(1.22) brightness(1.02)" },
+      { id: "c_silver", ar: "فضي", en: "Silver", f: "grayscale(0.85) brightness(1.12) contrast(1.12)" },
+      { id: "c_neon", ar: "نيون أزرق", en: "Neon Blue", f: "contrast(1.18) saturate(1.55) hue-rotate(175deg) brightness(0.98)" },
+      { id: "c_cyber", ar: "سايبر بانك", en: "Cyberpunk", f: "contrast(1.22) saturate(1.7) hue-rotate(255deg)" },
+      { id: "c_sunset", ar: "غروب", en: "Sunset", f: "sepia(0.26) saturate(1.5) hue-rotate(-18deg) brightness(1.04)" },
+      { id: "c_emerald", ar: "ليل زمردي", en: "Emerald", f: "contrast(1.15) saturate(1.3) hue-rotate(110deg) brightness(0.95)" },
+      { id: "c_vintage", ar: "فينتاج", en: "Vintage", f: "sepia(0.45) contrast(0.96) brightness(0.98) saturate(0.85)" },
+      { id: "c_ruby", ar: "ياقوتي", en: "Ruby", f: "contrast(1.16) saturate(1.45) hue-rotate(-32deg)" },
+      { id: "c_ice", ar: "ثلجي", en: "Ice Cold", f: "brightness(1.08) contrast(1.1) saturate(0.75) hue-rotate(165deg)" },
+      { id: "c_vivid", ar: "ألوان حية", en: "Vivid", f: "saturate(1.55) contrast(1.12) brightness(1.04)" }
+    ],
+    masks: [
+      { id: "m_gold", ar: "إطار ذهبي", en: "Gold Frame", ov: "box-shadow:inset 0 0 0 6px rgba(212,175,55,0.75),inset 0 0 55px rgba(212,175,55,0.45);" },
+      { id: "m_diamond", ar: "هالة الماس", en: "Diamond Halo", ov: "background:radial-gradient(circle,transparent 48%,rgba(186,230,253,0.42) 85%,rgba(255,255,255,0.7) 100%);" },
+      { id: "m_neon2", ar: "إطار نيون", en: "Neon Dual", ov: "box-shadow:inset 0 0 0 5px rgba(56,189,248,0.8),inset 0 0 45px rgba(168,85,247,0.65);" },
+      { id: "m_stars", ar: "بريق النجوم", en: "Starlight", ov: "background-image:radial-gradient(circle,rgba(254,240,138,0.9) 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,0.75) 1px,transparent 1.8px);background-size:74px 74px,112px 112px;background-position:12px 18px,40px 52px;" },
+      { id: "m_crown", ar: "تاج ملكي", en: "Royal Crown", crown: true },
+      { id: "m_opera", ar: "قناع أوبرا", en: "Opera Mask", opera: true },
+      { id: "m_grid", ar: "شبكة سايبر", en: "Cyber Grid", ov: "background-image:linear-gradient(rgba(56,189,248,0.16) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,0.16) 1px,transparent 1px);background-size:28px 28px;" },
+      { id: "m_shadow", ar: "ظل سينمائي", en: "Vignette", ov: "background:radial-gradient(circle,transparent 42%,rgba(0,0,0,0.86) 100%);" },
+      { id: "m_emer", ar: "هالة زمردية", en: "Emerald Aura", ov: "box-shadow:inset 0 0 0 5px rgba(16,185,129,0.72),inset 0 0 60px rgba(5,150,105,0.52);" },
+      { id: "m_dust", ar: "غبار الذهب", en: "Gold Dust", ov: "background-image:radial-gradient(circle,rgba(212,175,55,0.85) 2px,transparent 2.6px),radial-gradient(circle,rgba(253,230,138,0.6) 1.2px,transparent 1.8px);background-size:56px 56px,90px 90px;background-position:0 0,25px 35px;" }
+    ],
+    walls: [
+      { id: "w_marble", ar: "رخامي أسود", en: "Black Marble", ov: "background:radial-gradient(circle,transparent 38%,rgba(8,10,16,0.92) 86%),linear-gradient(135deg,rgba(255,255,255,0.08),transparent 40%,rgba(212,175,55,0.12));" },
+      { id: "w_gold", ar: "جدار ذهبي", en: "Gold Wall", ov: "background:radial-gradient(circle,transparent 36%,rgba(120,82,10,0.62) 78%,rgba(30,18,2,0.9) 100%);" },
+      { id: "w_neon", ar: "استوديو نيون", en: "Neon Studio", ov: "background:radial-gradient(circle at 50% 45%,transparent 35%,rgba(14,165,233,0.45) 75%,rgba(88,28,135,0.82) 100%);" },
+      { id: "w_moon", ar: "ضباب القمر", en: "Moon Mist", ov: "background:radial-gradient(circle,transparent 36%,rgba(30,41,59,0.72) 76%,rgba(2,6,23,0.92) 100%);" },
+      { id: "w_sunset", ar: "جدار غروب", en: "Sunset Wall", ov: "background:radial-gradient(circle,transparent 35%,rgba(234,88,12,0.48) 76%,rgba(88,28,135,0.8) 100%);" },
+      { id: "w_ruby", ar: "جدار ياقوتي", en: "Ruby Wall", ov: "background:radial-gradient(circle,transparent 36%,rgba(190,18,60,0.52) 78%,rgba(45,6,18,0.9) 100%);" },
+      { id: "w_rain", ar: "ضوء المطر", en: "Rain Light", ov: "background:repeating-linear-gradient(108deg,rgba(186,230,253,0.16) 0 1px,transparent 1px 22px),radial-gradient(circle,transparent 42%,rgba(2,6,23,0.72) 100%);" },
+      { id: "w_aurora", ar: "أفق الشفق", en: "Aurora", ov: "background:linear-gradient(160deg,rgba(16,185,129,0.28),transparent 42%,rgba(168,85,247,0.34));" }
+    ]
+  };
+
+  const ALL_FILTERS = {};
+  Object.keys(FILTER_CATALOG).forEach(cat => FILTER_CATALOG[cat].forEach(item => { ALL_FILTERS[item.id] = item; }));
 
   const I18N = {
-    ar: { switchSrv: "تبديل السيرفر", hangup: "إنهاء", pickUser: "اختر مستخدماً أولاً", inVideo: "مكالمة فيديو واردة...", inAudio: "مكالمة صوتية واردة...", rejected: "تم رفض المكالمة", ended: "انتهت المكالمة", switching: "جاري التحويل إلى" },
-    en: { switchSrv: "Switch Server", hangup: "End", pickUser: "Select a user first", inVideo: "Incoming video call...", inAudio: "Incoming audio call...", rejected: "Call declined", ended: "Call ended", switching: "Switching to" },
-    fr: { switchSrv: "Changer serveur", hangup: "Terminer", pickUser: "Choisissez un utilisateur", inVideo: "Appel vidéo entrant...", inAudio: "Appel audio entrant...", rejected: "Appel refusé", ended: "Appel terminé", switching: "Passage à" },
-    ru: { switchSrv: "Сменить сервер", hangup: "Завершить", pickUser: "Сначала выберите пользователя", inVideo: "Входящий видеозвонок...", inAudio: "Входящий аудиозвонок...", rejected: "Звонок отклонен", ended: "Звонок завершен", switching: "Переключение на" },
-    de: { switchSrv: "Server wechseln", hangup: "Beenden", pickUser: "Zuerst Nutzer wählen", inVideo: "Eingehender Videoanruf...", inAudio: "Eingehender Audioanruf...", rejected: "Anruf abgelehnt", ended: "Anruf beendet", switching: "Wechsel zu" },
-    tr: { switchSrv: "Sunucu Değiştir", hangup: "Bitir", pickUser: "Önce bir kullanıcı seçin", inVideo: "Gelen görüntülü arama...", inAudio: "Gelen sesli arama...", rejected: "Arama reddedildi", ended: "Arama sonlandı", switching: "Geçiş yapılıyor:" }
-  };
-
-  function L() {
-    let k = "ar";
-    try { if (typeof lang === "string" && lang) k = lang; } catch {}
-    k = String(k || document.documentElement.lang || "ar").toLowerCase().slice(0, 2);
-    return I18N[k] || I18N.ar;
-  }
-
-  function getSeen() {
-    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; } catch { return {}; }
-  }
-  function isSeen(id) { return !!(id && getSeen()[String(id)]); }
-  function markSeen(id) {
-    if (!id) return;
-    try {
-      const m = getSeen();
-      m[String(id)] = Date.now();
-      const ks = Object.keys(m);
-      if (ks.length > 80) {
-        ks.sort((a, b) => m[a] - m[b]);
-        for (let i = 0; i < ks.length - 60; i++) delete m[ks[i]];
-      }
-      localStorage.setItem(SEEN_KEY, JSON.stringify(m));
-    } catch {}
-  }
-
-  const JITSI_SVG = {
-    callGold: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxJG4" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#d4af37"/><stop offset="1" stop-color="#926c15"/></linearGradient></defs><path d="M21 16.4v2.7a1.8 1.8 0 0 1-1.96 1.8 17.8 17.8 0 0 1-7.76-2.76 17.5 17.5 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3.12 4.96 1.8 1.8 0 0 1 4.91 3h2.7a1.8 1.8 0 0 1 1.8 1.55c.11.86.32 1.7.62 2.51a1.8 1.8 0 0 1-.4 1.9l-1.15 1.15a14.4 14.4 0 0 0 5.4 5.4l1.15-1.15a1.8 1.8 0 0 1 1.9-.4c.81.3 1.65.51 2.51.62A1.8 1.8 0 0 1 21 16.4Z" fill="rgba(212,175,55,0.22)" stroke="url(#dxJG4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    swapGold: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke="#fef08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    hangup: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22.2 14.9c-2.9-2.4-6.4-3.7-10.2-3.7s-7.3 1.3-10.2 3.7a1.5 1.5 0 0 0-.2 2.1l1.5 1.7a1.5 1.5 0 0 0 1.9.3l2.4-1.2a1.5 1.5 0 0 0 .8-1.3v-1.7a13.2 13.2 0 0 1 7.6 0v1.7c0 .5.3 1 .8 1.3l2.4 1.2c.6.3 1.4.2 1.9-.3l1.5-1.7c.5-.6.4-1.6-.2-2.1Z" fill="#ffffff"/></svg>`
-  };
-
-  function loadScriptUrl(url) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = url;
-      s.onload = () => resolve(true);
-      s.onerror = () => reject(new Error("load_err"));
-      document.head.appendChild(s);
-    });
-  }
-
-  async function ensureJitsiSdk(preferredDomain) {
-    if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
-    const order = [preferredDomain, ...JITSI_SERVERS.filter(d => d !== preferredDomain)];
-    for (const d of order) {
-      try {
-        await loadScriptUrl(`https://${d}/external_api.js`);
-        if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
-      } catch {}
+    ar: {
+      pickUser: "اختر مستخدماً أولاً", calling: "جاري الاتصال...", ringing: "يرن الآن...",
+      connected: "متصل • جودة عالية", reconnecting: "جاري إعادة الاتصال...",
+      inVideo: "مكالمة فيديو واردة", inAudio: "مكالمة صوتية واردة",
+      ended: "انتهت المكالمة", declined: "تم رفض المكالمة",
+      mic: "الصوت", cam: "الكاميرا", flip: "قلب", filter: "فلتر", hand: "رفع اليد", add: "إضافة", end: "إنهاء",
+      handRaisedMe: "رفعت يدك", handRaisedPeer: "رفع يده للتحدث",
+      addPh: "اكتب @username", inviteSend: "دعوة", inviteSent: "تم إرسال الدعوة إلى",
+      camErr: "تعذر فتح الكاميرا — متابعة بالصوت",
+      tabs: { beauty: "تجميل", cinema: "سينما", masks: "أقنعة", walls: "جدران" }
+    },
+    en: {
+      pickUser: "Select a user first", calling: "Calling...", ringing: "Ringing...",
+      connected: "Connected • HD", reconnecting: "Reconnecting...",
+      inVideo: "Incoming video call", inAudio: "Incoming audio call",
+      ended: "Call ended", declined: "Call declined",
+      mic: "Mic", cam: "Camera", flip: "Flip", filter: "Filter", hand: "Hand", add: "Add", end: "End",
+      handRaisedMe: "Hand raised", handRaisedPeer: "raised their hand",
+      addPh: "Enter @username", inviteSend: "Invite", inviteSent: "Invite sent to",
+      camErr: "Camera unavailable — audio only",
+      tabs: { beauty: "Beauty", cinema: "Cinema", masks: "Masks", walls: "Walls" }
+    },
+    fr: {
+      pickUser: "Choisissez un utilisateur", calling: "Appel...", ringing: "Sonnerie...",
+      connected: "Connecté • HD", reconnecting: "Reconnexion...",
+      inVideo: "Appel vidéo entrant", inAudio: "Appel audio entrant",
+      ended: "Appel terminé", declined: "Appel refusé",
+      mic: "Micro", cam: "Caméra", flip: "Tourner", filter: "Filtre", hand: "Main", add: "Ajouter", end: "Fin",
+      handRaisedMe: "Main levée", handRaisedPeer: "a levé la main",
+      addPh: "@username", inviteSend: "Inviter", inviteSent: "Invitation envoyée à",
+      camErr: "Caméra indisponible — audio seul",
+      tabs: { beauty: "Beauté", cinema: "Cinéma", masks: "Masques", walls: "Fonds" }
+    },
+    ru: {
+      pickUser: "Выберите пользователя", calling: "Вызов...", ringing: "Гудки...",
+      connected: "В сети • HD", reconnecting: "Переподключение...",
+      inVideo: "Входящий видеозвонок", inAudio: "Входящий аудиозвонок",
+      ended: "Звонок завершён", declined: "Звонок отклонён",
+      mic: "Микр.", cam: "Камера", flip: "Смена", filter: "Фильтр", hand: "Рука", add: "Плюс", end: "Сброс",
+      handRaisedMe: "Рука поднята", handRaisedPeer: "поднял(а) руку",
+      addPh: "@username", inviteSend: "Позвать", inviteSent: "Приглашение отправлено",
+      camErr: "Камера недоступна — только звук",
+      tabs: { beauty: "Бьюти", cinema: "Кино", masks: "Маски", walls: "Фоны" }
+    },
+    de: {
+      pickUser: "Nutzer wählen", calling: "Rufe an...", ringing: "Klingelt...",
+      connected: "Verbunden • HD", reconnecting: "Neuverbindung...",
+      inVideo: "Eingehender Videoanruf", inAudio: "Eingehender Audioanruf",
+      ended: "Anruf beendet", declined: "Anruf abgelehnt",
+      mic: "Mikro", cam: "Kamera", flip: "Drehen", filter: "Filter", hand: "Hand", add: "Plus", end: "Ende",
+      handRaisedMe: "Hand gehoben", handRaisedPeer: "hat die Hand gehoben",
+      addPh: "@username", inviteSend: "Einladen", inviteSent: "Einladung gesendet an",
+      camErr: "Kamera aus — nur Audio",
+      tabs: { beauty: "Beauty", cinema: "Kino", masks: "Masken", walls: "Wände" }
+    },
+    tr: {
+      pickUser: "Kullanıcı seçin", calling: "Aranıyor...", ringing: "Çalıyor...",
+      connected: "Bağlandı • HD", reconnecting: "Yeniden bağlanıyor...",
+      inVideo: "Gelen görüntülü arama", inAudio: "Gelen sesli arama",
+      ended: "Arama bitti", declined: "Arama reddedildi",
+      mic: "Mikrofon", cam: "Kamera", flip: "Çevir", filter: "Filtre", hand: "El", add: "Ekle", end: "Bitir",
+      handRaisedMe: "El kaldırıldı", handRaisedPeer: "elini kaldırdı",
+      addPh: "@username", inviteSend: "Davet", inviteSent: "Davet gönderildi:",
+      camErr: "Kamera yok — sadece ses",
+      tabs: { beauty: "Güzellik", cinema: "Sinema", masks: "Maske", walls: "Duvar" }
     }
-    return null;
+  };
+
+  /* أيقونات SVG فخمة متدرجة بدقة عالية */
+  const ICONS = {
+    micOn: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxM1" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#A7F3D0"/><stop offset="0.5" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><rect x="8.8" y="2.8" width="6.4" height="11.2" rx="3.2" fill="url(#dxM1)" fill-opacity="0.28" stroke="url(#dxM1)" stroke-width="1.9"/><path d="M5.4 10.6a6.6 6.6 0 0 0 13.2 0M12 17.2V21M8.6 21h6.8" stroke="url(#dxM1)" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+    micOff: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9V6a3 3 0 0 0-5.4-1.8M5.4 10.6a6.6 6.6 0 0 0 10.8 4.8M12 17.2V21M8.6 21h6.8" stroke="#FDA4AF" stroke-width="1.9" stroke-linecap="round"/><path d="M3.5 3.5l17 17" stroke="#FB7185" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    camOn: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxC1" x1="2" y1="5" x2="22" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD"/><stop offset="0.5" stop-color="#38BDF8"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><rect x="2.4" y="6" width="13.6" height="12" rx="3.1" fill="url(#dxC1)" fill-opacity="0.28" stroke="url(#dxC1)" stroke-width="1.9"/><path d="M16 10.1l4.8-2.8a.9.9 0 0 1 1.4.8v7.8a.9.9 0 0 1-1.4.8L16 13.9" fill="url(#dxC1)" fill-opacity="0.24" stroke="url(#dxC1)" stroke-width="1.9" stroke-linejoin="round"/></svg>`,
+    camOff: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10.4 6h2.6a3 3 0 0 1 3 3v3M16 15a3 3 0 0 1-3 3H5.4a3 3 0 0 1-3-3V9a3 3 0 0 1 2.2-2.9M16 10.1l4.8-2.8a.9.9 0 0 1 1.4.8v6.2" stroke="#FDA4AF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 3.5l17 17" stroke="#FB7185" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    flip: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxF1" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#926C15"/></linearGradient></defs><path d="M20 7.4a8.4 8.4 0 0 0-14.2-2L3.5 8M4 16.6a8.4 8.4 0 0 0 14.2 2L20.5 16" stroke="url(#dxF1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 4v4h4M20.5 20v-4h-4" stroke="url(#dxF1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#FEF08A"/></svg>`,
+    filter: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxFl1" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#E9D5FF"/><stop offset="0.5" stop-color="#A855F7"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs><path d="M12 2.6l2.2 5.5 5.5 2.2-5.5 2.2L12 18l-2.2-5.5L4.3 10.3l5.5-2.2L12 2.6Z" fill="url(#dxFl1)" fill-opacity="0.32" stroke="url(#dxFl1)" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.6 15.8l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9.9-2.2Z" fill="#F472B6"/></svg>`,
+    hand: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxH1" x1="5" y1="2" x2="19" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="0.5" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient></defs><path d="M8.5 11.5V5.2a1.3 1.3 0 1 1 2.6 0V11M11.1 10.5V4a1.3 1.3 0 1 1 2.6 0v6.5M13.7 10.8V5.6a1.3 1.3 0 1 1 2.6 0V12M16.3 11.8V8.4a1.3 1.3 0 1 1 2.6 0v5.1c0 4.1-2.8 7.5-7 7.5h-.9c-2.6 0-4.9-1.5-6-3.9l-1.9-4.1a1.4 1.4 0 0 1 2.4-1.4l3 2.9V11.5Z" fill="url(#dxH1)" fill-opacity="0.3" stroke="url(#dxH1)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    add: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxA1" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#99F6E4"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><circle cx="9.5" cy="8.2" r="3.4" fill="url(#dxA1)" fill-opacity="0.28" stroke="url(#dxA1)" stroke-width="1.85"/><path d="M3.5 19.5c0-3.2 2.7-5.6 6-5.6s6 2.4 6 5.6" stroke="url(#dxA1)" stroke-width="1.85" stroke-linecap="round"/><path d="M18.5 8v6M15.5 11h6" stroke="#5EEAD4" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    end: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M22.2 14.9c-2.9-2.4-6.4-3.7-10.2-3.7s-7.3 1.3-10.2 3.7a1.5 1.5 0 0 0-.2 2.1l1.5 1.7a1.5 1.5 0 0 0 1.9.3l2.4-1.2a1.5 1.5 0 0 0 .8-1.3v-1.7a13.2 13.2 0 0 1 7.6 0v1.7c0 .5.3 1 .8 1.3l2.4 1.2c.6.3 1.4.2 1.9-.3l1.5-1.7c.5-.6.4-1.6-.2-2.1Z" fill="#FFFFFF"/></svg>`,
+    crown: `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><defs><linearGradient id="dxCr" x1="8" y1="8" x2="88" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8A610C"/></linearGradient></defs><path d="M12 48L6 18l24 14L48 8l18 24 24-14-6 30H12Z" fill="url(#dxCr)" fill-opacity="0.88" stroke="#FFF7CC" stroke-width="2.4" stroke-linejoin="round"/><rect x="12" y="48" width="72" height="9" rx="4" fill="url(#dxCr)" stroke="#FFF7CC" stroke-width="1.6"/><circle cx="48" cy="36" r="4.5" fill="#E11D48"/><circle cx="28" cy="40" r="3.4" fill="#38BDF8"/><circle cx="68" cy="40" r="3.4" fill="#34D399"/></svg>`,
+    opera: `<svg width="200" height="92" viewBox="0 0 200 92" fill="none"><path d="M14 42C24 16 64 12 100 32C136 12 176 16 186 42C174 78 134 86 100 58C66 86 26 78 14 42Z" fill="rgba(10,12,20,0.88)" stroke="#D4AF37" stroke-width="3"/><ellipse cx="64" cy="44" rx="22" ry="12" fill="rgba(0,0,0,0.85)" stroke="#FDE68A" stroke-width="1.6"/><ellipse cx="136" cy="44" rx="22" ry="12" fill="rgba(0,0,0,0.85)" stroke="#FDE68A" stroke-width="1.6"/></svg>`
+  };
+
+  function getLangKey() {
+    let k = "ar";
+    try { if (typeof lang === "string" && lang) k = lang; else k = localStorage.getItem("dx_lang") || document.documentElement.lang || "ar"; } catch {}
+    k = String(k || "ar").toLowerCase().slice(0, 2);
+    return I18N[k] ? k : "ar";
   }
+  function L() { return I18N[getLangKey()] || I18N.ar; }
+  function cleanU(u) { return String(u || "").trim().replace(/^@+/, "").toLowerCase(); }
+  function myU() {
+    try { if (typeof DX_NET !== "undefined" && DX_NET.myUser) return cleanU(DX_NET.myUser); } catch {}
+    try { if (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") return cleanU((findAccountById(activeAccountId) || {}).username); } catch {}
+    return "";
+  }
+  function myName() {
+    try { if (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") { const a = findAccountById(activeAccountId); return (a && (a.fullName || a.username)) || myU(); } } catch {}
+    return myU() || "DARK_X";
+  }
+  function sendSig(to, payload) {
+    if (!to || typeof DX_NET === "undefined") return Promise.resolve(false);
+    return DX_NET.sendToUsername(to, Object.assign({ fromUser: myU(), fromName: myName(), sentAt: Date.now() }, payload)).catch(() => false);
+  }
+
+  let st = null, pendingOffer = null, ringInt = null, ringCtx = null, activeCat = "beauty";
+  const earlyIce = new Map(), seenIds = new Set();
 
   function stopRing() {
-    if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    if (ringInt) { clearInterval(ringInt); ringInt = null; }
     if (ringCtx) { try { ringCtx.close(); } catch {} ringCtx = null; }
     try { if (navigator.vibrate) navigator.vibrate(0); } catch {}
   }
-
-  function startRing() {
+  function startRing(incoming) {
     stopRing();
     const beep = () => {
       try {
@@ -15573,334 +15675,459 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (!ringCtx) ringCtx = new AC();
         if (ringCtx.state === "suspended") ringCtx.resume().catch(() => {});
         const now = ringCtx.currentTime;
-        [660, 880].forEach((f, i) => {
-          const o = ringCtx.createOscillator();
-          const g = ringCtx.createGain();
-          o.type = "sine";
-          o.frequency.setValueAtTime(f, now + i * 0.18);
-          g.gain.setValueAtTime(0.14, now + i * 0.18);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.25);
+        (incoming ? [660, 880] : [440]).forEach((f, i) => {
+          const o = ringCtx.createOscillator(), g = ringCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.18);
+          g.gain.setValueAtTime(0.11, now + i * 0.18);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.24);
           o.connect(g); g.connect(ringCtx.destination);
-          o.start(now + i * 0.18); o.stop(now + i * 0.18 + 0.27);
+          o.start(now + i * 0.18); o.stop(now + i * 0.18 + 0.26);
         });
       } catch {}
-      try { if (navigator.vibrate) navigator.vibrate([260, 140, 260]); } catch {}
+      if (incoming) { try { if (navigator.vibrate) navigator.vibrate([240, 140, 240]); } catch {} }
     };
     beep();
-    ringTimer = setInterval(beep, 1700);
+    ringInt = setInterval(beep, 1800);
+  }
+  function playChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(880, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.1, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.37);
+      setTimeout(() => { try { ctx.close(); } catch {} }, 500);
+    } catch {}
   }
 
-  function ensureJitsiOverlay() {
-    let ov = document.getElementById("dxJitsiOverlay");
-    const t = L();
-    if (!ov) {
-      ov = document.createElement("div");
-      ov.id = "dxJitsiOverlay";
-      ov.style.cssText = "position:fixed;inset:0;z-index:1000000;background:#060913;display:none;flex-direction:column;";
-      document.body.appendChild(ov);
+  function applyEffect(id, isLocal) {
+    const item = ALL_FILTERS[id] || ALL_FILTERS.none;
+    const vid = document.getElementById(isLocal ? "dxRtcLocalVid" : "dxRtcRemoteVid");
+    const ov = document.getElementById(isLocal ? "dxRtcLocalFx" : "dxRtcRemoteFx");
+    if (vid) vid.style.filter = item.f || "none";
+    if (ov) {
+      ov.style.cssText = isLocal
+        ? "position:absolute;inset:0;pointer-events:none;border-radius:18px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;"
+        : "position:absolute;inset:0;pointer-events:none;z-index:2;display:flex;align-items:flex-start;justify-content:center;";
+      ov.innerHTML = "";
+      if (item.ov) ov.style.cssText += item.ov;
+      if (item.crown) ov.innerHTML = `<div style="margin-top:${isLocal ? "10px" : "95px"};transform:scale(${isLocal ? "0.45" : "1.15"});filter:drop-shadow(0 6px 18px rgba(212,175,55,0.65));">${ICONS.crown}</div>`;
+      if (item.opera) ov.innerHTML = `<div style="margin-top:${isLocal ? "36px" : "34vh"};transform:scale(${isLocal ? "0.45" : "1.18"});filter:drop-shadow(0 8px 22px rgba(0,0,0,0.75));">${ICONS.opera}</div>`;
     }
-    ov.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:linear-gradient(135deg,rgba(12,18,34,0.98),rgba(22,30,52,0.96));backdrop-filter:blur(16px);border-bottom:1px solid rgba(212,175,55,0.38);color:#fff;flex-wrap:wrap;box-shadow:0 8px 28px rgba(0,0,0,0.5);">
-        <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:0.95rem;">
-          <span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,rgba(212,175,55,0.22),rgba(212,175,55,0.06));border:1px solid rgba(212,175,55,0.5);box-shadow:0 0 14px rgba(212,175,55,0.25);">${JITSI_SVG.callGold}</span>
-          <span id="dxJitsiPeerTitle" style="color:#fef08a;">DARK_X Call</span>
-          <span id="dxJitsiSrvBadge" style="font-size:0.72rem;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.42);direction:ltr;">meet.jit.si</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" id="btnDxJitsiSwitch" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(212,175,55,0.25),rgba(212,175,55,0.1));color:#fef08a;border:1px solid rgba(212,175,55,0.5);border-radius:12px;padding:8px 13px;font-weight:800;font-size:0.8rem;cursor:pointer;font-family:inherit;">
-            ${JITSI_SVG.swapGold}<span>${t.switchSrv}</span>
-          </button>
-          <button type="button" id="btnDxJitsiHangup" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:8px 14px;font-weight:800;font-size:0.82rem;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(239,68,68,0.4);">
-            ${JITSI_SVG.hangup}<span>${t.hangup}</span>
-          </button>
+  }
+
+  function injectCss() {
+    if (document.getElementById("dxRtcStudioCssV2")) return;
+    const css = document.createElement("style");
+    css.id = "dxRtcStudioCssV2";
+    css.textContent = `
+      #dxRtcStage{position:fixed;inset:0;z-index:1000000;background:#05070e;display:none;flex-direction:column;overflow:hidden;font-family:inherit;color:#f8fafc;}
+      #dxRtcStage.open{display:flex;}
+      .dx-rtc-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:radial-gradient(circle at 50% 35%,rgba(212,175,55,0.12),#05070e 70%);}
+      .dx-rtc-avatar{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,rgba(212,175,55,0.14),#05070e 72%);}
+      .dx-rtc-av-ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:900;color:#fef08a;background:rgba(15,20,34,0.9);border:2px solid rgba(212,175,55,0.65);box-shadow:0 0 42px rgba(212,175,55,0.28);background-size:cover;background-position:center;}
+      .dx-rtc-top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px;background:linear-gradient(180deg,rgba(5,7,14,0.9),transparent);}
+      .dx-rtc-peer{font-size:16px;font-weight:900;color:#fef08a;}
+      .dx-rtc-status{font-size:11.5px;color:#34d399;margin-top:2px;font-weight:700;}
+      .dx-rtc-timer{padding:5px 12px;border-radius:999px;background:rgba(10,14,26,0.78);border:1px solid rgba(212,175,55,0.45);font-family:monospace;font-size:12.5px;color:#fef08a;}
+      .dx-rtc-local-wrap{position:absolute;top:76px;right:14px;z-index:6;width:110px;height:154px;border-radius:18px;overflow:hidden;border:1.6px solid rgba(212,175,55,0.62);box-shadow:0 12px 32px rgba(0,0,0,0.7);background:#0b101d;}
+      .dx-rtc-local{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+      .dx-rtc-hand-badge{position:absolute;top:84px;left:14px;z-index:7;display:none;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:rgba(20,16,6,0.92);border:1px solid rgba(245,158,11,0.68);color:#fef08a;font-size:12px;font-weight:800;}
+      .dx-rtc-panel{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);z-index:9;width:min(94vw,420px);padding:10px;border-radius:20px;background:rgba(9,13,24,0.94);backdrop-filter:blur(18px);border:1px solid rgba(212,175,55,0.45);display:none;flex-direction:column;gap:8px;box-shadow:0 18px 46px rgba(0,0,0,0.82);}
+      .dx-rtc-panel.show{display:flex;}
+      .dx-rtc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+      .dx-rtc-tab{padding:6px 4px;border-radius:11px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#cbd5e1;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+      .dx-rtc-tab.on{border-color:#d4af37;background:rgba(212,175,55,0.2);color:#fef08a;}
+      .dx-rtc-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+      .dx-rtc-chips::-webkit-scrollbar{display:none;}
+      .dx-rtc-chip{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.05);color:#e2e8f0;font-size:11.8px;font-weight:800;cursor:pointer;font-family:inherit;}
+      .dx-rtc-chip.on{border-color:#d4af37;background:rgba(212,175,55,0.26);color:#fef08a;box-shadow:0 0 12px rgba(212,175,55,0.3);}
+      .dx-rtc-dock-wrap{position:relative;z-index:7;margin-top:auto;padding:10px 8px 22px;display:flex;justify-content:center;}
+      .dx-rtc-dock{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 11px;border-radius:999px;background:rgba(12,16,26,0.78);backdrop-filter:blur(16px);border:1px solid rgba(212,175,55,0.32);box-shadow:0 12px 36px rgba(0,0,0,0.72),inset 0 1px 0 rgba(255,247,204,0.14);}
+      .dx-rtc-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#e2e8f0;cursor:pointer;padding:0;font-family:inherit;}
+      .dx-rtc-ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:transform 0.16s,box-shadow 0.2s;}
+      .dx-rtc-btn:active .dx-rtc-ico{transform:scale(0.92);}
+      .dx-ico-mic{background:rgba(16,185,129,0.16);border:1.5px solid rgba(52,211,153,0.72);box-shadow:0 0 14px rgba(16,185,129,0.35);}
+      .dx-ico-cam{background:rgba(14,165,233,0.16);border:1.5px solid rgba(56,189,248,0.72);box-shadow:0 0 14px rgba(14,165,233,0.35);}
+      .dx-ico-flip{background:rgba(212,175,55,0.16);border:1.5px solid rgba(243,211,122,0.75);box-shadow:0 0 14px rgba(212,175,55,0.35);}
+      .dx-ico-filter{background:rgba(168,85,247,0.18);border:1.5px solid rgba(192,132,252,0.75);box-shadow:0 0 14px rgba(168,85,247,0.38);}
+      .dx-ico-hand{background:rgba(245,158,11,0.16);border:1.5px solid rgba(251,191,36,0.75);box-shadow:0 0 14px rgba(245,158,11,0.35);}
+      .dx-ico-add{background:rgba(20,184,166,0.16);border:1.5px solid rgba(45,212,191,0.72);box-shadow:0 0 14px rgba(20,184,166,0.35);}
+      .dx-ico-end{width:46px;height:46px;background:linear-gradient(135deg,#ef4444,#991b1b);border:1.5px solid rgba(254,202,202,0.55);box-shadow:0 0 18px rgba(239,68,68,0.55);}
+      .dx-rtc-btn.off .dx-rtc-ico{background:rgba(159,18,57,0.45)!important;border-color:rgba(251,113,133,0.85)!important;box-shadow:0 0 16px rgba(244,63,94,0.45)!important;}
+      .dx-rtc-lbl{font-size:9.5px;font-weight:700;opacity:0.92;white-space:nowrap;}
+      #dxRtcAudioSink{display:none;}
+    `;
+    document.head.appendChild(css);
+  }
+
+  function renderFilterChips() {
+    const t = L();
+    const isAr = getLangKey() === "ar";
+    const tabsBox = document.getElementById("dxRtcTabs");
+    const chipsBox = document.getElementById("dxRtcChips");
+    if (!tabsBox || !chipsBox) return;
+
+    tabsBox.innerHTML = Object.keys(FILTER_CATALOG).map(cat =>
+      `<button type="button" class="dx-rtc-tab${activeCat === cat ? " on" : ""}" data-cat="${cat}">${t.tabs[cat] || cat}</button>`
+    ).join("");
+    tabsBox.querySelectorAll("[data-cat]").forEach(tb => {
+      tb.onclick = () => { activeCat = tb.getAttribute("data-cat"); renderFilterChips(); };
+    });
+
+    const cur = st ? st.filter : "none";
+    chipsBox.innerHTML = FILTER_CATALOG[activeCat].map(item =>
+      `<button type="button" class="dx-rtc-chip${cur === item.id ? " on" : ""}" data-f="${item.id}">${isAr ? item.ar : item.en}</button>`
+    ).join("");
+    chipsBox.querySelectorAll("[data-f]").forEach(btn => {
+      btn.onclick = () => {
+        if (!st) return;
+        const fid = btn.getAttribute("data-f");
+        st.filter = fid;
+        applyEffect(fid, true);
+        renderFilterChips();
+        sendSig(st.peerUser, { type: "call_filter", callId: st.callId, filter: fid });
+      };
+    });
+  }
+
+  function ensureStage() {
+    injectCss();
+    let sink = document.getElementById("dxRtcAudioSink");
+    if (!sink) {
+      sink = document.createElement("audio");
+      sink.id = "dxRtcAudioSink";
+      sink.autoplay = true;
+      sink.setAttribute("playsinline", "");
+      sink.setAttribute("webkit-playsinline", "");
+      document.body.appendChild(sink);
+    }
+    let stage = document.getElementById("dxRtcStage");
+    const t = L();
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "dxRtcStage";
+      document.body.appendChild(stage);
+    }
+    stage.setAttribute("dir", getLangKey() === "ar" ? "rtl" : "ltr");
+    stage.innerHTML = `
+      <video id="dxRtcRemoteVid" class="dx-rtc-remote" autoplay playsinline webkit-playsinline muted></video>
+      <div id="dxRtcRemoteFx"></div>
+      <div id="dxRtcAvatar" class="dx-rtc-avatar"><div id="dxRtcAvRing" class="dx-rtc-av-ring">DX</div></div>
+      <div class="dx-rtc-top">
+        <div><div id="dxRtcPeer" class="dx-rtc-peer">DARK_X</div><div id="dxRtcStatus" class="dx-rtc-status">${t.calling}</div></div>
+        <div id="dxRtcTimer" class="dx-rtc-timer">00:00</div>
+      </div>
+      <div id="dxRtcHandBadge" class="dx-rtc-hand-badge">${ICONS.hand}<span id="dxRtcHandTxt"></span></div>
+      <div id="dxRtcLocalWrap" class="dx-rtc-local-wrap">
+        <video id="dxRtcLocalVid" class="dx-rtc-local" autoplay playsinline webkit-playsinline muted></video>
+        <div id="dxRtcLocalFx"></div>
+      </div>
+      <div id="dxRtcFilterPanel" class="dx-rtc-panel">
+        <div id="dxRtcTabs" class="dx-rtc-tabs"></div>
+        <div id="dxRtcChips" class="dx-rtc-chips"></div>
+      </div>
+      <div id="dxRtcAddPanel" class="dx-rtc-panel">
+        <div style="display:flex;gap:7px;">
+          <input id="dxRtcAddInp" type="text" placeholder="${t.addPh}" style="flex:1;padding:8px 12px;border-radius:11px;border:1px solid rgba(212,175,55,0.45);background:rgba(255,255,255,0.06);color:#fff;outline:none;font-family:inherit;font-size:12.5px;direction:ltr;">
+          <button type="button" id="dxRtcAddSend" style="padding:8px 14px;border-radius:11px;border:1px solid #f3d37a;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:900;font-size:12px;cursor:pointer;font-family:inherit;">${t.inviteSend}</button>
         </div>
       </div>
-      <div id="dxJitsiMount" style="flex:1;width:100%;height:100%;background:#000;"></div>
+      <div class="dx-rtc-dock-wrap">
+        <div class="dx-rtc-dock">
+          <button type="button" id="dxBtnMic" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-mic">${ICONS.micOn}</span><span class="dx-rtc-lbl">${t.mic}</span></button>
+          <button type="button" id="dxBtnCam" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-cam">${ICONS.camOn}</span><span class="dx-rtc-lbl">${t.cam}</span></button>
+          <button type="button" id="dxBtnFlip" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-flip">${ICONS.flip}</span><span class="dx-rtc-lbl">${t.flip}</span></button>
+          <button type="button" id="dxBtnFilter" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-filter">${ICONS.filter}</span><span class="dx-rtc-lbl">${t.filter}</span></button>
+          <button type="button" id="dxBtnHand" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-hand">${ICONS.hand}</span><span class="dx-rtc-lbl">${t.hand}</span></button>
+          <button type="button" id="dxBtnAdd" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-add">${ICONS.add}</span><span class="dx-rtc-lbl">${t.add}</span></button>
+          <button type="button" id="dxBtnEnd" class="dx-rtc-btn"><span class="dx-rtc-ico dx-ico-end">${ICONS.end}</span><span class="dx-rtc-lbl">${t.end}</span></button>
+        </div>
+      </div>
     `;
-    document.getElementById("btnDxJitsiHangup").onclick = () => closeJitsiCall(true);
-    document.getElementById("btnDxJitsiSwitch").onclick = () => switchJitsiServer(true);
-    return ov;
-  }
 
-  function switchJitsiServer(notifyPeer) {
-    if (!activeJitsiCall) return;
-    const curIdx = Math.max(0, JITSI_SERVERS.indexOf(activeJitsiCall.domain));
-    const nextDomain = JITSI_SERVERS[(curIdx + 1) % JITSI_SERVERS.length];
-    activeJitsiCall.domain = nextDomain;
-    if (typeof showToast === "function") showToast(`${L().switching} ${nextDomain}...`);
-    if (notifyPeer && activeJitsiCall.peerUser && typeof DX_NET !== "undefined") {
-      DX_NET.sendToUsername(activeJitsiCall.peerUser, {
-        type: "call_switch",
-        callId: activeJitsiCall.callId,
-        domain: nextDomain,
-        roomName: activeJitsiCall.room,
-        fromUser: DX_NET.myUser || ""
-      }).catch(() => {});
-    }
-    openJitsiRoom(activeJitsiCall.room, activeJitsiCall.withVideo, activeJitsiCall.peerLabel, nextDomain);
-  }
+    renderFilterChips();
 
-  async function openJitsiRoom(roomName, withVideo, peerLabel, forcedDomain) {
-    if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
-    joinedOk = false;
+    document.getElementById("dxBtnMic").onclick = () => {
+      if (!st) return;
+      st.micOn = !st.micOn;
+      if (st.localStream) st.localStream.getAudioTracks().forEach(tr => tr.enabled = st.micOn);
+      const b = document.getElementById("dxBtnMic");
+      b.classList.toggle("off", !st.micOn);
+      b.querySelector(".dx-rtc-ico").innerHTML = st.micOn ? ICONS.micOn : ICONS.micOff;
+    };
 
-    const ov = ensureJitsiOverlay();
-    const mount = document.getElementById("dxJitsiMount");
-    const titleEl = document.getElementById("dxJitsiPeerTitle");
-    const srvEl = document.getElementById("dxJitsiSrvBadge");
-    const domain = forcedDomain || (activeJitsiCall && activeJitsiCall.domain) || JITSI_SERVERS[0];
+    document.getElementById("dxBtnCam").onclick = () => {
+      if (!st) return;
+      st.camOn = !st.camOn;
+      if (st.localStream) st.localStream.getVideoTracks().forEach(tr => tr.enabled = st.camOn);
+      const b = document.getElementById("dxBtnCam");
+      b.classList.toggle("off", !st.camOn);
+      b.querySelector(".dx-rtc-ico").innerHTML = st.camOn ? ICONS.camOn : ICONS.camOff;
+      const lw = document.getElementById("dxRtcLocalWrap");
+      if (lw) lw.style.opacity = st.camOn ? "1" : "0.28";
+    };
 
-    if (activeJitsiCall) {
-      activeJitsiCall.domain = domain;
-      activeJitsiCall.peerLabel = peerLabel || activeJitsiCall.peerLabel;
-    }
-    if (titleEl) titleEl.textContent = peerLabel || "DARK_X Call";
-    if (srvEl) srvEl.textContent = domain;
-
-    if (jitsiApi) { try { jitsiApi.dispose(); } catch {} jitsiApi = null; }
-    mount.innerHTML = "";
-    ov.style.display = "flex";
-
-    const JitsiAPI = await ensureJitsiSdk(domain);
-    if (!JitsiAPI) {
-      const ifr = document.createElement("iframe");
-      ifr.src = `https://${domain}/${encodeURIComponent(roomName)}#config.startWithAudioMuted=false&config.startWithVideoMuted=${!withVideo}&config.prejoinPageEnabled=false&config.disableDeepLinking=true`;
-      ifr.style.cssText = "width:100%;height:100%;border:0;";
-      ifr.setAttribute("allow", "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *");
-      mount.appendChild(ifr);
-      return;
-    }
-
-    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
-      ? findAccountById(activeAccountId) : null;
-
-    try {
-      jitsiApi = new JitsiAPI(domain, {
-        roomName: roomName,
-        parentNode: mount,
-        width: "100%",
-        height: "100%",
-        userInfo: { displayName: (me && (me.fullName || me.username)) || "DARK_X User" },
-        configOverwrite: {
-          startWithAudioMuted: false,
-          startWithVideoMuted: !withVideo,
-          prejoinPageEnabled: false,
-          disableDeepLinking: true
-        },
-        interfaceConfigOverwrite: { MOBILE_APP_PROMO: false }
-      });
-
-      const iframe = mount.querySelector("iframe");
-      if (iframe) iframe.setAttribute("allow", "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *");
-
-      jitsiApi.addListener("videoConferenceJoined", () => {
-        joinedOk = true;
-        if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
-      });
-      jitsiApi.addListener("errorOccurred", () => {
-        if (activeJitsiCall && !joinedOk) switchJitsiServer(true);
-      });
-      jitsiApi.addListener("readyToClose", () => closeJitsiCall(true));
-
-      joinTimeout = setTimeout(() => {
-        if (activeJitsiCall && !joinedOk && activeJitsiCall.retries < JITSI_SERVERS.length - 1) {
-          activeJitsiCall.retries += 1;
-          switchJitsiServer(true);
+    document.getElementById("dxBtnFlip").onclick = async () => {
+      if (!st || !st.pc || !st.withVideo) return;
+      st.facing = st.facing === "user" ? "environment" : "user";
+      try {
+        const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: st.facing }, audio: false });
+        const newTrack = ns.getVideoTracks()[0];
+        if (!newTrack) return;
+        const sender = st.pc.getSenders().find(s => s.track && s.track.kind === "video");
+        if (sender) await sender.replaceTrack(newTrack);
+        if (st.localStream) {
+          st.localStream.getVideoTracks().forEach(tr => { tr.stop(); st.localStream.removeTrack(tr); });
+          st.localStream.addTrack(newTrack);
         }
-      }, 10000);
-    } catch {
-      if (activeJitsiCall && activeJitsiCall.retries < JITSI_SERVERS.length - 1) {
-        activeJitsiCall.retries += 1;
-        switchJitsiServer(true);
-      } else {
-        closeJitsiCall(true);
-      }
-    }
+        const lv = document.getElementById("dxRtcLocalVid");
+        if (lv) { lv.srcObject = st.localStream; lv.style.transform = st.facing === "user" ? "scaleX(-1)" : "none"; }
+      } catch {}
+    };
+
+    document.getElementById("dxBtnFilter").onclick = () => {
+      document.getElementById("dxRtcAddPanel").classList.remove("show");
+      document.getElementById("dxRtcFilterPanel").classList.toggle("show");
+    };
+
+    document.getElementById("dxBtnAdd").onclick = () => {
+      document.getElementById("dxRtcFilterPanel").classList.remove("show");
+      document.getElementById("dxRtcAddPanel").classList.toggle("show");
+    };
+
+    document.getElementById("dxRtcAddSend").onclick = () => {
+      if (!st) return;
+      const inp = document.getElementById("dxRtcAddInp");
+      const target = cleanU(inp.value);
+      if (!target || target === myU()) return;
+      sendSig(target, { type: "call_offer", callId: st.callId, withVideo: st.withVideo, fromUser: myU(), fromName: myName() });
+      inp.value = "";
+      document.getElementById("dxRtcAddPanel").classList.remove("show");
+      if (typeof showToast === "function") showToast(`${t.inviteSent} @${target}`);
+    };
+
+    document.getElementById("dxBtnHand").onclick = () => {
+      if (!st) return;
+      st.handOn = !st.handOn;
+      showHandBadge(st.handOn ? t.handRaisedMe : "");
+      sendSig(st.peerUser, { type: "call_hand", callId: st.callId, raised: st.handOn });
+      if (st.handOn) playChime();
+    };
+
+    document.getElementById("dxBtnEnd").onclick = () => closeCall(true);
+    return stage;
   }
 
-  function closeJitsiCall(notifyPeer) {
-    stopRing();
-    if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
-    joinedOk = false;
-
-    const callInfo = activeJitsiCall || (pendingOffer ? { callId: pendingOffer.callId, peerUser: pendingOffer.fromUser } : null);
-    if (callInfo && callInfo.callId) markSeen(callInfo.callId);
-    activeJitsiCall = null;
-    pendingOffer = null;
-
-    if (jitsiApi) { try { jitsiApi.dispose(); } catch {} jitsiApi = null; }
-    const ov = document.getElementById("dxJitsiOverlay");
-    if (ov) ov.style.display = "none";
-    const mount = document.getElementById("dxJitsiMount");
-    if (mount) mount.innerHTML = "";
-
-    const modal = document.getElementById("webrtcCallModal");
-    if (modal) modal.classList.remove("open");
-
-    if (notifyPeer && callInfo && callInfo.peerUser && typeof DX_NET !== "undefined") {
-      DX_NET.sendToUsername(callInfo.peerUser, {
-        type: "call_end",
-        callId: callInfo.callId,
-        fromUser: DX_NET.myUser || ""
-      }).catch(() => {});
+  function showHandBadge(txt) {
+    const b = document.getElementById("dxRtcHandBadge"), sp = document.getElementById("dxRtcHandTxt");
+    if (!b || !sp) return;
+    if (!txt) { b.style.display = "none"; return; }
+    sp.textContent = txt;
+    b.style.display = "inline-flex";
+  }
+  function setStatus(txt) { const el = document.getElementById("dxRtcStatus"); if (el) el.textContent = txt; }
+  function startTimer() {
+    if (!st || st.timerInt) return;
+    st.secs = 0;
+    const el = document.getElementById("dxRtcTimer");
+    st.timerInt = setInterval(() => {
+      if (!st) return;
+      st.secs++;
+      if (el) el.textContent = `${String(Math.floor(st.secs / 60)).padStart(2, "0")}:${String(st.secs % 60).padStart(2, "0")}`;
+    }, 1000);
+  }
+  function applyAvatar(username) {
+    const ring = document.getElementById("dxRtcAvRing");
+    if (!ring) return;
+    const acc = typeof findAccountByUsername === "function" ? findAccountByUsername(cleanU(username), false) : null;
+    if (acc && acc.coverImage) { ring.style.backgroundImage = `url("${acc.coverImage}")`; ring.textContent = ""; }
+    else { ring.style.backgroundImage = ""; ring.textContent = (username || "DX").slice(0, 2).toUpperCase(); }
+  }
+  async function acquireMedia(withVideo, facing) {
+    try { return await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo ? { facingMode: facing || "user" } : false }); }
+    catch {
+      if (withVideo) {
+        if (typeof showToast === "function") showToast(L().camErr);
+        try { return await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); } catch {}
+      }
+      return null;
     }
+  }
+  function createPc(callId, peerUser) {
+    const pc = new RTCPeerConnection(RTC_CFG);
+    const remoteStream = new MediaStream();
+    st.remoteStream = remoteStream;
+    pc.onicecandidate = (ev) => { if (ev.candidate && st) sendSig(peerUser, { type: "call_ice", callId, candidate: ev.candidate }); };
+    pc.ontrack = (ev) => {
+      if (ev.track && !remoteStream.getTracks().some(tr => tr.id === ev.track.id)) remoteStream.addTrack(ev.track);
+      const aTracks = remoteStream.getAudioTracks();
+      if (aTracks.length) {
+        const sink = document.getElementById("dxRtcAudioSink");
+        if (sink) { sink.srcObject = new MediaStream(aTracks); sink.muted = false; sink.volume = 1; sink.play().catch(() => {}); }
+      }
+      const rv = document.getElementById("dxRtcRemoteVid");
+      if (rv && remoteStream.getVideoTracks().length) {
+        rv.srcObject = remoteStream; rv.play().catch(() => {});
+        const av = document.getElementById("dxRtcAvatar"); if (av) av.style.display = "none";
+      }
+      stopRing(); setStatus(L().connected); startTimer();
+    };
+    pc.oniceconnectionstatechange = () => {
+      if (!st) return;
+      const s = pc.iceConnectionState;
+      if (s === "connected" || s === "completed") { stopRing(); setStatus(L().connected); startTimer(); }
+      else if (s === "disconnected") setStatus(L().reconnecting);
+      else if (s === "failed") { setStatus(L().reconnecting); try { pc.restartIce(); } catch {} }
+    };
+    return pc;
+  }
+  async function flushIce(pc, list) {
+    for (const c of list || []) { try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch {} }
+  }
+  function closeCall(notifyPeer) {
+    stopRing();
+    const cur = st, pend = pendingOffer;
+    st = null; pendingOffer = null;
+    if (cur) {
+      if (cur.timerInt) clearInterval(cur.timerInt);
+      if (cur.localStream) cur.localStream.getTracks().forEach(tr => tr.stop());
+      if (cur.pc) { try { cur.pc.close(); } catch {} }
+      if (notifyPeer && cur.peerUser) sendSig(cur.peerUser, { type: "call_end", callId: cur.callId });
+    } else if (pend && notifyPeer && pend.fromUser) {
+      sendSig(pend.fromUser, { type: "call_end", callId: pend.callId });
+    }
+    document.getElementById("dxRtcStage")?.classList.remove("open");
+    document.getElementById("webrtcCallModal")?.classList.remove("open");
+    const sink = document.getElementById("dxRtcAudioSink"); if (sink) sink.srcObject = null;
   }
 
   window.startRealRtcCall = async function (targetUsername, withVideo, testMode) {
-    const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
-    const target = testMode ? myU : (typeof DX_NET !== "undefined" ? DX_NET.cleanUser(targetUsername) : "");
-    if (!target) {
-      if (typeof showToast === "function") showToast(L().pickUser);
-      return;
-    }
-
-    const me = (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function")
-      ? findAccountById(activeAccountId) : null;
-
-    const callId = "dxj_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-    markSeen(callId);
-    const roomName = "DarkX_Room_" + callId;
-    const peerAcc = (typeof findAccountByUsername === "function") ? findAccountByUsername(target, false) : null;
+    const target = testMode ? myU() : cleanU(targetUsername);
+    if (!target) { if (typeof showToast === "function") showToast(L().pickUser); return; }
+    if (st) closeCall(false);
+    const callId = "dxr_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    seenIds.add(callId);
+    const peerAcc = typeof findAccountByUsername === "function" ? findAccountByUsername(target, false) : null;
     const label = (peerAcc && peerAcc.fullName) ? `${peerAcc.fullName} (@${target})` : `@${target}`;
+    st = { callId, peerUser: target, peerLabel: label, withVideo: !!withVideo, pc: null, localStream: null, remoteStream: null, pendingIce: [], facing: "user", micOn: true, camOn: !!withVideo, filter: "none", handOn: false, timerInt: null, secs: 0 };
 
-    activeJitsiCall = {
-      callId,
-      room: roomName,
-      domain: JITSI_SERVERS[0],
-      peerUser: target,
-      peerLabel: label,
-      withVideo: !!withVideo,
-      isCaller: true,
-      retries: 0
-    };
+    const stage = ensureStage();
+    stage.classList.add("open");
+    document.getElementById("dxRtcPeer").textContent = label;
+    setStatus(L().calling); applyAvatar(target);
+    document.getElementById("dxRtcLocalWrap").style.display = withVideo ? "block" : "none";
+    document.getElementById("dxBtnCam").classList.toggle("off", !withVideo);
+    document.getElementById("dxBtnCam").querySelector(".dx-rtc-ico").innerHTML = withVideo ? ICONS.camOn : ICONS.camOff;
 
-    if (!testMode && typeof DX_NET !== "undefined") {
-      await DX_NET.sendToUsername(target, {
-        type: "call_offer",
-        callId,
-        sentAt: Date.now(),
-        jitsiRoom: roomName,
-        jitsiDomain: JITSI_SERVERS[0],
-        withVideo: !!withVideo,
-        fromUser: myU,
-        fromName: (me && me.fullName) || ("@" + myU)
-      });
-    }
+    const stream = await acquireMedia(!!withVideo, "user");
+    st.localStream = stream;
+    if (stream && withVideo) { const lv = document.getElementById("dxRtcLocalVid"); lv.srcObject = stream; lv.play().catch(() => {}); }
 
-    await openJitsiRoom(roomName, !!withVideo, label, JITSI_SERVERS[0]);
+    const pc = createPc(callId, target); st.pc = pc;
+    if (stream) stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
+    else { try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch {} if (withVideo) { try { pc.addTransceiver("video", { direction: "recvonly" }); } catch {} } }
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    sendSig(target, { type: "call_offer", callId, withVideo: !!withVideo, sdp: pc.localDescription, dxRtcV1: true });
+    setStatus(L().ringing); startRing(false);
   };
 
-  window.endActiveCall = function (notifyPeer = true) {
-    closeJitsiCall(notifyPeer);
-  };
+  window.endActiveCall = function (notifyPeer = true) { closeCall(notifyPeer); };
 
-  const prevHandlePkt = window.handleIncomingNetPacket;
+  const prevHandler = window.handleIncomingNetPacket;
   window.handleIncomingNetPacket = function (pkt) {
-    const myU = (typeof DX_NET !== "undefined" && DX_NET.myUser) ? DX_NET.cleanUser(DX_NET.myUser) : "";
-    const toU = (pkt && pkt.toUser && typeof DX_NET !== "undefined") ? DX_NET.cleanUser(pkt.toUser) : "";
-    const isForMe = !toU || (myU && toU === myU);
+    if (!pkt) return;
+    const toU = cleanU(pkt.toUser || ""), me = myU();
+    if (toU && me && toU !== me) return;
 
-    if (isForMe && pkt && pkt.jitsiRoom && pkt.type === "call_offer") {
-      if (!pkt.callId || isSeen(pkt.callId)) return;
-      if (pkt.sentAt && (Date.now() - Number(pkt.sentAt)) > 90000) {
-        markSeen(pkt.callId);
-        return;
-      }
-      if (activeJitsiCall || pendingOffer) { markSeen(pkt.callId); return; }
-
-      markSeen(pkt.callId);
-      pendingOffer = pkt;
-      startRing();
-
+    if (pkt.type === "call_offer" && pkt.sdp && pkt.dxRtcV1) {
+      if (pkt.callId && seenIds.has(pkt.callId)) return;
+      if (pkt.sentAt && Math.abs(Date.now() - Number(pkt.sentAt)) > 90000) return;
+      if (st || pendingOffer) return;
+      if (pkt.callId) seenIds.add(pkt.callId);
+      pendingOffer = pkt; startRing(true);
       const modal = document.getElementById("webrtcCallModal");
-      const badge = document.getElementById("callStatusBadge");
-      const nameEl = document.getElementById("callPeerName");
-      const btnAcc = document.getElementById("btnCallAccept");
-      const btnRej = document.getElementById("btnCallReject");
-      const btnEnd = document.getElementById("btnCallEnd");
+      const nameEl = document.getElementById("callPeerName"), badge = document.getElementById("callStatusBadge");
+      const accBtn = document.getElementById("btnCallAccept"), rejBtn = document.getElementById("btnCallReject"), endBtn = document.getElementById("btnCallEnd");
       if (nameEl) nameEl.textContent = pkt.fromName || ("@" + pkt.fromUser);
       if (badge) badge.textContent = pkt.withVideo ? L().inVideo : L().inAudio;
-      if (btnAcc) { btnAcc.style.display = "inline-flex"; btnAcc.disabled = false; }
-      if (btnRej) { btnRej.style.display = "inline-flex"; btnRej.disabled = false; }
-      if (btnEnd) btnEnd.style.display = "none";
+      if (accBtn) { accBtn.style.display = "inline-flex"; accBtn.disabled = false; }
+      if (rejBtn) { rejBtn.style.display = "inline-flex"; rejBtn.disabled = false; }
+      if (endBtn) endBtn.style.display = "none";
       if (modal) modal.classList.add("open");
-      if (typeof showToast === "function") showToast(`📞 ${pkt.fromName || ("@" + pkt.fromUser)}`);
       return;
     }
 
-    if (isForMe && pkt && pkt.type === "call_switch") {
-      if (pendingOffer && pendingOffer.callId === pkt.callId) {
-        pendingOffer.jitsiDomain = pkt.domain;
-        return;
-      }
-      if (activeJitsiCall && activeJitsiCall.callId === pkt.callId && pkt.domain) {
-        activeJitsiCall.domain = pkt.domain;
-        if (typeof showToast === "function") showToast(`${L().switching} ${pkt.domain}`);
-        openJitsiRoom(activeJitsiCall.room, activeJitsiCall.withVideo, activeJitsiCall.peerLabel, pkt.domain);
-        return;
-      }
+    if (pkt.type === "call_answer" && st && pkt.sdp && (!pkt.callId || pkt.callId === st.callId)) {
+      stopRing();
+      st.pc.setRemoteDescription(new RTCSessionDescription(pkt.sdp)).then(async () => {
+        const list = [...(st.pendingIce || []), ...(earlyIce.get(st.callId) || [])];
+        earlyIce.delete(st.callId); st.pendingIce = [];
+        await flushIce(st.pc, list);
+      }).catch(() => {});
+      return;
     }
-
-    if (isForMe && pkt && (pkt.type === "call_end" || pkt.type === "call_reject")) {
-      if (pkt.callId) markSeen(pkt.callId);
-      const matchActive = activeJitsiCall && (!pkt.callId || pkt.callId === activeJitsiCall.callId);
-      const matchPending = pendingOffer && (!pkt.callId || pkt.callId === pendingOffer.callId);
-      if (matchActive || matchPending) {
-        closeJitsiCall(false);
-        if (typeof showToast === "function") showToast(pkt.type === "call_reject" ? L().rejected : L().ended);
-        return;
-      }
+    if (pkt.type === "call_ice" && pkt.candidate) {
+      if (st && st.pc && st.pc.remoteDescription && (!pkt.callId || pkt.callId === st.callId)) st.pc.addIceCandidate(new RTCIceCandidate(pkt.candidate)).catch(() => {});
+      else if (pkt.callId) { const arr = earlyIce.get(pkt.callId) || []; arr.push(pkt.candidate); earlyIce.set(pkt.callId, arr); }
+      return;
     }
-
-    if (typeof prevHandlePkt === "function") return prevHandlePkt(pkt);
+    if (pkt.type === "call_hand" && st && (!pkt.callId || pkt.callId === st.callId)) {
+      showHandBadge(pkt.raised ? `${st.peerLabel} ${L().handRaisedPeer}` : "");
+      if (pkt.raised) playChime();
+      return;
+    }
+    if (pkt.type === "call_filter" && st && (!pkt.callId || pkt.callId === st.callId)) {
+      applyEffect(pkt.filter || "none", false);
+      return;
+    }
+    if ((pkt.type === "call_end" || pkt.type === "call_reject") &&
+        ((st && (!pkt.callId || pkt.callId === st.callId)) || (pendingOffer && (!pkt.callId || pkt.callId === pendingOffer.callId)))) {
+      closeCall(false);
+      if (typeof showToast === "function") showToast(pkt.type === "call_reject" ? L().declined : L().ended);
+      return;
+    }
+    if (typeof prevHandler === "function") return prevHandler(pkt);
   };
 
-  window.addEventListener("click", (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest("#btnCallAccept, #btnCallReject, #btnCallEnd") : null;
-    if (!btn) return;
+  window.addEventListener("click", async (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("#btnCallAccept, #btnCallReject") : null;
+    if (!btn || !pendingOffer || !pendingOffer.dxRtcV1) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const offer = pendingOffer;
+    if (btn.id === "btnCallReject") { closeCall(false); sendSig(offer.fromUser, { type: "call_reject", callId: offer.callId }); return; }
 
-    if (btn.id === "btnCallAccept" && pendingOffer && pendingOffer.jitsiRoom) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      stopRing();
-      const offer = pendingOffer;
-      pendingOffer = null;
-      markSeen(offer.callId);
-      const dom = offer.jitsiDomain || JITSI_SERVERS[0];
-      const lbl = offer.fromName || ("@" + offer.fromUser);
-      activeJitsiCall = {
-        callId: offer.callId,
-        room: offer.jitsiRoom,
-        domain: dom,
-        peerUser: offer.fromUser,
-        peerLabel: lbl,
-        withVideo: !!offer.withVideo,
-        isCaller: false,
-        retries: 0
-      };
-      document.getElementById("webrtcCallModal")?.classList.remove("open");
-      openJitsiRoom(offer.jitsiRoom, !!offer.withVideo, lbl, dom);
-      return;
-    }
+    stopRing(); pendingOffer = null;
+    document.getElementById("webrtcCallModal")?.classList.remove("open");
+    const label = offer.fromName || ("@" + offer.fromUser);
+    st = { callId: offer.callId, peerUser: cleanU(offer.fromUser), peerLabel: label, withVideo: !!offer.withVideo, pc: null, localStream: null, remoteStream: null, pendingIce: [], facing: "user", micOn: true, camOn: !!offer.withVideo, filter: "none", handOn: false, timerInt: null, secs: 0 };
 
-    if (btn.id === "btnCallReject" && pendingOffer && pendingOffer.jitsiRoom) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const fromU = pendingOffer.fromUser;
-      const cId = pendingOffer.callId;
-      markSeen(cId);
-      closeJitsiCall(false);
-      if (fromU && typeof DX_NET !== "undefined") {
-        DX_NET.sendToUsername(fromU, { type: "call_reject", callId: cId, fromUser: DX_NET.myUser || "" }).catch(() => {});
-      }
-      return;
-    }
+    const stage = ensureStage(); stage.classList.add("open");
+    document.getElementById("dxRtcPeer").textContent = label;
+    setStatus(L().calling); applyAvatar(offer.fromUser);
+    document.getElementById("dxRtcLocalWrap").style.display = st.withVideo ? "block" : "none";
 
-    if (btn.id === "btnCallEnd" && activeJitsiCall) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      closeJitsiCall(true);
-    }
+    const stream = await acquireMedia(st.withVideo, "user");
+    st.localStream = stream;
+    if (stream && st.withVideo) { const lv = document.getElementById("dxRtcLocalVid"); lv.srcObject = stream; lv.play().catch(() => {}); }
+
+    const pc = createPc(st.callId, st.peerUser); st.pc = pc;
+    if (stream) stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
+    else { try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch {} if (st.withVideo) { try { pc.addTransceiver("video", { direction: "recvonly" }); } catch {} } }
+
+    await pc.setRemoteDescription(new RTCSessionDescription(offer.sdp));
+    await flushIce(pc, earlyIce.get(st.callId) || []);
+    earlyIce.delete(st.callId);
+
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    sendSig(st.peerUser, { type: "call_answer", callId: st.callId, sdp: pc.localDescription });
   }, true);
 })();
 </script>
@@ -17669,7 +17896,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   });
 })();
 </script>
-  <script id="darkx-fcm-push">
+<script id="darkx-fcm-push">
 (function () {
   if (window.__DX_FCM_PUSH_V3__) return;
   window.__DX_FCM_PUSH_V3__ = true;
@@ -18028,6 +18255,463 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   setInterval(syncSavedToken, 4000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) syncSavedToken();
+  });
+})();
+</script>
+<script id="darkx-reliable-messages">
+(function () {
+  if (window.__DX_RELIABLE_MSGS_V2__) return;
+  window.__DX_RELIABLE_MSGS_V2__ = true;
+
+  var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  var SEEN_KEY = "dx_rel_msg_seen_v2";
+  var OUTBOX_KEY = "dx_rel_outbox_v2";
+
+  var SKIP_TYPES = {
+    call_offer: 1, call_answer: 1, call_ice: 1, call_end: 1, call_reject: 1,
+    call_hand: 1, call_filter: 1, call_switch: 1, jitsi_invite: 1, rtc_offer: 1,
+    typing: 1, seen: 1, read: 1, ping: 1, pong: 1, presence: 1, ack: 1, receipt: 1
+  };
+
+  var I18N = {
+    ar: {
+      dir: "rtl",
+      recoveredTitle: "تم استرجاع رسائلك",
+      recoveredOne: "وصلتك رسالة كانت محفوظة أثناء غيابك",
+      recoveredMany: "وصلتك {n} رسائل محفوظة أثناء غيابك",
+      offlineTitle: "الرسالة محفوظة محلياً",
+      offlineBody: "انقطع الاتصال — ستُرسل تلقائياً فور عودة الإنترنت",
+      flushedTitle: "تم الإرسال والمزامنة",
+      flushedOne: "أُرسلت الرسالة المعلّقة بنجاح",
+      flushedMany: "أُرسلت {n} رسائل معلّقة بنجاح",
+      savedTitle: "تم الحفظ في الخزنة",
+      savedBody: "الرسالة مؤمّنة وستصل للطرف الآخر فور فتحه"
+    },
+    en: {
+      dir: "ltr",
+      recoveredTitle: "Messages Recovered",
+      recoveredOne: "1 missed message delivered safely",
+      recoveredMany: "{n} missed messages delivered safely",
+      offlineTitle: "Saved Offline",
+      offlineBody: "Connection lost — will auto-send when online",
+      flushedTitle: "Queued Messages Sent",
+      flushedOne: "1 pending message sent successfully",
+      flushedMany: "{n} pending messages sent successfully",
+      savedTitle: "Secured in Vault",
+      savedBody: "Message saved and ready for recipient"
+    },
+    fr: {
+      dir: "ltr",
+      recoveredTitle: "Messages récupérés",
+      recoveredOne: "1 message manqué reçu avec succès",
+      recoveredMany: "{n} messages manqués reçus avec succès",
+      offlineTitle: "Enregistré hors ligne",
+      offlineBody: "Connexion perdue — envoi automatique au retour",
+      flushedTitle: "Messages envoyés",
+      flushedOne: "1 message en attente envoyé avec succès",
+      flushedMany: "{n} messages en attente envoyés avec succès",
+      savedTitle: "Sécurisé dans le coffre",
+      savedBody: "Message sauvegardé pour le destinataire"
+    },
+    ru: {
+      dir: "ltr",
+      recoveredTitle: "Сообщения восстановлены",
+      recoveredOne: "Доставлено 1 пропущенное сообщение",
+      recoveredMany: "Доставлено пропущенных сообщений: {n}",
+      offlineTitle: "Сохранено офлайн",
+      offlineBody: "Нет сети — отправится автоматически при подключении",
+      flushedTitle: "Отправлено и синхронизировано",
+      flushedOne: "1 отложенное сообщение успешно отправлено",
+      flushedMany: "Отправлено отложенных сообщений: {n}",
+      savedTitle: "Сохранено в хранилище",
+      savedBody: "Сообщение надёжно сохранено для получателя"
+    },
+    de: {
+      dir: "ltr",
+      recoveredTitle: "Nachrichten wiederhergestellt",
+      recoveredOne: "1 verpasste Nachricht sicher zugestellt",
+      recoveredMany: "{n} verpasste Nachrichten sicher zugestellt",
+      offlineTitle: "Offline gespeichert",
+      offlineBody: "Keine Verbindung — wird automatisch gesendet",
+      flushedTitle: "Warteschlange gesendet",
+      flushedOne: "1 ausstehende Nachricht erfolgreich gesendet",
+      flushedMany: "{n} ausstehende Nachrichten erfolgreich gesendet",
+      savedTitle: "Im Tresor gesichert",
+      savedBody: "Nachricht sicher für den Empfänger gespeichert"
+    },
+    tr: {
+      dir: "ltr",
+      recoveredTitle: "Mesajlar Kurtarıldı",
+      recoveredOne: "1 kaçırılan mesaj güvenle teslim edildi",
+      recoveredMany: "{n} kaçırılan mesaj güvenle teslim edildi",
+      offlineTitle: "Çevrimdışı Kaydedildi",
+      offlineBody: "Bağlantı koptu — internet gelince otomatik gönderilecek",
+      flushedTitle: "Bekleyenler Gönderildi",
+      flushedOne: "1 bekleyen mesaj başarıyla gönderildi",
+      flushedMany: "{n} bekleyen mesaj başarıyla gönderildi",
+      savedTitle: "Kasada Güvende",
+      savedBody: "Mesaj alıcı için güvenle kaydedildi"
+    }
+  };
+
+  /* أيقونات SVG فخمة متدرجة بدقة عالية */
+  var ICONS = {
+    recovered: {
+      border: "rgba(56,189,248,0.52)",
+      glow: "rgba(14,165,233,0.22)",
+      titleColor: "#BAE6FD",
+      svg:
+        '<svg viewBox="0 0 40 40" width="32" height="32" fill="none" style="flex-shrink:0">' +
+          '<defs><linearGradient id="dxRmRec" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">' +
+            '<stop stop-color="#E0F2FE"/><stop offset="0.5" stop-color="#38BDF8"/><stop offset="1" stop-color="#0369A1"/>' +
+          '</linearGradient></defs>' +
+          '<circle cx="20" cy="20" r="18" fill="#071324" stroke="url(#dxRmRec)" stroke-width="1.4"/>' +
+          '<path d="M27.5 23.2H13.8a4.2 4.2 0 0 1-.4-8.38 5.4 5.4 0 0 1 10.4-.8 3.8 3.8 0 0 1 3.7 9.18Z" fill="rgba(56,189,248,0.18)" stroke="url(#dxRmRec)" stroke-width="1.55" stroke-linejoin="round"/>' +
+          '<path d="M20 17v9m0 0-3-3m3 3 3-3" stroke="#FEF08A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>'
+    },
+    offline: {
+      border: "rgba(251,191,36,0.56)",
+      glow: "rgba(245,158,11,0.22)",
+      titleColor: "#FDE68A",
+      svg:
+        '<svg viewBox="0 0 40 40" width="32" height="32" fill="none" style="flex-shrink:0">' +
+          '<defs><linearGradient id="dxRmOff" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">' +
+            '<stop stop-color="#FEF3C7"/><stop offset="0.5" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/>' +
+          '</linearGradient></defs>' +
+          '<circle cx="20" cy="20" r="18" fill="#1C1306" stroke="url(#dxRmOff)" stroke-width="1.4"/>' +
+          '<path d="M20 9.5L11.5 13v6.2c0 5.4 3.6 10.1 8.5 11.4 4.9-1.3 8.5-6 8.5-11.4V13L20 9.5Z" fill="rgba(245,158,11,0.18)" stroke="url(#dxRmOff)" stroke-width="1.55" stroke-linejoin="round"/>' +
+          '<path d="M20 15.2v5.4M20 24.1h.01" stroke="#FFFBEB" stroke-width="2.1" stroke-linecap="round"/>' +
+        '</svg>'
+    },
+    flushed: {
+      border: "rgba(52,211,153,0.56)",
+      glow: "rgba(16,185,129,0.24)",
+      titleColor: "#A7F3D0",
+      svg:
+        '<svg viewBox="0 0 40 40" width="32" height="32" fill="none" style="flex-shrink:0">' +
+          '<defs><linearGradient id="dxRmOk" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">' +
+            '<stop stop-color="#D1FAE5"/><stop offset="0.5" stop-color="#34D399"/><stop offset="1" stop-color="#047857"/>' +
+          '</linearGradient></defs>' +
+          '<circle cx="20" cy="20" r="18" fill="#051912" stroke="url(#dxRmOk)" stroke-width="1.4"/>' +
+          '<path d="M11.8 20.5l4.1 4.1 7.6-8.4" stroke="url(#dxRmOk)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M18.4 22.8l2 1.8 7.8-8.6" stroke="#FEF08A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>'
+    },
+    saved: {
+      border: "rgba(212,175,55,0.56)",
+      glow: "rgba(212,175,55,0.22)",
+      titleColor: "#FEF08A",
+      svg:
+        '<svg viewBox="0 0 40 40" width="32" height="32" fill="none" style="flex-shrink:0">' +
+          '<defs><linearGradient id="dxRmGold" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">' +
+            '<stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8A610C"/>' +
+          '</linearGradient></defs>' +
+          '<circle cx="20" cy="20" r="18" fill="#121008" stroke="url(#dxRmGold)" stroke-width="1.4"/>' +
+          '<rect x="12.5" y="18.2" width="15" height="11.2" rx="3" fill="rgba(212,175,55,0.22)" stroke="url(#dxRmGold)" stroke-width="1.6"/>' +
+          '<path d="M15.8 18.2v-2.7a4.2 4.2 0 1 1 8.4 0v2.7" stroke="#FFF7CC" stroke-width="1.7" stroke-linecap="round"/>' +
+          '<circle cx="20" cy="23.8" r="1.6" fill="#34D399"/>' +
+        '</svg>'
+    }
+  };
+
+  function getLangKey() {
+    var k = "ar";
+    try {
+      if (typeof lang === "string" && lang) k = lang;
+      else k = localStorage.getItem("dx_lang") || document.documentElement.lang || "ar";
+    } catch (e) {}
+    k = String(k || "ar").toLowerCase().slice(0, 2);
+    return I18N[k] ? k : "ar";
+  }
+
+  function L() { return I18N[getLangKey()] || I18N.ar; }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function injectCss() {
+    if (document.getElementById("dxRelMsgCssV2")) return;
+    var st = document.createElement("style");
+    st.id = "dxRelMsgCssV2";
+    st.textContent =
+      "@keyframes dxRmSlide{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}" +
+      "#dxRelMsgPill{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:999996;" +
+      "width:min(92vw,372px);padding:10px 13px;border-radius:18px;display:flex;align-items:center;gap:11px;" +
+      "background:linear-gradient(155deg,rgba(13,18,30,0.96),rgba(6,9,16,0.98));backdrop-filter:blur(16px);" +
+      "-webkit-backdrop-filter:blur(16px);color:#F8FAFC;font-family:inherit;animation:dxRmSlide .26s ease-out;cursor:pointer;}" +
+      "#dxRelMsgPill .dx-rm-t{font-size:12.4px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}" +
+      "#dxRelMsgPill .dx-rm-b{font-size:11.1px;color:#CBD5E1;margin-top:2px;line-height:1.35;}" +
+      "#dxRelMsgPill .dx-rm-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}";
+    document.head.appendChild(st);
+  }
+
+  var pillTimer = null;
+  function showLuxPill(kind, title, body) {
+    injectCss();
+    var old = document.getElementById("dxRelMsgPill");
+    if (old) old.remove();
+    if (pillTimer) { clearTimeout(pillTimer); pillTimer = null; }
+
+    var vis = ICONS[kind] || ICONS.saved;
+    var el = document.createElement("div");
+    el.id = "dxRelMsgPill";
+    el.setAttribute("dir", L().dir);
+    el.style.border = "1px solid " + vis.border;
+    el.style.boxShadow = "0 16px 40px rgba(0,0,0,0.72), 0 0 22px " + vis.glow + ", inset 0 1px 0 rgba(255,255,255,0.08)";
+    el.innerHTML =
+      vis.svg +
+      '<div style="flex:1;min-width:0;">' +
+        '<div class="dx-rm-t" style="color:' + vis.titleColor + ';">' + esc(title) + '</div>' +
+        '<div class="dx-rm-b">' + esc(body) + '</div>' +
+      '</div>' +
+      '<span class="dx-rm-dot" style="background:' + vis.titleColor + ';box-shadow:0 0 10px ' + vis.titleColor + ';"></span>';
+    el.onclick = function () { el.remove(); };
+    document.body.appendChild(el);
+    pillTimer = setTimeout(function () { if (el.parentNode) el.remove(); }, 3400);
+  }
+
+  var pullBusy = false;
+  var flushBusy = false;
+  var seenList = [];
+  var seenSet = new Set();
+  try {
+    seenList = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
+    if (!Array.isArray(seenList)) seenList = [];
+    seenList.forEach(function (id) { seenSet.add(id); });
+  } catch (e) {}
+
+  function markSeen(id) {
+    if (!id || seenSet.has(id)) return false;
+    seenSet.add(id);
+    seenList.push(id);
+    if (seenList.length > 500) seenSet.delete(seenList.shift());
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(seenList)); } catch (e) {}
+    return true;
+  }
+
+  function loadOutbox() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveOutbox(arr) {
+    try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(arr.slice(-120))); } catch (e) {}
+  }
+
+  function queueOutbox(item) {
+    var arr = loadOutbox();
+    if (!arr.some(function (x) { return x && x.id === item.id; })) {
+      arr.push(item);
+      saveOutbox(arr);
+    }
+  }
+
+  function cleanU(u) {
+    return String(u || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function myU() {
+    try { if (typeof DX_NET !== "undefined" && DX_NET.myUser) return cleanU(DX_NET.myUser); } catch (e) {}
+    try {
+      if (typeof activeAccountId !== "undefined" && activeAccountId && typeof findAccountById === "function") {
+        var a = findAccountById(activeAccountId);
+        if (a && a.username) return cleanU(a.username);
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function sbHeaders(extra) {
+    var h = { "apikey": SB_KEY, "Content-Type": "application/json" };
+    if (SB_KEY.indexOf("eyJ") === 0) h["Authorization"] = "Bearer " + SB_KEY;
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    return h;
+  }
+
+  async function saveMessageToDb(toUser, pkt, showHint) {
+    var to = cleanU(toUser);
+    var from = cleanU((pkt && (pkt.fromUser || pkt.from)) || myU());
+    var kind = String((pkt && (pkt.type || pkt.kind)) || "").toLowerCase();
+    if (!to || !from || to === from || SKIP_TYPES[kind]) return true;
+    var hasBody = !!(pkt.text || pkt.body || pkt.message || pkt.msg || pkt.notifText || kind === "chat_msg" || kind === "dm" || kind === "wa_msg" || kind === "like" || kind === "follow" || kind === "comment");
+    if (!hasBody) return true;
+
+    var id = String(pkt.msgId || ("m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7)));
+    var fullPkt = Object.assign({}, pkt, { msgId: id, toUser: to, fromUser: pkt.fromUser || from, sentAt: pkt.sentAt || Date.now() });
+    var row = { id: id, to_username: to, from_username: from, payload: fullPkt, created_at: Date.now() };
+
+    try {
+      var res = await fetch(SB_URL + "/rest/v1/dx_messages?on_conflict=id", {
+        method: "POST",
+        headers: sbHeaders({ "Prefer": "resolution=ignore-duplicates,return=minimal" }),
+        body: JSON.stringify(row)
+      });
+      if (!res.ok) throw new Error("http_" + res.status);
+      return true;
+    } catch (e) {
+      queueOutbox(row);
+      if (showHint) {
+        var t = L();
+        showLuxPill("offline", t.offlineTitle, t.offlineBody);
+      }
+      return false;
+    }
+  }
+
+  async function flushOutbox() {
+    if (flushBusy || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+    var arr = loadOutbox();
+    if (!arr.length) return;
+    flushBusy = true;
+    var keep = [];
+    var sentCount = 0;
+
+    try {
+      for (var i = 0; i < arr.length; i++) {
+        var row = arr[i];
+        if (!row || !row.id || !row.payload) continue;
+        try {
+          var res = await fetch(SB_URL + "/rest/v1/dx_messages?on_conflict=id", {
+            method: "POST",
+            headers: sbHeaders({ "Prefer": "resolution=ignore-duplicates,return=minimal" }),
+            body: JSON.stringify(row)
+          });
+          if (res.ok) {
+            sentCount++;
+            if (typeof DX_NET !== "undefined" && typeof DX_NET.sendToUsername === "function") {
+              try { DX_NET.sendToUsername(row.to_username, row.payload); } catch (e2) {}
+            }
+          } else {
+            keep.push(row);
+          }
+        } catch (e) {
+          keep.push(row);
+        }
+      }
+      saveOutbox(keep);
+      if (sentCount > 0) {
+        var t = L();
+        var body = sentCount === 1 ? t.flushedOne : t.flushedMany.replace("{n}", String(sentCount));
+        showLuxPill("flushed", t.flushedTitle, body);
+      }
+    } finally {
+      flushBusy = false;
+    }
+  }
+
+  function deleteMessageFromDb(id) {
+    if (!id) return;
+    fetch(SB_URL + "/rest/v1/dx_messages?id=eq." + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: sbHeaders({ "Prefer": "return=minimal" })
+    }).catch(function () {});
+  }
+
+  function wrapSend() {
+    if (typeof DX_NET === "undefined" || !DX_NET.sendToUsername || DX_NET.__dxRelDbSendWrappedV2) return;
+    DX_NET.__dxRelDbSendWrappedV2 = true;
+    var origSend = DX_NET.sendToUsername.bind(DX_NET);
+
+    DX_NET.sendToUsername = async function (targetUsername, payload) {
+      var p = payload || {};
+      if (!p.msgId) {
+        p = Object.assign({}, p, { msgId: "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7) });
+      }
+      saveMessageToDb(targetUsername, p, true);
+      return origSend(targetUsername, p);
+    };
+  }
+
+  function wrapReceive() {
+    if (typeof window.handleIncomingNetPacket !== "function" || window.__dxRelDbRecvWrappedV2) return;
+    window.__dxRelDbRecvWrappedV2 = true;
+    var origRecv = window.handleIncomingNetPacket;
+
+    window.handleIncomingNetPacket = function (pkt) {
+      if (pkt && pkt.msgId) {
+        var kind = String(pkt.type || pkt.kind || "").toLowerCase();
+        if (!SKIP_TYPES[kind]) {
+          if (seenSet.has(pkt.msgId)) {
+            deleteMessageFromDb(pkt.msgId);
+            return;
+          }
+          markSeen(pkt.msgId);
+          deleteMessageFromDb(pkt.msgId);
+        }
+      }
+      return origRecv.apply(this, arguments);
+    };
+  }
+
+  async function pullMissedMessages() {
+    if (pullBusy) return;
+    var me = myU();
+    if (!me) return;
+    wrapSend();
+    wrapReceive();
+
+    pullBusy = true;
+    var recovered = 0;
+    try {
+      var url = SB_URL + "/rest/v1/dx_messages?to_username=eq." + encodeURIComponent(me) + "&select=id,payload,created_at&order=created_at.asc&limit=50";
+      var res = await fetch(url, { headers: sbHeaders(), cache: "no-store" });
+      if (!res.ok) return;
+      var rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (!r || !r.id || !r.payload) continue;
+        if (seenSet.has(r.id)) {
+          deleteMessageFromDb(r.id);
+          continue;
+        }
+        var pkt = r.payload;
+        if (typeof pkt === "string") {
+          try { pkt = JSON.parse(pkt); } catch (e) { continue; }
+        }
+        if (typeof window.handleIncomingNetPacket === "function") {
+          try {
+            window.handleIncomingNetPacket(pkt);
+            recovered++;
+          } catch (e) {}
+        }
+      }
+
+      if (recovered > 0) {
+        var t = L();
+        var body = recovered === 1 ? t.recoveredOne : t.recoveredMany.replace("{n}", String(recovered));
+        showLuxPill("recovered", t.recoveredTitle, body);
+      }
+    } catch (e) {
+    } finally {
+      pullBusy = false;
+    }
+  }
+
+  setTimeout(function () {
+    wrapSend();
+    wrapReceive();
+    flushOutbox();
+    pullMissedMessages();
+  }, 1800);
+
+  setInterval(function () {
+    flushOutbox();
+    pullMissedMessages();
+  }, 3500);
+
+  window.addEventListener("focus", function () { flushOutbox(); pullMissedMessages(); });
+  window.addEventListener("online", function () { flushOutbox(); pullMissedMessages(); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { flushOutbox(); pullMissedMessages(); }
   });
 })();
 </script>
