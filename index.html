@@ -19029,32 +19029,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="dx-rtc-diag-fix">
 (function () {
-  if (window.__DX_RTC_FIX_V2__) return;
-  window.__DX_RTC_FIX_V2__ = true;
+  if (window.__DX_RTC_FIX_V3__) return;
+  window.__DX_RTC_FIX_V3__ = true;
 
   var OrigPC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
   if (!OrigPC) return;
 
   var lastPc = null;
-  var candOut = 0, candIn = 0;
-
-  function showDiag(txt, col) {
-    var d = document.getElementById("dxRtcDiagPill");
-    if (!d) {
-      d = document.createElement("div");
-      d.id = "dxRtcDiagPill";
-      d.style.cssText = "position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:2147483640;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,0.85);border:1px solid rgba(212,175,55,0.55);font-family:monospace;font-size:10.5px;color:#FEF08A;direction:ltr;white-space:nowrap;pointer-events:none;";
-      document.body.appendChild(d);
-    }
-    d.textContent = txt;
-    d.style.color = col || "#FEF08A";
-    d.style.display = "block";
-  }
-
-  function hideDiag() {
-    var d = document.getElementById("dxRtcDiagPill");
-    if (d) d.style.display = "none";
-  }
 
   function waitIce(pc, maxMs) {
     return new Promise(function (resolve) {
@@ -19084,20 +19065,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function WrappedPC(cfg, opts) {
     var pc = new OrigPC(cfg, opts);
     lastPc = pc;
-    candOut = 0;
-    candIn = 0;
-    var timer = null;
     var remoteStream = new MediaStream();
-
-    pc.addEventListener("icecandidate", function (ev) {
-      if (ev && ev.candidate) candOut++;
-    });
-
-    var origAddIce = pc.addIceCandidate.bind(pc);
-    pc.addIceCandidate = function (cand) {
-      if (cand) candIn++;
-      return origAddIce(cand);
-    };
 
     pc.addEventListener("track", function (ev) {
       try {
@@ -19121,40 +19089,19 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       } catch (e) {}
     });
 
-    function tick() {
-      if (pc.connectionState === "closed" || pc.signalingState === "closed") {
-        clearInterval(timer);
-        hideDiag();
-        return;
-      }
-      fixHandIcon();
-      var ice = pc.iceConnectionState || "?";
-      var gath = pc.iceGatheringState || "?";
-      pc.getStats().then(function (stats) {
-        var bytesIn = 0;
-        stats.forEach(function (st) {
-          if (st.type === "inbound-rtp" && st.bytesReceived) bytesIn += st.bytesReceived;
-        });
-        var kb = (bytesIn / 1024).toFixed(1);
-        var col = (ice === "connected" || ice === "completed") ? (bytesIn > 0 ? "#34D399" : "#FDE68A") : (ice === "failed" ? "#FB7185" : "#7DD3FC");
-        showDiag("ICE:" + ice + " | " + gath + " | C:" + candOut + "/" + candIn + " | " + kb + "KB", col);
-      }).catch(function () {
-        showDiag("ICE:" + ice + " | " + gath + " | C:" + candOut + "/" + candIn, "#FDE68A");
-      });
-    }
-
-    timer = setInterval(tick, 1000);
-    setTimeout(tick, 250);
+    setTimeout(fixHandIcon, 400);
+    setTimeout(fixHandIcon, 1200);
     return pc;
   }
 
   WrappedPC.prototype = OrigPC.prototype;
+  Object.setPrototypeOf(WrappedPC, OrigPC);
   window.RTCPeerConnection = WrappedPC;
   if (window.webkitRTCPeerConnection) window.webkitRTCPeerConnection = WrappedPC;
 
   function wrapOfferAnswer() {
-    if (typeof DX_NET === "undefined" || !DX_NET.sendToUsername || DX_NET.__dxIceBundleWrapped) return;
-    DX_NET.__dxIceBundleWrapped = true;
+    if (typeof DX_NET === "undefined" || !DX_NET.sendToUsername || DX_NET.__dxIceBundleWrappedV3) return;
+    DX_NET.__dxIceBundleWrappedV3 = true;
     var origSend = DX_NET.sendToUsername.bind(DX_NET);
 
     DX_NET.sendToUsername = async function (targetUsername, payload) {
@@ -19178,7 +19125,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   setInterval(wrapOfferAnswer, 2000);
 })();
 </script>
-  <script id="dx-turn-override">
+<script id="dx-turn-override">
 (function () {
   if (window.__DX_TURN_OVERRIDE_V1__) return;
   window.__DX_TURN_OVERRIDE_V1__ = true;
