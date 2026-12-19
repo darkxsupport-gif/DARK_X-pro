@@ -19508,15 +19508,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (lbl) lbl.textContent = t.btn;
       return;
     }
-    var target = document.getElementById("btnDrawerProfile") ||
-                 document.getElementById("btnDrawerShare") ||
-                 document.querySelector(".drawer-menu, .side-menu, #sideDrawer .drawer-list, nav");
-    if (!target) return;
+    var target = document.getElementById("btnDrawerShareAccount") ||
+                 document.getElementById("btnDrawerRoyalCard") ||
+                 document.getElementById("btnDrawerProtectAccount") ||
+                 document.getElementById("btnDrawerStatus") ||
+                 document.getElementById("btnDrawerRateDarkX") ||
+                 document.getElementById("btnDrawerLogout");
+    if (!target || !target.parentNode) return;
     var btn = document.createElement("button");
     btn.type = "button";
     btn.id = "btnDrawerCustomTone";
     btn.className = target.className || "drawer-item";
-    btn.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:8px 10px;border-radius:14px;border:1px solid rgba(212,175,55,0.42);background:linear-gradient(135deg,rgba(212,175,55,0.14),rgba(12,16,24,0.88));color:#FFF7CC;font-weight:700;cursor:pointer;";
+    btn.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:8px 10px;border-radius:14px;border:1px solid rgba(212,175,55,0.42);background:linear-gradient(135deg,rgba(212,175,55,0.14),rgba(12,16,24,0.88));color:#FFF7CC;font-weight:700;cursor:pointer;";
     btn.innerHTML =
       avPic(AV.hero, "#D4AF37", 40) +
       icoChip(ICO.note, "#D4AF37") +
@@ -19525,9 +19528,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     btn.onclick = function (e) {
       e.preventDefault();
       e.stopPropagation();
+      var ov = document.getElementById("accountDrawerOverlay");
+      if (ov) {
+        ov.classList.remove("open", "show", "active");
+        ov.style.display = "none";
+      }
       openModal();
     };
-    if (target.parentNode) target.parentNode.insertBefore(btn, target.nextSibling);
+    target.parentNode.insertBefore(btn, target);
   }
 
   function openModal() {
@@ -19719,5 +19727,3 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 </body>
 </html>
-
-
