@@ -19781,5 +19781,132 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, 2500);
 })();
 </script>
+  <script id="darkx-bubble-translate">
+(function () {
+  if (window.__DX_TRANSLATE_V2__) return;
+  window.__DX_TRANSLATE_V2__ = true;
+
+  const I18N = {
+    ar: { btn: "ترجمة", hide: "إخفاء", loading: "جارٍ الترجمة...", err: "تعذرت الترجمة", tag: "مترجم" },
+    en: { btn: "Translate", hide: "Hide", loading: "Translating...", err: "Failed", tag: "Translated" },
+    fr: { btn: "Traduire", hide: "Masquer", loading: "Traduction...", err: "Échec", tag: "Traduit" },
+    ru: { btn: "Перевести", hide: "Скрыть", loading: "Перевод...", err: "Ошибка", tag: "Перевод" },
+    de: { btn: "Übersetzen", hide: "Ausblenden", loading: "Übersetze...", err: "Fehler", tag: "Übersetzt" },
+    tr: { btn: "Çevir", hide: "Gizle", loading: "Çevriliyor...", err: "Hata", tag: "Çevrildi" }
+  };
+
+  function getLang() {
+    try {
+      const l = (typeof window.lang === "string" ? window.lang : localStorage.getItem("dx_lang")) || document.documentElement.lang || "ar";
+      const k = String(l).slice(0, 2).toLowerCase();
+      return I18N[k] ? k : "ar";
+    } catch { return "ar"; }
+  }
+  function T(k) { return (I18N[getLang()] || I18N.ar)[k] || I18N.ar[k]; }
+
+  const TR_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxTrGradV2" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff3c4"/><stop offset="35%" stop-color="#d4af37"/><stop offset="70%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><path d="m5 8 6 6" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="m4 14 6-6 2-3" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 5h12" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round"/><path d="M7 2h1" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round"/><path d="m22 22-5-10-5 10" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 18h6" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round"/></svg>`;
+
+  if (!document.getElementById("dx-tr-style-v2")) {
+    const st = document.createElement("style");
+    st.id = "dx-tr-style-v2";
+    st.textContent = `
+      .dx-tr-btn{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3.5px 9px;border-radius:999px;border:1px solid rgba(212,175,55,.36);background:linear-gradient(180deg,rgba(255,243,196,.09),rgba(56,189,248,.07) 58%,rgba(168,85,247,.09));color:#f8fafc;font-size:10px;font-weight:700;cursor:pointer;line-height:1.2;transition:transform .12s,border-color .18s;user-select:none}
+      .dx-tr-btn:active{transform:scale(.95)}
+      .dx-tr-btn:hover{border-color:#d4af37}
+      .dx-tr-box{margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.28);border-inline-start:2.5px solid #d4af37;background:rgba(7,11,20,.84);color:#f8fafc;font-size:12px;line-height:1.48;word-break:break-word}
+      .dx-tr-tag{display:inline-block;margin-inline-end:6px;padding:1px 6px;border-radius:5px;background:linear-gradient(90deg,rgba(212,175,55,.24),rgba(56,189,248,.2));color:#fde68a;font-size:9px;font-weight:800;vertical-align:middle}
+    `;
+    document.head.appendChild(st);
+  }
+
+  const cache = new Map();
+  const MSG_SELECTOR = [
+    ".chat-msg-text",
+    ".msg-text",
+    ".message-text",
+    ".msg-bubble .text",
+    ".chat-bubble",
+    "[data-msg-text]"
+  ].join(",");
+
+  function extractCleanText(el) {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll(".dx-tr-btn,.dx-tr-box,.msg-time,.time,.timestamp").forEach(n => n.remove());
+    return (clone.textContent || "").trim();
+  }
+
+  async function translateText(text, target) {
+    const key = target + "::" + text;
+    if (cache.has(key)) return cache.get(key);
+    const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=autodetect|" + encodeURIComponent(target);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const out = data && data.responseData && data.responseData.translatedText ? String(data.responseData.translatedText).trim() : "";
+    if (!out) throw new Error("EMPTY");
+    cache.set(key, out);
+    return out;
+  }
+
+  function enhanceBubble(el) {
+    if (!el || el.dataset.dxTrDone === "1") return;
+    if (el.closest(".dx-tr-box,#dx-tr-style-v2,header,nav,.topbar,.modal")) return;
+    const text = extractCleanText(el);
+    if (text.length < 2 || /^https?:\/\//i.test(text)) return;
+
+    el.dataset.dxTrDone = "1";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dx-tr-btn";
+    btn.innerHTML = `${TR_ICON}<span>${T("btn")}</span>`;
+
+    let box = null;
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (box) {
+        const hidden = box.style.display === "none";
+        box.style.display = hidden ? "block" : "none";
+        btn.querySelector("span").textContent = hidden ? T("hide") : T("btn");
+        return;
+      }
+      box = document.createElement("div");
+      box.className = "dx-tr-box";
+      box.textContent = T("loading");
+      el.appendChild(box);
+      btn.querySelector("span").textContent = T("hide");
+      try {
+        const target = getLang();
+        const translated = await translateText(text, target);
+        box.innerHTML = `<span class="dx-tr-tag">${T("tag")} · ${target.toUpperCase()}</span><span></span>`;
+        box.lastChild.textContent = translated;
+      } catch {
+        box.textContent = T("err");
+        box.style.color = "#fda4af";
+        btn.querySelector("span").textContent = T("btn");
+      }
+    });
+
+    el.appendChild(btn);
+  }
+
+  function scanAll(root) {
+    try { (root || document).querySelectorAll(MSG_SELECTOR).forEach(enhanceBubble); } catch {}
+  }
+
+  let scanTimer = null;
+  const observer = new MutationObserver(() => {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => scanAll(document), 250);
+  });
+
+  function start() {
+    scanAll(document);
+    if (document.body) observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
 </body>
 </html>
