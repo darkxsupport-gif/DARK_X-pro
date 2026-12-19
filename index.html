@@ -19165,8 +19165,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-custom-tone">
 (function () {
-  if (window.__DX_CUSTOM_TONE_V3__) return;
-  window.__DX_CUSTOM_TONE_V3__ = true;
+  if (window.__DX_CUSTOM_TONE_V4__) return;
+  window.__DX_CUSTOM_TONE_V4__ = true;
 
   var STORE_KEY = "dx_custom_tone_v3";
   var OLD_STORE_KEY = "dx_custom_tone_v1";
@@ -19200,17 +19200,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       msgSec: "نغمة الرسائل الجديدة",
       pickCall: "اختيار ملف للمكالمات",
       pickMsg: "اختيار ملف للرسائل",
-      orUrl: "أو الصق رابط مباشر (.mp3 / .wav / .m4a)",
       urlPh: "https://.../tone.mp3",
       noFile: "النغمة الافتراضية مفعّلة",
-      enableCall: "تفعيل للمكالمات",
-      enableMsg: "تفعيل للرسائل",
-      vol: "مستوى الصوت العام",
+      vol: "مستوى الصوت",
       test: "تجربة",
       stop: "إيقاف",
       save: "حفظ التغييرات",
       reset: "افتراضي",
       uploading: "جاري رفع الملف الصوتي...",
+      playing: "جاري تشغيل المعاينة...",
+      playErr: "تعذّر تشغيل الصوت، جرّب ملف mp3 أو رابط آخر",
       saved: "تم حفظ النغمات بنجاح",
       resetDone: "تمت العودة للنغمات الافتراضية",
       badFile: "تعذّر قراءة أو رفع الملف الصوتي"
@@ -19225,17 +19224,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       msgSec: "New Messages Tone",
       pickCall: "Choose call audio file",
       pickMsg: "Choose message audio file",
-      orUrl: "Or paste a direct URL (.mp3 / .wav / .m4a)",
       urlPh: "https://.../tone.mp3",
       noFile: "Default tone active",
-      enableCall: "Enable for calls",
-      enableMsg: "Enable for messages",
-      vol: "Master volume",
+      vol: "Volume",
       test: "Preview",
       stop: "Stop",
       save: "Save Changes",
       reset: "Default",
       uploading: "Uploading audio file...",
+      playing: "Playing preview...",
+      playErr: "Could not play audio, try an mp3 file or another URL",
       saved: "Custom tones saved",
       resetDone: "Restored default tones",
       badFile: "Could not load or upload audio file"
@@ -19250,17 +19248,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       msgSec: "Sonnerie des messages",
       pickCall: "Choisir un audio d'appel",
       pickMsg: "Choisir un audio de message",
-      orUrl: "Ou collez un lien direct (.mp3 / .wav / .m4a)",
       urlPh: "https://.../tone.mp3",
       noFile: "Sonnerie par défaut active",
-      enableCall: "Activer pour les appels",
-      enableMsg: "Activer pour les messages",
-      vol: "Volume principal",
+      vol: "Volume",
       test: "Écouter",
       stop: "Arrêter",
       save: "Enregistrer",
       reset: "Défaut",
       uploading: "Envoi du fichier audio...",
+      playing: "Lecture de l'aperçu...",
+      playErr: "Lecture impossible, essayez un fichier mp3 ou un autre lien",
       saved: "Sonneries enregistrées",
       resetDone: "Sonneries par défaut rétablies",
       badFile: "Impossible de charger le fichier"
@@ -19275,17 +19272,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       msgSec: "Мелодия сообщений",
       pickCall: "Выбрать файл для звонков",
       pickMsg: "Выбрать файл для сообщений",
-      orUrl: "Или вставьте прямую ссылку (.mp3 / .wav / .m4a)",
       urlPh: "https://.../tone.mp3",
       noFile: "Стандартная мелодия активна",
-      enableCall: "Включить для звонков",
-      enableMsg: "Включить для сообщений",
-      vol: "Общая громкость",
+      vol: "Громкость",
       test: "Слушать",
       stop: "Стоп",
       save: "Сохранить",
       reset: "Сброс",
       uploading: "Загрузка аудиофайла...",
+      playing: "Воспроизведение...",
+      playErr: "Не удалось воспроизвести звук, попробуйте mp3 или другую ссылку",
       saved: "Мелодии сохранены",
       resetDone: "Стандартные мелодии восстановлены",
       badFile: "Ошибка загрузки аудиофайла"
@@ -19300,17 +19296,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       msgSec: "Nachrichtenton",
       pickCall: "Anruf-Audio wählen",
       pickMsg: "Nachrichten-Audio wählen",
-      orUrl: "Oder direkten Link einfügen (.mp3 / .wav / .m4a)",
       urlPh: "https://.../tone.mp3",
       noFile: "Standardton aktiv",
-      enableCall: "Für Anrufe aktivieren",
-      enableMsg: "Für Nachrichten aktivieren",
-      vol: "Gesamtlautstärke",
+      vol: "Lautstärke",
       test: "Testen",
       stop: "Stopp",
       save: "Speichern",
       reset: "Standard",
       uploading: "Audiodatei wird hochgeladen...",
+      playing: "Vorschau wird abgespielt...",
+      playErr: "Audio konnte nicht abgespielt werden, mp3 oder anderen Link testen",
       saved: "Töne gespeichert",
       resetDone: "Standardtöne wiederhergestellt",
       badFile: "Audiodatei konnte nicht geladen werden"
@@ -19325,17 +19320,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       msgSec: "Mesaj Bildirim Sesi",
       pickCall: "Arama sesi seç",
       pickMsg: "Mesaj sesi seç",
-      orUrl: "Veya doğrudan bağlantı yapıştır (.mp3 / .wav / .m4a)",
       urlPh: "https://.../tone.mp3",
       noFile: "Varsayılan melodi aktif",
-      enableCall: "Aramalarda kullan",
-      enableMsg: "Mesajlarda kullan",
-      vol: "Genel ses düzeyi",
+      vol: "Ses düzeyi",
       test: "Dinle",
       stop: "Durdur",
       save: "Kaydet",
       reset: "Varsayılan",
       uploading: "Ses dosyası yükleniyor...",
+      playing: "Önizleme çalınıyor...",
+      playErr: "Ses çalınamadı, mp3 dosyası veya başka bağlantı deneyin",
       saved: "Melodiler kaydedildi",
       resetDone: "Varsayılan melodiler geri yüklendi",
       badFile: "Ses dosyası yüklenemedi"
@@ -19354,32 +19348,31 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function T() { return I18N[getLangKey()] || I18N.ar; }
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
-    });
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    }).replace(/"/g, "&quot;");
   }
 
   var ICO = {
-    close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#FDE68A" stroke-width="2.3" stroke-linecap="round"/></svg>',
-    note: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><defs><linearGradient id="dxCt3N" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.55" stop-color="#D4AF37"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs><path d="M9 17.5V6l11-2.5V15" stroke="url(#dxCt3N)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.2" cy="17.8" r="2.8" fill="#FDE68A"/><circle cx="17.2" cy="15.4" r="2.8" fill="#F472B6"/></svg>',
-    call: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><defs><linearGradient id="dxCt3C" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#6EE7B7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><path d="M21 16.6v2.7a1.8 1.8 0 0 1-2 1.8A18 18 0 0 1 3 5a1.8 1.8 0 0 1 1.8-2h2.7a1.8 1.8 0 0 1 1.8 1.5l.6 2.6a1.8 1.8 0 0 1-.5 1.7l-1.2 1.2a14 14 0 0 0 5.4 5.4l1.2-1.2a1.8 1.8 0 0 1 1.7-.5l2.6.6a1.8 1.8 0 0 1 1.9 2.3Z" fill="url(#dxCt3C)"/></svg>',
-    msg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><defs><linearGradient id="dxCt3M" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#F0ABFC"/><stop offset="1" stop-color="#9333EA"/></linearGradient></defs><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5l-4.2 3.6c-.4.3-.8 0-.8-.4V6.5Z" fill="url(#dxCt3M)"/><circle cx="9" cy="10" r="1.1" fill="#1E102C"/><circle cx="12" cy="10" r="1.1" fill="#1E102C"/><circle cx="15" cy="10" r="1.1" fill="#1E102C"/></svg>',
-    upload: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none"><defs><linearGradient id="dxCt3U" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#BAE6FD"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><path d="M12 16V4m0 0-4.2 4.2M12 4l4.2 4.2M4.5 16.5v1.8A2 2 0 0 0 6.5 20.3h11a2 2 0 0 0 2-2v-1.8" stroke="url(#dxCt3U)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    vol: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><defs><linearGradient id="dxCt3V" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#E0F2FE"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="url(#dxCt3V)"/><path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8M18.4 6a8.4 8.4 0 0 1 0 12" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round"/></svg>',
-    play: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M7 4.8l12.4 7.2L7 19.2V4.8Z" fill="#6EE7B7" stroke="#D1FAE5" stroke-width="1.3" stroke-linejoin="round"/></svg>',
-    stop: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><rect x="6" y="6" width="12" height="12" rx="3" fill="#FDA4AF" stroke="#FFE4E6" stroke-width="1.2"/></svg>',
-    save: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M5 12.6l4.4 4.4L19 7.2" stroke="#FFF7CC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    reset: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M4.2 12a7.8 7.8 0 1 0 2.2-5.5L4.2 8.7m0-4.2v4.2h4.2" stroke="#FDE68A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    close: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/></svg>',
+    call: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><defs><linearGradient id="dxCt4C" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#A7F3D0"/><stop offset="0.55" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><path d="M6.6 3.5h2.2c.6 0 1.1.4 1.2 1l.6 2.8c.1.5-.1 1-.5 1.4l-1.4 1.2a13.2 13.2 0 0 0 5.4 5.4l1.2-1.4c.4-.4.9-.6 1.4-.5l2.8.6c.6.1 1 .6 1 1.2v2.2c0 .9-.7 1.6-1.6 1.6C10.5 21 3 13.5 3 5.1c0-.9.7-1.6 1.6-1.6Z" stroke="url(#dxCt4C)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 4.8a4.8 4.8 0 0 1 4.7 4.7M14.5 8.1a1.9 1.9 0 0 1 1.4 1.4" stroke="#6EE7B7" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    msg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><defs><linearGradient id="dxCt4M" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#F5D0FE"/><stop offset="0.55" stop-color="#C084FC"/><stop offset="1" stop-color="#7E22CE"/></linearGradient></defs><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v7A2.5 2.5 0 0 1 16.5 15h-5.8L6.3 18.8c-.4.3-1.3 0-1.3-.6V5.5Z" stroke="url(#dxCt4M)" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 8.2h7M8.5 11.2h4.4" stroke="#E9D5FF" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><defs><linearGradient id="dxCt4U" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#E0F2FE"/><stop offset="0.6" stop-color="#38BDF8"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><path d="M12 15.2V4.5m0 0-3.8 3.8M12 4.5l3.8 3.8" stroke="url(#dxCt4U)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.8 14.8v2.2A2.5 2.5 0 0 0 7.3 19.5h9.4a2.5 2.5 0 0 0 2.5-2.5v-2.2" stroke="url(#dxCt4U)" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><defs><linearGradient id="dxCt4V" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.55" stop-color="#D4AF37"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs><path d="M10.8 5.2L6.4 8.8H3.8a1 1 0 0 0-1 1v4.4a1 1 0 0 0 1 1h2.6l4.4 3.6c.6.5 1.5.1 1.5-.7V5.9c0-.8-.9-1.2-1.5-.7Z" stroke="url(#dxCt4V)" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.8 9.1a4.2 4.2 0 0 1 0 5.8M18.6 6.6a7.8 7.8 0 0 1 0 10.8" stroke="#7DD3FC" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><defs><linearGradient id="dxCt4P" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#A7F3D0"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs><path d="M7.5 5.4c0-.8.9-1.3 1.6-.9l10.2 6.6c.6.4.6 1.4 0 1.8L9.1 19.5c-.7.4-1.6-.1-1.6-.9V5.4Z" fill="url(#dxCt4P)"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"><defs><linearGradient id="dxCt4S" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#FECDD3"/><stop offset="1" stop-color="#F43F5E"/></linearGradient></defs><rect x="6.2" y="6.2" width="11.6" height="11.6" rx="3" fill="url(#dxCt4S)"/></svg>',
+    save: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M5.2 12.6l4.3 4.3L18.8 7.1" stroke="#FFF7CC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><defs><linearGradient id="dxCt4R" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs><path d="M4.8 12.2a7.4 7.4 0 1 0 2.1-5.4L4.8 8.9m0-4v4h4" stroke="url(#dxCt4R)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
   function avPic(src, ringColor, size) {
-    var sz = size || 46;
-    return '<span class="dx-ct3-av" style="width:' + sz + 'px;height:' + sz + 'px;border-color:' + ringColor + ';box-shadow:0 0 14px ' + ringColor + '55;">' +
+    var sz = size || 40;
+    return '<span class="dx-ct4-av" style="width:' + sz + 'px;height:' + sz + 'px;border-color:' + ringColor + ';box-shadow:0 0 12px ' + ringColor + '44;">' +
       '<img src="' + src + '" alt="" draggable="false" />' +
     '</span>';
   }
 
   function icoChip(svg, ringColor) {
-    return '<span class="dx-ct3-chip" style="border-color:' + ringColor + '70;background:' + ringColor + '1c;">' + svg + '</span>';
+    return '<span class="dx-ct4-chip" style="border-color:' + ringColor + '55;background:linear-gradient(145deg,' + ringColor + '22,' + ringColor + '0d);">' + svg + '</span>';
   }
 
   function loadCfg() {
@@ -19409,27 +19402,64 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   var activeAudio = null;
+  var localObjUrls = { call: "", msg: "" };
+
   function stopCustomAudio() {
     try {
       if (activeAudio) {
         activeAudio.pause();
         activeAudio.currentTime = 0;
+        activeAudio.src = "";
       }
     } catch (e) {}
     activeAudio = null;
   }
-  function playCustomAudio(url, loop, volume) {
-    if (!url) return false;
+
+  function playCustomAudio(url, loop, volume, notify) {
+    if (!url) {
+      if (notify) toast(T().noFile);
+      return false;
+    }
     try {
       stopCustomAudio();
-      var a = new Audio(url);
+      var a = new Audio();
+      a.preload = "auto";
+      a.playsInline = true;
       a.loop = !!loop;
       a.volume = Math.max(0.05, Math.min(1, Number(volume) || 0.9));
+      if (/^https?:\/\//i.test(url)) a.crossOrigin = "anonymous";
+      a.onerror = function () {
+        if (notify) toast(T().playErr);
+      };
+      a.src = url;
+      try { a.load(); } catch (e) {}
       activeAudio = a;
       var pr = a.play();
-      if (pr && typeof pr.catch === "function") pr.catch(function () {});
+      if (pr && typeof pr.then === "function") {
+        pr.then(function () {
+          if (notify) toast(T().playing);
+        }).catch(function () {
+          if (a.crossOrigin) {
+            try {
+              a.removeAttribute("crossorigin");
+              a.src = url;
+              a.load();
+              var pr2 = a.play();
+              if (pr2 && typeof pr2.then === "function") {
+                pr2.then(function () { if (notify) toast(T().playing); })
+                   .catch(function () { if (notify) toast(T().playErr); });
+              }
+              return;
+            } catch (e2) {}
+          }
+          if (notify) toast(T().playErr);
+        });
+      }
       return true;
-    } catch (e) { return false; }
+    } catch (e) {
+      if (notify) toast(T().playErr);
+      return false;
+    }
   }
   window.__DX_CUSTOM_TONE_PLAY__ = playCustomAudio;
   window.__DX_CUSTOM_TONE_STOP__ = stopCustomAudio;
@@ -19440,31 +19470,37 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } catch (e) {}
     var el = document.createElement("div");
     el.textContent = msg;
-    el.style.cssText = "position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg,#181c26,#0b0e14);color:#FFF7CC;border:1px solid rgba(212,175,55,0.55);padding:10px 18px;border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,0.65);pointer-events:none;";
+    el.style.cssText = "position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg,#181c26,#0b0e14);color:#FFF7CC;border:1px solid rgba(212,175,55,0.55);padding:10px 18px;border-radius:14px;font-size:13px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,0.65);pointer-events:none;max-width:88vw;text-align:center;";
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, 2400);
+    setTimeout(function () { el.remove(); }, 2600);
   }
 
   function injectStyle() {
-    if (document.getElementById("dxCt3Style")) return;
+    if (document.getElementById("dxCt4Style")) return;
+    var old = document.getElementById("dxCt3Style");
+    if (old) old.remove();
     var st = document.createElement("style");
-    st.id = "dxCt3Style";
+    st.id = "dxCt4Style";
     st.textContent =
       "#dxCustomToneModal,#dxCustomToneModal img,#btnDrawerCustomTone img{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;}" +
-      ".dx-ct3-av{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2.2px solid #D4AF37;flex-shrink:0;background:#0c1018;overflow:hidden;pointer-events:none;}" +
-      ".dx-ct3-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;}" +
-      ".dx-ct3-chip{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(212,175,55,0.45);flex-shrink:0;}" +
-      "#dxCustomToneModal{position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(4,6,12,0.82);backdrop-filter:blur(10px);}" +
+      "#btnDrawerCustomTone{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-height:54px!important;height:54px!important;padding:8px 12px!important;margin:0 0 10px 0!important;box-sizing:border-box!important;border-radius:16px!important;border:1px solid rgba(212,175,55,0.34)!important;background:linear-gradient(135deg,rgba(212,175,55,0.09),rgba(13,17,26,0.92))!important;color:#F8FAFC!important;font-weight:700!important;cursor:pointer!important;box-shadow:inset 0 1px 0 rgba(255,247,204,0.06)!important;}" +
+      ".dx-ct4-dav{width:34px;height:34px;border-radius:11px;border:1.5px solid rgba(212,175,55,0.62);overflow:hidden;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:#0c1018;box-shadow:0 0 10px rgba(212,175,55,0.22);pointer-events:none;}" +
+      ".dx-ct4-dav img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;}" +
+      ".dx-ct4-av{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #D4AF37;flex-shrink:0;background:#0c1018;overflow:hidden;pointer-events:none;}" +
+      ".dx-ct4-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;}" +
+      ".dx-ct4-chip{width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(212,175,55,0.4);flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);}" +
+      "#dxCustomToneModal{position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(4,6,12,0.84);backdrop-filter:blur(12px);}" +
       "#dxCustomToneModal.open{display:flex;}" +
-      ".dx-ct3-card{width:100%;max-width:410px;max-height:92vh;overflow-y:auto;background:linear-gradient(165deg,#121722 0%,#080b12 100%);border:1px solid rgba(212,175,55,0.45);border-radius:24px;padding:16px;box-shadow:0 24px 64px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,247,204,0.12);color:#F3F4F6;display:flex;flex-direction:column;gap:11px;}" +
-      ".dx-ct3-sec{border-radius:18px;padding:11px;display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);}" +
-      ".dx-ct3-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:9px 11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid rgba(212,175,55,0.35);background:rgba(255,255,255,0.04);color:#F3F4F6;}" +
-      ".dx-ct3-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:7px 11px;cursor:pointer;background:rgba(2,132,199,0.12);border:1px solid rgba(56,189,248,0.42);color:#E0F2FE;font-size:12.5px;font-weight:700;}" +
-      ".dx-ct3-inp{width:100%;box-sizing:border-box;background:#06090f;border:1px solid rgba(212,175,55,0.3);border-radius:11px;padding:8px 10px;color:#FFF7CC;font-size:12px;outline:none;}" +
-      ".dx-ct3-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:7px 10px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.1);font-size:12.5px;font-weight:700;}" +
-      ".dx-ct3-chk{width:19px;height:19px;accent-color:#D4AF37;cursor:pointer;flex-shrink:0;}" +
-      ".dx-ct3-name{font-size:11.5px;color:#FDE68A;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);border-radius:10px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:center;}" +
-      ".dx-ct3-save{background:linear-gradient(135deg,#D4AF37,#9A7615);color:#090D16;border-color:#FDE68A;font-weight:800;padding:7px 12px;}";
+      ".dx-ct4-card{width:100%;max-width:406px;max-height:92vh;overflow-y:auto;background:linear-gradient(165deg,#121722 0%,#080b12 100%);border:1px solid rgba(212,175,55,0.42);border-radius:22px;padding:15px;box-shadow:0 24px 64px rgba(0,0,0,0.86),inset 0 1px 0 rgba(255,247,204,0.12);color:#F3F4F6;display:flex;flex-direction:column;gap:11px;}" +
+      ".dx-ct4-sec{border-radius:17px;padding:11px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.1);}" +
+      ".dx-ct4-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;border-radius:12px;padding:0 11px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid rgba(212,175,55,0.34);background:rgba(255,255,255,0.04);color:#F3F4F6;box-sizing:border-box;}" +
+      ".dx-ct4-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;height:48px;border-radius:13px;padding:0 10px;cursor:pointer;background:rgba(2,132,199,0.1);border:1px solid rgba(56,189,248,0.38);color:#E0F2FE;font-size:12.5px;font-weight:700;box-sizing:border-box;}" +
+      ".dx-ct4-inp{width:100%;box-sizing:border-box;background:#06090f;border:1px solid rgba(212,175,55,0.28);border-radius:11px;padding:8px 10px;color:#FFF7CC;font-size:11.5px;outline:none;direction:ltr;}" +
+      ".dx-ct4-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-radius:14px;padding:6px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(56,189,248,0.32);font-size:12.5px;font-weight:700;box-sizing:border-box;}" +
+      ".dx-ct4-chk{width:18px;height:18px;accent-color:#D4AF37;cursor:pointer;flex-shrink:0;}" +
+      ".dx-ct4-name{font-size:11px;color:#FDE68A;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.2);border-radius:10px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:center;}" +
+      ".dx-ct4-save{background:linear-gradient(135deg,#D4AF37,#9A7615);color:#090D16;border-color:#FDE68A;font-weight:800;height:44px;}" +
+      ".dx-ct4-volval{font-size:11.5px;color:#7DD3FC;font-weight:800;min-width:34px;text-align:center;direction:ltr;}";
     document.head.appendChild(st);
   }
 
@@ -19490,7 +19526,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function blockSave(ev) {
-    if (ev && ev.target && ev.target.closest && (ev.target.closest("#dxCustomToneModal img") || ev.target.closest(".dx-ct3-av") || ev.target.closest("#btnDrawerCustomTone img"))) {
+    if (ev && ev.target && ev.target.closest && (ev.target.closest("#dxCustomToneModal img") || ev.target.closest(".dx-ct4-av") || ev.target.closest(".dx-ct4-dav") || ev.target.closest("#btnDrawerCustomTone img"))) {
       ev.preventDefault();
       ev.stopPropagation();
       return false;
@@ -19504,8 +19540,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var t = T();
     var existingBtn = document.getElementById("btnDrawerCustomTone");
     if (existingBtn) {
-      var lbl = document.getElementById("dxCt3DrawerLbl");
+      var lbl = document.getElementById("dxCt4DrawerLbl");
       if (lbl) lbl.textContent = t.btn;
+      var tagEl = document.getElementById("dxCt4DrawerTag");
+      if (tagEl) tagEl.textContent = t.tag;
       return;
     }
     var target = document.getElementById("btnDrawerShareAccount") ||
@@ -19519,12 +19557,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     btn.type = "button";
     btn.id = "btnDrawerCustomTone";
     btn.className = target.className || "drawer-item";
-    btn.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:8px 10px;border-radius:14px;border:1px solid rgba(212,175,55,0.42);background:linear-gradient(135deg,rgba(212,175,55,0.14),rgba(12,16,24,0.88));color:#FFF7CC;font-weight:700;cursor:pointer;";
     btn.innerHTML =
-      avPic(AV.hero, "#D4AF37", 40) +
-      icoChip(ICO.note, "#D4AF37") +
-      '<span id="dxCt3DrawerLbl" style="flex:1;text-align:start;font-size:13px;">' + esc(t.btn) + '</span>' +
-      '<span style="font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(212,175,55,0.22);color:#FDE68A;border:1px solid rgba(212,175,55,0.42);">' + esc(t.tag) + '</span>';
+      '<span class="dx-ct4-dav"><img src="' + AV.hero + '" alt="" draggable="false" /></span>' +
+      '<span id="dxCt4DrawerLbl" style="flex:1;min-width:0;text-align:start;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(t.btn) + '</span>' +
+      '<span id="dxCt4DrawerTag" style="font-size:10.5px;font-weight:800;letter-spacing:0.4px;color:#FDE68A;flex-shrink:0;">' + esc(t.tag) + '</span>';
     btn.onclick = function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -19542,6 +19578,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     injectStyle();
     var t = T();
     var draft = loadCfg();
+    var volPct = Math.round((draft.volume || 0.9) * 100);
     var m = document.getElementById("dxCustomToneModal");
     if (!m) {
       m = document.createElement("div");
@@ -19553,128 +19590,150 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
 
     m.innerHTML =
-      '<div class="dx-ct3-card" dir="' + t.dir + '">' +
+      '<div class="dx-ct4-card" dir="' + t.dir + '">' +
         '<div style="display:flex;align-items:center;gap:10px;">' +
-          avPic(AV.hero, "#D4AF37", 54) +
+          avPic(AV.hero, "#D4AF37", 48) +
           '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:16px;font-weight:800;color:#FFF7CC;">' + esc(t.title) + '</div>' +
-            '<div style="font-size:11.5px;color:#CBD5E1;margin-top:2px;">' + esc(t.sub) + '</div>' +
+            '<div style="font-size:15.5px;font-weight:800;color:#FFF7CC;line-height:1.25;">' + esc(t.title) + '</div>' +
+            '<div style="font-size:11px;color:#CBD5E1;margin-top:2px;line-height:1.35;">' + esc(t.sub) + '</div>' +
           '</div>' +
-          '<button type="button" id="dxCt3Close" aria-label="Close" style="width:36px;height:36px;border-radius:12px;border:1px solid rgba(212,175,55,0.38);background:rgba(255,255,255,0.06);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">' + ICO.close + '</button>' +
+          '<button type="button" id="dxCt4Close" aria-label="Close" style="width:34px;height:34px;border-radius:11px;border:1px solid rgba(212,175,55,0.35);background:rgba(255,255,255,0.05);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">' + ICO.close + '</button>' +
         '</div>' +
 
-        '<div class="dx-ct3-sec" style="border-color:rgba(52,211,153,0.42);background:rgba(16,185,129,0.05);">' +
+        '<div class="dx-ct4-sec" style="border-color:rgba(52,211,153,0.36);background:rgba(16,185,129,0.045);">' +
           '<div style="display:flex;align-items:center;gap:9px;">' +
-            avPic(AV.call, "#34D399", 46) +
+            avPic(AV.call, "#34D399", 40) +
             icoChip(ICO.call, "#34D399") +
             '<span style="flex:1;font-size:13px;font-weight:800;color:#A7F3D0;">' + esc(t.callSec) + '</span>' +
-            '<input id="dxCt3CallOn" type="checkbox" class="dx-ct3-chk" ' + (draft.forCalls ? "checked" : "") + ' />' +
+            '<input id="dxCt4CallOn" type="checkbox" class="dx-ct4-chk" ' + (draft.forCalls ? "checked" : "") + ' />' +
           '</div>' +
-          '<label class="dx-ct3-pick">' +
-            '<span style="display:inline-flex;align-items:center;gap:9px;min-width:0;">' + avPic(AV.callPick, "#38BDF8", 42) + icoChip(ICO.upload, "#38BDF8") + '<span>' + esc(t.pickCall) + '</span></span>' +
-            '<input id="dxCt3CallFile" type="file" accept="audio/*" style="display:none;" />' +
+          '<label class="dx-ct4-pick">' +
+            '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">' + avPic(AV.callPick, "#38BDF8", 34) + icoChip(ICO.upload, "#38BDF8") + '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(t.pickCall) + '</span></span>' +
+            '<input id="dxCt4CallFile" type="file" accept="audio/*" style="display:none;" />' +
           '</label>' +
-          '<div id="dxCt3CallName" class="dx-ct3-name">' + esc(draft.callName || t.noFile) + '</div>' +
-          '<input id="dxCt3CallUrl" class="dx-ct3-inp" type="url" placeholder="' + esc(t.urlPh) + '" value="' + esc(/^https?:\/\//i.test(draft.callUrl || "") ? draft.callUrl : "") + '" />' +
+          '<div id="dxCt4CallName" class="dx-ct4-name">' + esc(draft.callName || t.noFile) + '</div>' +
+          '<input id="dxCt4CallUrl" class="dx-ct4-inp" type="url" placeholder="' + esc(t.urlPh) + '" value="' + esc(/^https?:\/\//i.test(draft.callUrl || "") ? draft.callUrl : "") + '" />' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-            '<button type="button" id="dxCt3CallPlay" class="dx-ct3-btn" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.14);color:#A7F3D0;">' + ICO.play + esc(t.test) + '</button>' +
-            '<button type="button" id="dxCt3CallStop" class="dx-ct3-btn" style="border-color:rgba(251,113,133,0.45);background:rgba(244,63,94,0.14);color:#FECDD3;">' + ICO.stop + esc(t.stop) + '</button>' +
+            '<button type="button" id="dxCt4CallPlay" class="dx-ct4-btn" style="border-color:rgba(52,211,153,0.42);background:rgba(16,185,129,0.12);color:#A7F3D0;">' + ICO.play + '<span>' + esc(t.test) + '</span></button>' +
+            '<button type="button" id="dxCt4CallStop" class="dx-ct4-btn" style="border-color:rgba(251,113,133,0.42);background:rgba(244,63,94,0.12);color:#FECDD3;">' + ICO.stop + '<span>' + esc(t.stop) + '</span></button>' +
           '</div>' +
         '</div>' +
 
-        '<div class="dx-ct3-sec" style="border-color:rgba(192,132,252,0.45);background:rgba(147,51,234,0.06);">' +
+        '<div class="dx-ct4-sec" style="border-color:rgba(192,132,252,0.38);background:rgba(147,51,234,0.055);">' +
           '<div style="display:flex;align-items:center;gap:9px;">' +
-            avPic(AV.msg, "#C084FC", 46) +
+            avPic(AV.msg, "#C084FC", 40) +
             icoChip(ICO.msg, "#C084FC") +
             '<span style="flex:1;font-size:13px;font-weight:800;color:#E9D5FF;">' + esc(t.msgSec) + '</span>' +
-            '<input id="dxCt3MsgOn" type="checkbox" class="dx-ct3-chk" ' + (draft.forMsgs ? "checked" : "") + ' />' +
+            '<input id="dxCt4MsgOn" type="checkbox" class="dx-ct4-chk" ' + (draft.forMsgs ? "checked" : "") + ' />' +
           '</div>' +
-          '<label class="dx-ct3-pick" style="border-color:rgba(216,180,254,0.42);background:rgba(168,85,247,0.12);color:#F3E8FF;">' +
-            '<span style="display:inline-flex;align-items:center;gap:9px;min-width:0;">' + avPic(AV.msgPick, "#F472B6", 42) + icoChip(ICO.upload, "#C084FC") + '<span>' + esc(t.pickMsg) + '</span></span>' +
-            '<input id="dxCt3MsgFile" type="file" accept="audio/*" style="display:none;" />' +
+          '<label class="dx-ct4-pick" style="border-color:rgba(216,180,254,0.38);background:rgba(168,85,247,0.1);color:#F3E8FF;">' +
+            '<span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">' + avPic(AV.msgPick, "#F472B6", 34) + icoChip(ICO.upload, "#C084FC") + '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(t.pickMsg) + '</span></span>' +
+            '<input id="dxCt4MsgFile" type="file" accept="audio/*" style="display:none;" />' +
           '</label>' +
-          '<div id="dxCt3MsgName" class="dx-ct3-name">' + esc(draft.msgName || t.noFile) + '</div>' +
-          '<input id="dxCt3MsgUrl" class="dx-ct3-inp" type="url" placeholder="' + esc(t.urlPh) + '" value="' + esc(/^https?:\/\//i.test(draft.msgUrl || "") ? draft.msgUrl : "") + '" />' +
+          '<div id="dxCt4MsgName" class="dx-ct4-name">' + esc(draft.msgName || t.noFile) + '</div>' +
+          '<input id="dxCt4MsgUrl" class="dx-ct4-inp" type="url" placeholder="' + esc(t.urlPh) + '" value="' + esc(/^https?:\/\//i.test(draft.msgUrl || "") ? draft.msgUrl : "") + '" />' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-            '<button type="button" id="dxCt3MsgPlay" class="dx-ct3-btn" style="border-color:rgba(192,132,252,0.45);background:rgba(147,51,234,0.16);color:#E9D5FF;">' + ICO.play + esc(t.test) + '</button>' +
-            '<button type="button" id="dxCt3MsgStop" class="dx-ct3-btn" style="border-color:rgba(251,113,133,0.45);background:rgba(244,63,94,0.14);color:#FECDD3;">' + ICO.stop + esc(t.stop) + '</button>' +
+            '<button type="button" id="dxCt4MsgPlay" class="dx-ct4-btn" style="border-color:rgba(192,132,252,0.42);background:rgba(147,51,234,0.14);color:#E9D5FF;">' + ICO.play + '<span>' + esc(t.test) + '</span></button>' +
+            '<button type="button" id="dxCt4MsgStop" class="dx-ct4-btn" style="border-color:rgba(251,113,133,0.42);background:rgba(244,63,94,0.12);color:#FECDD3;">' + ICO.stop + '<span>' + esc(t.stop) + '</span></button>' +
           '</div>' +
         '</div>' +
 
-        '<div class="dx-ct3-row" style="border-color:rgba(56,189,248,0.4);">' +
-          '<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">' + avPic(AV.vol, "#38BDF8", 44) + icoChip(ICO.vol, "#38BDF8") + '<span>' + esc(t.vol) + '</span></span>' +
-          '<input id="dxCt3Vol" type="range" min="10" max="100" value="' + Math.round((draft.volume || 0.9) * 100) + '" style="flex:1;min-width:60px;accent-color:#D4AF37;" />' +
+        '<div class="dx-ct4-row">' +
+          '<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap;">' + avPic(AV.vol, "#38BDF8", 36) + icoChip(ICO.vol, "#38BDF8") + '<span>' + esc(t.vol) + '</span></span>' +
+          '<input id="dxCt4Vol" type="range" min="10" max="100" value="' + volPct + '" style="flex:1;min-width:56px;accent-color:#D4AF37;" />' +
+          '<span id="dxCt4VolVal" class="dx-ct4-volval">' + volPct + '%</span>' +
         '</div>' +
 
-        '<div style="display:grid;grid-template-columns:1fr 1.45fr;gap:9px;">' +
-          '<button type="button" id="dxCt3Reset" class="dx-ct3-btn" style="border-color:rgba(251,191,36,0.42);color:#FDE68A;padding:6px 9px;">' + avPic(AV.reset, "#FBBF24", 34) + ICO.reset + '<span>' + esc(t.reset) + '</span></button>' +
-          '<button type="button" id="dxCt3Save" class="dx-ct3-btn dx-ct3-save">' + avPic(AV.save, "#FFF7CC", 36) + icoChip(ICO.save, "#FFF7CC") + '<span>' + esc(t.save) + '</span></button>' +
+        '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:9px;">' +
+          '<button type="button" id="dxCt4Reset" class="dx-ct4-btn" style="height:44px;border-color:rgba(251,191,36,0.38);color:#FDE68A;">' + avPic(AV.reset, "#FBBF24", 28) + ICO.reset + '<span>' + esc(t.reset) + '</span></button>' +
+          '<button type="button" id="dxCt4Save" class="dx-ct4-btn dx-ct4-save">' + avPic(AV.save, "#FFF7CC", 28) + icoChip(ICO.save, "#FFF7CC") + '<span>' + esc(t.save) + '</span></button>' +
         '</div>' +
       '</div>';
 
     m.classList.add("open");
 
-    function bindFile(inputId, nameId, urlId, keyUrl, keyName) {
+    var volInp = document.getElementById("dxCt4Vol");
+    var volVal = document.getElementById("dxCt4VolVal");
+    volInp.oninput = function () {
+      var v = Math.max(10, Math.min(100, Number(this.value || 90)));
+      if (volVal) volVal.textContent = v + "%";
+      if (activeAudio) activeAudio.volume = v / 100;
+    };
+
+    function bindFile(inputId, nameId, urlId, keyUrl, keyName, kind) {
       document.getElementById(inputId).onchange = function () {
         var f = this.files && this.files[0];
         if (!f) return;
+        try {
+          if (localObjUrls[kind]) URL.revokeObjectURL(localObjUrls[kind]);
+          localObjUrls[kind] = URL.createObjectURL(f);
+        } catch (e) {}
         uploadToneFile(f, t).then(function (u) {
           draft[keyUrl] = u;
           draft[keyName] = f.name || "audio";
           document.getElementById(nameId).textContent = draft[keyName];
           document.getElementById(urlId).value = /^https?:\/\//i.test(u) ? u : "";
           toast(f.name);
-        }).catch(function () { toast(t.badFile); });
+        }).catch(function () {
+          if (localObjUrls[kind]) {
+            draft[keyUrl] = localObjUrls[kind];
+            draft[keyName] = f.name || "audio";
+            document.getElementById(nameId).textContent = draft[keyName];
+            toast(f.name);
+          } else {
+            toast(t.badFile);
+          }
+        });
       };
     }
-    bindFile("dxCt3CallFile", "dxCt3CallName", "dxCt3CallUrl", "callUrl", "callName");
-    bindFile("dxCt3MsgFile", "dxCt3MsgName", "dxCt3MsgUrl", "msgUrl", "msgName");
+    bindFile("dxCt4CallFile", "dxCt4CallName", "dxCt4CallUrl", "callUrl", "callName", "call");
+    bindFile("dxCt4MsgFile", "dxCt4MsgName", "dxCt4MsgUrl", "msgUrl", "msgName", "msg");
 
-    document.getElementById("dxCt3Close").onclick = function () {
+    document.getElementById("dxCt4Close").onclick = function () {
       stopCustomAudio();
       m.classList.remove("open");
     };
-    document.getElementById("dxCt3CallPlay").onclick = function () {
-      var u = document.getElementById("dxCt3CallUrl").value.trim() || draft.callUrl;
-      var v = Number(document.getElementById("dxCt3Vol").value || 90) / 100;
-      if (!u) { toast(t.noFile); return; }
-      playCustomAudio(u, false, v);
+    document.getElementById("dxCt4CallPlay").onclick = function () {
+      var u = localObjUrls.call || document.getElementById("dxCt4CallUrl").value.trim() || draft.callUrl;
+      var v = Number(volInp.value || 90) / 100;
+      playCustomAudio(u, false, v, true);
     };
-    document.getElementById("dxCt3CallStop").onclick = stopCustomAudio;
-    document.getElementById("dxCt3MsgPlay").onclick = function () {
-      var u = document.getElementById("dxCt3MsgUrl").value.trim() || draft.msgUrl;
-      var v = Number(document.getElementById("dxCt3Vol").value || 90) / 100;
-      if (!u) { toast(t.noFile); return; }
-      playCustomAudio(u, false, v);
+    document.getElementById("dxCt4CallStop").onclick = stopCustomAudio;
+    document.getElementById("dxCt4MsgPlay").onclick = function () {
+      var u = localObjUrls.msg || document.getElementById("dxCt4MsgUrl").value.trim() || draft.msgUrl;
+      var v = Number(volInp.value || 90) / 100;
+      playCustomAudio(u, false, v, true);
     };
-    document.getElementById("dxCt3MsgStop").onclick = stopCustomAudio;
+    document.getElementById("dxCt4MsgStop").onclick = stopCustomAudio;
 
-    document.getElementById("dxCt3Reset").onclick = function () {
+    document.getElementById("dxCt4Reset").onclick = function () {
       stopCustomAudio();
+      localObjUrls.call = "";
+      localObjUrls.msg = "";
       draft = { callUrl: "", callName: "", forCalls: true, msgUrl: "", msgName: "", forMsgs: true, volume: 0.9 };
       saveCfg(draft);
-      document.getElementById("dxCt3CallUrl").value = "";
-      document.getElementById("dxCt3MsgUrl").value = "";
-      document.getElementById("dxCt3CallName").textContent = t.noFile;
-      document.getElementById("dxCt3MsgName").textContent = t.noFile;
+      document.getElementById("dxCt4CallUrl").value = "";
+      document.getElementById("dxCt4MsgUrl").value = "";
+      document.getElementById("dxCt4CallName").textContent = t.noFile;
+      document.getElementById("dxCt4MsgName").textContent = t.noFile;
       toast(t.resetDone);
     };
 
-    document.getElementById("dxCt3Save").onclick = function () {
+    document.getElementById("dxCt4Save").onclick = function () {
       stopCustomAudio();
-      var cu = document.getElementById("dxCt3CallUrl").value.trim();
+      var cu = document.getElementById("dxCt4CallUrl").value.trim();
       if (cu && cu !== draft.callUrl) {
         draft.callUrl = cu;
         draft.callName = cu.split("/").pop() || cu;
       }
-      var mu = document.getElementById("dxCt3MsgUrl").value.trim();
+      var mu = document.getElementById("dxCt4MsgUrl").value.trim();
       if (mu && mu !== draft.msgUrl) {
         draft.msgUrl = mu;
         draft.msgName = mu.split("/").pop() || mu;
       }
-      draft.forCalls = !!document.getElementById("dxCt3CallOn").checked;
-      draft.forMsgs = !!document.getElementById("dxCt3MsgOn").checked;
-      draft.volume = Number(document.getElementById("dxCt3Vol").value || 90) / 100;
+      draft.forCalls = !!document.getElementById("dxCt4CallOn").checked;
+      draft.forMsgs = !!document.getElementById("dxCt4MsgOn").checked;
+      draft.volume = Number(volInp.value || 90) / 100;
       saveCfg(draft);
       toast(t.saved);
       m.classList.remove("open");
@@ -19687,8 +19746,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, true);
 
   function wrapIncoming() {
-    if (typeof window.handleIncomingNetPacket !== "function" || window.__dxCustomTonePktWrappedV3) return;
-    window.__dxCustomTonePktWrappedV3 = true;
+    if (typeof window.handleIncomingNetPacket !== "function" || window.__dxCustomTonePktWrappedV4) return;
+    window.__dxCustomTonePktWrappedV4 = true;
     var orig = window.handleIncomingNetPacket;
     window.handleIncomingNetPacket = function (pkt) {
       var res = orig.apply(this, arguments);
@@ -19697,19 +19756,19 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         var cfg = loadCfg();
         var type = String(pkt.type || pkt.kind || "").toLowerCase();
         if (type === "call_offer") {
-          if (cfg.forCalls && cfg.callUrl) playCustomAudio(cfg.callUrl, true, cfg.volume);
+          if (cfg.forCalls && cfg.callUrl) playCustomAudio(cfg.callUrl, true, cfg.volume, false);
         } else if (type === "call_end" || type === "call_reject" || type === "call_missed") {
           stopCustomAudio();
         } else if (!SKIP_MSG[type] && (pkt.text || pkt.body || pkt.message || pkt.msg || type === "chat_msg" || type === "dm" || type === "wa_msg")) {
-          if (cfg.forMsgs && cfg.msgUrl) playCustomAudio(cfg.msgUrl, false, cfg.volume);
+          if (cfg.forMsgs && cfg.msgUrl) playCustomAudio(cfg.msgUrl, false, cfg.volume, false);
         }
       } catch (e) {}
       return res;
     };
   }
 
-  if (typeof window.applyLang === "function" && !window.__dxCtLangWrappedV3) {
-    window.__dxCtLangWrappedV3 = true;
+  if (typeof window.applyLang === "function" && !window.__dxCtLangWrappedV4) {
+    window.__dxCtLangWrappedV4 = true;
     var origLang = window.applyLang;
     window.applyLang = function () {
       var r = origLang.apply(this, arguments);
