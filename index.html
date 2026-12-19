@@ -18807,5 +18807,296 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   });
 })();
 </script>
+<script id="darkx-media-storage">
+(function () {
+  if (window.__DX_MEDIA_STORAGE_V1__) return;
+  window.__DX_MEDIA_STORAGE_V1__ = true;
+
+  var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  var BUCKET = "dx-media";
+  var MIN_DATA_URL_LEN = 12000;
+
+  var SKIP_TYPES = {
+    call_offer: 1, call_answer: 1, call_ice: 1, call_end: 1, call_reject: 1,
+    call_hand: 1, call_filter: 1, call_switch: 1, jitsi_invite: 1, rtc_offer: 1,
+    typing: 1, seen: 1, read: 1, ping: 1, pong: 1, presence: 1, ack: 1, receipt: 1
+  };
+
+  var I18N = {
+    ar: { dir: "rtl", uploading: "جاري رفع الوسائط بأمان...", done: "تم الإرسال بنجاح ✓", fail: "فشل رفع الملف — تأكد من الإنترنت" },
+    en: { dir: "ltr", uploading: "Uploading media securely...", done: "Sent successfully ✓", fail: "Upload failed — check connection" },
+    fr: { dir: "ltr", uploading: "Envoi du média...", done: "Envoyé avec succès ✓", fail: "Échec de l'envoi" },
+    ru: { dir: "ltr", uploading: "Загрузка медиа...", done: "Успешно отправлено ✓", fail: "Ошибка загрузки" },
+    de: { dir: "ltr", uploading: "Medien werden hochgeladen...", done: "Erfolgreich gesendet ✓", fail: "Upload fehlgeschlagen" },
+    tr: { dir: "ltr", uploading: "Medya yükleniyor...", done: "Başarıyla gönderildi ✓", fail: "Yükleme başarısız" }
+  };
+
+  function getL() {
+    var k = "ar";
+    try {
+      if (typeof lang === "string" && lang) k = lang;
+      else k = localStorage.getItem("dx_lang") || document.documentElement.lang || "ar";
+    } catch (e) {}
+    k = String(k || "ar").toLowerCase().slice(0, 2);
+    return I18N[k] || I18N.ar;
+  }
+
+  function sbHeaders(contentType, extra) {
+    var h = { "apikey": SB_KEY };
+    if (SB_KEY.indexOf("eyJ") === 0) h["Authorization"] = "Bearer " + SB_KEY;
+    if (contentType) h["Content-Type"] = contentType;
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    return h;
+  }
+
+  function showPill(text, isErr) {
+    var old = document.getElementById("dxMediaPill");
+    if (old) old.remove();
+    var L = getL();
+    var el = document.createElement("div");
+    el.id = "dxMediaPill";
+    el.setAttribute("dir", L.dir);
+    var color = isErr ? "#FDA4AF" : "#FDE68A";
+    var border = isErr ? "rgba(251,113,133,0.55)" : "rgba(212,175,55,0.55)";
+    el.style.cssText =
+      "position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:2147483550;" +
+      "padding:8px 14px;border-radius:999px;display:flex;align-items:center;gap:8px;" +
+      "background:rgba(10,14,24,0.95);border:1px solid " + border + ";color:" + color + ";" +
+      "font-size:11.8px;font-weight:800;font-family:inherit;backdrop-filter:blur(12px);" +
+      "box-shadow:0 12px 30px rgba(0,0,0,0.7);";
+    el.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none">' +
+      '<defs><linearGradient id="dxMedG" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">' +
+      '<stop stop-color="#FFF7CC"/><stop offset="1" stop-color="#D4AF37"/></linearGradient></defs>' +
+      '<path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" stroke="' + (isErr ? "#FB7185" : "url(#dxMedG)") + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span>' + text + '</span>';
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 2800);
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = dataUrl.split(",");
+    var meta = parts[0] || "";
+    var b64 = parts[1] || "";
+    var m = meta.match(/data:([^;]+);base64/i);
+    var mime = m ? m[1] : "application/octet-stream";
+    var bin = atob(b64);
+    var len = bin.length;
+    var u8 = new Uint8Array(len);
+    for (var i = 0; i < len; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  function extFromMime(mime) {
+    mime = String(mime || "").toLowerCase();
+    if (mime.indexOf("jpeg") !== -1 || mime.indexOf("jpg") !== -1) return "jpg";
+    if (mime.indexOf("png") !== -1) return "png";
+    if (mime.indexOf("webp") !== -1) return "webp";
+    if (mime.indexOf("gif") !== -1) return "gif";
+    if (mime.indexOf("mp4") !== -1) return "mp4";
+    if (mime.indexOf("webm") !== -1) return "webm";
+    if (mime.indexOf("ogg") !== -1) return "ogg";
+    if (mime.indexOf("mp3") !== -1 || mime.indexOf("mpeg") !== -1) return "mp3";
+    if (mime.indexOf("wav") !== -1) return "wav";
+    if (mime.indexOf("m4a") !== -1 || mime.indexOf("aac") !== -1) return "m4a";
+    return "bin";
+  }
+
+  async function uploadBlobToStorage(blob, folder) {
+    var mime = blob.type || "application/octet-stream";
+    var ext = extFromMime(mime);
+    var path = (folder || "chat") + "/" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    var url = SB_URL + "/storage/v1/object/" + BUCKET + "/" + path;
+    var res = await fetch(url, {
+      method: "POST",
+      headers: sbHeaders(mime, { "x-upsert": "true" }),
+      body: blob
+    });
+    if (!res.ok) throw new Error("upload_" + res.status);
+    return SB_URL + "/storage/v1/object/public/" + BUCKET + "/" + path;
+  }
+
+  async function uploadDataUrl(dataUrl) {
+    var blob = dataUrlToBlob(dataUrl);
+    var folder = "files";
+    if (blob.type.indexOf("image/") === 0) folder = "img";
+    else if (blob.type.indexOf("audio/") === 0) folder = "voice";
+    else if (blob.type.indexOf("video/") === 0) folder = "vid";
+    return uploadBlobToStorage(blob, folder);
+  }
+
+  async function replaceHeavyMedia(obj, state) {
+    if (typeof obj === "string") {
+      if (obj.indexOf("data:") === 0 && obj.indexOf(";base64,") !== -1 && obj.length > MIN_DATA_URL_LEN) {
+        if (!state.shown) { state.shown = true; showPill(getL().uploading, false); }
+        state.uploaded = true;
+        return await uploadDataUrl(obj);
+      }
+      return obj;
+    }
+    if (Array.isArray(obj)) {
+      var arr = [];
+      for (var i = 0; i < obj.length; i++) arr.push(await replaceHeavyMedia(obj[i], state));
+      return arr;
+    }
+    if (obj && typeof obj === "object") {
+      var out = {};
+      var keys = Object.keys(obj);
+      for (var j = 0; j < keys.length; j++) {
+        var k = keys[j];
+        out[k] = await replaceHeavyMedia(obj[k], state);
+      }
+      return out;
+    }
+    return obj;
+  }
+
+  function cleanU(u) {
+    return String(u || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function myU() {
+    try { if (typeof DX_NET !== "undefined" && DX_NET.myUser) return cleanU(DX_NET.myUser); } catch (e) {}
+    return "";
+  }
+
+  function saveMediaMsgToDb(toUser, pkt) {
+    var to = cleanU(toUser);
+    var from = cleanU((pkt && (pkt.fromUser || pkt.from)) || myU());
+    if (!to || !from || to === from) return;
+    var id = String(pkt.msgId || ("m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7)));
+    var row = {
+      id: id,
+      to_username: to,
+      from_username: from,
+      payload: Object.assign({}, pkt, { msgId: id, toUser: to, fromUser: pkt.fromUser || from, sentAt: pkt.sentAt || Date.now() }),
+      created_at: Date.now()
+    };
+    fetch(SB_URL + "/rest/v1/dx_messages?on_conflict=id", {
+      method: "POST",
+      headers: sbHeaders("application/json", { "Prefer": "resolution=ignore-duplicates,return=minimal" }),
+      body: JSON.stringify(row)
+    }).catch(function () {});
+  }
+
+  window.__DX_UPLOAD_MEDIA__ = async function (input) {
+    if (typeof input === "string" && input.indexOf("data:") === 0) return uploadDataUrl(input);
+    if (input instanceof Blob) return uploadBlobToStorage(input, "chat");
+    return input;
+  };
+
+  function wrapSend() {
+    if (typeof DX_NET === "undefined" || !DX_NET.sendToUsername || DX_NET.__dxMediaWrappedV1) return;
+    DX_NET.__dxMediaWrappedV1 = true;
+    var origSend = DX_NET.sendToUsername.bind(DX_NET);
+
+    DX_NET.sendToUsername = async function (targetUsername, payload) {
+      var p = payload || {};
+      var kind = String(p.type || p.kind || "").toLowerCase();
+      if (SKIP_TYPES[kind]) return origSend(targetUsername, p);
+
+      var state = { shown: false, uploaded: false };
+      try {
+        p = await replaceHeavyMedia(p, state);
+        if (state.uploaded) {
+          saveMediaMsgToDb(targetUsername, p);
+          showPill(getL().done, false);
+        }
+      } catch (e) {
+        if (state.shown) showPill(getL().fail, true);
+      }
+      return origSend(targetUsername, p);
+    };
+  }
+
+  setTimeout(wrapSend, 1200);
+  setInterval(wrapSend, 3000);
+})();
+</script>
+<script id="dx-rtc-diag-fix">
+(function () {
+  if (window.__DX_RTC_DIAG_V1__) return;
+  window.__DX_RTC_DIAG_V1__ = true;
+
+  var OrigPC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+  if (!OrigPC) return;
+
+  function showDiag(txt, col) {
+    var d = document.getElementById("dxRtcDiagPill");
+    if (!d) {
+      d = document.createElement("div");
+      d.id = "dxRtcDiagPill";
+      d.style.cssText = "position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:2147483640;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,0.82);border:1px solid rgba(212,175,55,0.55);font-family:monospace;font-size:10.5px;color:#FEF08A;direction:ltr;white-space:nowrap;pointer-events:none;";
+      document.body.appendChild(d);
+    }
+    d.textContent = txt;
+    d.style.color = col || "#FEF08A";
+    d.style.display = "block";
+  }
+
+  function hideDiag() {
+    var d = document.getElementById("dxRtcDiagPill");
+    if (d) d.style.display = "none";
+  }
+
+  function WrappedPC(cfg, opts) {
+    var pc = new OrigPC(cfg, opts);
+    var timer = null;
+
+    pc.addEventListener("track", function (ev) {
+      try {
+        var stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+        var rv = document.getElementById("dxRtcRemoteVid");
+        var av = document.getElementById("dxRtcAvatar");
+        if (rv && ev.track.kind === "video") {
+          rv.srcObject = stream;
+          rv.play().catch(function () {});
+          if (av) av.style.display = "none";
+        }
+        var sink = document.getElementById("dxRtcAudioSink");
+        if (sink && ev.track.kind === "audio") {
+          sink.srcObject = stream;
+          sink.muted = false;
+          sink.volume = 1;
+          sink.play().catch(function () {});
+        }
+      } catch (e) {}
+    });
+
+    function tick() {
+      if (pc.connectionState === "closed" || pc.signalingState === "closed") {
+        clearInterval(timer);
+        hideDiag();
+        return;
+      }
+      var ice = pc.iceConnectionState || "?";
+      var outA = 0, outV = 0, inA = 0, inV = 0;
+      pc.getSenders().forEach(function (s) { if (s.track) { if (s.track.kind === "audio") outA++; if (s.track.kind === "video") outV++; } });
+      pc.getReceivers().forEach(function (r) { if (r.track) { if (r.track.kind === "audio") inA++; if (r.track.kind === "video") inV++; } });
+
+      pc.getStats().then(function (stats) {
+        var bytesIn = 0;
+        stats.forEach(function (st) {
+          if (st.type === "inbound-rtp" && st.bytesReceived) bytesIn += st.bytesReceived;
+        });
+        var kb = (bytesIn / 1024).toFixed(1);
+        var col = (ice === "connected" || ice === "completed") ? (bytesIn > 0 ? "#34D399" : "#FDE68A") : (ice === "failed" ? "#FB7185" : "#7DD3FC");
+        showDiag("ICE:" + ice + " | OUT:A" + outA + "V" + outV + " | IN:A" + inA + "V" + inV + " | " + kb + "KB", col);
+      }).catch(function () {
+        showDiag("ICE:" + ice + " | OUT:A" + outA + "V" + outV + " | IN:A" + inA + "V" + inV, "#FDE68A");
+      });
+    }
+
+    timer = setInterval(tick, 1200);
+    setTimeout(tick, 300);
+    return pc;
+  }
+
+  WrappedPC.prototype = OrigPC.prototype;
+  window.RTCPeerConnection = WrappedPC;
+  if (window.webkitRTCPeerConnection) window.webkitRTCPeerConnection = WrappedPC;
+})();
+</script>
 </body>
 </html>
