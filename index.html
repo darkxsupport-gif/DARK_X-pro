@@ -19783,56 +19783,99 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-bubble-translate">
 (function () {
-  if (window.__DX_TRANSLATE_V2__) return;
-  window.__DX_TRANSLATE_V2__ = true;
+  if (window.__DX_TRANSLATE_V3__) return;
+  window.__DX_TRANSLATE_V3__ = true;
 
   const I18N = {
-    ar: { btn: "ترجمة", hide: "إخفاء", loading: "جارٍ الترجمة...", err: "تعذرت الترجمة", tag: "مترجم" },
-    en: { btn: "Translate", hide: "Hide", loading: "Translating...", err: "Failed", tag: "Translated" },
-    fr: { btn: "Traduire", hide: "Masquer", loading: "Traduction...", err: "Échec", tag: "Traduit" },
-    ru: { btn: "Перевести", hide: "Скрыть", loading: "Перевод...", err: "Ошибка", tag: "Перевод" },
-    de: { btn: "Übersetzen", hide: "Ausblenden", loading: "Übersetze...", err: "Fehler", tag: "Übersetzt" },
-    tr: { btn: "Çevir", hide: "Gizle", loading: "Çevriliyor...", err: "Hata", tag: "Çevrildi" }
+    ar: { btn: "ترجمة", hide: "إخفاء", loading: "جارٍ الترجمة...", err: "تعذرت الترجمة", same: "نفس اللغة" },
+    en: { btn: "Translate", hide: "Hide", loading: "Translating...", err: "Translation failed", same: "Same language" },
+    fr: { btn: "Traduire", hide: "Masquer", loading: "Traduction...", err: "Échec de la traduction", same: "Même langue" },
+    ru: { btn: "Перевести", hide: "Скрыть", loading: "Перевод...", err: "Ошибка перевода", same: "Тот же язык" },
+    de: { btn: "Übersetzen", hide: "Ausblenden", loading: "Übersetze...", err: "Fehler beim Übersetzen", same: "Gleiche Sprache" },
+    tr: { btn: "Çevir", hide: "Gizle", loading: "Çevriliyor...", err: "Çeviri başarısız", same: "Aynı dil" }
   };
 
   function getLang() {
     try {
-      const l = (typeof window.lang === "string" ? window.lang : localStorage.getItem("dx_lang")) || document.documentElement.lang || "ar";
-      const k = String(l).slice(0, 2).toLowerCase();
+      const raw = (typeof window.lang === "string" && window.lang)
+        || localStorage.getItem("dx_lang")
+        || document.documentElement.lang
+        || "ar";
+      const k = String(raw).toLowerCase().slice(0, 2);
       return I18N[k] ? k : "ar";
-    } catch { return "ar"; }
+    } catch {
+      return "ar";
+    }
   }
-  function T(k) { return (I18N[getLang()] || I18N.ar)[k] || I18N.ar[k]; }
+  function t(key) {
+    return (I18N[getLang()] || I18N.ar)[key] || I18N.ar[key];
+  }
 
-  const TR_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="dxTrGradV2" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff3c4"/><stop offset="35%" stop-color="#d4af37"/><stop offset="70%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><path d="m5 8 6 6" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="m4 14 6-6 2-3" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 5h12" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round"/><path d="M7 2h1" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round"/><path d="m22 22-5-10-5 10" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 18h6" stroke="url(#dxTrGradV2)" stroke-width="2.1" stroke-linecap="round"/></svg>`;
+  let gradSeq = 0;
+  function makeLangIcon() {
+    const gid = "dxTrGrad_" + (++gradSeq);
+    return `<svg class="dx-tr-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">`
+      + `<defs><linearGradient id="${gid}" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">`
+      + `<stop offset="0%" stop-color="#fff3c4"/>`
+      + `<stop offset="35%" stop-color="#d4af37"/>`
+      + `<stop offset="70%" stop-color="#38bdf8"/>`
+      + `<stop offset="100%" stop-color="#a855f7"/>`
+      + `</linearGradient></defs>`
+      + `<path d="M5 8l6 6" stroke="url(#${gid})" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path d="M4 14l6-6 2-3" stroke="url(#${gid})" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path d="M2 5h12" stroke="url(#${gid})" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path d="M7 2h1" stroke="url(#${gid})" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path d="M22 22l-5-10-5 10" stroke="url(#${gid})" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path d="M14 18h6" stroke="url(#${gid})" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `</svg>`;
+  }
 
-  if (!document.getElementById("dx-tr-style-v2")) {
+  if (!document.getElementById("dx-bubble-translate-style")) {
     const st = document.createElement("style");
-    st.id = "dx-tr-style-v2";
+    st.id = "dx-bubble-translate-style";
     st.textContent = `
-      .dx-tr-btn{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3.5px 9px;border-radius:999px;border:1px solid rgba(212,175,55,.36);background:linear-gradient(180deg,rgba(255,243,196,.09),rgba(56,189,248,.07) 58%,rgba(168,85,247,.09));color:#f8fafc;font-size:10px;font-weight:700;cursor:pointer;line-height:1.2;transition:transform .12s,border-color .18s;user-select:none}
-      .dx-tr-btn:active{transform:scale(.95)}
-      .dx-tr-btn:hover{border-color:#d4af37}
-      .dx-tr-box{margin-top:6px;padding:7px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.28);border-inline-start:2.5px solid #d4af37;background:rgba(7,11,20,.84);color:#f8fafc;font-size:12px;line-height:1.48;word-break:break-word}
-      .dx-tr-tag{display:inline-block;margin-inline-end:6px;padding:1px 6px;border-radius:5px;background:linear-gradient(90deg,rgba(212,175,55,.24),rgba(56,189,248,.2));color:#fde68a;font-size:9px;font-weight:800;vertical-align:middle}
+      .dx-tr-row{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+      .dx-tr-btn{
+        display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+        border:1px solid rgba(212,175,55,0.42);
+        background:linear-gradient(180deg,rgba(20,20,26,0.92),rgba(10,10,14,0.96));
+        color:#f5e6b3;font-size:10.5px;font-weight:700;line-height:1.2;cursor:pointer;
+        box-shadow:0 2px 8px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,243,196,0.16);
+        transition:transform .14s ease,border-color .14s ease,opacity .14s ease;
+        user-select:none;-webkit-tap-highlight-color:transparent
+      }
+      .dx-tr-btn:active{transform:scale(0.95)}
+      .dx-tr-btn:hover{border-color:rgba(56,189,248,0.65)}
+      .dx-tr-ico{flex:0 0 auto;display:block}
+      .dx-tr-box{
+        margin-top:6px;padding:6px 10px;border-radius:10px;
+        background:rgba(12,13,18,0.88);
+        border:1px solid rgba(212,175,55,0.28);
+        border-inline-start:2.5px solid #d4af37;
+        color:#f3f4f6;font-size:12.5px;line-height:1.5;word-break:break-word;
+        white-space:pre-wrap
+      }
+      .dx-tr-box.dx-tr-err{border-inline-start-color:#f43f5e;color:#fda4af}
+      .dx-tr-box.dx-tr-loading{opacity:.78;font-size:11.5px}
     `;
     document.head.appendChild(st);
   }
 
+  const BUBBLE_SEL = '.wa-msg-bubble, .wa-bubble, .wa-msg, .wa-chat-msg, .chat-msg-bubble, [class*="bubble"]';
+  const SKIP_ANCESTOR_SEL = 'header, nav, form, footer, button, input, textarea, select, script, style, .wa-sidebar, .wa-threads, .wa-thread, .wa-header, .wa-composer, .wa-input-bar, .dx-tr-row, .dx-tr-box';
   const cache = new Map();
-  const MSG_SELECTOR = [
-    ".chat-msg-text",
-    ".msg-text",
-    ".message-text",
-    ".msg-bubble .text",
-    ".chat-bubble",
-    "[data-msg-text]"
-  ].join(",");
 
-  function extractCleanText(el) {
+  function extractText(el) {
     const clone = el.cloneNode(true);
-    clone.querySelectorAll(".dx-tr-btn,.dx-tr-box,.msg-time,.time,.timestamp").forEach(n => n.remove());
-    return (clone.textContent || "").trim();
+    clone.querySelectorAll('.dx-tr-row, .dx-tr-box, time, .wa-time, .msg-time, [class*="time"], [class*="meta"], [class*="status"], [class*="tick"], [class*="badge"], svg, button, audio, video').forEach(n => n.remove());
+    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function isTranslatable(text) {
+    if (!text || text.length < 2 || text.length > 2000) return false;
+    if (/^https?:\/\/\S+$/i.test(text)) return false;
+    if (/^[\d\s:./+\-(),]+$/.test(text)) return false;
+    return true;
   }
 
   async function translateText(text, target) {
@@ -19842,70 +19885,122 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const res = await fetch(url);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    const out = data && data.responseData && data.responseData.translatedText ? String(data.responseData.translatedText).trim() : "";
-    if (!out) throw new Error("EMPTY");
+    const out = (data && data.responseData && data.responseData.translatedText) ? String(data.responseData.translatedText).trim() : "";
+    if (!out) throw new Error("empty");
     cache.set(key, out);
     return out;
   }
 
-  function enhanceBubble(el) {
-    if (!el || el.dataset.dxTrDone === "1") return;
-    if (el.closest(".dx-tr-box,#dx-tr-style-v2,header,nav,.topbar,.modal")) return;
-    const text = extractCleanText(el);
-    if (text.length < 2 || /^https?:\/\//i.test(text)) return;
+  function attachToBubble(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.dataset.dxTrBound === "1") return;
+    if (el.querySelector(BUBBLE_SEL)) return;
+    if (el.closest(SKIP_ANCESTOR_SEL)) return;
 
-    el.dataset.dxTrDone = "1";
+    const text = extractText(el);
+    if (!isTranslatable(text)) return;
+
+    el.dataset.dxTrBound = "1";
+
+    const row = document.createElement("div");
+    row.className = "dx-tr-row";
+
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "dx-tr-btn";
-    btn.innerHTML = `${TR_ICON}<span>${T("btn")}</span>`;
+    btn.innerHTML = makeLangIcon() + `<span class="dx-tr-lbl">${t("btn")}</span>`;
 
-    let box = null;
-    btn.addEventListener("click", async (e) => {
-      e.stopPropagation();
-      if (box) {
-        const hidden = box.style.display === "none";
-        box.style.display = hidden ? "block" : "none";
-        btn.querySelector("span").textContent = hidden ? T("hide") : T("btn");
+    const box = document.createElement("div");
+    box.className = "dx-tr-box";
+    box.style.display = "none";
+
+    let open = false;
+    let loadedLang = "";
+
+    btn.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const target = getLang();
+      const lbl = btn.querySelector(".dx-tr-lbl");
+
+      if (open && loadedLang === target) {
+        open = false;
+        box.style.display = "none";
+        if (lbl) lbl.textContent = t("btn");
         return;
       }
-      box = document.createElement("div");
-      box.className = "dx-tr-box";
-      box.textContent = T("loading");
-      el.appendChild(box);
-      btn.querySelector("span").textContent = T("hide");
+
+      const freshText = extractText(el);
+      if (!isTranslatable(freshText)) return;
+
+      open = true;
+      box.style.display = "block";
+      box.className = "dx-tr-box dx-tr-loading";
+      box.textContent = t("loading");
+      if (lbl) lbl.textContent = t("hide");
+
       try {
-        const target = getLang();
-        const translated = await translateText(text, target);
-        box.innerHTML = `<span class="dx-tr-tag">${T("tag")} · ${target.toUpperCase()}</span><span></span>`;
-        box.lastChild.textContent = translated;
+        const translated = await translateText(freshText, target);
+        loadedLang = target;
+        box.className = "dx-tr-box";
+        box.dir = target === "ar" ? "rtl" : "ltr";
+        if (translated.toLowerCase() === freshText.toLowerCase()) {
+          box.textContent = t("same") + " — " + translated;
+        } else {
+          box.textContent = translated;
+        }
       } catch {
-        box.textContent = T("err");
-        box.style.color = "#fda4af";
-        btn.querySelector("span").textContent = T("btn");
+        box.className = "dx-tr-box dx-tr-err";
+        box.textContent = t("err");
       }
     });
 
-    el.appendChild(btn);
-  }
-
-  function scanAll(root) {
-    try { (root || document).querySelectorAll(MSG_SELECTOR).forEach(enhanceBubble); } catch {}
+    row.appendChild(btn);
+    el.appendChild(row);
+    el.appendChild(box);
   }
 
   let scanTimer = null;
-  const observer = new MutationObserver(() => {
+  function scanChat() {
+    const modal = document.getElementById("modChatModal");
+    if (!modal) return;
+    modal.querySelectorAll(BUBBLE_SEL).forEach(attachToBubble);
+  }
+  function scheduleScan() {
     clearTimeout(scanTimer);
-    scanTimer = setTimeout(() => scanAll(document), 250);
-  });
-
-  function start() {
-    scanAll(document);
-    if (document.body) observer.observe(document.body, { childList: true, subtree: true });
+    scanTimer = setTimeout(scanChat, 120);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
-  else start();
+  function bindObserver() {
+    const modal = document.getElementById("modChatModal");
+    if (!modal || modal.dataset.dxTrObs === "1") return;
+    modal.dataset.dxTrObs = "1";
+    const obs = new MutationObserver(scheduleScan);
+    obs.observe(modal, { childList: true, subtree: true });
+    scanChat();
+  }
+
+  if (typeof window.selectWaPartnerByUser === "function" && !window.__DX_TR_PARTNER_HOOKED__) {
+    window.__DX_TR_PARTNER_HOOKED__ = true;
+    const orig = window.selectWaPartnerByUser;
+    window.selectWaPartnerByUser = function () {
+      const r = orig.apply(this, arguments);
+      setTimeout(scheduleScan, 180);
+      return r;
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { bindObserver(); scanChat(); });
+  } else {
+    bindObserver();
+    scanChat();
+  }
+
+  setInterval(() => {
+    bindObserver();
+    scanChat();
+  }, 1800);
 })();
 </script>
 </body>
