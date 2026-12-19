@@ -19783,8 +19783,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-bubble-translate">
 (function () {
-  if (window.__DX_TRANSLATE_V3__) return;
-  window.__DX_TRANSLATE_V3__ = true;
+  if (window.__DX_TRANSLATE_V4__) return;
+  window.__DX_TRANSLATE_V4__ = true;
 
   const I18N = {
     ar: { btn: "ترجمة", hide: "إخفاء", loading: "جارٍ الترجمة...", err: "تعذرت الترجمة", same: "نفس اللغة" },
@@ -19834,9 +19834,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const st = document.createElement("style");
     st.id = "dx-bubble-translate-style";
     st.textContent = `
-      .dx-tr-row{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+      .dx-tr-row{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}
       .dx-tr-btn{
-        display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+        display:inline-flex;align-items:center;gap:5px;padding:2.5px 9px;border-radius:999px;
         border:1px solid rgba(212,175,55,0.42);
         background:linear-gradient(180deg,rgba(20,20,26,0.92),rgba(10,10,14,0.96));
         color:#f5e6b3;font-size:10.5px;font-weight:700;line-height:1.2;cursor:pointer;
@@ -19848,12 +19848,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .dx-tr-btn:hover{border-color:rgba(56,189,248,0.65)}
       .dx-tr-ico{flex:0 0 auto;display:block}
       .dx-tr-box{
-        margin-top:6px;padding:6px 10px;border-radius:10px;
-        background:rgba(12,13,18,0.88);
+        margin-top:5px;padding:6px 10px;border-radius:10px;
+        background:rgba(12,13,18,0.9);
         border:1px solid rgba(212,175,55,0.28);
         border-inline-start:2.5px solid #d4af37;
         color:#f3f4f6;font-size:12.5px;line-height:1.5;word-break:break-word;
         white-space:pre-wrap
+      }
+      .dx-tr-tag{
+        display:inline-block;font-size:9px;font-weight:700;letter-spacing:.4px;
+        color:#d4af37;opacity:.85;margin-bottom:2px;direction:ltr
       }
       .dx-tr-box.dx-tr-err{border-inline-start-color:#f43f5e;color:#fda4af}
       .dx-tr-box.dx-tr-loading{opacity:.78;font-size:11.5px}
@@ -19878,17 +19882,62 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return true;
   }
 
-  async function translateText(text, target) {
-    const key = target + "::" + text;
-    if (cache.has(key)) return cache.get(key);
-    const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=autodetect|" + encodeURIComponent(target);
+  function detectBasicLang(text) {
+    if (/[\u0600-\u06FF]/.test(text)) return "ar";
+    if (/[\u0400-\u04FF]/.test(text)) return "ru";
+    if (/[çğıöşüÇĞİÖŞÜ]/.test(text)) return "tr";
+    if (/[äöüßÄÖÜ]/.test(text)) return "de";
+    if (/[àâçéèêëîïôûùüÿœæÀÂÇÉÈÊËÎÏÔÛÙÜŸŒÆ]/.test(text)) return "fr";
+    return "autodetect";
+  }
+
+  function isMyMemoryErrorMsg(txt) {
+    if (!txt) return true;
+    const u = txt.toUpperCase();
+    return u.includes("PLEASE SELECT TWO DISTINCT LANGUAGES")
+      || u.includes("INVALID TARGET LANGUAGE")
+      || u.includes("INVALID SOURCE LANGUAGE")
+      || u.includes("MYMEMORY WARNING");
+  }
+
+  async function callMyMemory(text, source, target) {
+    const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text)
+      + "&langpair=" + encodeURIComponent(source + "|" + target);
     const res = await fetch(url);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    const out = (data && data.responseData && data.responseData.translatedText) ? String(data.responseData.translatedText).trim() : "";
-    if (!out) throw new Error("empty");
-    cache.set(key, out);
+    const out = (data && data.responseData && data.responseData.translatedText)
+      ? String(data.responseData.translatedText).trim()
+      : "";
     return out;
+  }
+
+  async function translateText(text, appTarget) {
+    const detected = detectBasicLang(text);
+    let source = detected;
+    let target = appTarget;
+
+    if (source !== "autodetect" && source === target) {
+      target = (appTarget === "en") ? "ar" : "en";
+    }
+
+    const key = source + "->" + target + "::" + text;
+    if (cache.has(key)) return cache.get(key);
+
+    let out = await callMyMemory(text, source, target);
+
+    if (isMyMemoryErrorMsg(out)) {
+      const altTarget = (target === "en") ? "ar" : "en";
+      const altSource = (source === altTarget) ? "autodetect" : source;
+      out = await callMyMemory(text, altSource, altTarget);
+      if (isMyMemoryErrorMsg(out)) throw new Error("same_or_invalid");
+      target = altTarget;
+      source = altSource;
+    }
+
+    const result = { text: out, source: source === "autodetect" ? "AUTO" : source.toUpperCase(), target: target.toUpperCase(), lang: target };
+    cache.set(key, result);
+    return result;
   }
 
   function attachToBubble(el) {
@@ -19940,15 +19989,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (lbl) lbl.textContent = t("hide");
 
       try {
-        const translated = await translateText(freshText, target);
+        const res = await translateText(freshText, target);
         loadedLang = target;
         box.className = "dx-tr-box";
-        box.dir = target === "ar" ? "rtl" : "ltr";
-        if (translated.toLowerCase() === freshText.toLowerCase()) {
-          box.textContent = t("same") + " — " + translated;
-        } else {
-          box.textContent = translated;
-        }
+        box.dir = res.lang === "ar" ? "rtl" : "ltr";
+        box.innerHTML = "";
+        const tag = document.createElement("div");
+        tag.className = "dx-tr-tag";
+        tag.textContent = res.source + " \u2192 " + res.target;
+        const body = document.createElement("div");
+        body.textContent = res.text;
+        box.appendChild(tag);
+        box.appendChild(body);
       } catch {
         box.className = "dx-tr-box dx-tr-err";
         box.textContent = t("err");
