@@ -19178,5 +19178,43 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   setInterval(wrapOfferAnswer, 2000);
 })();
 </script>
+  <script id="dx-turn-override">
+(function () {
+  if (window.__DX_TURN_OVERRIDE_V1__) return;
+  window.__DX_TURN_OVERRIDE_V1__ = true;
+
+  var DX_ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:free.expressturn.com:3478" },
+    {
+      urls: [
+        "turn:free.expressturn.com:3478?transport=udp",
+        "turn:free.expressturn.com:3478?transport=tcp"
+      ],
+      username: "000000002113052868",
+      credential: "3N+1yJF67TG98MNxKxjnqmdU8OI="
+    }
+  ];
+
+  var OrigPC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+  if (!OrigPC) return;
+
+  function PatchedPC(config, constraints) {
+    var cfg = Object.assign({}, config || {});
+    cfg.iceServers = DX_ICE_SERVERS;
+    cfg.iceCandidatePoolSize = 4;
+    return new OrigPC(cfg, constraints);
+  }
+
+  PatchedPC.prototype = OrigPC.prototype;
+  Object.setPrototypeOf(PatchedPC, OrigPC);
+
+  window.RTCPeerConnection = PatchedPC;
+  if (window.webkitRTCPeerConnection) {
+    window.webkitRTCPeerConnection = PatchedPC;
+  }
+})();
+</script>
 </body>
 </html>
