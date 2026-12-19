@@ -19163,5 +19163,311 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
+  <script id="darkx-custom-tone">
+(function () {
+  if (window.__DX_CUSTOM_TONE_V2__) return;
+  window.__DX_CUSTOM_TONE_V2__ = true;
+
+  var STORE_KEY = "dx_custom_tone_v1";
+  var SKIP_MSG = {
+    call_offer: 1, call_answer: 1, call_ice: 1, call_end: 1, call_reject: 1,
+    call_hand: 1, call_filter: 1, call_switch: 1, call_missed: 1,
+    typing: 1, seen: 1, read: 1, ping: 1, pong: 1, presence: 1, ack: 1, receipt: 1
+  };
+
+  var AV = {
+    hero: "data:image/webp;base64,UklGRlIEAABXRUJQVlA4IEYEAAAQEwCdASpAAEAAPp1AmEglo6IhMBgMALATiUAW7oJHxzbT3a7kpQD6t70fKyAXaNss7lZcemtaHPf25749JhTD+fx8LFcvPKMj6hunyUKPDWFJ+LB+UB+7ppaIoxnprNv5cI5468X03f/0apueWdsagbvVFkgORw+V7dm7eNOKhOlZav61Ew134XULr6FZBUaQCxqYWpBI86t/jFD/1I90AAD+/KKngljvSLb3f3gaje5gYYqx+n6hALGKqF7D/FEmey0wWRwGVBxOaG+vHsD4Sixk+V/ZrpDCZ16+BcAvrUonPe/l3Nc7YPO+WcyJPBRsmi9nToYjrSkM4Rf3lriOSwRRoUNEDFHak/7vAxxIBxb9uMd+04ig48Z9pCTdGOYgN9SQjZxz36JbE6D5vTnkuI10/h0SAPjbLIFeYERFuaeIVumpq8oEwH2tkqjAdKLZLelhWZgbhtXc48YSfRtiUc/TEGKnsUWaUBbn4dyzXuEa6GL/9kcTKdylXAzX9VcmBmnSlkr0YEXCnMd6NtGZ/zcuqvwuwD6YJubhCSFKBE15iTxHDN+TemLG5ywEM/KsRUeFfoJG5SKXN2aGVDg9EQCTYnABvQFY+PnEMK8g1ymxfUzisCbj9RjigZbUbxV1XDMSi0cP4H+fdpU+TBIo+LcyX3zbnvMF4G4e7PVjXsTcG//cuI2ZGIE3mIaX6PKc21C8GTaKnhlTdOiieDA/zcgQRc+AzJ/L8HJ74OL75ltXNXCfqnBtdLYRsTiRh6xgDLFSZPbXvZ49i727DFei9JSWfy3H+wEcX1HToto4zbrvorisNggfy7NeraOsYqqKU3OWmikpdXLTxY3pi822YhIRmOoJfRiwjpBneN5QAl68MHAQsmu7ixo3y8mDfUqjF2i4PaLD+ykkO3ZJRQGi1AaFmE6Zm1h5/jgb0r0UDPeHncpj2nMUk1HD1xs/bW6nZ5JD+KMvhzIE89clZiPMH939cbT098X1uRm7Br7uk4t6v8osRVUlLbG2J10q9A+igu5xglJxaVoapuHmPWaGjOsP5bA6YYSn/wn1IWf3B/qyCWCnnYOh+3rMUMCXVTDwP3mPdZUlMmDTThC3WZ87vcIAtW9YWjITBmTGq6SwKbeoockXBKIAsC6B0tvMTLyQTEa/Dbqyrd1Fc9Z1lnan6O3qHFz0xZWflcxUn0LcUNZSjRUN9kFcDzJ1tQe/bSMqEN0die/ZjWejlKmTCkGrEJU+M7JzPyzJczVY9I4u8exTo9eFVGQQCXZZs1FzpqYcQvIFLJfP9ySdTuy1rd08CnKijC1GVAz2mqAzVnEdzXqcNqejZM4tR7gVd66VqUcPHmr9s5Rt3btuI6XF+Hk4k1xVvuob5jJdAMnBe3e3prIfEEh4B80BwUclGIXK1FTtBfGSLewCy8uL1pdUc6fRR4gK54BWnjmdQoc5xPI/SmWmcQAAAA==",
+    upload: "data:image/webp;base64,UklGRoQCAABXRUJQVlA4IHgCAABwDgCdASpAAEAAPp1Emkmlo6IhLBgLMLATiWUAwob09hC0+OBQl++HekqLcxRKKg4bpvZ8yK8ef0I2LOtjrJDoYE3P9tzUlhys//v3Qj301ZARPyrjub1vpgqli9AIYGZBtaR/PG7s2preLA8yLBjfsu1fXMTGcqhJQTAAAP7/AEqxodXyVua15ONw8htKjYNuPd9go14As0+d753Nw/upeds/RcrjLEz+GNq3XYq6HOs+uWL1tJUPQ09GilP4/FRxVcJjgNr5Tg/P0tWCgb+qknwKRdo6bBRppJOimSTQ0mzxHSk2X75E+9cbaZjuGoj6ZY7lgRJWG+e0IY/MbSBqcTpQ5ixKZRuoK9OWIm3QDCcrt/94fHfqBx4gkpGVIvf4iUtbRtdB6kM1e8QolSB8NxZm4ZgwtCazBx7nGZl5hw9AZy1IDYAgAqbtjZhJiyz7U7JmmbipPZxxxKXVuXlvbg2xPQ5x+y/0A3eghyYOeOB0wV1qFPWR4kkW5sJJpvRjCTTnhWVdT9CKDrgjmDfGzaNCEeWaXHJ77pKuHZBg4aZtDtbwUqe6a33DEFHIOkxtIVoOgW1uPAAKSFTsaLykUHhCLU+WLsrxWt9dEgyDy2imezvJqdSjbUBojARxqPeee+QU5eA08WgFAUxxdgW6CwI4FBBmow5HTGSl24Qfxa8DMkh6LLA/5XIyDnBELxTEZlgYXJHC+qU2jshrID+NhY+fnvRIWYHO5aSEYWVRU1dKu/d92dnBa0dOMW420PfaSJkjletotX2stedboFXO4cguJ1NukRd3wu+hwXYpvPjJjG4gFMRGfn4/baSX2hrbfuV6SswAAA==",
+    call: "data:image/webp;base64,UklGRvoEAABXRUJQVlA4IO4EAABwFACdASpAAEAAPoEylEglIyIhOfxNUKAQCWQAvJw9BdywaH/kstoGtStHX0fk4Yi7Svr9Gk3DBo6ruaX5M9QtLI/cGR+j+IND33xdPosYN7djwS1iLbzke8SelLXt2jkPzyWqii+wgYhJnYB5vWhefN9P63dihRBH9H49wqeRIlVo1WkcK8LGg1UZBJsjY1PBy6/aVCljD9OuWjL/tnTcYS+8do34zGifNdvyAP7+YWJQx33xlkg7PqZ+FNQhwAxKUFlgmqE7bE1cdaZiSKHZQuP9w6v6XfNCo+Qpg9wwX8CiGOZmhBHeDwU3Iy7sAWeLaFN6GkbKeiRAcYRv+8QArcMtvfH/CE0XgRIZfClCEoIFHDtzw54fLjP01HpHLpXDDw1+bwaJ9O2PEDgvBcZrtoxjYc7sRRf2J7TrOyqTY3/PeUWFAVytxloM8X5ZZoWKRJ836mTpL+GV3kD1FFHya7KelNdJmuMyoJnaWekD1URNJAoexVBApPcVOBWnnWcumYWf8O5kskMIfHnGoFbtKoqVwbvcWTzfCjCMsMIcj3iJwYNjPGFmFFvKBDajfslhndbUziGOUh9+0/UgC86i6XvoKbnpnntYJaA2CuSD9kKrfe/PrPURK4L29iV65vkMXqLsDXvyq+AMJbJy6d+p8/AKKnd1EnATNqgoZi1gPctFKWCrX/LQu6WRAcUpGO+1QxHZaBKRxSIg3n5KMPCzw4kIiLcMI3jQN7o8rz+BoLm+XrgS+Q6OXqxAUEBv2AhiLbNwyq9/ZAX+mJXfDt+XoRdXWvNuHCEWOgktCYnysxCQ7VZhIY/9u7hwtECHt+OC39WCrrx+4NrvxSm4GsMSRDyOqe9vmBwUVxjBYte1HVJr3fVxOQyJSo38xFz5lxz8gyzsEfsOK6KmfftfShQDFerpsnNfjSm5u5idjGBLp0Vfj3AR/amj+w2hTtwgXAo0FJWzz8/22JWabR9CNEWb+9aD8CP0Raz3mx8ckCHrt3ytFew5WUL4hcilXPvDn/xTm84calVx4WXwGcws6Q0mBz8Y/JNhQiHdvHx7i8889/M/lz0x0zFkvcWJZyVImc7JXRh95voZgSlzTIVyOI4YoWHBM2h48+fX/dF/rQN/9LZkZw/vWpMsLHE0lxsgpiPAU9Q+ZEvBCD2DSQ/xJ5/MK9GDQMOMq2F3F55KflDwsbnuQc3nnmYFRcwH9z48+asCtYuq7+3ZnmoqOvvH95FgnIAm/kI8EPa/GhFkXrRZjF1/JVgCUW5jqJ4UaG8UjfTD6z7b6+zv7Re+exSA5rHrmlU9hBJ4tfAeBdq5Y4yZ11nOf2y7FSm9pCNvXjXneLyJ89+5ute3dz2oFgbkr8X/DzA2QE+lotCZk3I9erkvVkhxaJg0njQCK4NEJRZLuvfST5igXQVBGFkeuLfNs7PGUBOQX+PmXGpJ9MeR+ViGn8yEfrTktRZcAN8skzqplWylzLU+fIatvMERGElzzSZe1nlpnkLNIwFbMQFXo97t1e0v9xOtgNANDw8m+jK4aSx8kTF150TUPJVsPJAMz+lmncZTmFskHNbybi4RgWK5LA+xxKyczUkxFPLFhYWnHFNdexQe1w6NGVFfhdGravk90recY06YmDDGlVy/Ok6dDYBRvifdcAcdv/wOrJLeytLKqBoi97h13DJONEAAAA==",
+    msg: "data:image/webp;base64,UklGRiYDAABXRUJQVlA4IBoDAABQDgCdASpAAEAAPp1Em0olo6IhrBgJmLATiWcnW2aolYgf00A1rhnm5GXBpL5pvkHzL+FBW6yOmZXBV5n3ljs7+zhPKSthhmdhOYsGDNaWM7OOHW/o7mKHAt+JSG2gFCgl0etKv0lHyWGpLlhMNe+40wy3nty+Z//Q7YAA/v7XZqJm2tz0Ni7t4DSrUC2SyY+lZ4fzXcwtn14TVhFL2jyHE+f3nTrOFPI8eM1t65ibJhlt09SLDVs/0dqgwhMotez6AYmMZHR37+2T8OHaJVjBOqFnuUmXAZin8HXZmVg2jU5WFwj/roAyjIp/TA2DrBte0hKbyaVaKY4Af/DpOB9beO5G/dahL3w0TjfGS/jY7hRLwo1D7vb57XyAAsO/bvVPOX1NwAADl6Q+rPPLJCLmVLdBtQfbPdnUfwQYQsp9vOiegbiRd+lJKdi3N4G/ZTj+j9yaGSsI9B9xJZ82Pq+AVYQU3hLfFSm4qupieEL9O5L0QMASUbJ5sBt6VerIXOeOoe87CiSpubktj+/KZbsnp3va/syjFguis6vOrvH6hAVMC/Fi82jelw7ktr2C7hm15RI+1BeW3ubLQP/Pn+HXsG4/dsvc3bdnK/47Wwj0YDwhrGDPAR68lVbpBzKv3IrdjC9b5/Ls896WMysnseXcwYmrVonLmWaFXFyyZ9o5XIAUggWJqwPfDSD7KI7aj//ZmHBRWaI855vQf1eQN86DoQmI0FWJyQ1ysEPXssu/yTmG5dZiRUvaMpJ4xdC2gqyweLwa/6cHwlNGj1dcf2OL+fx8HH3Az9jDdHVbU7QMdkVHhikjJpOhqserY6Mk5PjK+sntdlNx0MxjXZxo6Z0ptCMn12LRhX3QGujybqm5l4F2ZxvkDR4kro2vV22sD7vu7XoegWzs4IfhhjcTDhKKWFz04BbefpLtbDyOv7gQyAsz/4T4Mk57ZdsZ57iF31h6JmGhAhvP8dZvXnb5YKtMCaqZu7vDz0AKTTOuARWG++8NpJh/pPHKHs2Y2A9H9GoE6scJG2s5Z7ws6nnRNTdtXDMOZfhdGAAAAA==",
+    vol: "data:image/webp;base64,UklGRmIEAABXRUJQVlA4IFYEAABQEwCdASpAAEAAPp08l0kloyGhMfVckLATiWIAtRuhifgjuwh2NuJzw7j7+F35Lwfr/WrR38uHTJTTfKx8XjWUZ3Fd9Nc/q1YuXcEbYRmGnKn4BeJJdmV9FWpq83NPT5OOH9oMRYdWzL/5VPmXhfhu37vbekgHsUQs01gNaOhjDQaUEqdWhTqqVUFWNj42LMSpdi9EMOFnZ7KmHnoTw+ARaOgAAP70HBvn7nt6oZz0r5VTZZwgXMajcQIH3RuZpuvo91Al+7uI3uIEM84w9K+onH0/2BmPIrgC/XFt+eDTwS0+v7x/ZUEo6PSLHbpPr+zA+Z4S2SH74o8MY9VJJHUVw6b6kx36yUoDvndim1yuMak1cqRz/63M4hbuC+IJueSae7IPerhIpIFj2eRUM9jnakE3qV45GwY4mvcTm741jOR3bLnQra3hWeNrmmHiDImO+lqWKRblgGFT2btp19Kk1EppMsQDBqVp7YezJc8MvLzXak+kxEuNjsKmdo2kvvxhTR2yNR/XLeHowU0+i0B8fkVzRfQbpfRxNjSdNIcGccG/c/TIE44MwzbFAAEm8rviKtaf9MhVxnnZpTUi2uSXysnscQR40BvO+aFbXYN3lgeHxLBMBM2pgpmknWVrm/dDvld5Gm3R81Wdo86Urj3471QxarR/UjmMYcumEScnXBS8SQYaOq3LBJCW1swWkDRTOERdKDqjsh2jq18p69BMiOaH7KjiNq1PGy1vl9WvuOpx1WgJrpEB2gxY93cgqx8emDcGTOEn4Rw8PlGGb1kFqnQCfVTxKV+nhGs9MfkMl37uLk/a0IFIekRMMWz6z/Sgp7VRIqFi1gG1nxocWQG0ZdcBKOAkoZKCOhyzhy/ZAgZi3ejIvshDCMiHm3wyOkthkqPb/Yzy3HeZuNuyRsjSwreosNr11NpKzk4UXgGWlcmFvv5CdqfzhN/bnGCMk5Yj2opwwMEp6TJlEq4i6qNIpzqTJpE/LcBEHDZBTYLKnAq9hTWbn5QD4tAMfD0ZtldHDGL8hrQJOSfgIT3W6embxdXE67Sf2jZL9AjuITZN5KLIF1skKXtqndjSimVt9+fdldWKCCmRVv2RmaHveN4WScMTSHAKCtAxC16PZpIwNT0XDlj6I6Uj5lRTSBozWiqbJY6/wrm6r722I21LbB2ZUlZT5dwyqxjhQ964f1n66/Ye2wH6s8SMRiEIAzG6FkPftdygU+e5fZ50/wEZsznDFrX+XEqkT1F80cNVuCVv6jPBvCxyggirq2voWE/TrCSnvKuNlJK3ggp4Duld/K85Gz8Gx+LPoNHY+kCCJ48llk6NRG9Lv2c5aIovwRS0F3Helw7dx6h47RVKIvkeoSU38Dv6Ftn6Efy7thbcICu7oIzygHU4kf+mK/513g7oTI80C7i11K9jSD2N5RwpgaBgdnw0mNafCcf24FYX7IQ+uMMgDf1jkIejP1jiyV4NPVr3oVvgAAA==",
+    save: "data:image/webp;base64,UklGRpwEAABXRUJQVlA4IJAEAAAwFACdASpAAEAAPplAm0glpCKhMBn7ALATCWIArk7tBdyQLj2WLtno129POzac9vPP+qoC/OaFWTRvnyveEGlZmr+Ubpv9BrTbF/Hsu2rU8d1wLi2gDxWcWiFt0PrOKHl2DsYANksoAs7feHoeub8Mea9Qd525x9HDLUAEJvOtiEWggd6VmH5zpSN5EgAEPF9l3l2vk4ptsDfSY/eaxE2pLLgs5zXSEH+cAAD+/xO1lLb+VptjFM56HOa1MFBgKqCOub87/ArnJ0QwSyiDA9hknchHCmpVKvmta5N0qwUTT1xAEHZUQrJxkZt8mKDud8DgZ7JHSlt5xcLGHvAr3AcEDzSUZ1m6fnfR9jEQkJFHUquM80Ctg31uUHDsWQ9d4MIEzX6hlxT49h2M2NoSsu9DlFPVqKhrncNe6/u2W3JgW/PehAZHS6F98h5y4xDlqnJV4Rerx4xL4UN7uNqm4gE1S+jeG8txmOOw2RvBHa3I183nq73gc7vMvbLyvNOpxDO4ydLO9o9nhttoy9Tj+6bN9m413GWp+1bD2mhPfkrtXjipyTbHemYh9yKXzUpNCHSEoEPv/pk3IAe+8Wr/oBTS7ZjLYHaGNovYyLvBNr3eLSYuMMmj6gqlEMUb/MqSjHXftz+fqfFt/QroI9GqS5vf1PY6D6f8v8as7YFSWpHfUdHP7b7hPfc9q7q3/wI5oMX2kvaWBGaxC4BxAWruEHjQWsLmAVx0piv+USFBuXcfvSweRlZv+9f6zqgNQqd1Hc+1V352WtjdajntbT06msUw+gRmXORR4NAZgxvdfkxRvDb65OD0466urq6FwiP5u8u89hMH+apJ3Zy4t83u7iyB0ZLG3CDrDZhT+eDIJ3MVSkt4WMd4EkppTXm9mAVM0X+dBS6yjhcwTRtb2Or7Ja9n7jwV9hzcphtdFU3R0tTU4cdSYYcEVh6dT9Na6ovd6hNmsHuSBqhLbkoJ0oYyMTc5z8KQ9N1K0OaIKGR0SUB05KWGrurDmoqbHOfoN4Zuace1bIY4xs99JVC8FO5gnksKOobLqeV2bOo3lEMguhVMfum6nW7SF4MF3WdAoymqhnJBdMthgjpZYwssPdZ4FLWP+m3yQXrmc768q3xjbi5wmTnp4GhE+vaWRma71hcVdq3b42u+dBW5AGpn1v+v6aCKmqtOmXkZajqpAJ/9Mrip4LMVVLHMA1r4oy1zeDiQrGNwS2f/A/27GGi8YcGwP5kpWotmfU3y8J4GGHiK50SIQ+QyFKqODR+gNRjksFY78MAaytqldcRl9wvzFbducmPxIV1VmDlmIoyhwCE/sTOal4ubT0fy5C7clH6Tb95jb9CN9L26C9A2xn9nUSQvnDqC3XFfiEx/xqwr4Fq5An86mGh+R8AKGgvj3nWr8qDurv8gemlQCSdl2x4wKBLPgvnjJaHkMAPuRXM332wRZvCAZ9QORUp1KSGu6f9KFl50BUNfkyn7dh1Bf7w+fX+WG68QUzGRube6NdYGR9arNSxZHrqhyfNEg94ysOI7xDolZtp8O3UzvfWMFZv4q6W44AAA"
+  };
+
+  var I18N = {
+    ar: { dir: "rtl", btn: "نغمة DARK_X الخاصة", tag: "MP3", title: "استوديو النغمات الفاخر", sub: "خصّص لحنك للمكالمات والرسائل بأيقونات وصور فخمة", pick: "اختيار ملف صوتي من الجهاز", orUrl: "أو الصق رابط مباشر (.mp3 / .wav / .m4a)", urlPh: "https://.../my-tone.mp3", noFile: "النغمة الافتراضية مفعّلة حالياً", forCalls: "تشغيل للمكالمات الواردة", forMsgs: "تشغيل للرسائل الجديدة", vol: "مستوى الصوت", test: "تجربة", stop: "إيقاف", save: "حفظ النغمة", reset: "افتراضي", uploading: "جاري رفع الملف الصوتي...", saved: "تم حفظ النغمة الخاصة ✓", resetDone: "تمت العودة للنغمة الافتراضية", badFile: "تعذّر قراءة أو رفع الملف الصوتي" },
+    en: { dir: "ltr", btn: "Custom DARK_X Tone", tag: "MP3", title: "Luxury Ringtone Studio", sub: "Personalize your melody for calls and messages", pick: "Choose audio file from device", orUrl: "Or paste a direct URL (.mp3 / .wav / .m4a)", urlPh: "https://.../my-tone.mp3", noFile: "Default ringtone is currently active", forCalls: "Use for incoming calls", forMsgs: "Use for new messages", vol: "Volume", test: "Preview", stop: "Stop", save: "Save Tone", reset: "Default", uploading: "Uploading audio file...", saved: "Custom tone saved ✓", resetDone: "Switched back to default tone", badFile: "Could not load or upload audio file" },
+    fr: { dir: "ltr", btn: "Sonnerie DARK_X", tag: "MP3", title: "Studio de Sonnerie Luxe", sub: "Personnalisez votre mélodie appels et messages", pick: "Choisir un fichier audio", orUrl: "Ou collez un lien direct (.mp3 / .wav / .m4a)", urlPh: "https://.../my-tone.mp3", noFile: "Sonnerie par défaut active", forCalls: "Pour les appels entrants", forMsgs: "Pour les nouveaux messages", vol: "Volume", test: "Écouter", stop: "Arrêter", save: "Enregistrer", reset: "Défaut", uploading: "Envoi du fichier audio...", saved: "Sonnerie enregistrée ✓", resetDone: "Sonnerie par défaut rétablie", badFile: "Impossible de charger le fichier" },
+    ru: { dir: "ltr", btn: "Своя мелодия DARK_X", tag: "MP3", title: "Студия мелодий", sub: "Настройте свою мелодию для звонков и чатов", pick: "Выбрать аудиофайл с устройства", orUrl: "Или вставьте прямую ссылку (.mp3 / .wav / .m4a)", urlPh: "https://.../my-tone.mp3", noFile: "Активна стандартная мелодия", forCalls: "Для входящих звонков", forMsgs: "Для новых сообщений", vol: "Громкость", test: "Слушать", stop: "Стоп", save: "Сохранить", reset: "Сброс", uploading: "Загрузка аудио...", saved: "Мелодия сохранена ✓", resetDone: "Возвращена стандартная мелодия", badFile: "Ошибка загрузки аудиофайла" },
+    de: { dir: "ltr", btn: "Eigener DARK_X-Ton", tag: "MP3", title: "Klingelton-Studio", sub: "Eigene Melodie für Anrufe und Nachrichten", pick: "Audiodatei vom Gerät wählen", orUrl: "Oder direkten Link einfügen (.mp3 / .wav / .m4a)", urlPh: "https://.../my-tone.mp3", noFile: "Standardton ist aktiv", forCalls: "Für eingehende Anrufe", forMsgs: "Für neue Nachrichten", vol: "Lautstärke", test: "Testen", stop: "Stopp", save: "Speichern", reset: "Standard", uploading: "Audiodatei wird hochgeladen...", saved: "Eigener Ton gespeichert ✓", resetDone: "Standardton wiederhergestellt", badFile: "Audiodatei konnte nicht geladen werden" },
+    tr: { dir: "ltr", btn: "Özel DARK_X Melodisi", tag: "MP3", title: "Özel Melodi Stüdyosu", sub: "Arama ve mesajlar için özel melodini ayarla", pick: "Cihazdan ses dosyası seç", orUrl: "Veya doğrudan bağlantı yapıştır (.mp3 / .wav)", urlPh: "https://.../my-tone.mp3", noFile: "Varsayılan melodi aktif", forCalls: "Gelen aramalarda kullan", forMsgs: "Yeni mesajlarda kullan", vol: "Ses düzeyi", test: "Dinle", stop: "Durdur", save: "Kaydet", reset: "Varsayılan", uploading: "Ses dosyası yükleniyor...", saved: "Özel melodi kaydedildi ✓", resetDone: "Varsayılan melodiye dönüldü", badFile: "Ses dosyası yüklenemedi" }
+  };
+
+  function getLangKey() {
+    var k = "ar";
+    try {
+      if (typeof lang === "string" && lang) k = lang;
+      else k = localStorage.getItem("dx_lang") || document.documentElement.lang || "ar";
+    } catch (e) {}
+    k = String(k || "ar").toLowerCase().slice(0, 2);
+    return I18N[k] ? k : "ar";
+  }
+  function T() { return I18N[getLangKey()] || I18N.ar; }
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var ICO = {
+    note: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none"><defs><linearGradient id="dxCt2N" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7CC"/><stop offset="0.5" stop-color="#D4AF37"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs><path d="M9 17.5V6l11-2.5V15" stroke="url(#dxCt2N)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.2" cy="17.8" r="2.8" fill="#FDE68A"/><circle cx="17.2" cy="15.4" r="2.8" fill="#F472B6"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none"><defs><linearGradient id="dxCt2U" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#E0F2FE"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><path d="M12 16V4m0 0-4.2 4.2M12 4l4.2 4.2M4.5 16.5v1.8A2 2 0 0 0 6.5 20.3h11a2 2 0 0 0 2-2v-1.8" stroke="url(#dxCt2U)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    call: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none"><path d="M21 16.6v2.7a1.8 1.8 0 0 1-2 1.8A18 18 0 0 1 3 5a1.8 1.8 0 0 1 1.8-2h2.7a1.8 1.8 0 0 1 1.8 1.5l.6 2.6a1.8 1.8 0 0 1-.5 1.7l-1.2 1.2a14 14 0 0 0 5.4 5.4l1.2-1.2a1.8 1.8 0 0 1 1.7-.5l2.6.6a1.8 1.8 0 0 1 1.9 2.3Z" fill="#34D399"/></svg>',
+    msg: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5l-4.2 3.6c-.4.3-.8 0-.8-.4V6.5Z" fill="#C084FC"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="#FDE68A"/><path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8M18.4 6a8.4 8.4 0 0 1 0 12" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><defs><linearGradient id="dxCt2P" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#A7F3D0"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><path d="M7 4.8l12.4 7.2L7 19.2V4.8Z" fill="url(#dxCt2P)" stroke="#D1FAE5" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><defs><linearGradient id="dxCt2S" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#FECDD3"/><stop offset="1" stop-color="#E11D48"/></linearGradient></defs><rect x="6" y="6" width="12" height="12" rx="3" fill="url(#dxCt2S)" stroke="#FFE4E6" stroke-width="1.3"/></svg>',
+    save: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M5 12.6l4.4 4.4L19 7.2" stroke="#090D16" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4.2 12a7.8 7.8 0 1 0 2.2-5.5L4.2 8.7m0-4.2v4.2h4.2" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function avRing(src, badgeSvg, ringColor, size) {
+    var sz = size || 38;
+    var bs = Math.round(sz * 0.48);
+    return '<span class="dx-ct2-av" style="width:' + sz + 'px;height:' + sz + 'px;border-color:' + ringColor + ';box-shadow:0 0 14px ' + ringColor + '55;">' +
+      '<img src="' + src + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />' +
+      '<span class="dx-ct2-badge" style="width:' + bs + 'px;height:' + bs + 'px;border-color:' + ringColor + ';">' + badgeSvg + '</span>' +
+    '</span>';
+  }
+
+  function loadCfg() {
+    var def = { url: "", name: "", forCalls: true, forMsgs: true, volume: 0.9 };
+    try {
+      var p = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (p && typeof p === "object") return Object.assign(def, p);
+    } catch (e) {}
+    return def;
+  }
+  function saveCfg(cfg) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+
+  var activeAudio = null;
+  function stopCustomAudio() {
+    if (activeAudio) {
+      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (e) {}
+      activeAudio = null;
+    }
+  }
+  function playCustomAudio(url, loop, volume) {
+    stopCustomAudio();
+    if (!url) return false;
+    try {
+      var a = new Audio(url);
+      a.loop = !!loop;
+      a.volume = Math.max(0.05, Math.min(1, Number(volume) || 0.9));
+      activeAudio = a;
+      var p = a.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function injectCss() {
+    if (document.getElementById("dxCustomToneCssV2")) return;
+    var s = document.createElement("style");
+    s.id = "dxCustomToneCssV2";
+    s.textContent =
+      '#btnDrawerCustomTone{display:flex;align-items:center;gap:11px;width:100%;padding:8px 11px!important;border:1px solid rgba(212,175,55,0.38)!important;background:linear-gradient(90deg,rgba(212,175,55,0.12),rgba(56,189,248,0.06),rgba(236,72,153,0.06))!important;box-shadow:0 6px 20px rgba(0,0,0,0.32)!important;}' +
+      '#btnDrawerCustomTone .dx-ct-lbl{flex:1;text-align:start;font-weight:800;font-size:13px;}' +
+      '#btnDrawerCustomTone .dx-ct-tag{font-size:10px;font-weight:900;letter-spacing:.7px;color:#FEF08A;padding:3px 8px;border-radius:999px;background:rgba(212,175,55,0.16);border:1px solid rgba(212,175,55,0.45);flex-shrink:0;}' +
+      '.dx-ct2-av{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #D4AF37;padding:2px;background:#090D16;flex-shrink:0;box-sizing:border-box;}' +
+      '.dx-ct2-badge{position:absolute;bottom:-3px;right:-3px;border-radius:50%;background:#0B1120;border:1.5px solid #D4AF37;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.8);}' +
+      '#dxCustomToneModal{position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at 50% 22%,rgba(212,175,55,0.14),rgba(3,5,10,0.92) 66%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}' +
+      '#dxCustomToneModal.open{display:flex!important;}' +
+      '.dx-ct-card{width:100%;max-width:430px;max-height:92vh;overflow-y:auto;border-radius:26px;padding:18px;color:#F8FAFC;background:radial-gradient(circle at 50% 0%,rgba(212,175,55,0.18),transparent 54%),radial-gradient(circle at 88% 96%,rgba(236,72,153,0.12),transparent 48%),linear-gradient(165deg,#131929 0%,#06080f 100%);border:1px solid rgba(212,175,55,0.52);box-shadow:0 30px 80px rgba(0,0,0,0.9),inset 0 1px 0 rgba(255,247,204,0.22);display:flex;flex-direction:column;gap:11px;}' +
+      '.dx-ct-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.11);font-size:12.6px;font-weight:800;}' +
+      '.dx-ct-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border-radius:15px;font-family:inherit;font-size:12.6px;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#F8FAFC;}' +
+      '.dx-ct-save{border-color:#FDE68A;background:linear-gradient(135deg,#FFF7CC,#D4AF37,#B45309);color:#090D16;font-weight:900;box-shadow:0 8px 24px rgba(212,175,55,0.34);}' +
+      '.dx-ct-chk{width:20px;height:20px;accent-color:#D4AF37;cursor:pointer;}';
+    document.head.appendChild(s);
+  }
+
+  function toast(msg) { if (typeof showToast === "function") showToast(msg); }
+
+  function buildUI() {
+    injectCss();
+    if (!document.getElementById("dxCustomToneModal")) {
+      var m = document.createElement("div");
+      m.id = "dxCustomToneModal";
+      m.onclick = function (e) { if (e.target === m) { stopCustomAudio(); m.classList.remove("open"); } };
+      document.body.appendChild(m);
+    }
+    if (!document.getElementById("btnDrawerCustomTone")) {
+      var anchor = document.getElementById("btnDrawerShareAccount") || document.getElementById("btnDrawerLogout");
+      if (anchor && anchor.parentNode) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "btnDrawerCustomTone";
+        btn.className = anchor.className || "drawer-item";
+        btn.innerHTML = avRing(AV.hero, ICO.note, "#D4AF37", 40) +
+          '<span class="dx-ct-lbl" id="dxCtDrawerLbl">' + esc(T().btn) + '</span>' +
+          '<span class="dx-ct-tag">' + esc(T().tag) + '</span>';
+        btn.onclick = function () {
+          document.getElementById("accountDrawerOverlay")?.classList.remove("open");
+          openToneModal();
+        };
+        anchor.parentNode.insertBefore(btn, anchor);
+      }
+    } else {
+      var lbl = document.getElementById("dxCtDrawerLbl");
+      if (lbl) lbl.textContent = T().btn;
+    }
+  }
+
+  function openToneModal() {
+    var t = T();
+    var cfg = loadCfg();
+    var draft = Object.assign({}, cfg);
+    var m = document.getElementById("dxCustomToneModal");
+    if (!m) return;
+    m.setAttribute("dir", t.dir);
+    m.innerHTML =
+      '<div class="dx-ct-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:4px;border-bottom:1px solid rgba(212,175,55,0.2);">' +
+          '<div style="display:flex;align-items:center;gap:11px;min-width:0;">' +
+            avRing(AV.hero, ICO.note, "#D4AF37", 48) +
+            '<div style="min-width:0;"><div style="font-size:15.5px;font-weight:900;background:linear-gradient(90deg,#FFF7CC,#FDE68A,#F9A8D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">' + esc(t.title) + '</div>' +
+            '<div style="font-size:11px;color:#94A3B8;margin-top:2px;">' + esc(t.sub) + '</div></div>' +
+          '</div>' +
+          '<button type="button" id="dxCtClose" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);width:32px;height:32px;border-radius:50%;color:#E2E8F0;font-size:16px;cursor:pointer;flex-shrink:0;">✕</button>' +
+        '</div>' +
+        '<label class="dx-ct-btn" style="justify-content:flex-start;border-color:rgba(56,189,248,0.48);background:linear-gradient(90deg,rgba(56,189,248,0.14),rgba(14,165,233,0.05));color:#E0F2FE;width:100%;box-sizing:border-box;">' +
+          avRing(AV.upload, ICO.upload, "#38BDF8", 38) +
+          '<span style="flex:1;text-align:start;">' + esc(t.pick) + '</span>' +
+          '<input id="dxCtFile" type="file" accept="audio/*" style="display:none;" />' +
+        '</label>' +
+        '<div id="dxCtName" style="font-size:11.6px;text-align:center;color:#FEF08A;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);padding:8px 11px;border-radius:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;">' +
+          esc(draft.name || (draft.url ? draft.url.slice(0, 48) : t.noFile)) +
+        '</div>' +
+        '<div style="font-size:11px;color:#94A3B8;margin-bottom:-6px;">' + esc(t.orUrl) + '</div>' +
+        '<input id="dxCtUrl" type="url" dir="ltr" value="' + esc(draft.url && draft.url.indexOf("data:") !== 0 ? draft.url : "") + '" placeholder="' + esc(t.urlPh) + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:13px;border:1px solid rgba(212,175,55,0.28);background:rgba(0,0,0,0.45);color:#F8FAFC;font-size:12px;outline:none;font-family:monospace;" />' +
+        '<label class="dx-ct-row" style="border-color:rgba(52,211,153,0.35);"><span style="display:inline-flex;align-items:center;gap:10px;">' + avRing(AV.call, ICO.call, "#34D399", 36) + '<span>' + esc(t.forCalls) + '</span></span><input id="dxCtCalls" type="checkbox" class="dx-ct-chk" ' + (draft.forCalls ? "checked" : "") + ' /></label>' +
+        '<label class="dx-ct-row" style="border-color:rgba(192,132,252,0.35);"><span style="display:inline-flex;align-items:center;gap:10px;">' + avRing(AV.msg, ICO.msg, "#A855F7", 36) + '<span>' + esc(t.forMsgs) + '</span></span><input id="dxCtMsgs" type="checkbox" class="dx-ct-chk" ' + (draft.forMsgs ? "checked" : "") + ' /></label>' +
+        '<div class="dx-ct-row" style="gap:10px;border-color:rgba(251,191,36,0.35);">' +
+          '<span style="display:inline-flex;align-items:center;gap:9px;white-space:nowrap;">' + avRing(AV.vol, ICO.vol, "#FBBF24", 36) + '<span>' + esc(t.vol) + '</span></span>' +
+          '<input id="dxCtVol" type="range" min="10" max="100" value="' + Math.round((draft.volume || 0.9) * 100) + '" style="flex:1;accent-color:#D4AF37;" />' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">' +
+          '<button type="button" id="dxCtPlay" class="dx-ct-btn" style="border-color:rgba(52,211,153,0.48);background:rgba(16,185,129,0.14);color:#A7F3D0;">' + ICO.play + esc(t.test) + '</button>' +
+          '<button type="button" id="dxCtStop" class="dx-ct-btn" style="border-color:rgba(251,113,133,0.48);background:rgba(244,63,94,0.14);color:#FECDD3;">' + ICO.stop + esc(t.stop) + '</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1.65fr;gap:9px;">' +
+          '<button type="button" id="dxCtReset" class="dx-ct-btn" style="border-color:rgba(251,191,36,0.42);color:#FDE68A;">' + ICO.reset + esc(t.reset) + '</button>' +
+          '<button type="button" id="dxCtSave" class="dx-ct-btn dx-ct-save" style="padding:7px 12px;">' + avRing(AV.save, ICO.save, "#FFF7CC", 30) + '<span>' + esc(t.save) + '</span></button>' +
+        '</div>' +
+      '</div>';
+
+    m.classList.add("open");
+
+    document.getElementById("dxCtClose").onclick = function () { stopCustomAudio(); m.classList.remove("open"); };
+    document.getElementById("dxCtStop").onclick = stopCustomAudio;
+
+    document.getElementById("dxCtFile").onchange = async function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var nameBox = document.getElementById("dxCtName");
+      nameBox.textContent = t.uploading;
+      try {
+        var finalUrl = "";
+        if (typeof window.__DX_UPLOAD_MEDIA__ === "function") {
+          try { finalUrl = await window.__DX_UPLOAD_MEDIA__(file); } catch (e) {}
+        }
+        if (!finalUrl && file.size <= 1500000) {
+          finalUrl = await new Promise(function (resolve, reject) {
+            var r = new FileReader();
+            r.onload = function () { resolve(r.result); };
+            r.onerror = reject;
+            r.readAsDataURL(file);
+          });
+        }
+        if (!finalUrl) throw new Error("size");
+        draft.url = finalUrl;
+        draft.name = file.name;
+        nameBox.textContent = file.name;
+        if (finalUrl.indexOf("data:") !== 0) document.getElementById("dxCtUrl").value = finalUrl;
+      } catch (e) {
+        nameBox.textContent = t.badFile;
+        toast(t.badFile);
+      }
+    };
+
+    document.getElementById("dxCtPlay").onclick = function () {
+      var typed = document.getElementById("dxCtUrl").value.trim();
+      var src = typed || draft.url;
+      var vol = Number(document.getElementById("dxCtVol").value || 90) / 100;
+      if (src) playCustomAudio(src, false, vol);
+    };
+
+    document.getElementById("dxCtReset").onclick = function () {
+      stopCustomAudio();
+      draft = { url: "", name: "", forCalls: true, forMsgs: true, volume: 0.9 };
+      saveCfg(draft);
+      document.getElementById("dxCtUrl").value = "";
+      document.getElementById("dxCtName").textContent = t.noFile;
+      toast(t.resetDone);
+    };
+
+    document.getElementById("dxCtSave").onclick = function () {
+      stopCustomAudio();
+      var typed = document.getElementById("dxCtUrl").value.trim();
+      if (typed && typed !== draft.url) {
+        draft.url = typed;
+        draft.name = typed.split("/").pop() || typed;
+      }
+      draft.forCalls = !!document.getElementById("dxCtCalls").checked;
+      draft.forMsgs = !!document.getElementById("dxCtMsgs").checked;
+      draft.volume = Number(document.getElementById("dxCtVol").value || 90) / 100;
+      saveCfg(draft);
+      toast(t.saved);
+      m.classList.remove("open");
+    };
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("#dxIncAccept, #dxIncDecline, #dxBtnEnd, #btnCallAccept, #btnCallReject, #btnCallEnd") : null;
+    if (b) stopCustomAudio();
+  }, true);
+
+  function wrapIncoming() {
+    if (typeof window.handleIncomingNetPacket !== "function" || window.__dxCustomTonePktWrappedV2) return;
+    window.__dxCustomTonePktWrappedV2 = true;
+    var orig = window.handleIncomingNetPacket;
+    window.handleIncomingNetPacket = function (pkt) {
+      var res = orig.apply(this, arguments);
+      try {
+        if (!pkt) return res;
+        var cfg = loadCfg();
+        if (!cfg.url) return res;
+        var type = String(pkt.type || pkt.kind || "").toLowerCase();
+        if (type === "call_offer" && cfg.forCalls) {
+          playCustomAudio(cfg.url, true, cfg.volume);
+        } else if (type === "call_end" || type === "call_reject" || type === "call_missed") {
+          stopCustomAudio();
+        } else if (!SKIP_MSG[type] && (pkt.text || pkt.body || pkt.message || pkt.msg || type === "chat_msg" || type === "dm" || type === "wa_msg")) {
+          playCustomAudio(cfg.url, false, cfg.volume);
+        }
+      } catch (e) {}
+      return res;
+    };
+  }
+
+  if (typeof window.applyLang === "function" && !window.__dxCtLangWrappedV2) {
+    window.__dxCtLangWrappedV2 = true;
+    var origLang = window.applyLang;
+    window.applyLang = function () {
+      var r = origLang.apply(this, arguments);
+      setTimeout(buildUI, 60);
+      return r;
+    };
+  }
+
+  setTimeout(function () { buildUI(); wrapIncoming(); }, 600);
+  setInterval(function () {
+    if (!document.getElementById("btnDrawerCustomTone")) buildUI();
+    wrapIncoming();
+  }, 2500);
+})();
+</script>
 </body>
 </html>
