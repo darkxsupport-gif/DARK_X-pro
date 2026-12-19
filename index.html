@@ -19165,8 +19165,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
 <script id="darkx-custom-tone">
 (function () {
-  if (window.__DX_CUSTOM_TONE_V4__) return;
-  window.__DX_CUSTOM_TONE_V4__ = true;
+  if (window.__DX_CUSTOM_TONE_V5__) return;
+  window.__DX_CUSTOM_TONE_V5__ = true;
 
   var STORE_KEY = "dx_custom_tone_v3";
   var OLD_STORE_KEY = "dx_custom_tone_v1";
@@ -19407,9 +19407,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function stopCustomAudio() {
     try {
       if (activeAudio) {
-        activeAudio.pause();
-        activeAudio.currentTime = 0;
-        activeAudio.src = "";
+        var old = activeAudio;
+        activeAudio = null;
+        old.onerror = null;
+        old.oncanplay = null;
+        old.pause();
+        try { old.currentTime = 0; } catch (e) {}
+        old.removeAttribute("src");
       }
     } catch (e) {}
     activeAudio = null;
@@ -19422,36 +19426,25 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
     try {
       stopCustomAudio();
-      var a = new Audio();
+      var a = new Audio(url);
       a.preload = "auto";
       a.playsInline = true;
       a.loop = !!loop;
       a.volume = Math.max(0.05, Math.min(1, Number(volume) || 0.9));
-      if (/^https?:\/\//i.test(url)) a.crossOrigin = "anonymous";
+      activeAudio = a;
+      var errShown = false;
       a.onerror = function () {
+        if (activeAudio !== a || errShown) return;
+        errShown = true;
         if (notify) toast(T().playErr);
       };
-      a.src = url;
-      try { a.load(); } catch (e) {}
-      activeAudio = a;
       var pr = a.play();
       if (pr && typeof pr.then === "function") {
         pr.then(function () {
-          if (notify) toast(T().playing);
+          if (activeAudio === a && notify) toast(T().playing);
         }).catch(function () {
-          if (a.crossOrigin) {
-            try {
-              a.removeAttribute("crossorigin");
-              a.src = url;
-              a.load();
-              var pr2 = a.play();
-              if (pr2 && typeof pr2.then === "function") {
-                pr2.then(function () { if (notify) toast(T().playing); })
-                   .catch(function () { if (notify) toast(T().playErr); });
-              }
-              return;
-            } catch (e2) {}
-          }
+          if (activeAudio !== a || errShown) return;
+          errShown = true;
           if (notify) toast(T().playErr);
         });
       }
@@ -19489,7 +19482,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ".dx-ct4-av{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #D4AF37;flex-shrink:0;background:#0c1018;overflow:hidden;pointer-events:none;}" +
       ".dx-ct4-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;}" +
       ".dx-ct4-chip{width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(212,175,55,0.4);flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);}" +
-      "#dxCustomToneModal{position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(4,6,12,0.84);backdrop-filter:blur(12px);}" +
+      "#dxCustomToneModal{position:fixed;inset:0;z-index:999995;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(4,6,12,0.84);backdrop-filter:blur(12px);}" +
       "#dxCustomToneModal.open{display:flex;}" +
       ".dx-ct4-card{width:100%;max-width:406px;max-height:92vh;overflow-y:auto;background:linear-gradient(165deg,#121722 0%,#080b12 100%);border:1px solid rgba(212,175,55,0.42);border-radius:22px;padding:15px;box-shadow:0 24px 64px rgba(0,0,0,0.86),inset 0 1px 0 rgba(255,247,204,0.12);color:#F3F4F6;display:flex;flex-direction:column;gap:11px;}" +
       ".dx-ct4-sec{border-radius:17px;padding:11px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.1);}" +
@@ -19567,7 +19560,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       var ov = document.getElementById("accountDrawerOverlay");
       if (ov) {
         ov.classList.remove("open", "show", "active");
-        ov.style.display = "none";
+        if (ov.style && ov.style.display === "none") ov.style.display = "";
+        var closeBtn = ov.querySelector("#btnCloseAccountDrawer, #accountDrawerClose, .drawer-close, [data-close-drawer]");
+        if (closeBtn && typeof closeBtn.click === "function") {
+          try { closeBtn.click(); } catch (err) {}
+        }
       }
       openModal();
     };
@@ -19746,8 +19743,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, true);
 
   function wrapIncoming() {
-    if (typeof window.handleIncomingNetPacket !== "function" || window.__dxCustomTonePktWrappedV4) return;
-    window.__dxCustomTonePktWrappedV4 = true;
+    if (typeof window.handleIncomingNetPacket !== "function" || window.__dxCustomTonePktWrappedV5) return;
+    window.__dxCustomTonePktWrappedV5 = true;
     var orig = window.handleIncomingNetPacket;
     window.handleIncomingNetPacket = function (pkt) {
       var res = orig.apply(this, arguments);
@@ -19767,8 +19764,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
   }
 
-  if (typeof window.applyLang === "function" && !window.__dxCtLangWrappedV4) {
-    window.__dxCtLangWrappedV4 = true;
+  if (typeof window.applyLang === "function" && !window.__dxCtLangWrappedV5) {
+    window.__dxCtLangWrappedV5 = true;
     var origLang = window.applyLang;
     window.applyLang = function () {
       var r = origLang.apply(this, arguments);
