@@ -1,5 +1,6 @@
 const ALLOWED_PREFIXES = [
   "https://api.mail.tm/",
+  "https://api.mail.gw/",
   "https://api.maildrop.cc/graphql",
 ];
 
@@ -33,23 +34,23 @@ export async function onRequest(context) {
       });
     }
 
-    const headers = {
-      "Accept": "application/json",
-      "User-Agent": "DARKX-Mail-Proxy/2.0",
-    };
+    const headers = new Headers();
+    headers.set("Accept", "application/json, application/ld+json");
+    headers.set("Accept-Language", "en-US,en;q=0.9");
+    headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
     const ct = request.headers.get("Content-Type");
-    if (ct) headers["Content-Type"] = ct;
+    if (ct) headers.set("Content-Type", ct);
     const auth = request.headers.get("Authorization");
-    if (auth) headers["Authorization"] = auth;
+    if (auth) headers.set("Authorization", auth);
 
-    const init = { method: request.method, headers };
+    const init = { method: request.method, headers, redirect: "follow" };
     if (request.method !== "GET" && request.method !== "HEAD") {
       init.body = await request.text();
     }
 
     const upstream = await fetch(target, init);
     const text = await upstream.text();
-    return new Response(text, {
+    return new Response(text || JSON.stringify({ error: "Empty upstream response", status: upstream.status }), {
       status: upstream.status,
       headers: {
         ...CORS_HEADERS,
