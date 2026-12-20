@@ -20735,13 +20735,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILDROP_ONLY_V5__) return;
-  window.__DX_MAILDROP_ONLY_V5__ = true;
+  if (window.__DX_MAILDROP_ONLY_V6__) return;
+  window.__DX_MAILDROP_ONLY_V6__ = true;
 
   const MAILDROP_API = "https://api.maildrop.cc/graphql";
   const MIN_POLL_MS = 10000;
   let lastFetchAt = 0;
   let cooldownUntil = 0;
+  let currentMb = "";
 
   const I18N = {
     ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", err: "تعذّر جلب الوارد حالياً: ", wait: "ضغط مؤقت من Maildrop — إعادة المحاولة بعد ثوانٍ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)" },
@@ -20799,22 +20800,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     });
   }
 
-  function injectOpenInboxLink() {
-    const copyBtn = document.getElementById("btnTmCopy");
-    if (!copyBtn || document.getElementById("btnTmOpenWeb")) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "btnTmOpenWeb";
-    btn.className = copyBtn.className || "btn";
-    btn.style.cssText = "margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;";
-    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg><span>${safeEsc(tr("openWeb"))}</span>`;
-    btn.addEventListener("click", () => {
-      const mb = getActiveMailbox();
-      if (!mb) return;
-      window.open(`https://maildrop.cc/inbox/?mailbox=${encodeURIComponent(mb)}`, "_blank", "noopener,noreferrer");
-      if (typeof showToast === "function") showToast(tr("opened"));
-    });
-    copyBtn.insertAdjacentElement("afterend", btn);
+  function setBadgeLive() {
+    const srv = document.getElementById("tmSrvNameTxt");
+    if (srv) srv.textContent = "Maildrop Live";
   }
 
   function cleanMailbox(raw) {
@@ -20829,13 +20817,40 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function getActiveMailbox() {
-    if (typeof tmState !== "undefined" && tmState) {
-      if (tmState.mailbox) return cleanMailbox(tmState.mailbox);
-      if (tmState.address && tmState.address.includes("@")) return cleanMailbox(tmState.address.split("@")[0]);
-    }
+    if (currentMb) return currentMb;
     const box = document.getElementById("tmAddressBox");
-    const txt = box ? box.textContent : "";
-    return txt.includes("@") ? cleanMailbox(txt.split("@")[0]) : "";
+    const txt = box ? String(box.textContent || "") : "";
+    if (txt.includes("@")) {
+      currentMb = cleanMailbox(txt.split("@")[0]);
+      return currentMb;
+    }
+    try {
+      if (typeof tmState !== "undefined" && tmState && tmState.mailbox) {
+        currentMb = cleanMailbox(tmState.mailbox);
+        return currentMb;
+      }
+    } catch {}
+    return "";
+  }
+
+  function injectOpenInboxLink() {
+    const copyBtn = document.getElementById("btnTmCopy");
+    if (!copyBtn || document.getElementById("btnTmOpenWeb")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "btnTmOpenWeb";
+    btn.className = copyBtn.className || "btn";
+    btn.style.cssText = "margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;";
+    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg><span>${safeEsc(tr("openWeb"))}</span>`;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const mb = getActiveMailbox();
+      if (!mb) return;
+      window.open(`https://maildrop.cc/inbox/?mailbox=${encodeURIComponent(mb)}`, "_blank", "noopener,noreferrer");
+      try { if (typeof showToast === "function") showToast(tr("opened")); } catch {}
+    });
+    copyBtn.insertAdjacentElement("afterend", btn);
   }
 
   async function graphqlCall(query) {
@@ -20932,53 +20947,47 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (rows[0] && items[0]) openRow(rows[0], items[0]);
   }
 
-  window.createRealTempEmail = async function () {
+  async function doGenerate() {
     hideOtherServers();
     injectOpenInboxLink();
-    setStatus(tr("creating"), "var(--gold)");
+    setBadgeLive();
     const mb = randMailbox();
+    currentMb = mb;
     const address = `${mb}@maildrop.cc`;
-    if (typeof tmState !== "undefined" && tmState) {
-      Object.assign(tmState, {
-        provider: "maildrop",
-        preferred: "maildrop",
-        base: MAILDROP_API,
-        address,
-        mailbox: mb,
-        login: mb,
-        domain: "maildrop.cc",
-        token: "",
-        password: "",
-        sid: "",
-        lastMsgCount: 0,
-        secLeft: 10
-      });
-    }
     const box = document.getElementById("tmAddressBox");
     if (box) box.textContent = address;
-    const srv = document.getElementById("tmSrvNameTxt");
-    if (srv) srv.textContent = "Maildrop Live";
-    if (typeof persistTempMailToActiveVault === "function") { try { persistTempMailToActiveVault(); } catch {} }
-    if (typeof setTempMailReadyUI === "function") { try { setTempMailReadyUI(); } catch {} }
+    try {
+      if (typeof tmState !== "undefined" && tmState) {
+        Object.assign(tmState, {
+          provider: "maildrop", preferred: "maildrop", base: MAILDROP_API,
+          address, mailbox: mb, login: mb, domain: "maildrop.cc",
+          token: "", password: "", sid: "", lastMsgCount: 0, secLeft: 10, refreshing: false
+        });
+      }
+      if (typeof persistTempMailToActiveVault === "function") persistTempMailToActiveVault();
+    } catch {}
+    setStatus(tr("ready"), "var(--emerald)");
     lastFetchAt = 0;
     cooldownUntil = 0;
-    await window.refreshTempMailInbox();
-  };
+    await doRefresh(true);
+  }
 
-  window.refreshTempMailInbox = async function () {
+  async function doRefresh(force = false) {
     hideOtherServers();
     injectOpenInboxLink();
+    setBadgeLive();
     const mb = getActiveMailbox();
-    if (!mb) return;
-    if (typeof tmState !== "undefined" && tmState && tmState.refreshing) return;
+    if (!mb) {
+      await doGenerate();
+      return;
+    }
     const now = Date.now();
-    if (now < cooldownUntil) {
+    if (!force && now < cooldownUntil) {
       setStatus(tr("wait"), "var(--gold)");
       return;
     }
-    if (now - lastFetchAt < MIN_POLL_MS) return;
+    if (!force && now - lastFetchAt < MIN_POLL_MS) return;
     lastFetchAt = now;
-    if (typeof tmState !== "undefined" && tmState) tmState.refreshing = true;
     try {
       const r = await graphqlCall(`query { inbox(mailbox:"${mb}") { id headerfrom subject date } }`);
       if (!r.ok) {
@@ -20992,20 +21001,50 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       const list = Array.isArray(r.data.inbox) ? r.data.inbox : [];
       renderInbox(list, mb);
       setStatus(tr("ready"), "var(--emerald)");
-    } finally {
-      if (typeof tmState !== "undefined" && tmState) tmState.refreshing = false;
+    } catch {}
+  }
+
+  window.createRealTempEmail = doGenerate;
+  window.refreshTempMailInbox = () => doRefresh(false);
+
+  document.addEventListener("click", (e) => {
+    const gen = e.target && e.target.closest ? e.target.closest("#btnTmGenerate") : null;
+    if (gen) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      doGenerate();
+      return;
     }
-  };
+    const ref = e.target && e.target.closest ? e.target.closest("#btnTmRefresh") : null;
+    if (ref) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      doRefresh(true);
+      return;
+    }
+    const cpy = e.target && e.target.closest ? e.target.closest("#btnTmCopy") : null;
+    if (cpy) {
+      const mb = getActiveMailbox();
+      if (mb) {
+        const addr = `${mb}@maildrop.cc`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr);
+        } catch {}
+      }
+    }
+  }, true);
 
   function boot() {
     hideOtherServers();
     injectOpenInboxLink();
-    if (typeof tmState !== "undefined" && tmState) {
-      tmState.provider = "maildrop";
-      tmState.preferred = "maildrop";
+    setBadgeLive();
+    if (!getActiveMailbox()) {
+      const mb = randMailbox();
+      currentMb = mb;
+      const box = document.getElementById("tmAddressBox");
+      if (box) box.textContent = `${mb}@maildrop.cc`;
     }
-    const srv = document.getElementById("tmSrvNameTxt");
-    if (srv) srv.textContent = "Maildrop Live";
+    setStatus(tr("ready"), "var(--emerald)");
   }
 
   if (document.readyState === "loading") {
@@ -21013,6 +21052,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   } else {
     boot();
   }
+  setInterval(() => {
+    const modal = document.getElementById("modTempMailModal");
+    if (modal && (modal.classList.contains("open") || modal.style.display === "flex" || modal.style.display === "block")) {
+      hideOtherServers();
+      injectOpenInboxLink();
+      setBadgeLive();
+      if (!getActiveMailbox()) doGenerate();
+    }
+  }, 1500);
 })();
 </script>
 </body>
