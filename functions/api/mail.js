@@ -1,12 +1,11 @@
 const ALLOWED_PREFIXES = [
-  "https://api.mail.tm/",
-  "https://api.mail.gw/",
+  "https://api.tempmail.lol/",
   "https://api.maildrop.cc/graphql",
 ];
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
@@ -35,13 +34,10 @@ export async function onRequest(context) {
     }
 
     const headers = new Headers();
-    headers.set("Accept", "application/json, application/ld+json");
-    headers.set("Accept-Language", "en-US,en;q=0.9");
+    headers.set("Accept", "application/json");
     headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
     const ct = request.headers.get("Content-Type");
     if (ct) headers.set("Content-Type", ct);
-    const auth = request.headers.get("Authorization");
-    if (auth) headers.set("Authorization", auth);
 
     const init = { method: request.method, headers, redirect: "follow" };
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -50,14 +46,17 @@ export async function onRequest(context) {
 
     const upstream = await fetch(target, init);
     const text = await upstream.text();
-    return new Response(text || JSON.stringify({ error: "Empty upstream response", status: upstream.status }), {
-      status: upstream.status,
-      headers: {
-        ...CORS_HEADERS,
-        "Content-Type": upstream.headers.get("Content-Type") || "application/json",
-        "Cache-Control": "no-store",
-      },
-    });
+    return new Response(
+      text || JSON.stringify({ error: "Empty upstream response", status: upstream.status }),
+      {
+        status: upstream.status,
+        headers: {
+          ...CORS_HEADERS,
+          "Content-Type": upstream.headers.get("Content-Type") || "application/json",
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (err) {
     return new Response(
       JSON.stringify({ error: String((err && err.message) || err || "Proxy error") }),
