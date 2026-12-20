@@ -20648,5 +20648,90 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, 3500);
 })();
 </script>
+  <script id="darkx-yt-fix">
+(function () {
+  if (window.__DX_YT_FIX_V2__) return;
+  window.__DX_YT_FIX_V2__ = true;
+
+  function ensureReferrerMeta() {
+    let meta = document.querySelector('meta[name="referrer"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "referrer");
+      (document.head || document.documentElement).appendChild(meta);
+    }
+    if (meta.getAttribute("content") !== "strict-origin-when-cross-origin") {
+      meta.setAttribute("content", "strict-origin-when-cross-origin");
+    }
+  }
+
+  function fixYouTubeIframe(iframe) {
+    if (!iframe || iframe.tagName !== "IFRAME") return;
+    const rawSrc = iframe.getAttribute("src") || "";
+    if (!/youtube(-nocookie)?\.com\/embed\//i.test(rawSrc)) return;
+    if (iframe.dataset.dxYtFixed === rawSrc) return;
+
+    let nextSrc = rawSrc;
+    try {
+      const u = new URL(rawSrc, location.href);
+      if (!u.searchParams.has("playsinline")) u.searchParams.set("playsinline", "1");
+      if (!u.searchParams.has("rel")) u.searchParams.set("rel", "0");
+      if (/^https?:/i.test(location.origin) && !u.searchParams.has("origin")) {
+        u.searchParams.set("origin", location.origin);
+      }
+      nextSrc = u.toString();
+    } catch {}
+
+    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.removeAttribute("loading");
+    iframe.dataset.dxYtFixed = nextSrc;
+
+    if (nextSrc !== rawSrc) {
+      iframe.setAttribute("src", nextSrc);
+    } else {
+      iframe.src = nextSrc;
+    }
+  }
+
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('iframe[src*="youtube"]').forEach(fixYouTubeIframe);
+  }
+
+  ensureReferrerMeta();
+
+  const mo = new MutationObserver((muts) => {
+    for (const m of muts) {
+      if (m.type === "attributes" && m.target.tagName === "IFRAME") {
+        fixYouTubeIframe(m.target);
+      }
+      m.addedNodes.forEach((n) => {
+        if (n.nodeType !== 1) return;
+        if (n.tagName === "IFRAME") fixYouTubeIframe(n);
+        else scan(n);
+      });
+    }
+  });
+
+  const start = () => {
+    ensureReferrerMeta();
+    scan(document);
+    mo.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["src"]
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
+</script>
 </body>
 </html>
