@@ -20735,20 +20735,22 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILDROP_ONLY_V2__) return;
-  window.__DX_MAILDROP_ONLY_V2__ = true;
+  if (window.__DX_MAILDROP_ONLY_V3__) return;
+  window.__DX_MAILDROP_ONLY_V3__ = true;
 
   const MAILDROP_API = "https://api.maildrop.cc/graphql";
   const MIN_POLL_MS = 10000;
   let lastFetchAt = 0;
+  const msgCache = new Map();
+  let expandedId = "";
 
   const I18N = {
-    ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", err: "تعذّر جلب الوارد حالياً: ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)" },
-    en: { creating: "Creating Maildrop mailbox...", ready: "Ready — auto-checking every 10s", err: "Could not load inbox right now: ", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)" },
-    fr: { creating: "Création de la boîte Maildrop...", ready: "Prêt — vérification chaque 10s", err: "Impossible de charger la boîte : ", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)" },
-    ru: { creating: "Создание ящика Maildrop...", ready: "Готово — автопроверка каждые 10с", err: "Не удалось загрузить входящие: ", empty: "Писем пока нет", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)" },
-    de: { creating: "Maildrop-Postfach wird erstellt...", ready: "Bereit — Auto-Check alle 10s", err: "Posteingang derzeit nicht ladbar: ", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)" },
-    tr: { creating: "Maildrop kutusu oluşturuluyor...", ready: "Hazır — her 10sn otomatik kontrol", err: "Gelen kutusu şu an yüklenemedi: ", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)" }
+    ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", err: "تعذّر جلب الوارد حالياً: ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)", loading: "جاري فتح الرسالة...", emptyBody: "(رسالة بدون نص)", otp: "الرمز المكتشف: ", copied: "تم نسخ الرمز", copyOtp: "نسخ الرمز" },
+    en: { creating: "Creating Maildrop mailbox...", ready: "Ready — auto-checking every 10s", err: "Could not load inbox right now: ", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)", loading: "Loading message...", emptyBody: "(Empty message)", otp: "Detected code: ", copied: "Code copied", copyOtp: "Copy code" },
+    fr: { creating: "Création de la boîte Maildrop...", ready: "Prêt — vérification chaque 10s", err: "Impossible de charger la boîte : ", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)", loading: "Chargement du message...", emptyBody: "(Message vide)", otp: "Code détecté : ", copied: "Code copié", copyOtp: "Copier" },
+    ru: { creating: "Создание ящика Maildrop...", ready: "Готово — автопроверка каждые 10с", err: "Не удалось загрузить входящие: ", empty: "Писем пока нет", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)", loading: "Загрузка письма...", emptyBody: "(Пустое письмо)", otp: "Найден код: ", copied: "Код скопирован", copyOtp: "Копировать" },
+    de: { creating: "Maildrop-Postfach wird erstellt...", ready: "Bereit — Auto-Check alle 10s", err: "Posteingang derzeit nicht ladbar: ", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)", loading: "Nachricht wird geladen...", emptyBody: "(Leere Nachricht)", otp: "Code erkannt: ", copied: "Code kopiert", copyOtp: "Kopieren" },
+    tr: { creating: "Maildrop kutusu oluşturuluyor...", ready: "Hazır — her 10sn otomatik kontrol", err: "Gelen kutusu şu an yüklenemedi: ", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)", loading: "Mesaj yükleniyor...", emptyBody: "(Boş mesaj)", otp: "Bulunan kod: ", copied: "Kod kopyalandı", copyOtp: "Kopyala" }
   };
 
   function tr(k) {
@@ -20764,6 +20766,25 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function safeDecode(s) {
     if (typeof decodeMimeEncodedWords === "function") return decodeMimeEncodedWords(String(s ?? ""));
     return String(s ?? "");
+  }
+
+  function htmlToCleanText(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = String(html || "")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(p|div|tr|h[1-6]|li)>/gi, "\n");
+    return String(tmp.textContent || tmp.innerText || "")
+      .replace(/\r/g, "")
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  function extractOtp(text) {
+    const m = String(text || "").match(/\b(\d{4,8})\b/);
+    return m ? m[1] : "";
   }
 
   function setStatus(msg, color = "var(--emerald)") {
@@ -20866,6 +20887,55 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return { ok: false, data: null, error: lastErr };
   }
 
+  async function fetchMessageBody(mb, rawId) {
+    const id = String(rawId || "").replace(/[^a-zA-Z0-9_-]/g, "");
+    const key = `${mb}:${id}`;
+    if (msgCache.has(key)) return msgCache.get(key);
+    const dq = `query { message(mailbox:"${mb}", id:"${id}") { subject headerfrom html data } }`;
+    const d = await graphqlCall(dq);
+    if (!d.ok || !d.data || !d.data.message) return null;
+    const msg = d.data.message;
+    const bodyText = (msg.data && String(msg.data).trim())
+      ? String(msg.data).trim()
+      : htmlToCleanText(msg.html || "");
+    const out = {
+      subject: safeDecode(msg.subject || tr("noSubject")),
+      from: String(msg.headerfrom || ""),
+      text: bodyText || tr("emptyBody"),
+      otp: extractOtp(bodyText)
+    };
+    msgCache.set(key, out);
+    return out;
+  }
+
+  function renderExpandedBody(box, msg) {
+    if (!box) return;
+    if (!msg) {
+      box.innerHTML = `<div style="opacity:0.75;font-size:12px;">${safeEsc(tr("err"))}</div>`;
+      return;
+    }
+    const otpHtml = msg.otp
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:7px 10px;border-radius:9px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);">
+           <span style="font-size:12.5px;color:#6ee7b7;font-weight:700;">${safeEsc(tr("otp"))}<strong style="letter-spacing:1.5px;color:#fff;">${safeEsc(msg.otp)}</strong></span>
+           <button type="button" class="dx-md-copy-otp" style="padding:4px 10px;border-radius:7px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.2);color:#ecfdf5;font-size:11.5px;font-weight:700;cursor:pointer;">${safeEsc(tr("copyOtp"))}</button>
+         </div>`
+      : "";
+    box.innerHTML = `
+      ${otpHtml}
+      <div style="white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;color:#f1f5f9;max-height:260px;overflow-y:auto;">${safeEsc(msg.text)}</div>
+    `;
+    const copyOtpBtn = box.querySelector(".dx-md-copy-otp");
+    if (copyOtpBtn) {
+      copyOtpBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg.otp).catch(() => {});
+        }
+        if (typeof showToast === "function") showToast(tr("copied"));
+      });
+    }
+  }
+
   function renderInbox(items, mb) {
     const mount = document.getElementById("tmInboxMount");
     const cnt = document.getElementById("tmInboxCount");
@@ -20875,37 +20945,50 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tr("empty"))}</div>`;
       return;
     }
-    mount.innerHTML = items.map((m, i) => `
-      <div class="tm-msg-row" data-md-idx="${i}" style="cursor:pointer;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:8px;background:rgba(255,255,255,0.03);">
-        <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${safeEsc(safeDecode(m.subject || tr("noSubject")))}</div>
-        <div style="font-size:12px;opacity:0.75;">${safeEsc(m.headerfrom || "")}</div>
-      </div>
-    `).join("");
+
+    if (!expandedId && items[0] && items[0].id) {
+      expandedId = String(items[0].id);
+    }
+
+    mount.innerHTML = items.map((m, i) => {
+      const mid = String(m.id || "");
+      const isOpen = mid === expandedId;
+      return `
+        <div class="tm-msg-row" data-md-idx="${i}" data-md-id="${safeEsc(mid)}" style="cursor:pointer;padding:11px;border-radius:12px;border:1px solid ${isOpen ? "rgba(212,175,55,0.5)" : "rgba(255,255,255,0.12)"};margin-bottom:9px;background:${isOpen ? "rgba(212,175,55,0.06)" : "rgba(255,255,255,0.03)"};">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:3px;color:#fff7cc;">${safeEsc(safeDecode(m.subject || tr("noSubject")))}</div>
+          <div style="font-size:12px;opacity:0.75;">${safeEsc(m.headerfrom || "")}</div>
+          <div class="tm-msg-body" style="display:${isOpen ? "block" : "none"};margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.1);font-size:12.5px;"></div>
+        </div>
+      `;
+    }).join("");
 
     mount.querySelectorAll("[data-md-idx]").forEach(row => {
+      const mid = row.dataset.mdId;
+      const bodyBox = row.querySelector(".tm-msg-body");
+
+      if (mid === expandedId && bodyBox) {
+        const key = `${mb}:${mid.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+        if (msgCache.has(key)) {
+          renderExpandedBody(bodyBox, msgCache.get(key));
+        } else {
+          bodyBox.textContent = tr("loading");
+          fetchMessageBody(mb, mid).then(msg => renderExpandedBody(bodyBox, msg));
+        }
+      }
+
       row.addEventListener("click", async () => {
-        const m = items[Number(row.dataset.mdIdx)];
-        if (!m || !m.id) return;
-        const dq = `query { message(mailbox:"${mb}", id:"${String(m.id).replace(/[^a-zA-Z0-9_-]/g, "")}") { subject headerfrom html data } }`;
-        const d = await graphqlCall(dq);
-        if (!d.ok || !d.data || !d.data.message) {
-          setStatus(`${tr("err")}${d.error}`, "#f87171");
+        if (expandedId === mid) {
+          expandedId = "";
+          if (bodyBox) bodyBox.style.display = "none";
           return;
         }
-        const msg = d.data.message;
-        if (typeof renderCleanEmailInPane === "function") {
-          try {
-            renderCleanEmailInPane({ subject: msg.subject || "", from: msg.headerfrom || "", html: msg.html || "", text: msg.data || "" });
-            return;
-          } catch {}
-        }
-        const pane = document.getElementById("tmReadPane");
-        if (pane) {
-          pane.innerHTML = `
-            <div style="font-weight:700;margin-bottom:6px;">${safeEsc(safeDecode(msg.subject || tr("noSubject")))}</div>
-            <div style="font-size:12px;opacity:0.75;margin-bottom:10px;">${safeEsc(msg.headerfrom || "")}</div>
-            <div style="white-space:pre-wrap;font-size:13px;line-height:1.55;">${safeEsc(msg.data || String(msg.html || "").replace(/<[^>]+>/g, " "))}</div>
-          `;
+        expandedId = mid;
+        mount.querySelectorAll(".tm-msg-body").forEach(b => { b.style.display = "none"; });
+        if (bodyBox) {
+          bodyBox.style.display = "block";
+          bodyBox.textContent = tr("loading");
+          const msg = await fetchMessageBody(mb, mid);
+          renderExpandedBody(bodyBox, msg);
         }
       });
     });
@@ -20914,6 +20997,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   window.createRealTempEmail = async function () {
     hideOtherServers();
     injectOpenInboxLink();
+    expandedId = "";
+    msgCache.clear();
     setStatus(tr("creating"), "var(--gold)");
     const mb = randMailbox();
     const address = `${mb}@maildrop.cc`;
@@ -20983,6 +21068,107 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   } else {
     boot();
   }
+})();
+</script>
+<script id="darkx-tempmail-icons">
+(() => {
+  if (window.__DX_TM_LUX_ICONS_V1__) return;
+  window.__DX_TM_LUX_ICONS_V1__ = true;
+
+  const ICONS = {
+    headerMail: `<svg data-dx-lux="1" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 0 8px rgba(52,211,153,0.45));">
+      <defs>
+        <linearGradient id="dxTmHdrG" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFF3C4"/>
+          <stop offset="48%" stop-color="#34D399"/>
+          <stop offset="100%" stop-color="#0EA5E9"/>
+        </linearGradient>
+      </defs>
+      <rect x="2.5" y="4.5" width="19" height="15" rx="4" fill="rgba(16,185,129,0.14)" stroke="url(#dxTmHdrG)" stroke-width="1.85"/>
+      <path d="M4.2 7.2L10.7 12.1a2.2 2.2 0 0 0 2.6 0l6.5-4.9" stroke="url(#dxTmHdrG)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="19" cy="5.5" r="2.1" fill="#FDE68A" stroke="#090D16" stroke-width="0.9"/>
+    </svg>`,
+
+    generate: `<svg data-dx-lux="1" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 0 6px rgba(56,189,248,0.45));">
+      <defs>
+        <linearGradient id="dxTmGenG" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E0F2FE"/>
+          <stop offset="50%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#D4AF37"/>
+        </linearGradient>
+      </defs>
+      <path d="M20.2 12a8.2 8.2 0 0 1-14.2 5.6M3.8 12A8.2 8.2 0 0 1 18 6.4" stroke="url(#dxTmGenG)" stroke-width="1.95" stroke-linecap="round"/>
+      <path d="M18.4 3.6v3.4H15M5.6 20.4V17H9" stroke="url(#dxTmGenG)" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2" fill="#FFF3C4"/>
+    </svg>`,
+
+    copy: `<svg data-dx-lux="1" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 0 6px rgba(212,175,55,0.4));">
+      <defs>
+        <linearGradient id="dxTmCpyG" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFF7CC"/>
+          <stop offset="55%" stop-color="#D4AF37"/>
+          <stop offset="100%" stop-color="#38BDF8"/>
+        </linearGradient>
+      </defs>
+      <rect x="8.8" y="8.2" width="11.2" height="12.2" rx="3" fill="rgba(212,175,55,0.12)" stroke="url(#dxTmCpyG)" stroke-width="1.85"/>
+      <path d="M15.4 8.2V6.1A2.6 2.6 0 0 0 12.8 3.5H6.6A2.6 2.6 0 0 0 4 6.1v7.4a2.6 2.6 0 0 0 2.6 2.6h2.2" stroke="url(#dxTmCpyG)" stroke-width="1.85" stroke-linecap="round"/>
+    </svg>`,
+
+    refresh: `<svg data-dx-lux="1" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 0 6px rgba(52,211,153,0.42));">
+      <defs>
+        <linearGradient id="dxTmRefG" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#A7F3D0"/>
+          <stop offset="52%" stop-color="#34D399"/>
+          <stop offset="100%" stop-color="#38BDF8"/>
+        </linearGradient>
+      </defs>
+      <path d="M12 3.5a8.5 8.5 0 1 1-6.9 3.5" stroke="url(#dxTmRefG)" stroke-width="1.95" stroke-linecap="round"/>
+      <path d="M4.3 3.4v4.2h4.2" stroke="url(#dxTmRefG)" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 8.2v4.1l2.8 1.7" stroke="#E0F2FE" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+
+    openWeb: `<svg data-dx-lux="1" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 0 6px rgba(56,189,248,0.45));">
+      <defs>
+        <linearGradient id="dxTmOpnG" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E0F2FE"/>
+          <stop offset="55%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#C084FC"/>
+        </linearGradient>
+      </defs>
+      <path d="M13.5 4h6.5v6.5" stroke="url(#dxTmOpnG)" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10.5 13.5L20 4" stroke="url(#dxTmOpnG)" stroke-width="1.95" stroke-linecap="round"/>
+      <path d="M19.5 14v3.4A2.6 2.6 0 0 1 16.9 20H6.6A2.6 2.6 0 0 1 4 17.4V7.1A2.6 2.6 0 0 1 6.6 4.5H10" stroke="url(#dxTmOpnG)" stroke-width="1.85" stroke-linecap="round"/>
+    </svg>`
+  };
+
+  function swapSvg(el, html) {
+    if (!el) return;
+    const old = el.querySelector("svg");
+    if (!old || old.dataset.dxLux === "1") return;
+    const tmp = document.createElement("span");
+    tmp.innerHTML = html;
+    const next = tmp.firstElementChild;
+    if (next) old.replaceWith(next);
+  }
+
+  function applyIcons() {
+    const modal = document.getElementById("modTempMailModal");
+    if (!modal) return;
+    swapSvg(document.getElementById("btnTmGenerate"), ICONS.generate);
+    swapSvg(document.getElementById("btnTmCopy"), ICONS.copy);
+    swapSvg(document.getElementById("btnTmRefresh"), ICONS.refresh);
+    swapSvg(document.getElementById("btnTmOpenWeb"), ICONS.openWeb);
+
+    const hdr = modal.querySelector("h2, h3, .modal-title, .tm-header");
+    if (hdr) swapSvg(hdr, ICONS.headerMail);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyIcons);
+  } else {
+    applyIcons();
+  }
+  setInterval(applyIcons, 1200);
 })();
 </script>
 </body>
