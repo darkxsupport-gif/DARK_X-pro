@@ -20735,11 +20735,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILTM_V9__) return;
-  window.__DX_MAILTM_V9__ = true;
+  if (window.__DX_MAILTM_V10__) return;
+  window.__DX_MAILTM_V10__ = true;
 
   const API_BASE = "https://api.mail.tm";
-  const STORAGE_KEY = "dx_mailtm_v9";
+  const STORAGE_KEY = "dx_mailtm_v10";
   const POLL_SEC = 10;
 
   let acct = { address: "", password: "", token: "" };
@@ -20754,42 +20754,48 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", genOk: "تم توليد بريد جديد",
       refOk: "تم تحديث الوارد", err: "خطأ بالاتصال: ", empty: "لا توجد رسائل حالياً",
       noSubject: "(بدون عنوان)", autoLbl: "فحص تلقائي", otp: "الرمز: ",
-      copy: "نسخ", copied: "تم النسخ", msgs: "رسالة", srvLabel: "Mail.tm"
+      copy: "نسخ", copied: "تم النسخ", msgs: "رسالة", srvLabel: "Mail.tm",
+      direct: "مباشر", proxy: "بروكسي"
     },
     en: {
       creating: "Creating mailbox...", checking: "Checking inbox...",
       ready: "Ready — auto-checking every 10s", genOk: "New mailbox created",
       refOk: "Inbox refreshed", err: "Connection error: ", empty: "No messages yet",
       noSubject: "(No subject)", autoLbl: "Auto check", otp: "Code: ",
-      copy: "Copy", copied: "Copied", msgs: "msg", srvLabel: "Mail.tm"
+      copy: "Copy", copied: "Copied", msgs: "msg", srvLabel: "Mail.tm",
+      direct: "direct", proxy: "proxy"
     },
     fr: {
       creating: "Création de la boîte...", checking: "Vérification...",
       ready: "Prêt — vérification chaque 10s", genOk: "Nouvelle boîte créée",
       refOk: "Boîte actualisée", err: "Erreur : ", empty: "Aucun message pour le moment",
       noSubject: "(Sans objet)", autoLbl: "Vérif auto", otp: "Code : ",
-      copy: "Copier", copied: "Copié", msgs: "msg", srvLabel: "Mail.tm"
+      copy: "Copier", copied: "Copié", msgs: "msg", srvLabel: "Mail.tm",
+      direct: "direct", proxy: "proxy"
     },
     ru: {
       creating: "Создание ящика...", checking: "Проверка входящих...",
       ready: "Готово — автопроверка каждые 10с", genOk: "Создан новый ящик",
       refOk: "Входящие обновлены", err: "Ошибка связи: ", empty: "Писем пока нет",
       noSubject: "(Без темы)", autoLbl: "Автопроверка", otp: "Код: ",
-      copy: "Копировать", copied: "Скопировано", msgs: "шт", srvLabel: "Mail.tm"
+      copy: "Копировать", copied: "Скопировано", msgs: "шт", srvLabel: "Mail.tm",
+      direct: "прямо", proxy: "прокси"
     },
     de: {
       creating: "Postfach wird erstellt...", checking: "Posteingang wird geprüft...",
       ready: "Bereit — Auto-Check alle 10s", genOk: "Neues Postfach erstellt",
       refOk: "Aktualisiert", err: "Verbindungsfehler: ", empty: "Noch keine Nachrichten",
       noSubject: "(Kein Betreff)", autoLbl: "Auto-Check", otp: "Code: ",
-      copy: "Kopieren", copied: "Kopiert", msgs: "Nachr.", srvLabel: "Mail.tm"
+      copy: "Kopieren", copied: "Kopiert", msgs: "Nachr.", srvLabel: "Mail.tm",
+      direct: "direkt", proxy: "proxy"
     },
     tr: {
       creating: "Posta oluşturuluyor...", checking: "Gelen kutusu kontrol ediliyor...",
       ready: "Hazır — her 10sn otomatik kontrol", genOk: "Yeni posta oluşturuldu",
       refOk: "Gelen kutusu yenilendi", err: "Bağlantı hatası: ", empty: "Henüz mesaj yok",
       noSubject: "(Konu yok)", autoLbl: "Oto kontrol", otp: "Kod: ",
-      copy: "Kopyala", copied: "Kopyalandı", msgs: "msj", srvLabel: "Mail.tm"
+      copy: "Kopyala", copied: "Kopyalandı", msgs: "msj", srvLabel: "Mail.tm",
+      direct: "direkt", proxy: "proxy"
     }
   };
 
@@ -20844,6 +20850,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
     } catch {}
   }
+
+  function srvMailIcon() {
+    return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:4px;"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+  }
+  function otpKeyIcon() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:5px;"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
+  }
+
   function updateServerUI() {
     const badge = document.getElementById("tmSrvNameTxt");
     if (badge) badge.textContent = "Mail.tm Live";
@@ -20851,24 +20865,27 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (openBtn) openBtn.remove();
     const bar = document.getElementById("tmSrvBar");
     if (!bar) return;
-    let shown = 0;
+    let targetBtn = null;
     bar.querySelectorAll("[data-tm-srv]").forEach(btn => {
       const srv = String(btn.getAttribute("data-tm-srv") || "").toLowerCase();
       if (srv === "mailtm" || srv === "mail.tm") {
         btn.style.display = "";
         btn.classList.add("gold-on");
-        shown++;
+        targetBtn = btn;
       } else {
         btn.style.display = "none";
       }
     });
-    if (!shown) {
-      const first = bar.querySelector("[data-tm-srv]");
-      if (first) {
-        first.style.display = "";
-        first.textContent = tr("srvLabel");
-        first.classList.add("gold-on");
+    if (!targetBtn) {
+      targetBtn = bar.querySelector("[data-tm-srv]");
+      if (targetBtn) {
+        targetBtn.style.display = "";
+        targetBtn.classList.add("gold-on");
       }
+    }
+    if (targetBtn && targetBtn.dataset.dxCleanIcon !== "1") {
+      targetBtn.dataset.dxCleanIcon = "1";
+      targetBtn.innerHTML = `${srvMailIcon()}<span>${safeEsc(tr("srvLabel"))}</span>`;
     }
   }
 
@@ -20914,33 +20931,44 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   async function apiCall(path, opts = {}) {
     const target = `${API_BASE}${path}`;
     const proxyUrl = `/api/mail?url=${encodeURIComponent(target)}`;
-    const headers = Object.assign({ "Accept": "application/json" }, opts.headers || {});
-    if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
-    if (opts.auth && acct.token) headers["Authorization"] = `Bearer ${acct.token}`;
+    const endpoints = [
+      { url: target, via: tr("direct") },
+      { url: proxyUrl, via: tr("proxy") }
+    ];
+    let last = { ok: false, status: 0, data: null, error: "NET", via: "" };
 
-    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
-    try {
-      const res = await fetch(proxyUrl, {
-        method: opts.method || "GET",
-        headers,
-        body: opts.body ? JSON.stringify(opts.body) : undefined,
-        cache: "no-store",
-        signal: ctrl ? ctrl.signal : undefined
-      });
-      const text = await res.text();
-      let data = null;
-      try { data = text ? JSON.parse(text) : null; } catch {}
-      if (!res.ok) {
-        const msg = (data && (data["hydra:description"] || data.message || data.error)) || `HTTP ${res.status}`;
-        return { ok: false, status: res.status, data, error: msg };
+    for (const ep of endpoints) {
+      const headers = Object.assign({ "Accept": "application/json" }, opts.headers || {});
+      if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+      if (opts.auth && acct.token) headers["Authorization"] = `Bearer ${acct.token}`;
+
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      try {
+        const res = await fetch(ep.url, {
+          method: opts.method || "GET",
+          headers,
+          body: opts.body ? JSON.stringify(opts.body) : undefined,
+          cache: "no-store",
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch {}
+        if (!res.ok) {
+          const msg = (data && (data["hydra:description"] || data.message || data.error)) || `HTTP ${res.status}`;
+          last = { ok: false, status: res.status, data, error: `${msg} (${ep.via})`, via: ep.via };
+          if (res.status === 401) return last;
+          continue;
+        }
+        return { ok: true, status: res.status, data, error: "", via: ep.via };
+      } catch (e) {
+        last = { ok: false, status: 0, data: null, error: `${(e && e.name === "AbortError") ? "TIMEOUT" : "NET"} (${ep.via})`, via: ep.via };
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-      return { ok: true, status: res.status, data, error: "" };
-    } catch (e) {
-      return { ok: false, status: 0, data: null, error: (e && e.name === "AbortError") ? "TIMEOUT" : "NET" };
-    } finally {
-      if (timer) clearTimeout(timer);
     }
+    return last;
   }
 
   async function createAccount() {
@@ -21015,7 +21043,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (otp) {
         const otpDiv = document.createElement("div");
         otpDiv.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin-bottom:8px;border-radius:8px;background:rgba(34,211,156,0.12);border:1px solid rgba(34,211,156,0.35);";
-        otpDiv.innerHTML = `<span style="font-weight:800;color:#6ee7b7;direction:ltr;">${safeEsc(tr("otp"))}${safeEsc(otp)}</span>`;
+        otpDiv.innerHTML = `<span style="display:inline-flex;align-items:center;font-weight:800;color:#6ee7b7;direction:ltr;">${otpKeyIcon()}${safeEsc(tr("otp"))}${safeEsc(otp)}</span>`;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "glass-btn green-on";
@@ -21118,7 +21146,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
     const list = Array.isArray(r.data["hydra:member"]) ? r.data["hydra:member"] : [];
     renderInbox(list);
-    setStatus(`${tr("ready")} • ${list.length} ${tr("msgs")}`, "var(--emerald)");
+    setStatus(`${tr("ready")} • ${list.length} ${tr("msgs")} (${r.via})`, "var(--emerald)");
     if (force) toast(tr("refOk"));
   }
 
