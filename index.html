@@ -20735,22 +20735,22 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILDROP_ONLY_V3__) return;
-  window.__DX_MAILDROP_ONLY_V3__ = true;
+  if (window.__DX_MAILDROP_ONLY_V4__) return;
+  window.__DX_MAILDROP_ONLY_V4__ = true;
 
   const MAILDROP_API = "https://api.maildrop.cc/graphql";
-  const MIN_POLL_MS = 10000;
+  const MIN_POLL_MS = 8000;
   let lastFetchAt = 0;
   const msgCache = new Map();
   let expandedId = "";
 
   const I18N = {
-    ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", err: "تعذّر جلب الوارد حالياً: ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)", loading: "جاري فتح الرسالة...", emptyBody: "(رسالة بدون نص)", otp: "الرمز المكتشف: ", copied: "تم نسخ الرمز", copyOtp: "نسخ الرمز" },
-    en: { creating: "Creating Maildrop mailbox...", ready: "Ready — auto-checking every 10s", err: "Could not load inbox right now: ", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)", loading: "Loading message...", emptyBody: "(Empty message)", otp: "Detected code: ", copied: "Code copied", copyOtp: "Copy code" },
-    fr: { creating: "Création de la boîte Maildrop...", ready: "Prêt — vérification chaque 10s", err: "Impossible de charger la boîte : ", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)", loading: "Chargement du message...", emptyBody: "(Message vide)", otp: "Code détecté : ", copied: "Code copié", copyOtp: "Copier" },
-    ru: { creating: "Создание ящика Maildrop...", ready: "Готово — автопроверка каждые 10с", err: "Не удалось загрузить входящие: ", empty: "Писем пока нет", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)", loading: "Загрузка письма...", emptyBody: "(Пустое письмо)", otp: "Найден код: ", copied: "Код скопирован", copyOtp: "Копировать" },
-    de: { creating: "Maildrop-Postfach wird erstellt...", ready: "Bereit — Auto-Check alle 10s", err: "Posteingang derzeit nicht ladbar: ", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)", loading: "Nachricht wird geladen...", emptyBody: "(Leere Nachricht)", otp: "Code erkannt: ", copied: "Code kopiert", copyOtp: "Kopieren" },
-    tr: { creating: "Maildrop kutusu oluşturuluyor...", ready: "Hazır — her 10sn otomatik kontrol", err: "Gelen kutusu şu an yüklenemedi: ", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)", loading: "Mesaj yükleniyor...", emptyBody: "(Boş mesaj)", otp: "Bulunan kod: ", copied: "Kod kopyalandı", copyOtp: "Kopyala" }
+    ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 8 ثوانٍ", err: "تعذّر الاتصال مؤقتاً: ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)", loading: "جاري فتح الرسالة...", emptyBody: "(رسالة بدون نص)", otp: "الرمز المكتشف: ", copied: "تم نسخ الرمز", copyOtp: "نسخ الرمز" },
+    en: { creating: "Creating Maildrop mailbox...", ready: "Ready — auto-checking every 8s", err: "Temporary error: ", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)", loading: "Loading message...", emptyBody: "(Empty message)", otp: "Detected code: ", copied: "Code copied", copyOtp: "Copy code" },
+    fr: { creating: "Création de la boîte Maildrop...", ready: "Prêt — vérification chaque 8s", err: "Erreur temporaire : ", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)", loading: "Chargement du message...", emptyBody: "(Message vide)", otp: "Code détecté : ", copied: "Code copié", copyOtp: "Copier" },
+    ru: { creating: "Создание ящика Maildrop...", ready: "Готово — автопроверка каждые 8с", err: "Временная ошибка: ", empty: "Писем пока нет", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)", loading: "Загрузка письма...", emptyBody: "(Пустое письмо)", otp: "Найден код: ", copied: "Код скопирован", copyOtp: "Копировать" },
+    de: { creating: "Maildrop-Postfach wird erstellt...", ready: "Bereit — Auto-Check alle 8s", err: "Vorübergehender Fehler: ", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)", loading: "Nachricht wird geladen...", emptyBody: "(Leere Nachricht)", otp: "Code erkannt: ", copied: "Code kopiert", copyOtp: "Kopieren" },
+    tr: { creating: "Maildrop kutusu oluşturuluyor...", ready: "Hazır — her 8sn otomatik kontrol", err: "Geçici hata: ", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)", loading: "Mesaj yükleniyor...", emptyBody: "(Boş mesaj)", otp: "Bulunan kod: ", copied: "Kod kopyalandı", copyOtp: "Kopyala" }
   };
 
   function tr(k) {
@@ -20849,12 +20849,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   async function graphqlCall(query) {
     const proxyUrl = `/api/mail?url=${encodeURIComponent(MAILDROP_API)}`;
-    const endpoints = [MAILDROP_API, proxyUrl];
+    const endpoints = [proxyUrl, MAILDROP_API];
     let lastErr = "NET";
 
     for (const url of endpoints) {
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -21015,7 +21015,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         password: "",
         sid: "",
         lastMsgCount: 0,
-        secLeft: 10
+        secLeft: 8
       });
     }
     const box = document.getElementById("tmAddressBox");
