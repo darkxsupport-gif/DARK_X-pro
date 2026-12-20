@@ -20733,26 +20733,26 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
-   <script id="darkx-tempmail-maildrop-only">
+  <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILDROP_ONLY_V7__) return;
-  window.__DX_MAILDROP_ONLY_V7__ = true;
+  if (window.__DX_MAILDROP_ONLY_V8__) return;
+  window.__DX_MAILDROP_ONLY_V8__ = true;
 
   const MAILDROP_API = "https://api.maildrop.cc/graphql";
   const POLL_SEC = 10;
   let currentMb = "";
   let secLeft = POLL_SEC;
   let loopTimer = null;
-  let refreshing = false;
+  let activeReqId = 0;
   let cooldownUntil = 0;
 
   const I18N = {
-    ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", err: "تعذّر جلب الوارد حالياً: ", wait: "ضغط مؤقت من Maildrop — إعادة المحاولة بعد ثوانٍ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)", autoLbl: "فحص تلقائي", otp: "الرمز: ", copy: "نسخ", copied: "تم النسخ" },
-    en: { creating: "Creating Maildrop mailbox...", ready: "Ready — auto-checking every 10s", err: "Could not load inbox right now: ", wait: "Temporary Maildrop limit — retrying shortly", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)", autoLbl: "Auto check", otp: "Code: ", copy: "Copy", copied: "Copied" },
-    fr: { creating: "Création de la boîte Maildrop...", ready: "Prêt — vérification chaque 10s", err: "Impossible de charger la boîte : ", wait: "Limite temporaire Maildrop — nouvel essai...", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)", autoLbl: "Vérif auto", otp: "Code : ", copy: "Copier", copied: "Copié" },
-    ru: { creating: "Создание ящика Maildrop...", ready: "Готово — автопроверка каждые 10с", err: "Не удалось загрузить входящие: ", wait: "Временный лимит Maildrop — повтор скоро", empty: "Писем пока нет", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)", autoLbl: "Автопроверка", otp: "Код: ", copy: "Копировать", copied: "Скопировано" },
-    de: { creating: "Maildrop-Postfach wird erstellt...", ready: "Bereit — Auto-Check alle 10s", err: "Posteingang derzeit nicht ladbar: ", wait: "Temporäres Maildrop-Limit — kurzer Retry", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)", autoLbl: "Auto-Check", otp: "Code: ", copy: "Kopieren", copied: "Kopiert" },
-    tr: { creating: "Maildrop kutusu oluşturuluyor...", ready: "Hazır — her 10sn otomatik kontrol", err: "Gelen kutusu şu an yüklenemedi: ", wait: "Geçici Maildrop sınırı — tekrar denenecek", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)", autoLbl: "Oto kontrol", otp: "Kod: ", copy: "Kopyala", copied: "Kopyalandı" }
+    ar: { checking: "جاري فحص الوارد...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", genOk: "تم توليد بريد جديد", refOk: "تم تحديث الوارد", err: "خطأ بالاتصال: ", wait: "ضغط مؤقت من Maildrop — إعادة المحاولة بعد ثوانٍ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)", autoLbl: "فحص تلقائي", otp: "الرمز: ", copy: "نسخ", copied: "تم النسخ", direct: "مباشر", proxy: "بروكسي", msgs: "رسالة" },
+    en: { checking: "Checking inbox...", ready: "Ready — auto-checking every 10s", genOk: "New mailbox created", refOk: "Inbox refreshed", err: "Connection error: ", wait: "Temporary Maildrop limit — retrying shortly", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)", autoLbl: "Auto check", otp: "Code: ", copy: "Copy", copied: "Copied", direct: "direct", proxy: "proxy", msgs: "msg" },
+    fr: { checking: "Vérification...", ready: "Prêt — vérification chaque 10s", genOk: "Nouvelle boîte créée", refOk: "Boîte actualisée", err: "Erreur : ", wait: "Limite temporaire Maildrop — nouvel essai...", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)", autoLbl: "Vérif auto", otp: "Code : ", copy: "Copier", copied: "Copié", direct: "direct", proxy: "proxy", msgs: "msg" },
+    ru: { checking: "Проверка входящих...", ready: "Готово — автопроверка каждые 10с", genOk: "Создан новый ящик", refOk: "Входящие обновлены", empty: "Писем пока нет", err: "Ошибка связи: ", wait: "Временный лимит Maildrop — повтор скоро", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)", autoLbl: "Автопроверка", otp: "Код: ", copy: "Копировать", copied: "Скопировано", direct: "прямо", proxy: "прокси", msgs: "шт" },
+    de: { checking: "Posteingang wird geprüft...", ready: "Bereit — Auto-Check alle 10s", genOk: "Neues Postfach erstellt", refOk: "Aktualisiert", err: "Verbindungsfehler: ", wait: "Temporäres Maildrop-Limit — kurzer Retry", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)", autoLbl: "Auto-Check", otp: "Code: ", copy: "Kopieren", copied: "Kopiert", direct: "direkt", proxy: "proxy", msgs: "Nachr." },
+    tr: { checking: "Gelen kutusu kontrol ediliyor...", ready: "Hazır — her 10sn otomatik kontrol", genOk: "Yeni posta oluşturuldu", refOk: "Gelen kutusu yenilendi", err: "Bağlantı hatası: ", wait: "Geçici Maildrop sınırı — tekrar denenecek", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)", autoLbl: "Oto kontrol", otp: "Kod: ", copy: "Kopyala", copied: "Kopyalandı", direct: "direkt", proxy: "proxy", msgs: "msj" }
   };
 
   function tr(k) {
@@ -20770,6 +20770,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return String(s ?? "");
   }
 
+  function toast(msg) {
+    try { if (typeof showToast === "function") showToast(msg); } catch {}
+  }
+
   function mdCleanText(html) {
     const tmp = document.createElement("div");
     tmp.innerHTML = String(html || "")
@@ -20779,6 +20783,24 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .replace(/<\/(p|div|tr|h[1-6]|li)>/gi, "\n");
     return String(tmp.textContent || tmp.innerText || "")
       .replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function extractBody(msg) {
+    if (msg.html && String(msg.html).trim().length > 5) {
+      const cleaned = mdCleanText(msg.html);
+      if (cleaned) return cleaned;
+    }
+    const raw = String(msg.data || "").trim();
+    if (!raw) return "";
+    if (/^(Received:|MIME-Version:|Return-Path:|Content-Type:|From:|Subject:)/im.test(raw) && typeof extractMimePartBody === "function") {
+      try {
+        const parsed = extractMimePartBody(raw);
+        if (parsed && parsed.body) {
+          return parsed.ct.includes("html") ? mdCleanText(parsed.body) : parsed.body;
+        }
+      } catch {}
+    }
+    return raw;
   }
 
   function extractOtp(txt) {
@@ -20903,21 +20925,24 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       const mb = getValidMaildropMailbox();
       if (!mb) return;
       window.open(`https://maildrop.cc/inbox/?mailbox=${encodeURIComponent(mb)}`, "_blank", "noopener,noreferrer");
-      try { if (typeof showToast === "function") showToast(tr("opened")); } catch {}
+      toast(tr("opened"));
     });
     copyBtn.insertAdjacentElement("afterend", btn);
   }
 
   async function graphqlCall(query) {
     const proxyUrl = `/api/mail?url=${encodeURIComponent(MAILDROP_API)}`;
-    const endpoints = [MAILDROP_API, proxyUrl];
+    const endpoints = [
+      { url: MAILDROP_API, via: tr("direct") },
+      { url: proxyUrl, via: tr("proxy") }
+    ];
     let lastErr = "NET";
 
-    for (const url of endpoints) {
+    for (const ep of endpoints) {
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
       try {
-        const res = await fetch(url, {
+        const res = await fetch(ep.url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ query }),
@@ -20928,28 +20953,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         let data = null;
         try { data = text ? JSON.parse(text) : null; } catch {}
         if (!res.ok) {
-          lastErr = `HTTP ${res.status}`;
+          lastErr = `HTTP ${res.status} (${ep.via})`;
           if (res.status === 403 || res.status === 429 || res.status === 430) {
             cooldownUntil = Date.now() + 20000;
           }
           continue;
         }
         if (data && Array.isArray(data.errors) && data.errors.length) {
-          lastErr = String(data.errors[0].message || "GraphQL error");
+          lastErr = `${String(data.errors[0].message || "GraphQL")} (${ep.via})`;
           continue;
         }
         if (data && data.data) {
           cooldownUntil = 0;
-          return { ok: true, data: data.data, error: "" };
+          return { ok: true, data: data.data, via: ep.via, error: "" };
         }
-        lastErr = "EMPTY";
+        lastErr = `EMPTY (${ep.via})`;
       } catch (e) {
-        lastErr = (e && e.name === "AbortError") ? "TIMEOUT" : "CORS/NET";
+        lastErr = `${(e && e.name === "AbortError") ? "TIMEOUT" : "CORS/NET"} (${ep.via})`;
       } finally {
         if (timer) clearTimeout(timer);
       }
     }
-    return { ok: false, data: null, error: lastErr };
+    return { ok: false, data: null, via: "", error: lastErr };
   }
 
   function renderInbox(items, mb) {
@@ -20985,7 +21010,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         return;
       }
       const msg = d.data.message;
-      const body = (msg.data && String(msg.data).trim()) ? String(msg.data).trim() : mdCleanText(msg.html || "");
+      const body = extractBody(msg);
       const otp = extractOtp(`${msg.subject || ""} ${body}`);
       box.innerHTML = "";
       if (otp) {
@@ -21038,11 +21063,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       hideOtherServers();
       injectOpenInboxLink();
       setBadgeLive();
-      if (!getValidMaildropMailbox()) {
-        syncAddressToUI(randMailbox());
-      } else {
-        syncAddressToUI(getValidMaildropMailbox());
-      }
+      const existing = getValidMaildropMailbox();
+      syncAddressToUI(existing || randMailbox());
       secLeft--;
       setAutoLbl(secLeft);
       if (secLeft <= 0) {
@@ -21060,7 +21082,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     cooldownUntil = 0;
     secLeft = POLL_SEC;
     setAutoLbl(secLeft);
-    setStatus(tr("ready"), "var(--emerald)");
+    const mount = document.getElementById("tmInboxMount");
+    const cnt = document.getElementById("tmInboxCount");
+    const readPane = document.getElementById("tmReadPane");
+    if (readPane) readPane.style.display = "none";
+    if (cnt) cnt.textContent = "0";
+    if (mount) mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tr("checking"))}</div>`;
+    setStatus(tr("checking"), "var(--gold)");
+    toast(`${tr("genOk")}: ${mb}@maildrop.cc`);
     startLoop();
     await doRefresh(true, mb);
     return true;
@@ -21071,34 +21100,32 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     hideOtherServers();
     injectOpenInboxLink();
     let mb = explicitMb ? cleanMailbox(explicitMb) : getValidMaildropMailbox();
-    if (!mb) {
-      mb = syncAddressToUI(randMailbox());
-    } else {
-      syncAddressToUI(mb);
-    }
-    if (refreshing) return;
+    if (!mb) mb = syncAddressToUI(randMailbox());
+    else syncAddressToUI(mb);
+
     if (!force && Date.now() < cooldownUntil) {
       setStatus(tr("wait"), "var(--gold)");
       return;
     }
-    refreshing = true;
-    try {
-      const r = await graphqlCall(`query { inbox(mailbox:"${mb}") { id headerfrom subject date } }`);
-      if (!r.ok) {
-        if (r.error === "HTTP 403" || r.error === "HTTP 429" || r.error === "HTTP 430") {
-          setStatus(tr("wait"), "var(--gold)");
-        } else {
-          setStatus(`${tr("err")}${r.error}`, "#f87171");
-        }
-        return;
+
+    const reqId = ++activeReqId;
+    if (force) setStatus(tr("checking"), "var(--gold)");
+
+    const r = await graphqlCall(`query { inbox(mailbox:"${mb}") { id headerfrom subject date } }`);
+    if (reqId !== activeReqId) return;
+
+    if (!r.ok) {
+      if (/HTTP (403|429|430)/.test(r.error)) {
+        setStatus(`${tr("wait")} [${r.error}]`, "var(--gold)");
+      } else {
+        setStatus(`${tr("err")}${r.error}`, "#f87171");
       }
-      const list = Array.isArray(r.data.inbox) ? r.data.inbox : [];
-      renderInbox(list, mb);
-      setStatus(tr("ready"), "var(--emerald)");
-    } catch {}
-    finally {
-      refreshing = false;
+      return;
     }
+    const list = Array.isArray(r.data.inbox) ? r.data.inbox : [];
+    renderInbox(list, mb);
+    setStatus(`${tr("ready")} • ${list.length} ${tr("msgs")} (${r.via})`, "var(--emerald)");
+    if (force && !explicitMb) toast(tr("refOk"));
   }
 
   window.createRealTempEmail = doGenerate;
@@ -21136,7 +21163,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr);
         } catch {}
-        try { if (typeof showToast === "function") showToast(tr("copied")); } catch {}
+        toast(tr("copied"));
       }
     }
   }, true);
