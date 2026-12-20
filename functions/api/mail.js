@@ -1,38 +1,53 @@
-const ALLOWED_TARGET = "https://api.maildrop.cc/graphql";
+const ALLOWED_PREFIXES = [
+  "https://api.mail.tm/",
+  "https://api.maildrop.cc/graphql",
+];
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
+
+function isAllowed(target) {
+  return ALLOWED_PREFIXES.some((p) => target.startsWith(p));
+}
 
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function onRequestPost(context) {
-  try {
-    const reqUrl = new URL(context.request.url);
-    const targetParam = reqUrl.searchParams.get("url") || ALLOWED_TARGET;
+export async function onRequest(context) {
+  const { request } = context;
+  if (request.method === "OPTIONS") {
+    return onRequestOptions();
+  }
 
-    if (targetParam !== ALLOWED_TARGET) {
+  try {
+    const reqUrl = new URL(request.url);
+    const target = reqUrl.searchParams.get("url") || "";
+    if (!target || !isAllowed(target)) {
       return new Response(JSON.stringify({ error: "Target not allowed" }), {
         status: 403,
         headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       });
     }
 
-    const body = await context.request.text();
-    const upstream = await fetch(ALLOWED_TARGET, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "User-Agent": "DARKX-Maildrop-Proxy/1.0",
-      },
-      body,
-    });
+    const headers = {
+      "Accept": "application/json",
+      "User-Agent": "DARKX-Mail-Proxy/2.0",
+    };
+    const ct = request.headers.get("Content-Type");
+    if (ct) headers["Content-Type"] = ct;
+    const auth = request.headers.get("Authorization");
+    if (auth) headers["Authorization"] = auth;
 
+    const init = { method: request.method, headers };
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      init.body = await request.text();
+    }
+
+    const upstream = await fetch(target, init);
     const text = await upstream.text();
     return new Response(text, {
       status: upstream.status,
