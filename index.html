@@ -20735,46 +20735,76 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILDROP_ONLY_V8__) return;
-  window.__DX_MAILDROP_ONLY_V8__ = true;
+  if (window.__DX_MAILTM_V9__) return;
+  window.__DX_MAILTM_V9__ = true;
 
-  const MAILDROP_API = "https://api.maildrop.cc/graphql";
+  const API_BASE = "https://api.mail.tm";
+  const STORAGE_KEY = "dx_mailtm_v9";
   const POLL_SEC = 10;
-  let currentMb = "";
+
+  let acct = { address: "", password: "", token: "" };
   let secLeft = POLL_SEC;
   let loopTimer = null;
   let activeReqId = 0;
-  let cooldownUntil = 0;
+  let busyGen = false;
 
   const I18N = {
-    ar: { checking: "جاري فحص الوارد...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", genOk: "تم توليد بريد جديد", refOk: "تم تحديث الوارد", err: "خطأ بالاتصال: ", wait: "ضغط مؤقت من Maildrop — إعادة المحاولة بعد ثوانٍ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)", autoLbl: "فحص تلقائي", otp: "الرمز: ", copy: "نسخ", copied: "تم النسخ", direct: "مباشر", proxy: "بروكسي", msgs: "رسالة" },
-    en: { checking: "Checking inbox...", ready: "Ready — auto-checking every 10s", genOk: "New mailbox created", refOk: "Inbox refreshed", err: "Connection error: ", wait: "Temporary Maildrop limit — retrying shortly", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)", autoLbl: "Auto check", otp: "Code: ", copy: "Copy", copied: "Copied", direct: "direct", proxy: "proxy", msgs: "msg" },
-    fr: { checking: "Vérification...", ready: "Prêt — vérification chaque 10s", genOk: "Nouvelle boîte créée", refOk: "Boîte actualisée", err: "Erreur : ", wait: "Limite temporaire Maildrop — nouvel essai...", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)", autoLbl: "Vérif auto", otp: "Code : ", copy: "Copier", copied: "Copié", direct: "direct", proxy: "proxy", msgs: "msg" },
-    ru: { checking: "Проверка входящих...", ready: "Готово — автопроверка каждые 10с", genOk: "Создан новый ящик", refOk: "Входящие обновлены", empty: "Писем пока нет", err: "Ошибка связи: ", wait: "Временный лимит Maildrop — повтор скоро", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)", autoLbl: "Автопроверка", otp: "Код: ", copy: "Копировать", copied: "Скопировано", direct: "прямо", proxy: "прокси", msgs: "шт" },
-    de: { checking: "Posteingang wird geprüft...", ready: "Bereit — Auto-Check alle 10s", genOk: "Neues Postfach erstellt", refOk: "Aktualisiert", err: "Verbindungsfehler: ", wait: "Temporäres Maildrop-Limit — kurzer Retry", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)", autoLbl: "Auto-Check", otp: "Code: ", copy: "Kopieren", copied: "Kopiert", direct: "direkt", proxy: "proxy", msgs: "Nachr." },
-    tr: { checking: "Gelen kutusu kontrol ediliyor...", ready: "Hazır — her 10sn otomatik kontrol", genOk: "Yeni posta oluşturuldu", refOk: "Gelen kutusu yenilendi", err: "Bağlantı hatası: ", wait: "Geçici Maildrop sınırı — tekrar denenecek", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)", autoLbl: "Oto kontrol", otp: "Kod: ", copy: "Kopyala", copied: "Kopyalandı", direct: "direkt", proxy: "proxy", msgs: "msj" }
+    ar: {
+      creating: "جاري إنشاء بريد جديد...", checking: "جاري فحص الوارد...",
+      ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", genOk: "تم توليد بريد جديد",
+      refOk: "تم تحديث الوارد", err: "خطأ بالاتصال: ", empty: "لا توجد رسائل حالياً",
+      noSubject: "(بدون عنوان)", autoLbl: "فحص تلقائي", otp: "الرمز: ",
+      copy: "نسخ", copied: "تم النسخ", msgs: "رسالة", srvLabel: "Mail.tm"
+    },
+    en: {
+      creating: "Creating mailbox...", checking: "Checking inbox...",
+      ready: "Ready — auto-checking every 10s", genOk: "New mailbox created",
+      refOk: "Inbox refreshed", err: "Connection error: ", empty: "No messages yet",
+      noSubject: "(No subject)", autoLbl: "Auto check", otp: "Code: ",
+      copy: "Copy", copied: "Copied", msgs: "msg", srvLabel: "Mail.tm"
+    },
+    fr: {
+      creating: "Création de la boîte...", checking: "Vérification...",
+      ready: "Prêt — vérification chaque 10s", genOk: "Nouvelle boîte créée",
+      refOk: "Boîte actualisée", err: "Erreur : ", empty: "Aucun message pour le moment",
+      noSubject: "(Sans objet)", autoLbl: "Vérif auto", otp: "Code : ",
+      copy: "Copier", copied: "Copié", msgs: "msg", srvLabel: "Mail.tm"
+    },
+    ru: {
+      creating: "Создание ящика...", checking: "Проверка входящих...",
+      ready: "Готово — автопроверка каждые 10с", genOk: "Создан новый ящик",
+      refOk: "Входящие обновлены", err: "Ошибка связи: ", empty: "Писем пока нет",
+      noSubject: "(Без темы)", autoLbl: "Автопроверка", otp: "Код: ",
+      copy: "Копировать", copied: "Скопировано", msgs: "шт", srvLabel: "Mail.tm"
+    },
+    de: {
+      creating: "Postfach wird erstellt...", checking: "Posteingang wird geprüft...",
+      ready: "Bereit — Auto-Check alle 10s", genOk: "Neues Postfach erstellt",
+      refOk: "Aktualisiert", err: "Verbindungsfehler: ", empty: "Noch keine Nachrichten",
+      noSubject: "(Kein Betreff)", autoLbl: "Auto-Check", otp: "Code: ",
+      copy: "Kopieren", copied: "Kopiert", msgs: "Nachr.", srvLabel: "Mail.tm"
+    },
+    tr: {
+      creating: "Posta oluşturuluyor...", checking: "Gelen kutusu kontrol ediliyor...",
+      ready: "Hazır — her 10sn otomatik kontrol", genOk: "Yeni posta oluşturuldu",
+      refOk: "Gelen kutusu yenilendi", err: "Bağlantı hatası: ", empty: "Henüz mesaj yok",
+      noSubject: "(Konu yok)", autoLbl: "Oto kontrol", otp: "Kod: ",
+      copy: "Kopyala", copied: "Kopyalandı", msgs: "msj", srvLabel: "Mail.tm"
+    }
   };
 
   function tr(k) {
     const l = (typeof lang === "string" && I18N[lang]) ? lang : "ar";
     return I18N[l][k] || I18N.ar[k] || k;
   }
-
   function safeEsc(s) {
     if (typeof escapeHtml === "function") return escapeHtml(String(s ?? ""));
     return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
-
-  function safeDecode(s) {
-    if (typeof decodeMimeEncodedWords === "function") return decodeMimeEncodedWords(String(s ?? ""));
-    return String(s ?? "");
-  }
-
   function toast(msg) {
     try { if (typeof showToast === "function") showToast(msg); } catch {}
   }
-
-  function mdCleanText(html) {
+  function cleanTextFromHtml(html) {
     const tmp = document.createElement("div");
     tmp.innerHTML = String(html || "")
       .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -20784,25 +20814,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return String(tmp.textContent || tmp.innerText || "")
       .replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   }
-
-  function extractBody(msg) {
-    if (msg.html && String(msg.html).trim().length > 5) {
-      const cleaned = mdCleanText(msg.html);
-      if (cleaned) return cleaned;
-    }
-    const raw = String(msg.data || "").trim();
-    if (!raw) return "";
-    if (/^(Received:|MIME-Version:|Return-Path:|Content-Type:|From:|Subject:)/im.test(raw) && typeof extractMimePartBody === "function") {
-      try {
-        const parsed = extractMimePartBody(raw);
-        if (parsed && parsed.body) {
-          return parsed.ct.includes("html") ? mdCleanText(parsed.body) : parsed.body;
-        }
-      } catch {}
-    }
-    return raw;
-  }
-
   function extractOtp(txt) {
     const s = String(txt || "");
     const m1 = s.match(/(?:code|otp|pin|verification|confirm|password|رمز|كود|التحقق|تأكيد)[^\d]{0,28}(\b\d{4,8}\b)/i);
@@ -20810,12 +20821,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const m2 = s.match(/\b(\d{6})\b/) || s.match(/\b(\d{4,5})\b/);
     return m2 ? m2[1] : "";
   }
-
   function isModalOpen() {
     const modal = document.getElementById("modTempMailModal");
     return !!(modal && (modal.classList.contains("open") || modal.style.display === "flex" || modal.style.display === "block"));
   }
-
   function setStatus(msg, color = "var(--emerald)") {
     const el = document.getElementById("tmStatusMsg");
     if (!el) return;
@@ -20823,12 +20832,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     el.textContent = msg;
     el.style.color = color;
   }
-
   function setAutoLbl(n) {
     const el = document.getElementById("tmAutoLbl");
     if (el) el.textContent = `${tr("autoLbl")}: ${Math.max(1, n)}s`;
   }
-
   function killOldTimer() {
     try {
       if (typeof tmState !== "undefined" && tmState && tmState.timer) {
@@ -20837,147 +20844,138 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
     } catch {}
   }
-
-  function hideOtherServers() {
+  function updateServerUI() {
+    const badge = document.getElementById("tmSrvNameTxt");
+    if (badge) badge.textContent = "Mail.tm Live";
+    const openBtn = document.getElementById("btnTmOpenWeb");
+    if (openBtn) openBtn.remove();
     const bar = document.getElementById("tmSrvBar");
     if (!bar) return;
+    let shown = 0;
     bar.querySelectorAll("[data-tm-srv]").forEach(btn => {
       const srv = String(btn.getAttribute("data-tm-srv") || "").toLowerCase();
-      if (srv !== "maildrop") {
-        btn.style.display = "none";
-      } else {
+      if (srv === "mailtm" || srv === "mail.tm") {
         btn.style.display = "";
         btn.classList.add("gold-on");
+        shown++;
+      } else {
+        btn.style.display = "none";
       }
     });
+    if (!shown) {
+      const first = bar.querySelector("[data-tm-srv]");
+      if (first) {
+        first.style.display = "";
+        first.textContent = tr("srvLabel");
+        first.classList.add("gold-on");
+      }
+    }
   }
 
-  function setBadgeLive() {
-    const srv = document.getElementById("tmSrvNameTxt");
-    if (srv) srv.textContent = "Maildrop Live";
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.address && parsed.password && parsed.token) {
+          acct = parsed;
+          return true;
+        }
+      }
+    } catch {}
+    return false;
   }
-
-  function cleanMailbox(raw) {
-    return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
-
-  function randMailbox() {
-    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-    let out = "dx";
-    while (out.length < 10) out += chars[Math.floor(Math.random() * chars.length)];
-    return out;
-  }
-
-  function syncAddressToUI(mb) {
-    const clean = cleanMailbox(mb);
-    if (!clean) return "";
-    currentMb = clean;
-    const address = `${clean}@maildrop.cc`;
+  function saveAcct() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(acct)); } catch {}
     const box = document.getElementById("tmAddressBox");
-    if (box && box.textContent !== address) box.textContent = address;
-    setBadgeLive();
+    if (box && acct.address) box.textContent = acct.address;
     try {
       if (typeof tmState !== "undefined" && tmState) {
-        tmState.provider = "maildrop";
-        tmState.preferred = "maildrop";
-        tmState.base = MAILDROP_API;
-        tmState.mailbox = clean;
-        tmState.login = clean;
-        tmState.domain = "maildrop.cc";
-        tmState.address = address;
-        tmState.token = "";
-        tmState.password = "";
-        tmState.sid = "";
+        tmState.provider = "mailtm";
+        tmState.preferred = "mailtm";
+        tmState.base = API_BASE;
+        tmState.address = acct.address;
+        tmState.password = acct.password;
+        tmState.token = acct.token;
+        tmState.domain = (acct.address.split("@")[1] || "");
+        tmState.login = (acct.address.split("@")[0] || "");
       }
       if (typeof persistTempMailToActiveVault === "function") persistTempMailToActiveVault();
     } catch {}
-    return clean;
   }
 
-  function getValidMaildropMailbox() {
-    const box = document.getElementById("tmAddressBox");
-    const txt = box ? String(box.textContent || "").trim().toLowerCase() : "";
-    if (txt.endsWith("@maildrop.cc")) {
-      const m = cleanMailbox(txt.split("@")[0]);
-      if (m) return m;
-    }
+  function randStr(len) {
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let s = "dx";
+    while (s.length < len) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+
+  async function apiCall(path, opts = {}) {
+    const target = `${API_BASE}${path}`;
+    const proxyUrl = `/api/mail?url=${encodeURIComponent(target)}`;
+    const headers = Object.assign({ "Accept": "application/json" }, opts.headers || {});
+    if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+    if (opts.auth && acct.token) headers["Authorization"] = `Bearer ${acct.token}`;
+
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
     try {
-      if (typeof tmState !== "undefined" && tmState && String(tmState.address || "").toLowerCase().endsWith("@maildrop.cc")) {
-        const m = cleanMailbox(tmState.mailbox || tmState.address.split("@")[0]);
-        if (m) return m;
+      const res = await fetch(proxyUrl, {
+        method: opts.method || "GET",
+        headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch {}
+      if (!res.ok) {
+        const msg = (data && (data["hydra:description"] || data.message || data.error)) || `HTTP ${res.status}`;
+        return { ok: false, status: res.status, data, error: msg };
       }
-    } catch {}
-    return currentMb || "";
-  }
-
-  function injectOpenInboxLink() {
-    const copyBtn = document.getElementById("btnTmCopy");
-    if (!copyBtn || document.getElementById("btnTmOpenWeb")) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "btnTmOpenWeb";
-    btn.className = copyBtn.className || "btn";
-    btn.style.cssText = "margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;";
-    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg><span>${safeEsc(tr("openWeb"))}</span>`;
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const mb = getValidMaildropMailbox();
-      if (!mb) return;
-      window.open(`https://maildrop.cc/inbox/?mailbox=${encodeURIComponent(mb)}`, "_blank", "noopener,noreferrer");
-      toast(tr("opened"));
-    });
-    copyBtn.insertAdjacentElement("afterend", btn);
-  }
-
-  async function graphqlCall(query) {
-    const proxyUrl = `/api/mail?url=${encodeURIComponent(MAILDROP_API)}`;
-    const endpoints = [
-      { url: MAILDROP_API, via: tr("direct") },
-      { url: proxyUrl, via: tr("proxy") }
-    ];
-    let lastErr = "NET";
-
-    for (const ep of endpoints) {
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
-      try {
-        const res = await fetch(ep.url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query }),
-          cache: "no-store",
-          signal: ctrl ? ctrl.signal : undefined
-        });
-        const text = await res.text();
-        let data = null;
-        try { data = text ? JSON.parse(text) : null; } catch {}
-        if (!res.ok) {
-          lastErr = `HTTP ${res.status} (${ep.via})`;
-          if (res.status === 403 || res.status === 429 || res.status === 430) {
-            cooldownUntil = Date.now() + 20000;
-          }
-          continue;
-        }
-        if (data && Array.isArray(data.errors) && data.errors.length) {
-          lastErr = `${String(data.errors[0].message || "GraphQL")} (${ep.via})`;
-          continue;
-        }
-        if (data && data.data) {
-          cooldownUntil = 0;
-          return { ok: true, data: data.data, via: ep.via, error: "" };
-        }
-        lastErr = `EMPTY (${ep.via})`;
-      } catch (e) {
-        lastErr = `${(e && e.name === "AbortError") ? "TIMEOUT" : "CORS/NET"} (${ep.via})`;
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
+      return { ok: true, status: res.status, data, error: "" };
+    } catch (e) {
+      return { ok: false, status: 0, data: null, error: (e && e.name === "AbortError") ? "TIMEOUT" : "NET" };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    return { ok: false, data: null, via: "", error: lastErr };
   }
 
-  function renderInbox(items, mb) {
+  async function createAccount() {
+    const dRes = await apiCall("/domains");
+    if (!dRes.ok || !dRes.data || !Array.isArray(dRes.data["hydra:member"]) || !dRes.data["hydra:member"].length) {
+      return { ok: false, error: dRes.error || "No domains" };
+    }
+    const activeDomains = dRes.data["hydra:member"].filter(d => d && d.isActive !== false && d.domain);
+    const domain = (activeDomains[0] || dRes.data["hydra:member"][0]).domain;
+    const address = `${randStr(10)}@${domain}`;
+    const password = `Dx!${randStr(12)}A9`;
+
+    const cRes = await apiCall("/accounts", { method: "POST", body: { address, password } });
+    if (!cRes.ok) return { ok: false, error: cRes.error || "Create failed" };
+
+    const tRes = await apiCall("/token", { method: "POST", body: { address, password } });
+    if (!tRes.ok || !tRes.data || !tRes.data.token) return { ok: false, error: tRes.error || "Token failed" };
+
+    acct = { address, password, token: tRes.data.token };
+    saveAcct();
+    return { ok: true, error: "" };
+  }
+
+  async function refreshToken() {
+    if (!acct.address || !acct.password) return false;
+    const tRes = await apiCall("/token", { method: "POST", body: { address: acct.address, password: acct.password } });
+    if (tRes.ok && tRes.data && tRes.data.token) {
+      acct.token = tRes.data.token;
+      saveAcct();
+      return true;
+    }
+    return false;
+  }
+
+  function renderInbox(items) {
     const mount = document.getElementById("tmInboxMount");
     const cnt = document.getElementById("tmInboxCount");
     const readPane = document.getElementById("tmReadPane");
@@ -20988,13 +20986,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tr("empty"))}</div>`;
       return;
     }
-    mount.innerHTML = items.map((m, i) => `
-      <div class="tm-msg-row" data-md-idx="${i}" style="cursor:pointer;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:8px;background:rgba(255,255,255,0.03);">
-        <div style="font-weight:700;font-size:13px;margin-bottom:3px;color:#fff7cc;">${safeEsc(safeDecode(m.subject || tr("noSubject")))}</div>
-        <div style="font-size:12px;opacity:0.75;">${safeEsc(safeDecode(m.headerfrom || ""))}</div>
+    mount.innerHTML = items.map((m, i) => {
+      const fromTxt = (m.from && (m.from.name || m.from.address)) || "";
+      return `
+      <div class="tm-msg-row" data-mtm-idx="${i}" style="cursor:pointer;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:8px;background:rgba(255,255,255,0.03);">
+        <div style="font-weight:700;font-size:13px;margin-bottom:3px;color:#fff7cc;">${safeEsc(m.subject || tr("noSubject"))}</div>
+        <div style="font-size:12px;opacity:0.75;">${safeEsc(fromTxt)}</div>
         <div class="tm-msg-body" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;color:#f1f5f9;"></div>
-      </div>
-    `).join("");
+      </div>`;
+    }).join("");
 
     async function openRow(row, m) {
       const box = row.querySelector(".tm-msg-body");
@@ -21002,15 +21002,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       box.style.display = "block";
       if (box.dataset.loaded === "1") return;
       box.textContent = "...";
-      const safeId = String(m.id).replace(/[^a-zA-Z0-9_-]/g, "");
-      const dq = `query { message(mailbox:"${mb}", id:"${safeId}") { subject headerfrom html data } }`;
-      const d = await graphqlCall(dq);
-      if (!d.ok || !d.data || !d.data.message) {
+      const d = await apiCall(`/messages/${encodeURIComponent(m.id)}`, { auth: true });
+      if (!d.ok || !d.data) {
         box.textContent = `${tr("err")}${d.error || ""}`;
         return;
       }
-      const msg = d.data.message;
-      const body = extractBody(msg);
+      const msg = d.data;
+      const htmlArr = Array.isArray(msg.html) ? msg.html.join("\n") : (msg.html || "");
+      const body = (msg.text && String(msg.text).trim()) ? String(msg.text).trim() : cleanTextFromHtml(htmlArr);
       const otp = extractOtp(`${msg.subject || ""} ${body}`);
       box.innerHTML = "";
       if (otp) {
@@ -21037,7 +21036,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       box.dataset.loaded = "1";
     }
 
-    const rows = mount.querySelectorAll("[data-md-idx]");
+    const rows = mount.querySelectorAll("[data-mtm-idx]");
     rows.forEach(row => {
       row.addEventListener("click", async () => {
         const box = row.querySelector(".tm-msg-body");
@@ -21045,10 +21044,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           box.style.display = "none";
           return;
         }
-        await openRow(row, items[Number(row.dataset.mdIdx)]);
+        await openRow(row, items[Number(row.dataset.mtmIdx)]);
       });
     });
-
     if (rows[0] && items[0]) openRow(rows[0], items[0]);
   }
 
@@ -21060,11 +21058,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     loopTimer = setInterval(() => {
       killOldTimer();
       if (!isModalOpen()) return;
-      hideOtherServers();
-      injectOpenInboxLink();
-      setBadgeLive();
-      const existing = getValidMaildropMailbox();
-      syncAddressToUI(existing || randMailbox());
+      updateServerUI();
+      if (acct.address) {
+        const box = document.getElementById("tmAddressBox");
+        if (box && box.textContent !== acct.address) box.textContent = acct.address;
+      }
       secLeft--;
       setAutoLbl(secLeft);
       if (secLeft <= 0) {
@@ -21075,57 +21073,53 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   async function doGenerate() {
+    if (busyGen) return false;
+    busyGen = true;
     killOldTimer();
-    hideOtherServers();
-    injectOpenInboxLink();
-    const mb = syncAddressToUI(randMailbox());
-    cooldownUntil = 0;
-    secLeft = POLL_SEC;
-    setAutoLbl(secLeft);
+    updateServerUI();
+    setStatus(tr("creating"), "var(--gold)");
     const mount = document.getElementById("tmInboxMount");
     const cnt = document.getElementById("tmInboxCount");
-    const readPane = document.getElementById("tmReadPane");
-    if (readPane) readPane.style.display = "none";
     if (cnt) cnt.textContent = "0";
-    if (mount) mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tr("checking"))}</div>`;
-    setStatus(tr("checking"), "var(--gold)");
-    toast(`${tr("genOk")}: ${mb}@maildrop.cc`);
+    if (mount) mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tr("creating"))}</div>`;
+
+    const r = await createAccount();
+    busyGen = false;
+    if (!r.ok) {
+      setStatus(`${tr("err")}${r.error}`, "#f87171");
+      return false;
+    }
+    toast(`${tr("genOk")}: ${acct.address}`);
+    secLeft = POLL_SEC;
+    setAutoLbl(secLeft);
     startLoop();
-    await doRefresh(true, mb);
+    await doRefresh(true);
     return true;
   }
 
-  async function doRefresh(force = false, explicitMb = "") {
+  async function doRefresh(force = false) {
     killOldTimer();
-    hideOtherServers();
-    injectOpenInboxLink();
-    let mb = explicitMb ? cleanMailbox(explicitMb) : getValidMaildropMailbox();
-    if (!mb) mb = syncAddressToUI(randMailbox());
-    else syncAddressToUI(mb);
-
-    if (!force && Date.now() < cooldownUntil) {
-      setStatus(tr("wait"), "var(--gold)");
+    updateServerUI();
+    if (!acct.token) {
+      await doGenerate();
       return;
     }
-
     const reqId = ++activeReqId;
     if (force) setStatus(tr("checking"), "var(--gold)");
-
-    const r = await graphqlCall(`query { inbox(mailbox:"${mb}") { id headerfrom subject date } }`);
+    let r = await apiCall("/messages?page=1", { auth: true });
+    if (r.status === 401) {
+      const ok = await refreshToken();
+      if (ok) r = await apiCall("/messages?page=1", { auth: true });
+    }
     if (reqId !== activeReqId) return;
-
-    if (!r.ok) {
-      if (/HTTP (403|429|430)/.test(r.error)) {
-        setStatus(`${tr("wait")} [${r.error}]`, "var(--gold)");
-      } else {
-        setStatus(`${tr("err")}${r.error}`, "#f87171");
-      }
+    if (!r.ok || !r.data) {
+      setStatus(`${tr("err")}${r.error || ""}`, "#f87171");
       return;
     }
-    const list = Array.isArray(r.data.inbox) ? r.data.inbox : [];
-    renderInbox(list, mb);
-    setStatus(`${tr("ready")} • ${list.length} ${tr("msgs")} (${r.via})`, "var(--emerald)");
-    if (force && !explicitMb) toast(tr("refOk"));
+    const list = Array.isArray(r.data["hydra:member"]) ? r.data["hydra:member"] : [];
+    renderInbox(list);
+    setStatus(`${tr("ready")} • ${list.length} ${tr("msgs")}`, "var(--emerald)");
+    if (force) toast(tr("refOk"));
   }
 
   window.createRealTempEmail = doGenerate;
@@ -21156,26 +21150,25 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       doGenerate();
       return;
     }
-    if (t.closest("#btnTmCopy")) {
-      const mb = getValidMaildropMailbox();
-      if (mb) {
-        const addr = `${mb}@maildrop.cc`;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr);
-        } catch {}
-        toast(tr("copied"));
-      }
+    if (t.closest("#btnTmCopy") && acct.address) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(acct.address);
+      } catch {}
+      toast(tr("copied"));
     }
   }, true);
 
   function boot() {
     killOldTimer();
-    hideOtherServers();
-    injectOpenInboxLink();
-    const mb = getValidMaildropMailbox() || randMailbox();
-    syncAddressToUI(mb);
-    setStatus(tr("ready"), "var(--emerald)");
-    startLoop();
+    updateServerUI();
+    if (loadSaved()) {
+      saveAcct();
+      setStatus(tr("ready"), "var(--emerald)");
+      startLoop();
+      doRefresh(false);
+    } else {
+      doGenerate();
+    }
   }
 
   if (document.readyState === "loading") {
