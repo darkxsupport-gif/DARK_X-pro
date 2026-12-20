@@ -20735,65 +20735,20 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILDROP_ONLY_V1__) return;
-  window.__DX_MAILDROP_ONLY_V1__ = true;
+  if (window.__DX_MAILDROP_ONLY_V2__) return;
+  window.__DX_MAILDROP_ONLY_V2__ = true;
 
   const MAILDROP_API = "https://api.maildrop.cc/graphql";
+  const MIN_POLL_MS = 10000;
+  let lastFetchAt = 0;
+
   const I18N = {
-    ar: {
-      creating: "جاري إنشاء بريد Maildrop...",
-      ready: "جاهز — فحص تلقائي كل 4 ثوانٍ",
-      err: "تعذّر الاتصال بـ Maildrop: ",
-      empty: "لا توجد رسائل حالياً",
-      openWeb: "فتح صندوق Maildrop الرسمي",
-      opened: "تم فتح صندوق البريد الرسمي",
-      noSubject: "(بدون عنوان)"
-    },
-    en: {
-      creating: "Creating Maildrop mailbox...",
-      ready: "Ready — auto-checking every 4s",
-      err: "Maildrop connection error: ",
-      empty: "No messages yet",
-      openWeb: "Open official Maildrop inbox",
-      opened: "Opened official inbox",
-      noSubject: "(No subject)"
-    },
-    fr: {
-      creating: "Création de la boîte Maildrop...",
-      ready: "Prêt — vérification chaque 4s",
-      err: "Erreur Maildrop : ",
-      empty: "Aucun message pour le moment",
-      openWeb: "Ouvrir la boîte Maildrop officielle",
-      opened: "Boîte officielle ouverte",
-      noSubject: "(Sans objet)"
-    },
-    ru: {
-      creating: "Создание ящика Maildrop...",
-      ready: "Готово — автопроверка каждые 4с",
-      err: "Ошибка Maildrop: ",
-      empty: "Писем пока нет",
-      openWeb: "Открыть официальный Maildrop",
-      opened: "Открыт официальный ящик",
-      noSubject: "(Без темы)"
-    },
-    de: {
-      creating: "Maildrop-Postfach wird erstellt...",
-      ready: "Bereit — Auto-Check alle 4s",
-      err: "Maildrop-Fehler: ",
-      empty: "Noch keine Nachrichten",
-      openWeb: "Offizielles Maildrop öffnen",
-      opened: "Offizielles Postfach geöffnet",
-      noSubject: "(Kein Betreff)"
-    },
-    tr: {
-      creating: "Maildrop kutusu oluşturuluyor...",
-      ready: "Hazır — her 4sn otomatik kontrol",
-      err: "Maildrop hatası: ",
-      empty: "Henüz mesaj yok",
-      openWeb: "Resmi Maildrop kutusunu aç",
-      opened: "Resmi gelen kutusu açıldı",
-      noSubject: "(Konu yok)"
-    }
+    ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", err: "تعذّر جلب الوارد حالياً: ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)" },
+    en: { creating: "Creating Maildrop mailbox...", ready: "Ready — auto-checking every 10s", err: "Could not load inbox right now: ", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)" },
+    fr: { creating: "Création de la boîte Maildrop...", ready: "Prêt — vérification chaque 10s", err: "Impossible de charger la boîte : ", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)" },
+    ru: { creating: "Создание ящика Maildrop...", ready: "Готово — автопроверка каждые 10с", err: "Не удалось загрузить входящие: ", empty: "Писем пока нет", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)" },
+    de: { creating: "Maildrop-Postfach wird erstellt...", ready: "Bereit — Auto-Check alle 10s", err: "Posteingang derzeit nicht ladbar: ", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)" },
+    tr: { creating: "Maildrop kutusu oluşturuluyor...", ready: "Hazır — her 10sn otomatik kontrol", err: "Gelen kutusu şu an yüklenemedi: ", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)" }
   };
 
   function tr(k) {
@@ -20871,21 +20826,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return txt.includes("@") ? cleanMailbox(txt.split("@")[0]) : "";
   }
 
-  let useProxy = true;
-
   async function graphqlCall(query) {
-    const endpoints = useProxy
-      ? [`/api/mail?url=${encodeURIComponent(MAILDROP_API)}`, MAILDROP_API]
-      : [MAILDROP_API, `/api/mail?url=${encodeURIComponent(MAILDROP_API)}`];
-
+    const proxyUrl = `/api/mail?url=${encodeURIComponent(MAILDROP_API)}`;
+    const endpoints = [MAILDROP_API, proxyUrl];
     let lastErr = "NET";
+
     for (const url of endpoints) {
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
       try {
         const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({ query }),
           cache: "no-store",
           signal: ctrl ? ctrl.signal : undefined
@@ -20895,9 +20847,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         try { data = text ? JSON.parse(text) : null; } catch {}
         if (!res.ok) {
           lastErr = `HTTP ${res.status}`;
-          if (url.startsWith("/api/mail") && (res.status === 404 || res.status === 405)) {
-            useProxy = false;
-          }
           continue;
         }
         if (data && Array.isArray(data.errors) && data.errors.length) {
@@ -20946,12 +20895,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         const msg = d.data.message;
         if (typeof renderCleanEmailInPane === "function") {
           try {
-            renderCleanEmailInPane({
-              subject: msg.subject || "",
-              from: msg.headerfrom || "",
-              html: msg.html || "",
-              text: msg.data || ""
-            });
+            renderCleanEmailInPane({ subject: msg.subject || "", from: msg.headerfrom || "", html: msg.html || "", text: msg.data || "" });
             return;
           } catch {}
         }
@@ -20972,11 +20916,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     injectOpenInboxLink();
     setStatus(tr("creating"), "var(--gold)");
     const mb = randMailbox();
-    const r = await graphqlCall(`query { inbox(mailbox:"${mb}") { id } }`);
-    if (!r.ok) {
-      setStatus(`${tr("err")}${r.error}`, "#f87171");
-      return;
-    }
     const address = `${mb}@maildrop.cc`;
     if (typeof tmState !== "undefined" && tmState) {
       Object.assign(tmState, {
@@ -20991,7 +20930,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         password: "",
         sid: "",
         lastMsgCount: 0,
-        secLeft: 4
+        secLeft: 10
       });
     }
     const box = document.getElementById("tmAddressBox");
@@ -21000,7 +20939,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (srv) srv.textContent = "Maildrop Live";
     if (typeof persistTempMailToActiveVault === "function") { try { persistTempMailToActiveVault(); } catch {} }
     if (typeof setTempMailReadyUI === "function") { try { setTempMailReadyUI(); } catch {} }
-    setStatus(tr("ready"), "var(--emerald)");
+    lastFetchAt = 0;
     await window.refreshTempMailInbox();
   };
 
@@ -21010,6 +20949,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const mb = getActiveMailbox();
     if (!mb) return;
     if (typeof tmState !== "undefined" && tmState && tmState.refreshing) return;
+    const now = Date.now();
+    if (now - lastFetchAt < MIN_POLL_MS) return;
+    lastFetchAt = now;
     if (typeof tmState !== "undefined" && tmState) tmState.refreshing = true;
     try {
       const r = await graphqlCall(`query { inbox(mailbox:"${mb}") { id headerfrom subject date } }`);
