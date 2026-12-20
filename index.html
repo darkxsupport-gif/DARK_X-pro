@@ -20735,22 +20735,21 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILDROP_ONLY_V4__) return;
-  window.__DX_MAILDROP_ONLY_V4__ = true;
+  if (window.__DX_MAILDROP_ONLY_V5__) return;
+  window.__DX_MAILDROP_ONLY_V5__ = true;
 
   const MAILDROP_API = "https://api.maildrop.cc/graphql";
-  const MIN_POLL_MS = 8000;
+  const MIN_POLL_MS = 10000;
   let lastFetchAt = 0;
-  const msgCache = new Map();
-  let expandedId = "";
+  let cooldownUntil = 0;
 
   const I18N = {
-    ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 8 ثوانٍ", err: "تعذّر الاتصال مؤقتاً: ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)", loading: "جاري فتح الرسالة...", emptyBody: "(رسالة بدون نص)", otp: "الرمز المكتشف: ", copied: "تم نسخ الرمز", copyOtp: "نسخ الرمز" },
-    en: { creating: "Creating Maildrop mailbox...", ready: "Ready — auto-checking every 8s", err: "Temporary error: ", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)", loading: "Loading message...", emptyBody: "(Empty message)", otp: "Detected code: ", copied: "Code copied", copyOtp: "Copy code" },
-    fr: { creating: "Création de la boîte Maildrop...", ready: "Prêt — vérification chaque 8s", err: "Erreur temporaire : ", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)", loading: "Chargement du message...", emptyBody: "(Message vide)", otp: "Code détecté : ", copied: "Code copié", copyOtp: "Copier" },
-    ru: { creating: "Создание ящика Maildrop...", ready: "Готово — автопроверка каждые 8с", err: "Временная ошибка: ", empty: "Писем пока нет", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)", loading: "Загрузка письма...", emptyBody: "(Пустое письмо)", otp: "Найден код: ", copied: "Код скопирован", copyOtp: "Копировать" },
-    de: { creating: "Maildrop-Postfach wird erstellt...", ready: "Bereit — Auto-Check alle 8s", err: "Vorübergehender Fehler: ", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)", loading: "Nachricht wird geladen...", emptyBody: "(Leere Nachricht)", otp: "Code erkannt: ", copied: "Code kopiert", copyOtp: "Kopieren" },
-    tr: { creating: "Maildrop kutusu oluşturuluyor...", ready: "Hazır — her 8sn otomatik kontrol", err: "Geçici hata: ", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)", loading: "Mesaj yükleniyor...", emptyBody: "(Boş mesaj)", otp: "Bulunan kod: ", copied: "Kod kopyalandı", copyOtp: "Kopyala" }
+    ar: { creating: "جاري إنشاء بريد Maildrop...", ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", err: "تعذّر جلب الوارد حالياً: ", wait: "ضغط مؤقت من Maildrop — إعادة المحاولة بعد ثوانٍ", empty: "لا توجد رسائل حالياً", openWeb: "فتح صندوق Maildrop الرسمي", opened: "تم فتح صندوق البريد الرسمي", noSubject: "(بدون عنوان)" },
+    en: { creating: "Creating Maildrop mailbox...", ready: "Ready — auto-checking every 10s", err: "Could not load inbox right now: ", wait: "Temporary Maildrop limit — retrying shortly", empty: "No messages yet", openWeb: "Open official Maildrop inbox", opened: "Opened official inbox", noSubject: "(No subject)" },
+    fr: { creating: "Création de la boîte Maildrop...", ready: "Prêt — vérification chaque 10s", err: "Impossible de charger la boîte : ", wait: "Limite temporaire Maildrop — nouvelle tentative...", empty: "Aucun message pour le moment", openWeb: "Ouvrir la boîte Maildrop officielle", opened: "Boîte officielle ouverte", noSubject: "(Sans objet)" },
+    ru: { creating: "Создание ящика Maildrop...", ready: "Готово — автопроверка каждые 10с", err: "Не удалось загрузить входящие: ", wait: "Временный лимит Maildrop — повтор скоро", empty: "Писем пока нет", openWeb: "Открыть официальный Maildrop", opened: "Открыт официальный ящик", noSubject: "(Без темы)" },
+    de: { creating: "Maildrop-Postfach wird erstellt...", ready: "Bereit — Auto-Check alle 10s", err: "Posteingang derzeit nicht ladbar: ", wait: "Temporäres Maildrop-Limit — kurzer Retry", empty: "Noch keine Nachrichten", openWeb: "Offizielles Maildrop öffnen", opened: "Offizielles Postfach geöffnet", noSubject: "(Kein Betreff)" },
+    tr: { creating: "Maildrop kutusu oluşturuluyor...", ready: "Hazır — her 10sn otomatik kontrol", err: "Gelen kutusu şu an yüklenemedi: ", wait: "Geçici Maildrop sınırı — tekrar denenecek", empty: "Henüz mesaj yok", openWeb: "Resmi Maildrop kutusunu aç", opened: "Resmi gelen kutusu açıldı", noSubject: "(Konu yok)" }
   };
 
   function tr(k) {
@@ -20768,7 +20767,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return String(s ?? "");
   }
 
-  function htmlToCleanText(html) {
+  function mdCleanText(html) {
     const tmp = document.createElement("div");
     tmp.innerHTML = String(html || "")
       .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -20776,15 +20775,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/(p|div|tr|h[1-6]|li)>/gi, "\n");
     return String(tmp.textContent || tmp.innerText || "")
-      .replace(/\r/g, "")
-      .replace(/[ \t]+\n/g, "\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-  }
-
-  function extractOtp(text) {
-    const m = String(text || "").match(/\b(\d{4,8})\b/);
-    return m ? m[1] : "";
+      .replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 
   function setStatus(msg, color = "var(--emerald)") {
@@ -20849,16 +20840,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   async function graphqlCall(query) {
     const proxyUrl = `/api/mail?url=${encodeURIComponent(MAILDROP_API)}`;
-    const endpoints = [proxyUrl, MAILDROP_API];
+    const endpoints = [MAILDROP_API, proxyUrl];
     let lastErr = "NET";
 
     for (const url of endpoints) {
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
       try {
         const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ query }),
           cache: "no-store",
           signal: ctrl ? ctrl.signal : undefined
@@ -20868,6 +20859,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         try { data = text ? JSON.parse(text) : null; } catch {}
         if (!res.ok) {
           lastErr = `HTTP ${res.status}`;
+          if (res.status === 403 || res.status === 429 || res.status === 430) {
+            cooldownUntil = Date.now() + 20000;
+          }
           continue;
         }
         if (data && Array.isArray(data.errors) && data.errors.length) {
@@ -20875,6 +20869,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           continue;
         }
         if (data && data.data) {
+          cooldownUntil = 0;
           return { ok: true, data: data.data, error: "" };
         }
         lastErr = "EMPTY";
@@ -20887,55 +20882,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return { ok: false, data: null, error: lastErr };
   }
 
-  async function fetchMessageBody(mb, rawId) {
-    const id = String(rawId || "").replace(/[^a-zA-Z0-9_-]/g, "");
-    const key = `${mb}:${id}`;
-    if (msgCache.has(key)) return msgCache.get(key);
-    const dq = `query { message(mailbox:"${mb}", id:"${id}") { subject headerfrom html data } }`;
-    const d = await graphqlCall(dq);
-    if (!d.ok || !d.data || !d.data.message) return null;
-    const msg = d.data.message;
-    const bodyText = (msg.data && String(msg.data).trim())
-      ? String(msg.data).trim()
-      : htmlToCleanText(msg.html || "");
-    const out = {
-      subject: safeDecode(msg.subject || tr("noSubject")),
-      from: String(msg.headerfrom || ""),
-      text: bodyText || tr("emptyBody"),
-      otp: extractOtp(bodyText)
-    };
-    msgCache.set(key, out);
-    return out;
-  }
-
-  function renderExpandedBody(box, msg) {
-    if (!box) return;
-    if (!msg) {
-      box.innerHTML = `<div style="opacity:0.75;font-size:12px;">${safeEsc(tr("err"))}</div>`;
-      return;
-    }
-    const otpHtml = msg.otp
-      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:7px 10px;border-radius:9px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);">
-           <span style="font-size:12.5px;color:#6ee7b7;font-weight:700;">${safeEsc(tr("otp"))}<strong style="letter-spacing:1.5px;color:#fff;">${safeEsc(msg.otp)}</strong></span>
-           <button type="button" class="dx-md-copy-otp" style="padding:4px 10px;border-radius:7px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.2);color:#ecfdf5;font-size:11.5px;font-weight:700;cursor:pointer;">${safeEsc(tr("copyOtp"))}</button>
-         </div>`
-      : "";
-    box.innerHTML = `
-      ${otpHtml}
-      <div style="white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;color:#f1f5f9;max-height:260px;overflow-y:auto;">${safeEsc(msg.text)}</div>
-    `;
-    const copyOtpBtn = box.querySelector(".dx-md-copy-otp");
-    if (copyOtpBtn) {
-      copyOtpBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(msg.otp).catch(() => {});
-        }
-        if (typeof showToast === "function") showToast(tr("copied"));
-      });
-    }
-  }
-
   function renderInbox(items, mb) {
     const mount = document.getElementById("tmInboxMount");
     const cnt = document.getElementById("tmInboxCount");
@@ -20945,60 +20891,50 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tr("empty"))}</div>`;
       return;
     }
+    mount.innerHTML = items.map((m, i) => `
+      <div class="tm-msg-row" data-md-idx="${i}" style="cursor:pointer;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:8px;background:rgba(255,255,255,0.03);">
+        <div style="font-weight:700;font-size:13px;margin-bottom:3px;color:#fff7cc;">${safeEsc(safeDecode(m.subject || tr("noSubject")))}</div>
+        <div style="font-size:12px;opacity:0.75;">${safeEsc(m.headerfrom || "")}</div>
+        <div class="tm-msg-body" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;color:#f1f5f9;"></div>
+      </div>
+    `).join("");
 
-    if (!expandedId && items[0] && items[0].id) {
-      expandedId = String(items[0].id);
+    async function openRow(row, m) {
+      const box = row.querySelector(".tm-msg-body");
+      if (!box || !m || !m.id) return;
+      box.style.display = "block";
+      if (box.dataset.loaded === "1") return;
+      box.textContent = "...";
+      const dq = `query { message(mailbox:"${mb}", id:"${String(m.id).replace(/[^a-zA-Z0-9_-]/g, "")}") { subject headerfrom html data } }`;
+      const d = await graphqlCall(dq);
+      if (!d.ok || !d.data || !d.data.message) {
+        box.textContent = `${tr("err")}${d.error || ""}`;
+        return;
+      }
+      const msg = d.data.message;
+      const body = (msg.data && String(msg.data).trim()) ? String(msg.data).trim() : mdCleanText(msg.html || "");
+      box.textContent = body || tr("empty");
+      box.dataset.loaded = "1";
     }
 
-    mount.innerHTML = items.map((m, i) => {
-      const mid = String(m.id || "");
-      const isOpen = mid === expandedId;
-      return `
-        <div class="tm-msg-row" data-md-idx="${i}" data-md-id="${safeEsc(mid)}" style="cursor:pointer;padding:11px;border-radius:12px;border:1px solid ${isOpen ? "rgba(212,175,55,0.5)" : "rgba(255,255,255,0.12)"};margin-bottom:9px;background:${isOpen ? "rgba(212,175,55,0.06)" : "rgba(255,255,255,0.03)"};">
-          <div style="font-weight:700;font-size:13.5px;margin-bottom:3px;color:#fff7cc;">${safeEsc(safeDecode(m.subject || tr("noSubject")))}</div>
-          <div style="font-size:12px;opacity:0.75;">${safeEsc(m.headerfrom || "")}</div>
-          <div class="tm-msg-body" style="display:${isOpen ? "block" : "none"};margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.1);font-size:12.5px;"></div>
-        </div>
-      `;
-    }).join("");
-
-    mount.querySelectorAll("[data-md-idx]").forEach(row => {
-      const mid = row.dataset.mdId;
-      const bodyBox = row.querySelector(".tm-msg-body");
-
-      if (mid === expandedId && bodyBox) {
-        const key = `${mb}:${mid.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-        if (msgCache.has(key)) {
-          renderExpandedBody(bodyBox, msgCache.get(key));
-        } else {
-          bodyBox.textContent = tr("loading");
-          fetchMessageBody(mb, mid).then(msg => renderExpandedBody(bodyBox, msg));
-        }
-      }
-
+    const rows = mount.querySelectorAll("[data-md-idx]");
+    rows.forEach(row => {
       row.addEventListener("click", async () => {
-        if (expandedId === mid) {
-          expandedId = "";
-          if (bodyBox) bodyBox.style.display = "none";
+        const box = row.querySelector(".tm-msg-body");
+        if (box && box.style.display === "block" && box.dataset.loaded === "1") {
+          box.style.display = "none";
           return;
         }
-        expandedId = mid;
-        mount.querySelectorAll(".tm-msg-body").forEach(b => { b.style.display = "none"; });
-        if (bodyBox) {
-          bodyBox.style.display = "block";
-          bodyBox.textContent = tr("loading");
-          const msg = await fetchMessageBody(mb, mid);
-          renderExpandedBody(bodyBox, msg);
-        }
+        await openRow(row, items[Number(row.dataset.mdIdx)]);
       });
     });
+
+    if (rows[0] && items[0]) openRow(rows[0], items[0]);
   }
 
   window.createRealTempEmail = async function () {
     hideOtherServers();
     injectOpenInboxLink();
-    expandedId = "";
-    msgCache.clear();
     setStatus(tr("creating"), "var(--gold)");
     const mb = randMailbox();
     const address = `${mb}@maildrop.cc`;
@@ -21015,7 +20951,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         password: "",
         sid: "",
         lastMsgCount: 0,
-        secLeft: 8
+        secLeft: 10
       });
     }
     const box = document.getElementById("tmAddressBox");
@@ -21025,6 +20961,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (typeof persistTempMailToActiveVault === "function") { try { persistTempMailToActiveVault(); } catch {} }
     if (typeof setTempMailReadyUI === "function") { try { setTempMailReadyUI(); } catch {} }
     lastFetchAt = 0;
+    cooldownUntil = 0;
     await window.refreshTempMailInbox();
   };
 
@@ -21035,13 +20972,21 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!mb) return;
     if (typeof tmState !== "undefined" && tmState && tmState.refreshing) return;
     const now = Date.now();
+    if (now < cooldownUntil) {
+      setStatus(tr("wait"), "var(--gold)");
+      return;
+    }
     if (now - lastFetchAt < MIN_POLL_MS) return;
     lastFetchAt = now;
     if (typeof tmState !== "undefined" && tmState) tmState.refreshing = true;
     try {
       const r = await graphqlCall(`query { inbox(mailbox:"${mb}") { id headerfrom subject date } }`);
       if (!r.ok) {
-        setStatus(`${tr("err")}${r.error}`, "#f87171");
+        if (r.error === "HTTP 403" || r.error === "HTTP 429" || r.error === "HTTP 430") {
+          setStatus(tr("wait"), "var(--gold)");
+        } else {
+          setStatus(`${tr("err")}${r.error}`, "#f87171");
+        }
         return;
       }
       const list = Array.isArray(r.data.inbox) ? r.data.inbox : [];
