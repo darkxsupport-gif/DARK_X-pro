@@ -20735,14 +20735,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_MAILTM_V10__) return;
-  window.__DX_MAILTM_V10__ = true;
+  if (window.__DX_TEMPMAIL_LOL_V11__) return;
+  window.__DX_TEMPMAIL_LOL_V11__ = true;
 
-  const API_BASE = "https://api.mail.tm";
-  const STORAGE_KEY = "dx_mailtm_v10";
+  const API_BASE = "https://api.tempmail.lol";
+  const STORAGE_KEY = "dx_tempmail_lol_v11";
   const POLL_SEC = 10;
 
-  let acct = { address: "", password: "", token: "" };
+  let acct = { address: "", token: "" };
   let secLeft = POLL_SEC;
   let loopTimer = null;
   let activeReqId = 0;
@@ -20754,7 +20754,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", genOk: "تم توليد بريد جديد",
       refOk: "تم تحديث الوارد", err: "خطأ بالاتصال: ", empty: "لا توجد رسائل حالياً",
       noSubject: "(بدون عنوان)", autoLbl: "فحص تلقائي", otp: "الرمز: ",
-      copy: "نسخ", copied: "تم النسخ", msgs: "رسالة", srvLabel: "Mail.tm",
+      copy: "نسخ", copied: "تم النسخ", msgs: "رسالة", srvLabel: "TempMail",
       direct: "مباشر", proxy: "بروكسي"
     },
     en: {
@@ -20762,7 +20762,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ready: "Ready — auto-checking every 10s", genOk: "New mailbox created",
       refOk: "Inbox refreshed", err: "Connection error: ", empty: "No messages yet",
       noSubject: "(No subject)", autoLbl: "Auto check", otp: "Code: ",
-      copy: "Copy", copied: "Copied", msgs: "msg", srvLabel: "Mail.tm",
+      copy: "Copy", copied: "Copied", msgs: "msg", srvLabel: "TempMail",
       direct: "direct", proxy: "proxy"
     },
     fr: {
@@ -20770,7 +20770,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ready: "Prêt — vérification chaque 10s", genOk: "Nouvelle boîte créée",
       refOk: "Boîte actualisée", err: "Erreur : ", empty: "Aucun message pour le moment",
       noSubject: "(Sans objet)", autoLbl: "Vérif auto", otp: "Code : ",
-      copy: "Copier", copied: "Copié", msgs: "msg", srvLabel: "Mail.tm",
+      copy: "Copier", copied: "Copié", msgs: "msg", srvLabel: "TempMail",
       direct: "direct", proxy: "proxy"
     },
     ru: {
@@ -20778,7 +20778,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ready: "Готово — автопроверка каждые 10с", genOk: "Создан новый ящик",
       refOk: "Входящие обновлены", err: "Ошибка связи: ", empty: "Писем пока нет",
       noSubject: "(Без темы)", autoLbl: "Автопроверка", otp: "Код: ",
-      copy: "Копировать", copied: "Скопировано", msgs: "шт", srvLabel: "Mail.tm",
+      copy: "Копировать", copied: "Скопировано", msgs: "шт", srvLabel: "TempMail",
       direct: "прямо", proxy: "прокси"
     },
     de: {
@@ -20786,7 +20786,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ready: "Bereit — Auto-Check alle 10s", genOk: "Neues Postfach erstellt",
       refOk: "Aktualisiert", err: "Verbindungsfehler: ", empty: "Noch keine Nachrichten",
       noSubject: "(Kein Betreff)", autoLbl: "Auto-Check", otp: "Code: ",
-      copy: "Kopieren", copied: "Kopiert", msgs: "Nachr.", srvLabel: "Mail.tm",
+      copy: "Kopieren", copied: "Kopiert", msgs: "Nachr.", srvLabel: "TempMail",
       direct: "direkt", proxy: "proxy"
     },
     tr: {
@@ -20794,7 +20794,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ready: "Hazır — her 10sn otomatik kontrol", genOk: "Yeni posta oluşturuldu",
       refOk: "Gelen kutusu yenilendi", err: "Bağlantı hatası: ", empty: "Henüz mesaj yok",
       noSubject: "(Konu yok)", autoLbl: "Oto kontrol", otp: "Kod: ",
-      copy: "Kopyala", copied: "Kopyalandı", msgs: "msj", srvLabel: "Mail.tm",
+      copy: "Kopyala", copied: "Kopyalandı", msgs: "msj", srvLabel: "TempMail",
       direct: "direkt", proxy: "proxy"
     }
   };
@@ -20860,7 +20860,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function updateServerUI() {
     const badge = document.getElementById("tmSrvNameTxt");
-    if (badge) badge.textContent = "Mail.tm Live";
+    if (badge) badge.textContent = "TempMail Live";
     const openBtn = document.getElementById("btnTmOpenWeb");
     if (openBtn) openBtn.remove();
     const bar = document.getElementById("tmSrvBar");
@@ -20894,7 +20894,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.address && parsed.password && parsed.token) {
+        if (parsed && parsed.address && parsed.token) {
           acct = parsed;
           return true;
         }
@@ -20908,24 +20908,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (box && acct.address) box.textContent = acct.address;
     try {
       if (typeof tmState !== "undefined" && tmState) {
-        tmState.provider = "mailtm";
-        tmState.preferred = "mailtm";
+        tmState.provider = "tempmail_lol";
+        tmState.preferred = "tempmail_lol";
         tmState.base = API_BASE;
         tmState.address = acct.address;
-        tmState.password = acct.password;
         tmState.token = acct.token;
         tmState.domain = (acct.address.split("@")[1] || "");
         tmState.login = (acct.address.split("@")[0] || "");
       }
       if (typeof persistTempMailToActiveVault === "function") persistTempMailToActiveVault();
     } catch {}
-  }
-
-  function randStr(len) {
-    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-    let s = "dx";
-    while (s.length < len) s += chars[Math.floor(Math.random() * chars.length)];
-    return s;
   }
 
   async function apiCall(path, opts = {}) {
@@ -20938,17 +20930,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     let last = { ok: false, status: 0, data: null, error: "NET", via: "" };
 
     for (const ep of endpoints) {
-      const headers = Object.assign({ "Accept": "application/json" }, opts.headers || {});
-      if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
-      if (opts.auth && acct.token) headers["Authorization"] = `Bearer ${acct.token}`;
+      const headers = { "Accept": "application/json" };
+      if (opts.body !== undefined) headers["Content-Type"] = "application/json";
 
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
       try {
         const res = await fetch(ep.url, {
           method: opts.method || "GET",
           headers,
-          body: opts.body ? JSON.stringify(opts.body) : undefined,
+          body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
           cache: "no-store",
           signal: ctrl ? ctrl.signal : undefined
         });
@@ -20956,9 +20947,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         let data = null;
         try { data = text ? JSON.parse(text) : null; } catch {}
         if (!res.ok) {
-          const msg = (data && (data["hydra:description"] || data.message || data.error)) || `HTTP ${res.status}`;
+          const msg = (data && (data.error || data.message)) || `HTTP ${res.status}`;
           last = { ok: false, status: res.status, data, error: `${msg} (${ep.via})`, via: ep.via };
-          if (res.status === 401) return last;
           continue;
         }
         return { ok: true, status: res.status, data, error: "", via: ep.via };
@@ -20971,36 +20961,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return last;
   }
 
-  async function createAccount() {
-    const dRes = await apiCall("/domains");
-    if (!dRes.ok || !dRes.data || !Array.isArray(dRes.data["hydra:member"]) || !dRes.data["hydra:member"].length) {
-      return { ok: false, error: dRes.error || "No domains" };
+  async function createInbox() {
+    const r = await apiCall("/v2/inbox/create", { method: "POST", body: {} });
+    if (!r.ok || !r.data || !r.data.address || !r.data.token) {
+      return { ok: false, error: r.error || "Create failed" };
     }
-    const activeDomains = dRes.data["hydra:member"].filter(d => d && d.isActive !== false && d.domain);
-    const domain = (activeDomains[0] || dRes.data["hydra:member"][0]).domain;
-    const address = `${randStr(10)}@${domain}`;
-    const password = `Dx!${randStr(12)}A9`;
-
-    const cRes = await apiCall("/accounts", { method: "POST", body: { address, password } });
-    if (!cRes.ok) return { ok: false, error: cRes.error || "Create failed" };
-
-    const tRes = await apiCall("/token", { method: "POST", body: { address, password } });
-    if (!tRes.ok || !tRes.data || !tRes.data.token) return { ok: false, error: tRes.error || "Token failed" };
-
-    acct = { address, password, token: tRes.data.token };
+    acct = { address: String(r.data.address), token: String(r.data.token) };
     saveAcct();
-    return { ok: true, error: "" };
-  }
-
-  async function refreshToken() {
-    if (!acct.address || !acct.password) return false;
-    const tRes = await apiCall("/token", { method: "POST", body: { address: acct.address, password: acct.password } });
-    if (tRes.ok && tRes.data && tRes.data.token) {
-      acct.token = tRes.data.token;
-      saveAcct();
-      return true;
-    }
-    return false;
+    return { ok: true, error: "", via: r.via };
   }
 
   function renderInbox(items) {
@@ -21014,31 +20982,22 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tr("empty"))}</div>`;
       return;
     }
-    mount.innerHTML = items.map((m, i) => {
-      const fromTxt = (m.from && (m.from.name || m.from.address)) || "";
-      return `
-      <div class="tm-msg-row" data-mtm-idx="${i}" style="cursor:pointer;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:8px;background:rgba(255,255,255,0.03);">
-        <div style="font-weight:700;font-size:13px;margin-bottom:3px;color:#fff7cc;">${safeEsc(m.subject || tr("noSubject"))}</div>
-        <div style="font-size:12px;opacity:0.75;">${safeEsc(fromTxt)}</div>
-        <div class="tm-msg-body" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;color:#f1f5f9;"></div>
-      </div>`;
-    }).join("");
 
-    async function openRow(row, m) {
+    mount.innerHTML = items.map((m, i) => `
+      <div class="tm-msg-row" data-tml-idx="${i}" style="cursor:pointer;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:8px;background:rgba(255,255,255,0.03);">
+        <div style="font-weight:700;font-size:13px;margin-bottom:3px;color:#fff7cc;">${safeEsc(m.subject || tr("noSubject"))}</div>
+        <div style="font-size:12px;opacity:0.75;">${safeEsc(m.from || "")}</div>
+        <div class="tm-msg-body" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;color:#f1f5f9;"></div>
+      </div>
+    `).join("");
+
+    function fillRow(row, m) {
       const box = row.querySelector(".tm-msg-body");
-      if (!box || !m || !m.id) return;
+      if (!box || !m) return;
       box.style.display = "block";
       if (box.dataset.loaded === "1") return;
-      box.textContent = "...";
-      const d = await apiCall(`/messages/${encodeURIComponent(m.id)}`, { auth: true });
-      if (!d.ok || !d.data) {
-        box.textContent = `${tr("err")}${d.error || ""}`;
-        return;
-      }
-      const msg = d.data;
-      const htmlArr = Array.isArray(msg.html) ? msg.html.join("\n") : (msg.html || "");
-      const body = (msg.text && String(msg.text).trim()) ? String(msg.text).trim() : cleanTextFromHtml(htmlArr);
-      const otp = extractOtp(`${msg.subject || ""} ${body}`);
+      const body = (m.body && String(m.body).trim()) ? String(m.body).trim() : cleanTextFromHtml(m.html || "");
+      const otp = extractOtp(`${m.subject || ""} ${body}`);
       box.innerHTML = "";
       if (otp) {
         const otpDiv = document.createElement("div");
@@ -21064,18 +21023,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       box.dataset.loaded = "1";
     }
 
-    const rows = mount.querySelectorAll("[data-mtm-idx]");
+    const rows = mount.querySelectorAll("[data-tml-idx]");
     rows.forEach(row => {
-      row.addEventListener("click", async () => {
+      row.addEventListener("click", () => {
         const box = row.querySelector(".tm-msg-body");
         if (box && box.style.display === "block" && box.dataset.loaded === "1") {
           box.style.display = "none";
           return;
         }
-        await openRow(row, items[Number(row.dataset.mtmIdx)]);
+        fillRow(row, items[Number(row.dataset.tmlIdx)]);
       });
     });
-    if (rows[0] && items[0]) openRow(rows[0], items[0]);
+    if (rows[0] && items[0]) fillRow(rows[0], items[0]);
   }
 
   function startLoop() {
@@ -21111,7 +21070,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (cnt) cnt.textContent = "0";
     if (mount) mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tr("creating"))}</div>`;
 
-    const r = await createAccount();
+    const r = await createInbox();
     busyGen = false;
     if (!r.ok) {
       setStatus(`${tr("err")}${r.error}`, "#f87171");
@@ -21134,17 +21093,21 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
     const reqId = ++activeReqId;
     if (force) setStatus(tr("checking"), "var(--gold)");
-    let r = await apiCall("/messages?page=1", { auth: true });
-    if (r.status === 401) {
-      const ok = await refreshToken();
-      if (ok) r = await apiCall("/messages?page=1", { auth: true });
-    }
+    const r = await apiCall(`/v2/inbox?token=${encodeURIComponent(acct.token)}`);
     if (reqId !== activeReqId) return;
     if (!r.ok || !r.data) {
+      if (r.status === 404 || r.status === 401) {
+        await doGenerate();
+        return;
+      }
       setStatus(`${tr("err")}${r.error || ""}`, "#f87171");
       return;
     }
-    const list = Array.isArray(r.data["hydra:member"]) ? r.data["hydra:member"] : [];
+    if (r.data.expired) {
+      await doGenerate();
+      return;
+    }
+    const list = Array.isArray(r.data.emails) ? r.data.emails : [];
     renderInbox(list);
     setStatus(`${tr("ready")} • ${list.length} ${tr("msgs")} (${r.via})`, "var(--emerald)");
     if (force) toast(tr("refOk"));
