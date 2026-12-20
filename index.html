@@ -20733,5 +20733,325 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
+  <script id="darkx-tempmail-fix">
+(() => {
+  if (window.__DX_TEMPMAIL_FIX_V1__) return;
+  window.__DX_TEMPMAIL_FIX_V1__ = true;
+
+  const I18N_TM = {
+    ar: { open: "فتح بالويب", creating: "جاري إنشاء بريد حقيقي...", errNoSrv: "كل السيرفرات رفضت الاتصال (CORS أو ضغط)", errCheck: "تعذّر جلب الوارد: ", okLive: "جاهز — فحص تلقائي كل 4 ثوانٍ", opened: "تم فتح صندوق البريد الرسمي", noOpen: "لا يوجد رابط ويب لهذا السيرفر", empty: "لا توجد رسائل حالياً — تأكد من البريد أو افتح بالويب" },
+    en: { open: "Open Web", creating: "Creating real mailbox...", errNoSrv: "All providers rejected connection (CORS/limit)", errCheck: "Inbox fetch error: ", okLive: "Ready — auto-checking every 4s", opened: "Opened official inbox", noOpen: "No web inbox link for this provider", empty: "No messages yet — check address or open web" },
+    fr: { open: "Ouvrir web", creating: "Création de la boîte...", errNoSrv: "Tous les serveurs ont refusé (CORS/limite)", errCheck: "Erreur boîte : ", okLive: "Prêt — vérification chaque 4s", opened: "Boîte officielle ouverte", noOpen: "Aucun lien web pour ce serveur", empty: "Aucun message — vérifiez ou ouvrez le web" },
+    ru: { open: "Открыть веб", creating: "Создание почты...", errNoSrv: "Все серверы отклонили запрос (CORS/лимит)", errCheck: "Ошибка входящих: ", okLive: "Готово — автопроверка каждые 4с", empty: "Писем пока нет — проверьте или откройте веб", opened: "Открыт официальный ящик", noOpen: "Нет веб-ссылки для этого сервера" },
+    de: { open: "Web öffnen", creating: "Postfach wird erstellt...", errNoSrv: "Alle Server abgelehnt (CORS/Limit)", errCheck: "Posteingang-Fehler: ", okLive: "Bereit — Auto-Check alle 4s", opened: "Offizielles Postfach geöffnet", noOpen: "Kein Web-Link für diesen Anbieter", empty: "Keine Nachrichten — Adresse prüfen oder Web öffnen" },
+    tr: { open: "Webde Aç", creating: "Gerçek e-posta oluşturuluyor...", errNoSrv: "Tüm sunucular bağlantıyı reddetti (CORS/limit)", errCheck: "Gelen kutusu hatası: ", okLive: "Hazır — her 4sn otomatik kontrol", opened: "Resmi gelen kutusu açıldı", noOpen: "Bu sunucu için web bağlantısı yok", empty: "Henüz mesaj yok — adresi kontrol edin veya webde açın" }
+  };
+
+  function tmTr(k) {
+    const l = (typeof lang === "string" && I18N_TM[lang]) ? lang : "ar";
+    return I18N_TM[l][k] || I18N_TM.ar[k] || k;
+  }
+
+  function safeEsc(s) {
+    if (typeof escapeHtml === "function") return escapeHtml(String(s ?? ""));
+    return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function safeDecode(s) {
+    if (typeof decodeMimeEncodedWords === "function") return decodeMimeEncodedWords(String(s ?? ""));
+    return String(s ?? "");
+  }
+
+  function setStatus(msg, color = "var(--emerald)") {
+    const el = document.getElementById("tmStatusMsg");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = color;
+  }
+
+  function getWebInboxUrl() {
+    if (typeof tmState === "undefined" || !tmState || !tmState.address) return "";
+    if (tmState.provider === "maildrop") {
+      const mb = String(tmState.mailbox || tmState.address.split("@")[0] || "").toLowerCase();
+      return mb ? `https://maildrop.cc/inbox/?mailbox=${encodeURIComponent(mb)}` : "";
+    }
+    if (tmState.provider === "mailgw") return "https://mail.gw/";
+    if (tmState.provider === "mailtm") return "https://mail.tm/";
+    if (tmState.provider === "guerrilla") return "https://www.guerrillamail.com/inbox";
+    return "";
+  }
+
+  function injectOpenWebButton() {
+    const copyBtn = document.getElementById("btnTmCopy");
+    if (!copyBtn || document.getElementById("btnTmOpenWeb")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "btnTmOpenWeb";
+    btn.className = copyBtn.className || "btn";
+    btn.style.cssText = "margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;";
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg><span>${safeEsc(tmTr("open"))}</span>`;
+    btn.addEventListener("click", () => {
+      const url = getWebInboxUrl();
+      if (!url) {
+        if (typeof showToast === "function") showToast(tmTr("noOpen"));
+        return;
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+      if (typeof showToast === "function") showToast(tmTr("opened"));
+    });
+    copyBtn.insertAdjacentElement("afterend", btn);
+  }
+
+  async function fetchJsonSafe(url, opts = {}, timeoutMs = 6500) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, { cache: "no-store", ...opts, signal: ctrl ? ctrl.signal : undefined });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch {}
+      if (!res.ok) {
+        return { ok: false, status: res.status, data, error: `HTTP ${res.status}` };
+      }
+      if (data && data.errors && Array.isArray(data.errors) && data.errors.length) {
+        return { ok: false, status: res.status, data, error: String(data.errors[0].message || "GraphQL error") };
+      }
+      return { ok: true, status: res.status, data, error: "" };
+    } catch (e) {
+      const isAbort = e && e.name === "AbortError";
+      return { ok: false, status: 0, data: null, error: isAbort ? "TIMEOUT" : "CORS/NET" };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function fetchWithProxyFallback(targetUrl) {
+    const routes = [
+      targetUrl,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
+      `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+    ];
+    let lastErr = "CORS/NET";
+    for (const u of routes) {
+      const r = await fetchJsonSafe(u, {}, 6500);
+      if (r.ok && r.data) return r;
+      lastErr = r.error || lastErr;
+    }
+    return { ok: false, status: 0, data: null, error: lastErr };
+  }
+
+  function randStr(len = 10) {
+    const c = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let out = "dx";
+    while (out.length < len) out += c[Math.floor(Math.random() * c.length)];
+    return out.toLowerCase();
+  }
+
+  async function tryMailHydra(provider, base) {
+    const domRes = await fetchJsonSafe(`${base}/domains`);
+    const list = (domRes.data && (domRes.data["hydra:member"] || domRes.data)) || [];
+    if (!domRes.ok || !Array.isArray(list) || !list.length) {
+      return { ok: false, error: `${provider}: ${domRes.error || "no domains"}` };
+    }
+    const domain = list[0].domain;
+    const address = `${randStr(10)}@${domain}`.toLowerCase();
+    const password = `Dx!${randStr(12)}A9`;
+    const accRes = await fetchJsonSafe(`${base}/accounts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address, password })
+    });
+    if (!accRes.ok) return { ok: false, error: `${provider}: ${accRes.error}` };
+    const tokRes = await fetchJsonSafe(`${base}/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address, password })
+    });
+    if (!tokRes.ok || !tokRes.data || !tokRes.data.token) {
+      return { ok: false, error: `${provider}: ${tokRes.error || "no token"}` };
+    }
+    return { ok: true, state: { provider, base, address, mailbox: address.split("@")[0], login: address.split("@")[0], domain, token: tokRes.data.token, password, sid: "" } };
+  }
+
+  async function tryMaildrop() {
+    const mailbox = randStr(10).toLowerCase();
+    const q = `query { inbox(mailbox:"${mailbox}") { id } }`;
+    const r = await fetchJsonSafe("https://api.maildrop.cc/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q })
+    });
+    if (!r.ok || !r.data || !r.data.data) {
+      return { ok: false, error: `maildrop: ${r.error || "blocked"}` };
+    }
+    return { ok: true, state: { provider: "maildrop", base: "https://api.maildrop.cc/graphql", address: `${mailbox}@maildrop.cc`, mailbox, login: mailbox, domain: "maildrop.cc", token: "", password: "", sid: "" } };
+  }
+
+  async function tryGuerrilla() {
+    const r = await fetchWithProxyFallback("https://api.guerrillamail.com/ajax.php?f=get_email_address&lang=en");
+    if (!r.ok || !r.data || !r.data.email_addr || !r.data.sid_token) {
+      return { ok: false, error: `guerrilla: ${r.error || "blocked"}` };
+    }
+    const addr = String(r.data.email_addr).toLowerCase();
+    return { ok: true, state: { provider: "guerrilla", base: "https://api.guerrillamail.com/ajax.php", address: addr, mailbox: addr.split("@")[0], login: addr.split("@")[0], domain: addr.split("@")[1] || "guerrillamail.com", token: "", password: "", sid: r.data.sid_token } };
+  }
+
+  function renderMsgList(items) {
+    const mount = document.getElementById("tmInboxMount");
+    const cnt = document.getElementById("tmInboxCount");
+    if (cnt) cnt.textContent = String(items.length);
+    if (!mount) return;
+    if (!items.length) {
+      mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:14px 8px;font-size:13px;">${safeEsc(tmTr("empty"))}</div>`;
+      return;
+    }
+    mount.innerHTML = items.map((m, idx) => `
+      <div class="tm-msg-row" data-tm-idx="${idx}" style="cursor:pointer;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:8px;background:rgba(255,255,255,0.03);">
+        <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${safeEsc(safeDecode(m.subject || "(No subject)"))}</div>
+        <div style="font-size:12px;opacity:0.75;">${safeEsc(m.from || "")}</div>
+      </div>
+    `).join("");
+    mount.querySelectorAll("[data-tm-idx]").forEach(row => {
+      row.addEventListener("click", () => {
+        const it = items[Number(row.dataset.tmIdx)];
+        if (it && typeof it.onOpen === "function") it.onOpen();
+      });
+    });
+  }
+
+  function showEmailBody(subject, from, html, text) {
+    if (typeof renderCleanEmailInPane === "function") {
+      try { renderCleanEmailInPane({ subject, from, html, text }); return; } catch {}
+    }
+    const pane = document.getElementById("tmReadPane");
+    if (!pane) return;
+    pane.innerHTML = `
+      <div style="font-weight:700;margin-bottom:6px;">${safeEsc(safeDecode(subject))}</div>
+      <div style="font-size:12px;opacity:0.75;margin-bottom:10px;">${safeEsc(from)}</div>
+      <div style="white-space:pre-wrap;font-size:13px;line-height:1.55;">${safeEsc(text || (html || "").replace(/<[^>]+>/g, " "))}</div>
+    `;
+  }
+
+  window.createRealTempEmail = async function (preferred) {
+    injectOpenWebButton();
+    if (typeof tmState === "undefined") return;
+    const pref = preferred || tmState.preferred || "auto";
+    tmState.preferred = pref;
+    const orderMap = {
+      auto: ["mailgw", "mailtm", "maildrop", "guerrilla"],
+      mailgw: ["mailgw", "mailtm", "maildrop", "guerrilla"],
+      mailtm: ["mailtm", "mailgw", "maildrop", "guerrilla"],
+      maildrop: ["maildrop", "mailgw", "mailtm", "guerrilla"],
+      guerrilla: ["guerrilla", "mailgw", "mailtm", "maildrop"],
+      "1secmail": ["mailgw", "mailtm", "maildrop", "guerrilla"]
+    };
+    const order = orderMap[pref] || orderMap.auto;
+    setStatus(tmTr("creating"), "var(--gold)");
+    const errs = [];
+    for (const p of order) {
+      let res = null;
+      if (p === "mailgw") res = await tryMailHydra("mailgw", "https://api.mail.gw");
+      else if (p === "mailtm") res = await tryMailHydra("mailtm", "https://api.mail.tm");
+      else if (p === "maildrop") res = await tryMaildrop();
+      else if (p === "guerrilla") res = await tryGuerrilla();
+      if (res && res.ok) {
+        Object.assign(tmState, res.state, { lastMsgCount: 0, secLeft: 4 });
+        const box = document.getElementById("tmAddressBox");
+        if (box) box.textContent = tmState.address;
+        const srv = document.getElementById("tmSrvNameTxt");
+        if (srv) srv.textContent = `${res.state.provider.toUpperCase()} Live`;
+        if (typeof persistTempMailToActiveVault === "function") { try { persistTempMailToActiveVault(); } catch {} }
+        if (typeof setTempMailReadyUI === "function") { try { setTempMailReadyUI(); } catch {} }
+        setStatus(tmTr("okLive"), "var(--emerald)");
+        await window.refreshTempMailInbox();
+        return;
+      }
+      if (res && res.error) errs.push(res.error);
+    }
+    setStatus(`${tmTr("errNoSrv")} (${errs.slice(0, 2).join(" | ")})`, "#f87171");
+  };
+
+  window.refreshTempMailInbox = async function () {
+    injectOpenWebButton();
+    if (typeof tmState === "undefined" || !tmState || !tmState.address || tmState.refreshing) return;
+    tmState.refreshing = true;
+    try {
+      const p = tmState.provider;
+      if (p === "mailgw" || p === "mailtm") {
+        const base = tmState.base || (p === "mailgw" ? "https://api.mail.gw" : "https://api.mail.tm");
+        const r = await fetchJsonSafe(`${base}/messages`, { headers: { Authorization: `Bearer ${tmState.token}` } });
+        if (!r.ok) {
+          setStatus(`${tmTr("errCheck")}${p} ${r.error}`, "#f87171");
+          return;
+        }
+        const raw = (r.data && (r.data["hydra:member"] || r.data)) || [];
+        renderMsgList(raw.map(m => ({
+          subject: m.subject,
+          from: (m.from && m.from.address) || "",
+          onOpen: async () => {
+            const d = await fetchJsonSafe(`${base}/messages/${encodeURIComponent(m.id)}`, { headers: { Authorization: `Bearer ${tmState.token}` } });
+            if (d.ok && d.data) showEmailBody(d.data.subject, (d.data.from && d.data.from.address) || "", (d.data.html || []).join("\n"), d.data.text || "");
+          }
+        })));
+        setStatus(tmTr("okLive"), "var(--emerald)");
+      } else if (p === "maildrop") {
+        const mb = String(tmState.mailbox || tmState.address.split("@")[0] || "").toLowerCase();
+        const q = `query { inbox(mailbox:"${mb}") { id headerfrom subject date } }`;
+        const r = await fetchJsonSafe("https://api.maildrop.cc/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: q })
+        });
+        if (!r.ok || !r.data || !r.data.data) {
+          setStatus(`${tmTr("errCheck")}maildrop ${r.error}`, "#f87171");
+          return;
+        }
+        const raw = r.data.data.inbox || [];
+        renderMsgList(raw.map(m => ({
+          subject: m.subject,
+          from: m.headerfrom || "",
+          onOpen: async () => {
+            const dq = `query { message(mailbox:"${mb}", id:"${m.id}") { subject headerfrom html data } }`;
+            const d = await fetchJsonSafe("https://api.maildrop.cc/graphql", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: dq })
+            });
+            const msg = d.ok && d.data && d.data.data && d.data.data.message;
+            if (msg) showEmailBody(msg.subject, msg.headerfrom || "", msg.html || "", msg.data || "");
+          }
+        })));
+        setStatus(tmTr("okLive"), "var(--emerald)");
+      } else if (p === "guerrilla") {
+        const url = `https://api.guerrillamail.com/ajax.php?f=get_email_list&offset=0&sid_token=${encodeURIComponent(tmState.sid || "")}`;
+        const r = await fetchWithProxyFallback(url);
+        if (!r.ok || !r.data) {
+          setStatus(`${tmTr("errCheck")}guerrilla ${r.error}`, "#f87171");
+          return;
+        }
+        const raw = r.data.list || [];
+        renderMsgList(raw.map(m => ({
+          subject: m.mail_subject,
+          from: m.mail_from || "",
+          onOpen: async () => {
+            const d = await fetchWithProxyFallback(`https://api.guerrillamail.com/ajax.php?f=fetch_email&email_id=${encodeURIComponent(m.mail_id)}&sid_token=${encodeURIComponent(tmState.sid || "")}`);
+            if (d.ok && d.data) showEmailBody(d.data.mail_subject, d.data.mail_from || "", d.data.mail_body || "", "");
+          }
+        })));
+        setStatus(tmTr("okLive"), "var(--emerald)");
+      }
+    } finally {
+      tmState.refreshing = false;
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectOpenWebButton);
+  } else {
+    injectOpenWebButton();
+  }
+})();
+</script>
 </body>
 </html>
