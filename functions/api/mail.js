@@ -1,6 +1,5 @@
 const ALLOWED_PREFIXES = [
   "https://api.tempmail.lol/",
-  "https://api.maildrop.cc/graphql",
 ];
 
 const CORS_HEADERS = {
@@ -18,7 +17,7 @@ export async function onRequestOptions() {
 }
 
 export async function onRequest(context) {
-  const { request } = context;
+  const { request, env } = context;
   if (request.method === "OPTIONS") {
     return onRequestOptions();
   }
@@ -35,7 +34,19 @@ export async function onRequest(context) {
 
     const headers = new Headers();
     headers.set("Accept", "application/json");
-    headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
+    headers.set(
+      "User-Agent",
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    );
+
+    const serverKey = env && env.TEMPMAIL_API_KEY ? String(env.TEMPMAIL_API_KEY).trim() : "";
+    const clientAuth = request.headers.get("Authorization");
+    if (serverKey) {
+      headers.set("Authorization", `Bearer ${serverKey}`);
+    } else if (clientAuth) {
+      headers.set("Authorization", clientAuth);
+    }
+
     const ct = request.headers.get("Content-Type");
     if (ct) headers.set("Content-Type", ct);
 
