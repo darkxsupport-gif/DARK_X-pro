@@ -21326,5 +21326,533 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
+  <script id="darkx-tempmail-actions-addon">
+(() => {
+  if (window.__DX_TM_ACTIONS_ADDON_V1__) return;
+  window.__DX_TM_ACTIONS_ADDON_V1__ = true;
+
+  const API_BASE = "https://api.catchmail.io";
+  const POLL_SEC = 22;
+
+  let lastMessages = [];
+  let lastCooldownUntil = 0;
+  const origBodyMap = new Map();
+  const transCache = new Map();
+  const activeLangMap = new Map();
+  const openPickerSet = new Set();
+
+  const LANG_OPTIONS = [
+    { code: "ar", label: "العربية" },
+    { code: "en", label: "English" },
+    { code: "fr", label: "Français" },
+    { code: "ru", label: "Русский" },
+    { code: "de", label: "Deutsch" },
+    { code: "tr", label: "Türkçe" }
+  ];
+
+  const I18N = {
+    ar: {
+      copyMsg: "نسخ الرسالة",
+      msgCopied: "تم نسخ الرسالة",
+      translate: "ترجمة الرسالة",
+      translating: "جاري الترجمة...",
+      transErr: "تعذّرت الترجمة حالياً",
+      showOriginal: "عرض الأصل",
+      delMsg: "حذف الرسالة",
+      delOk: "تم حذف الرسالة",
+      delErr: "تعذّر حذف الرسالة: ",
+      delWait: "انتظار قصير للحذف — جرب بعد ",
+      sec: " ثانية",
+      pickLang: "اختر لغة الترجمة:",
+      loadFirst: "جاري فتح الرسالة..."
+    },
+    en: {
+      copyMsg: "Copy message",
+      msgCopied: "Message copied",
+      translate: "Translate message",
+      translating: "Translating...",
+      transErr: "Translation unavailable",
+      showOriginal: "Original",
+      delMsg: "Delete message",
+      delOk: "Message deleted",
+      delErr: "Delete failed: ",
+      delWait: "Short cooldown — try in ",
+      sec: "s",
+      pickLang: "Translate to:",
+      loadFirst: "Opening message..."
+    },
+    fr: {
+      copyMsg: "Copier le message",
+      msgCopied: "Message copié",
+      translate: "Traduire le message",
+      translating: "Traduction...",
+      transErr: "Traduction indisponible",
+      showOriginal: "Original",
+      delMsg: "Supprimer",
+      delOk: "Message supprimé",
+      delErr: "Échec : ",
+      delWait: "Pause — réessayez dans ",
+      sec: "s",
+      pickLang: "Traduire vers :",
+      loadFirst: "Ouverture..."
+    },
+    ru: {
+      copyMsg: "Копировать письмо",
+      msgCopied: "Письмо скопировано",
+      translate: "Перевести",
+      translating: "Перевод...",
+      transErr: "Перевод недоступен",
+      showOriginal: "Оригинал",
+      delMsg: "Удалить",
+      delOk: "Письмо удалено",
+      delErr: "Ошибка удаления: ",
+      delWait: "Пауза — повтор через ",
+      sec: "с",
+      pickLang: "Перевести на:",
+      loadFirst: "Открытие..."
+    },
+    de: {
+      copyMsg: "Nachricht kopieren",
+      msgCopied: "Nachricht kopiert",
+      translate: "Übersetzen",
+      translating: "Übersetzung läuft...",
+      transErr: "Übersetzung nicht verfügbar",
+      showOriginal: "Original",
+      delMsg: "Löschen",
+      delOk: "Nachricht gelöscht",
+      delErr: "Löschen fehlgeschlagen: ",
+      delWait: "Kurze Pause — in ",
+      sec: "s",
+      pickLang: "Übersetzen nach:",
+      loadFirst: "Wird geöffnet..."
+    },
+    tr: {
+      copyMsg: "Mesajı kopyala",
+      msgCopied: "Mesaj kopyalandı",
+      translate: "Çevir",
+      translating: "Çevriliyor...",
+      transErr: "Çeviri kullanılamıyor",
+      showOriginal: "Orijinal",
+      delMsg: "Sil",
+      delOk: "Mesaj silindi",
+      delErr: "Silme hatası: ",
+      delWait: "Kısa bekleme — ",
+      sec: "sn",
+      pickLang: "Çeviri dili:",
+      loadFirst: "Mesaj açılıyor..."
+    }
+  };
+
+  function tr(k) {
+    const l = (typeof lang === "string" && I18N[lang]) ? lang : "ar";
+    return I18N[l][k] || I18N.ar[k] || k;
+  }
+  function toast(msg) {
+    try { if (typeof showToast === "function") showToast(msg); } catch {}
+  }
+  function safeEsc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+  function getAddr() {
+    const box = document.getElementById("tmAddressBox");
+    if (box && box.textContent && box.textContent.includes("@")) return box.textContent.trim().toLowerCase();
+    try {
+      if (typeof tmState !== "undefined" && tmState && tmState.address) return String(tmState.address).trim().toLowerCase();
+    } catch {}
+    return "";
+  }
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (...args) => {
+    const res = await origFetch(...args);
+    try {
+      const reqUrl = typeof args[0] === "string" ? args[0] : (args[0] && args[0].url) || "";
+      if (reqUrl.includes("/api/mail?url=")) {
+        if (res.status === 429) {
+          const ra = parseInt(res.headers.get("Retry-After") || "21", 10);
+          lastCooldownUntil = Date.now() + Math.max(5, isNaN(ra) ? 21 : ra) * 1000;
+        } else if (res.ok) {
+          lastCooldownUntil = Date.now() + POLL_SEC * 1000;
+          const decoded = decodeURIComponent(reqUrl.split("/api/mail?url=")[1] || "");
+          if (decoded.includes("/api/v1/mailbox?")) {
+            res.clone().json().then(d => {
+              if (d && Array.isArray(d.messages)) lastMessages = d.messages;
+            }).catch(() => {});
+          }
+        }
+      }
+    } catch {}
+    return res;
+  };
+
+  function copyIcon() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  }
+  function checkIcon() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+  }
+  function translateIcon() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
+  }
+  function trashIcon() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+  }
+
+  function injectStyles() {
+    if (document.getElementById("dx-tm-addon-style")) return;
+    const st = document.createElement("style");
+    st.id = "dx-tm-addon-style";
+    st.textContent = `
+      .dx-tm-addon-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:8px;}
+      .dx-tm-abtn{
+        width:28px;height:28px;padding:0;border-radius:8px;cursor:pointer;
+        display:inline-flex;align-items:center;justify-content:center;
+        background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(15,23,42,0.68));
+        border:1px solid rgba(255,255,255,0.14);color:#e2e8f0;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);
+        transition:transform .12s ease,border-color .16s ease,color .16s ease,background .16s ease;
+      }
+      .dx-tm-abtn:active{transform:scale(0.92);}
+      .dx-tm-abtn.is-copy{border-color:rgba(212,175,55,0.36);color:#f5d97a;}
+      .dx-tm-abtn.is-copy:hover{border-color:rgba(212,175,55,0.8);background:rgba(212,175,55,0.14);}
+      .dx-tm-abtn.is-copy.is-done{border-color:rgba(52,211,153,0.75);color:#6ee7b7;background:rgba(16,185,129,0.14);}
+      .dx-tm-abtn.is-trans{border-color:rgba(52,211,153,0.38);color:#6ee7b7;}
+      .dx-tm-abtn.is-trans:hover,.dx-tm-abtn.is-trans.is-active{border-color:rgba(52,211,153,0.82);background:rgba(16,185,129,0.15);}
+      .dx-tm-abtn.is-del{border-color:rgba(248,113,113,0.36);color:#fca5a5;}
+      .dx-tm-abtn.is-del:hover{border-color:rgba(248,113,113,0.82);color:#fecaca;background:rgba(239,68,68,0.16);}
+      .dx-tm-abtn[disabled]{opacity:0.45;pointer-events:none;}
+      .dx-tm-lbar{
+        display:none;margin-top:8px;padding:8px;border-radius:10px;
+        background:rgba(9,13,22,0.9);border:1px solid rgba(52,211,153,0.28);
+      }
+      .dx-tm-lbar.open{display:block;}
+      .dx-tm-ltitle{font-size:10.5px;color:rgba(148,163,184,0.92);margin-bottom:6px;}
+      .dx-tm-lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+      .dx-tm-lpill{
+        height:27px;border-radius:7px;cursor:pointer;font-size:11.5px;font-weight:600;
+        background:rgba(255,255,255,0.04);color:#e2e8f0;
+        border:1px solid rgba(255,255,255,0.12);
+        transition:border-color .14s ease,background .14s ease,color .14s ease;
+      }
+      .dx-tm-lpill:hover{border-color:rgba(52,211,153,0.58);color:#fff;}
+      .dx-tm-lpill.active{border-color:rgba(52,211,153,0.82);background:rgba(16,185,129,0.2);color:#6ee7b7;}
+      .dx-tm-lpill.orig{grid-column:span 3;border-color:rgba(212,175,55,0.36);color:#f5d97a;background:rgba(212,175,55,0.08);}
+      .dx-tm-tbadge{
+        display:inline-flex;align-items:center;margin-bottom:6px;padding:2px 8px;
+        border-radius:999px;font-size:10.5px;font-weight:700;color:#6ee7b7;
+        background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function getBodyTextDiv(card) {
+    const body = card.querySelector(".dx-tm-body");
+    if (!body) return null;
+    const divs = Array.from(body.children).filter(el => el.tagName === "DIV" && !el.classList.contains("dx-tm-otp") && !el.classList.contains("dx-tm-tbadge"));
+    return divs.length ? divs[divs.length - 1] : null;
+  }
+
+  function waitForLoadedBody(card, cb) {
+    const body = card.querySelector(".dx-tm-body");
+    if (!body) return;
+    if (body.dataset.loaded === "1") {
+      cb(body);
+      return;
+    }
+    card.click();
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      if (!card.isConnected) { clearInterval(timer); return; }
+      if (body.dataset.loaded === "1") {
+        clearInterval(timer);
+        cb(body);
+      } else if (tries > 100) {
+        clearInterval(timer);
+      }
+    }, 300);
+  }
+
+  async function translateChunk(text, targetLang) {
+    const clean = String(text || "").trim();
+    if (!clean) return "";
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(clean)}`;
+      const res = await origFetch(url, { method: "GET" });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json) && Array.isArray(json[0])) {
+          const out = json[0].map(p => (p && p[0]) ? String(p[0]) : "").join("").trim();
+          if (out) return out;
+        }
+      }
+    } catch {}
+    try {
+      const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 480))}&langpair=${encodeURIComponent(`autodetect|${targetLang}`)}`;
+      const r2 = await origFetch(mmUrl, { method: "GET" });
+      if (r2.ok) {
+        const j2 = await r2.json();
+        const t = j2 && j2.responseData && j2.responseData.translatedText;
+        if (t) return String(t).trim();
+      }
+    } catch {}
+    return "";
+  }
+
+  async function translateText(fullText, targetLang) {
+    const src = String(fullText || "").trim();
+    if (!src) return "";
+    if (src.length <= 1500) return await translateChunk(src, targetLang);
+    const parts = [];
+    let buf = "";
+    src.split(/\n/).forEach(line => {
+      if ((buf + "\n" + line).length > 1400) {
+        if (buf) parts.push(buf);
+        buf = line.length > 1400 ? line.slice(0, 1400) : line;
+      } else {
+        buf = buf ? `${buf}\n${line}` : line;
+      }
+    });
+    if (buf) parts.push(buf);
+    const out = [];
+    for (const p of parts) {
+      const t = await translateChunk(p, targetLang);
+      if (!t) return "";
+      out.push(t);
+    }
+    return out.join("\n");
+  }
+
+  function applyTransState(card, key, body) {
+    const textDiv = getBodyTextDiv(card);
+    if (!textDiv) return;
+    if (!origBodyMap.has(key)) origBodyMap.set(key, textDiv.textContent || "");
+    const selLang = activeLangMap.get(key) || "";
+    const oldBadge = body.querySelector(".dx-tm-tbadge");
+    if (oldBadge) oldBadge.remove();
+
+    if (!selLang) {
+      textDiv.dir = "auto";
+      textDiv.textContent = origBodyMap.get(key) || "";
+      return;
+    }
+    const cached = transCache.get(`${key}::${selLang}`);
+    if (cached) {
+      const lo = LANG_OPTIONS.find(x => x.code === selLang);
+      const badge = document.createElement("div");
+      badge.className = "dx-tm-tbadge";
+      badge.textContent = lo ? lo.label : selLang.toUpperCase();
+      body.insertBefore(badge, textDiv);
+      textDiv.dir = selLang === "ar" ? "rtl" : "auto";
+      textDiv.textContent = cached;
+    }
+  }
+
+  function updateLangBar(lbar, key) {
+    const sel = activeLangMap.get(key) || "";
+    const pills = LANG_OPTIONS.map(lo =>
+      `<button type="button" class="dx-tm-lpill${sel === lo.code ? " active" : ""}" data-a-lang="${lo.code}">${safeEsc(lo.label)}</button>`
+    ).join("") + (sel ? `<button type="button" class="dx-tm-lpill orig" data-a-lang="__orig__">${safeEsc(tr("showOriginal"))}</button>` : "");
+    lbar.innerHTML = `<div class="dx-tm-ltitle">${safeEsc(tr("pickLang"))}</div><div class="dx-tm-lgrid">${pills}</div>`;
+  }
+
+  function enhanceCard(card) {
+    if (!card || card.dataset.dxAddon === "1") return;
+    card.dataset.dxAddon = "1";
+
+    const idx = Number(card.dataset.cmIdx);
+    const msg = (idx >= 0 && lastMessages[idx]) ? lastMessages[idx] : null;
+    const key = (msg && msg.id) ? String(msg.id) : `idx_${idx}_${(card.querySelector(".dx-tm-title")?.textContent || "").trim()}`;
+
+    const bar = document.createElement("div");
+    bar.className = "dx-tm-addon-bar";
+    bar.innerHTML = `
+      <button type="button" class="dx-tm-abtn is-copy" data-a-act="copy" title="${safeEsc(tr("copyMsg"))}" aria-label="${safeEsc(tr("copyMsg"))}">${copyIcon()}</button>
+      <button type="button" class="dx-tm-abtn is-trans${(activeLangMap.get(key) || openPickerSet.has(key)) ? " is-active" : ""}" data-a-act="translate" title="${safeEsc(tr("translate"))}" aria-label="${safeEsc(tr("translate"))}">${translateIcon()}</button>
+      <button type="button" class="dx-tm-abtn is-del" data-a-act="delete" title="${safeEsc(tr("delMsg"))}" aria-label="${safeEsc(tr("delMsg"))}">${trashIcon()}</button>
+    `;
+
+    const lbar = document.createElement("div");
+    lbar.className = `dx-tm-lbar${openPickerSet.has(key) ? " open" : ""}`;
+    updateLangBar(lbar, key);
+
+    const body = card.querySelector(".dx-tm-body");
+    if (body) {
+      card.insertBefore(bar, body);
+      card.insertBefore(lbar, body);
+      if (body.dataset.loaded === "1" && activeLangMap.get(key)) {
+        applyTransState(card, key, body);
+      }
+    } else {
+      card.appendChild(bar);
+      card.appendChild(lbar);
+    }
+
+    const copyBtn = bar.querySelector('[data-a-act="copy"]');
+    const transBtn = bar.querySelector('[data-a-act="translate"]');
+    const delBtn = bar.querySelector('[data-a-act="delete"]');
+
+    copyBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const doCopy = () => {
+        const div = getBodyTextDiv(card);
+        const orig = origBodyMap.get(key);
+        const txt = (activeLangMap.get(key) && div ? div.textContent : (orig || (div && div.textContent))) || "";
+        if (txt) {
+          try { navigator.clipboard?.writeText(txt); } catch {}
+        }
+        copyBtn.classList.add("is-done");
+        copyBtn.innerHTML = checkIcon();
+        toast(tr("msgCopied"));
+        setTimeout(() => {
+          if (!copyBtn.isConnected) return;
+          copyBtn.classList.remove("is-done");
+          copyBtn.innerHTML = copyIcon();
+        }, 1400);
+      };
+      const b = card.querySelector(".dx-tm-body");
+      if (b && b.dataset.loaded === "1") doCopy();
+      else {
+        toast(tr("loadFirst"));
+        waitForLoadedBody(card, doCopy);
+      }
+    });
+
+    transBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (openPickerSet.has(key)) {
+        openPickerSet.delete(key);
+        lbar.classList.remove("open");
+        if (!activeLangMap.get(key)) transBtn.classList.remove("is-active");
+      } else {
+        openPickerSet.add(key);
+        updateLangBar(lbar, key);
+        lbar.classList.add("open");
+        transBtn.classList.add("is-active");
+      }
+    });
+
+    lbar.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      const pill = ev.target && ev.target.closest ? ev.target.closest("[data-a-lang]") : null;
+      if (!pill) return;
+      const targetLang = pill.getAttribute("data-a-lang");
+
+      const handlePick = async (b) => {
+        if (targetLang === "__orig__") {
+          activeLangMap.delete(key);
+          openPickerSet.delete(key);
+          lbar.classList.remove("open");
+          transBtn.classList.remove("is-active");
+          applyTransState(card, key, b);
+          updateLangBar(lbar, key);
+          return;
+        }
+        const textDiv = getBodyTextDiv(card);
+        if (!textDiv) return;
+        if (!origBodyMap.has(key)) origBodyMap.set(key, textDiv.textContent || "");
+        const srcText = origBodyMap.get(key) || "";
+        if (!srcText) return;
+
+        const cacheKey = `${key}::${targetLang}`;
+        let translated = transCache.get(cacheKey) || "";
+        if (!translated) {
+          textDiv.textContent = tr("translating");
+          translated = await translateText(srcText, targetLang);
+          if (!translated) {
+            textDiv.textContent = srcText;
+            toast(tr("transErr"));
+            return;
+          }
+          transCache.set(cacheKey, translated);
+        }
+        activeLangMap.set(key, targetLang);
+        openPickerSet.delete(key);
+        lbar.classList.remove("open");
+        transBtn.classList.add("is-active");
+        applyTransState(card, key, b);
+        updateLangBar(lbar, key);
+      };
+
+      const b = card.querySelector(".dx-tm-body");
+      if (b && b.dataset.loaded === "1") await handlePick(b);
+      else {
+        toast(tr("loadFirst"));
+        waitForLoadedBody(card, (loadedBody) => { handlePick(loadedBody); });
+      }
+    });
+
+    delBtn.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      const addr = getAddr();
+      const realMsg = msg;
+      if (!addr || !realMsg || !realMsg.id) {
+        toast(tr("delErr") + "ID");
+        return;
+      }
+      if (Date.now() < lastCooldownUntil) {
+        const left = Math.max(1, Math.ceil((lastCooldownUntil - Date.now()) / 1000));
+        toast(`${tr("delWait")}${left}${tr("sec")}`);
+        return;
+      }
+      delBtn.disabled = true;
+      card.style.opacity = "0.5";
+      const target = `${API_BASE}/api/v1/message/${encodeURIComponent(realMsg.id)}?mailbox=${encodeURIComponent(addr)}`;
+      const proxyUrl = `/api/mail?url=${encodeURIComponent(target)}`;
+      try {
+        const res = await origFetch(proxyUrl, { method: "DELETE", headers: { "Accept": "application/json" } });
+        if (res.status === 429) {
+          const ra = parseInt(res.headers.get("Retry-After") || "21", 10);
+          lastCooldownUntil = Date.now() + Math.max(5, isNaN(ra) ? 21 : ra) * 1000;
+          card.style.opacity = "1";
+          delBtn.disabled = false;
+          toast(`${tr("delWait")}${Math.max(5, isNaN(ra) ? 21 : ra)}${tr("sec")}`);
+          return;
+        }
+        if (!res.ok) {
+          card.style.opacity = "1";
+          delBtn.disabled = false;
+          toast(`${tr("delErr")}HTTP ${res.status}`);
+          return;
+        }
+        lastCooldownUntil = Date.now() + POLL_SEC * 1000;
+        lastMessages = lastMessages.filter(x => x.id !== realMsg.id);
+        origBodyMap.delete(key);
+        activeLangMap.delete(key);
+        openPickerSet.delete(key);
+        for (const k of Array.from(transCache.keys())) {
+          if (k.startsWith(`${key}::`)) transCache.delete(k);
+        }
+        card.remove();
+        const cnt = document.getElementById("tmInboxCount");
+        if (cnt) cnt.textContent = String(Math.max(0, document.querySelectorAll("#tmInboxMount .dx-tm-card").length));
+        toast(tr("delOk"));
+      } catch (e) {
+        card.style.opacity = "1";
+        delBtn.disabled = false;
+        toast(`${tr("delErr")}${(e && e.message) || "NET"}`);
+      }
+    });
+  }
+
+  function scanAll() {
+    document.querySelectorAll("#tmInboxMount .dx-tm-card").forEach(enhanceCard);
+  }
+
+  function boot() {
+    injectStyles();
+    scanAll();
+    const obs = new MutationObserver(() => scanAll());
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>
