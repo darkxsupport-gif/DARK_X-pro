@@ -20735,11 +20735,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_TEMPMAIL_V12__) return;
-  window.__DX_TEMPMAIL_V12__ = true;
+  if (window.__DX_TEMPMAIL_V13__) return;
+  window.__DX_TEMPMAIL_V13__ = true;
 
   const API_BASE = "https://api.tempmail.lol";
-  const STORAGE_KEY = "dx_tempmail_lol_v12";
+  const STORAGE_KEY = "dx_tempmail_lol_v13";
   const POLL_SEC = 10;
 
   let acct = { address: "", token: "" };
@@ -20755,7 +20755,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       refOk: "تم تحديث الوارد", err: "خطأ بالاتصال: ", empty: "لا توجد رسائل حالياً",
       noSubject: "(بدون عنوان)", autoLbl: "فحص تلقائي", otp: "رمز التحقق: ",
       copy: "نسخ", copied: "تم النسخ", msgs: "رسالة", srvLabel: "TempMail",
-      direct: "مباشر", proxy: "بروكسي", from: "من:"
+      proxy: "بروكسي", from: "من:"
     },
     en: {
       creating: "Creating mailbox...", checking: "Checking inbox...",
@@ -20763,7 +20763,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       refOk: "Inbox refreshed", err: "Connection error: ", empty: "No messages yet",
       noSubject: "(No subject)", autoLbl: "Auto check", otp: "Code: ",
       copy: "Copy", copied: "Copied", msgs: "msg", srvLabel: "TempMail",
-      direct: "direct", proxy: "proxy", from: "From:"
+      proxy: "proxy", from: "From:"
     },
     fr: {
       creating: "Création de la boîte...", checking: "Vérification...",
@@ -20771,7 +20771,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       refOk: "Boîte actualisée", err: "Erreur : ", empty: "Aucun message pour le moment",
       noSubject: "(Sans objet)", autoLbl: "Vérif auto", otp: "Code : ",
       copy: "Copier", copied: "Copié", msgs: "msg", srvLabel: "TempMail",
-      direct: "direct", proxy: "proxy", from: "De :"
+      proxy: "proxy", from: "De :"
     },
     ru: {
       creating: "Создание ящика...", checking: "Проверка входящих...",
@@ -20779,7 +20779,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       refOk: "Входящие обновлены", err: "Ошибка связи: ", empty: "Писем пока нет",
       noSubject: "(Без темы)", autoLbl: "Автопроверка", otp: "Код: ",
       copy: "Копировать", copied: "Скопировано", msgs: "шт", srvLabel: "TempMail",
-      direct: "прямо", proxy: "прокси", from: "От:"
+      proxy: "прокси", from: "От:"
     },
     de: {
       creating: "Postfach wird erstellt...", checking: "Posteingang wird geprüft...",
@@ -20787,7 +20787,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       refOk: "Aktualisiert", err: "Verbindungsfehler: ", empty: "Noch keine Nachrichten",
       noSubject: "(Kein Betreff)", autoLbl: "Auto-Check", otp: "Code: ",
       copy: "Kopieren", copied: "Kopiert", msgs: "Nachr.", srvLabel: "TempMail",
-      direct: "direkt", proxy: "proxy", from: "Von:"
+      proxy: "proxy", from: "Von:"
     },
     tr: {
       creating: "Posta oluşturuluyor...", checking: "Gelen kutusu kontrol ediliyor...",
@@ -20795,7 +20795,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       refOk: "Gelen kutusu yenilendi", err: "Bağlantı hatası: ", empty: "Henüz mesaj yok",
       noSubject: "(Konu yok)", autoLbl: "Oto kontrol", otp: "Kod: ",
       copy: "Kopyala", copied: "Kopyalandı", msgs: "msj", srvLabel: "TempMail",
-      direct: "direkt", proxy: "proxy", from: "Kimden:"
+      proxy: "proxy", from: "Kimden:"
     }
   };
 
@@ -20873,9 +20873,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function injectStyles() {
-    if (document.getElementById("dx-tm-v12-style")) return;
+    if (document.getElementById("dx-tm-v13-style")) return;
+    const old = document.getElementById("dx-tm-v12-style");
+    if (old) old.remove();
     const st = document.createElement("style");
-    st.id = "dx-tm-v12-style";
+    st.id = "dx-tm-v13-style";
     st.textContent = `
       .dx-tm-card{
         cursor:pointer;padding:11px 12px;border-radius:12px;margin-bottom:8px;
@@ -20922,8 +20924,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         targetBtn.classList.add("gold-on");
       }
     }
-    if (targetBtn && targetBtn.dataset.dxV12Icon !== "1") {
-      targetBtn.dataset.dxV12Icon = "1";
+    if (targetBtn && targetBtn.dataset.dxV13Icon !== "1") {
+      targetBtn.dataset.dxV13Icon = "1";
       targetBtn.innerHTML = `${srvMailIcon()}<span>${safeEsc(tr("srvLabel"))}</span>`;
     }
   }
@@ -20962,43 +20964,34 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   async function apiCall(path, opts = {}) {
     const target = `${API_BASE}${path}`;
     const proxyUrl = `/api/mail?url=${encodeURIComponent(target)}`;
-    const endpoints = [
-      { url: proxyUrl, via: tr("proxy") },
-      { url: target, via: tr("direct") }
-    ];
-    let last = { ok: false, status: 0, data: null, error: "NET", via: "" };
+    const via = tr("proxy");
+    const headers = { "Accept": "application/json" };
+    if (opts.body !== undefined) headers["Content-Type"] = "application/json";
 
-    for (const ep of endpoints) {
-      const headers = { "Accept": "application/json" };
-      if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
-      try {
-        const res = await fetch(ep.url, {
-          method: opts.method || "GET",
-          headers,
-          body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-          cache: "no-store",
-          signal: ctrl ? ctrl.signal : undefined
-        });
-        const text = await res.text();
-        let data = null;
-        try { data = text ? JSON.parse(text) : null; } catch {}
-        if (!res.ok) {
-          const msg = (data && (data.error || data.message)) || `HTTP ${res.status}`;
-          last = { ok: false, status: res.status, data, error: `${msg} (${ep.via})`, via: ep.via };
-          if (res.status === 401 || res.status === 403 || res.status === 404) return last;
-          continue;
-        }
-        return { ok: true, status: res.status, data, error: "", via: ep.via };
-      } catch (e) {
-        last = { ok: false, status: 0, data: null, error: `${(e && e.name === "AbortError") ? "TIMEOUT" : "NET"} (${ep.via})`, via: ep.via };
-      } finally {
-        if (timer) clearTimeout(timer);
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
+    try {
+      const res = await fetch(proxyUrl, {
+        method: opts.method || "GET",
+        headers,
+        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch {}
+      if (!res.ok) {
+        const msg = (data && (data.error || data.message)) || `HTTP ${res.status}`;
+        return { ok: false, status: res.status, data, error: `${msg} (${via})`, via };
       }
+      return { ok: true, status: res.status, data, error: "", via };
+    } catch (e) {
+      const reason = (e && e.name === "AbortError") ? "TIMEOUT" : ((e && e.message) || "NET");
+      return { ok: false, status: 0, data: null, error: `${reason} (${via})`, via };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    return last;
   }
 
   async function createInbox() {
