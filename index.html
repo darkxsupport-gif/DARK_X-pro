@@ -20735,12 +20735,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_CATCHMAIL_V14__) return;
-  window.__DX_CATCHMAIL_V14__ = true;
+  if (window.__DX_CATCHMAIL_V15__) return;
+  window.__DX_CATCHMAIL_V15__ = true;
 
   const API_BASE = "https://api.catchmail.io";
   const DOMAIN = "catchmail.io";
-  const STORAGE_KEY = "dx_catchmail_v14";
+  const STORAGE_KEY = "dx_catchmail_v15";
   const POLL_SEC = 22;
 
   let currentAddr = "";
@@ -20748,6 +20748,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   let loopTimer = null;
   let activeReqId = 0;
   let cooldownUntil = 0;
+  const msgCache = new Map();
+  const openIds = new Set();
 
   const I18N = {
     ar: {
@@ -20952,13 +20954,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function injectStyles() {
-    if (document.getElementById("dx-tm-v14-style")) return;
-    ["dx-tm-v12-style", "dx-tm-v13-style"].forEach(id => {
+    if (document.getElementById("dx-tm-v15-style")) return;
+    ["dx-tm-v12-style", "dx-tm-v13-style", "dx-tm-v14-style"].forEach(id => {
       const old = document.getElementById(id);
       if (old) old.remove();
     });
     const st = document.createElement("style");
-    st.id = "dx-tm-v14-style";
+    st.id = "dx-tm-v15-style";
     st.textContent = `
       .dx-tm-card{
         cursor:pointer;padding:11px 12px;border-radius:12px;margin-bottom:8px;
@@ -21006,8 +21008,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         targetBtn.classList.add("gold-on");
       }
     }
-    if (targetBtn && targetBtn.dataset.dxV14Icon !== "1") {
-      targetBtn.dataset.dxV14Icon = "1";
+    if (targetBtn && targetBtn.dataset.dxV15Icon !== "1") {
+      targetBtn.dataset.dxV15Icon = "1";
       targetBtn.innerHTML = `${srvMailIcon()}<span>${safeEsc(tr("srvLabel"))}</span>`;
     }
   }
@@ -21021,7 +21023,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function loadSaved() {
     try {
-      const saved = String(localStorage.getItem(STORAGE_KEY) || "").trim().toLowerCase();
+      const saved = String(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("dx_catchmail_v14") || "").trim().toLowerCase();
       if (saved && saved.endsWith(`@${DOMAIN}`)) {
         currentAddr = saved;
         return true;
@@ -21068,12 +21070,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       try { data = text ? JSON.parse(text) : null; } catch {}
       if (!res.ok) {
         if (res.status === 429) {
-          const ra = parseInt(res.headers.get("Retry-After") || "20", 10);
-          cooldownUntil = Date.now() + Math.max(5, isNaN(ra) ? 20 : ra) * 1000;
+          const ra = parseInt(res.headers.get("Retry-After") || "21", 10);
+          const waitSec = Math.max(5, isNaN(ra) ? 21 : ra);
+          cooldownUntil = Date.now() + waitSec * 1000;
+          secLeft = Math.max(secLeft, waitSec);
         }
         const msg = (data && (data.detail || (data.error && data.error.message) || data.error)) || `HTTP ${res.status}`;
         return { ok: false, status: res.status, data, error: `${msg} (${via})`, via };
       }
+      cooldownUntil = Date.now() + POLL_SEC * 1000;
+      secLeft = POLL_SEC;
+      setAutoLbl(secLeft);
       return { ok: true, status: res.status, data, error: "", via };
     } catch (e) {
       const reason = (e && e.name === "AbortError") ? "TIMEOUT" : ((e && e.message) || "NET");
@@ -21081,6 +21088,36 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  function renderCachedBody(box, msg) {
+    const rawText = msg.body && msg.body.text ? String(msg.body.text).trim() : "";
+    const rawHtml = msg.body && msg.body.html ? String(msg.body.html) : "";
+    const body = rawText || cleanTextFromHtml(rawHtml);
+    const otp = extractOtp(`${msg.subject || ""} ${body}`);
+    box.innerHTML = "";
+    if (otp) {
+      const otpDiv = document.createElement("div");
+      otpDiv.className = "dx-tm-otp";
+      otpDiv.innerHTML = `<span class="dx-tm-otp-val">${otpKeyIcon()}${safeEsc(tr("otp"))}${safeEsc(otp)}</span>`;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "glass-btn green-on";
+      b.style.cssText = "min-height:28px;padding:0 10px;font-size:11.5px;display:inline-flex;align-items:center;";
+      b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copy"))}</span>`;
+      b.onclick = (ev) => {
+        ev.stopPropagation();
+        try { navigator.clipboard?.writeText(otp); } catch {}
+        b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copied"))}</span>`;
+        setTimeout(() => { b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copy"))}</span>`; }, 1400);
+      };
+      otpDiv.appendChild(b);
+      box.appendChild(otpDiv);
+    }
+    const textDiv = document.createElement("div");
+    textDiv.textContent = body || tr("empty");
+    box.appendChild(textDiv);
+    box.dataset.loaded = "1";
   }
 
   function renderInbox(items) {
@@ -21107,60 +21144,64 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       </div>
     `).join("");
 
+    async function loadAndShow(row, m) {
+      const box = row.querySelector(".dx-tm-body");
+      const hint = row.querySelector(".dx-tm-hint");
+      if (!box || !m) return;
+      box.style.display = "block";
+      if (hint) hint.style.display = "none";
+      openIds.add(m.id);
+
+      const cached = msgCache.get(m.id);
+      if (cached) {
+        renderCachedBody(box, cached);
+        return;
+      }
+
+      if (Date.now() < cooldownUntil) {
+        const waitMs = cooldownUntil - Date.now();
+        const left = Math.max(1, Math.ceil(waitMs / 1000));
+        box.textContent = `${tr("wait")}${left}${tr("sec")}`;
+        setTimeout(() => {
+          if (openIds.has(m.id) && !msgCache.has(m.id) && box.isConnected) {
+            loadAndShow(row, m);
+          }
+        }, waitMs + 300);
+        return;
+      }
+
+      box.textContent = tr("loading");
+      const d = await apiCall(`/api/v1/message/${encodeURIComponent(m.id)}?mailbox=${encodeURIComponent(currentAddr)}`);
+      if (!d.ok || !d.data) {
+        box.textContent = `${tr("err")}${d.error || ""}`;
+        return;
+      }
+      msgCache.set(m.id, d.data);
+      if (box.isConnected) renderCachedBody(box, d.data);
+    }
+
     mount.querySelectorAll("[data-cm-idx]").forEach(row => {
+      const m = items[Number(row.dataset.cmIdx)];
+      if (m && openIds.has(m.id) && msgCache.has(m.id)) {
+        const box = row.querySelector(".dx-tm-body");
+        const hint = row.querySelector(".dx-tm-hint");
+        if (box) {
+          box.style.display = "block";
+          if (hint) hint.style.display = "none";
+          renderCachedBody(box, msgCache.get(m.id));
+        }
+      }
       row.addEventListener("click", async () => {
         const box = row.querySelector(".dx-tm-body");
         const hint = row.querySelector(".dx-tm-hint");
-        const m = items[Number(row.dataset.cmIdx)];
         if (!box || !m) return;
         if (box.style.display === "block" && box.dataset.loaded === "1") {
           box.style.display = "none";
           if (hint) hint.style.display = "block";
+          openIds.delete(m.id);
           return;
         }
-        box.style.display = "block";
-        if (hint) hint.style.display = "none";
-        if (box.dataset.loaded === "1") return;
-
-        if (Date.now() < cooldownUntil) {
-          const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
-          box.textContent = `${tr("wait")}${left}${tr("sec")}`;
-          return;
-        }
-        box.textContent = tr("loading");
-        const d = await apiCall(`/api/v1/message/${encodeURIComponent(m.id)}?mailbox=${encodeURIComponent(currentAddr)}`);
-        if (!d.ok || !d.data) {
-          box.textContent = `${tr("err")}${d.error || ""}`;
-          return;
-        }
-        const msg = d.data;
-        const rawText = msg.body && msg.body.text ? String(msg.body.text).trim() : "";
-        const rawHtml = msg.body && msg.body.html ? String(msg.body.html) : "";
-        const body = rawText || cleanTextFromHtml(rawHtml);
-        const otp = extractOtp(`${msg.subject || ""} ${body}`);
-        box.innerHTML = "";
-        if (otp) {
-          const otpDiv = document.createElement("div");
-          otpDiv.className = "dx-tm-otp";
-          otpDiv.innerHTML = `<span class="dx-tm-otp-val">${otpKeyIcon()}${safeEsc(tr("otp"))}${safeEsc(otp)}</span>`;
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "glass-btn green-on";
-          b.style.cssText = "min-height:28px;padding:0 10px;font-size:11.5px;display:inline-flex;align-items:center;";
-          b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copy"))}</span>`;
-          b.onclick = (ev) => {
-            ev.stopPropagation();
-            try { navigator.clipboard?.writeText(otp); } catch {}
-            b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copied"))}</span>`;
-            setTimeout(() => { b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copy"))}</span>`; }, 1400);
-          };
-          otpDiv.appendChild(b);
-          box.appendChild(otpDiv);
-        }
-        const textDiv = document.createElement("div");
-        textDiv.textContent = body || tr("empty");
-        box.appendChild(textDiv);
-        box.dataset.loaded = "1";
+        await loadAndShow(row, m);
       });
     });
   }
@@ -21190,6 +21231,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function doGenerate() {
     killOldTimer();
     updateServerUI();
+    msgCache.clear();
+    openIds.clear();
     saveAddr(randAddr());
     renderInbox([]);
     setStatus(tr("ready"), "var(--emerald)");
@@ -21206,7 +21249,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!currentAddr) saveAddr(randAddr());
 
     if (Date.now() < cooldownUntil) {
-      const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      const left = Math.max(1, Math.ceil((cooldownUntil - Date.now()) / 1000));
       setStatus(`${tr("wait")}${left}${tr("sec")}`, "var(--gold)");
       return;
     }
