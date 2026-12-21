@@ -23098,5 +23098,113 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
+  <script id="darkx-tr-drawer-fix">
+(() => {
+  if (window.__DX_TR_DRAWER_FIX__) return;
+  window.__DX_TR_DRAWER_FIX__ = true;
+
+  const OCR_WORDS = [
+    "سحب النصوص", "Extract Text", "Text Extractor", "OCR",
+    "Extraire texte", "Извлечь текст", "Text extrahieren",
+    "Metin Çıkarma", "Metin Çıkar"
+  ];
+  const LABELS = {
+    ar: "المترجم الذكي",
+    en: "Smart Translator",
+    fr: "Traducteur IA",
+    ru: "Умный переводчик",
+    de: "KI-Übersetzer",
+    tr: "Akıllı Çevirmen"
+  };
+  const SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="url(#dxTrFixG)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0">
+    <defs><linearGradient id="dxTrFixG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7d774"/><stop offset="100%" stop-color="#2ee59d"/>
+    </linearGradient></defs>
+    <path d="M5 8h10M10 5v3M6 8c1 4.2 3.6 7 7.5 8.5M12.5 8c-1.2 3.4-3.7 6-7 7.8"/>
+    <path d="M13 20l3.2-8L19.4 20M14.1 17.5h4.2"/>
+  </svg>`;
+
+  function getLabel() {
+    const l = (document.documentElement.lang || localStorage.getItem("dx_lang") || "ar").slice(0, 2).toLowerCase();
+    return LABELS[l] || LABELS.ar;
+  }
+
+  function findRow(node) {
+    let el = node.parentElement;
+    for (let i = 0; i < 6 && el && el !== document.body; i++, el = el.parentElement) {
+      if (el.closest("#modAiTranslatorModal, #privGuideCardsMount, [data-dx-tr-card]")) return null;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const parent = el.parentElement;
+      if (!parent) continue;
+      const txt = (el.textContent || "").trim();
+      if (r.height >= 28 && r.height <= 78 && txt.length > 0 && txt.length <= 50 && parent.children.length >= 4) {
+        const isMenu = r.width < window.innerWidth * 0.85 && (parent.scrollHeight > 220 || getComputedStyle(parent).overflowY !== "visible" || parent.children.length >= 8);
+        if (isMenu) return el;
+      }
+    }
+    return null;
+  }
+
+  function inject() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const t = (n.nodeValue || "").trim();
+      if (!t || t.length > 40) continue;
+      if (!OCR_WORDS.some(k => t.includes(k))) continue;
+
+      const row = findRow(n);
+      if (!row || !row.parentElement) continue;
+      if (row.parentElement.querySelector('[data-dx-tr-card="drawer"]')) continue;
+
+      const clone = row.cloneNode(true);
+      clone.setAttribute("data-dx-tr-card", "drawer");
+      clone.removeAttribute("id");
+
+      // استبدال النص فقط
+      const tw = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+      let tn;
+      while ((tn = tw.nextNode())) {
+        if (OCR_WORDS.some(k => (tn.nodeValue || "").includes(k))) {
+          tn.nodeValue = getLabel();
+          break;
+        }
+      }
+
+      // استبدال أكبر أيقونة SVG (وترك سهم < متل ما هو)
+      const svgs = [...clone.querySelectorAll("svg")];
+      if (svgs.length) {
+        let best = svgs[0];
+        let maxW = 0;
+        svgs.forEach(s => {
+          const bw = parseFloat(getComputedStyle(s).width) || s.getBoundingClientRect().width || 16;
+          if (bw >= maxW) { maxW = bw; best = s; }
+        });
+        best.outerHTML = SVG_ICON;
+      }
+
+      clone.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const menu = row.closest(".open, .show, [style*='display: block'], [style*='display: flex']");
+        if (typeof window.openDarkxAiTranslator === "function") {
+          window.openDarkxAiTranslator();
+        }
+        if (menu && menu.classList.contains("open")) menu.classList.remove("open");
+      }, true);
+
+      row.insertAdjacentElement("afterend", clone);
+    }
+  }
+
+  let timer = null;
+  const run = () => { clearTimeout(timer); timer = setTimeout(inject, 120); };
+  document.addEventListener("click", run, true);
+  const mo = new MutationObserver(run);
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
+  run();
+})();
+</script>
 </body>
 </html>
