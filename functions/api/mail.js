@@ -1,11 +1,11 @@
 const ALLOWED_PREFIXES = [
-  "https://api.tempmail.lol/",
+  "https://api.catchmail.io/",
 ];
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Methods": "GET, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
 };
 
 function isAllowed(target) {
@@ -17,7 +17,7 @@ export async function onRequestOptions() {
 }
 
 export async function onRequest(context) {
-  const { request, env } = context;
+  const { request } = context;
   if (request.method === "OPTIONS") {
     return onRequestOptions();
   }
@@ -39,34 +39,23 @@ export async function onRequest(context) {
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
     );
 
-    const serverKey = env && env.TEMPMAIL_API_KEY ? String(env.TEMPMAIL_API_KEY).trim() : "";
-    const clientAuth = request.headers.get("Authorization");
-    if (serverKey) {
-      headers.set("Authorization", `Bearer ${serverKey}`);
-    } else if (clientAuth) {
-      headers.set("Authorization", clientAuth);
-    }
-
-    const ct = request.headers.get("Content-Type");
-    if (ct) headers.set("Content-Type", ct);
-
-    const init = { method: request.method, headers, redirect: "follow" };
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      init.body = await request.text();
-    }
-
-    const upstream = await fetch(target, init);
+    const upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      redirect: "follow",
+    });
     const text = await upstream.text();
+    const resHeaders = {
+      ...CORS_HEADERS,
+      "Content-Type": upstream.headers.get("Content-Type") || "application/json",
+      "Cache-Control": "no-store",
+    };
+    const retryAfter = upstream.headers.get("Retry-After");
+    if (retryAfter) resHeaders["Retry-After"] = retryAfter;
+
     return new Response(
-      text || JSON.stringify({ error: "Empty upstream response", status: upstream.status }),
-      {
-        status: upstream.status,
-        headers: {
-          ...CORS_HEADERS,
-          "Content-Type": upstream.headers.get("Content-Type") || "application/json",
-          "Cache-Control": "no-store",
-        },
-      }
+      text || (upstream.status === 204 ? null : JSON.stringify({ error: "Empty upstream response", status: upstream.status })),
+      { status: upstream.status, headers: resHeaders }
     );
   } catch (err) {
     return new Response(
