@@ -20735,67 +20735,146 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tempmail-maildrop-only">
 (() => {
-  if (window.__DX_TEMPMAIL_V13__) return;
-  window.__DX_TEMPMAIL_V13__ = true;
+  if (window.__DX_CATCHMAIL_V14__) return;
+  window.__DX_CATCHMAIL_V14__ = true;
 
-  const API_BASE = "https://api.tempmail.lol";
-  const STORAGE_KEY = "dx_tempmail_lol_v13";
-  const POLL_SEC = 10;
+  const API_BASE = "https://api.catchmail.io";
+  const DOMAIN = "catchmail.io";
+  const STORAGE_KEY = "dx_catchmail_v14";
+  const POLL_SEC = 22;
 
-  let acct = { address: "", token: "" };
+  let currentAddr = "";
   let secLeft = POLL_SEC;
   let loopTimer = null;
   let activeReqId = 0;
-  let busyGen = false;
+  let cooldownUntil = 0;
 
   const I18N = {
     ar: {
-      creating: "جاري إنشاء بريد جديد...", checking: "جاري فحص الوارد...",
-      ready: "جاهز — فحص تلقائي كل 10 ثوانٍ", genOk: "تم توليد بريد جديد",
-      refOk: "تم تحديث الوارد", err: "خطأ بالاتصال: ", empty: "لا توجد رسائل حالياً",
-      noSubject: "(بدون عنوان)", autoLbl: "فحص تلقائي", otp: "رمز التحقق: ",
-      copy: "نسخ", copied: "تم النسخ", msgs: "رسالة", srvLabel: "TempMail",
-      proxy: "بروكسي", from: "من:"
+      checking: "جاري فحص الوارد...",
+      ready: "جاهز — فحص تلقائي كل 22 ثانية",
+      genOk: "تم توليد بريد جديد",
+      refOk: "تم تحديث الوارد",
+      err: "خطأ بالاتصال: ",
+      wait: "انتظار قصير لتحديث الوارد — جرب بعد ",
+      sec: " ثانية",
+      empty: "لا توجد رسائل حالياً",
+      noSubject: "(بدون عنوان)",
+      autoLbl: "فحص تلقائي",
+      otp: "رمز التحقق: ",
+      copy: "نسخ",
+      copied: "تم النسخ",
+      msgs: "رسالة",
+      srvLabel: "Catchmail",
+      proxy: "بروكسي",
+      from: "من:",
+      loading: "جاري تحميل الرسالة...",
+      tapRead: "اضغط لقراءة الرسالة"
     },
     en: {
-      creating: "Creating mailbox...", checking: "Checking inbox...",
-      ready: "Ready — auto-checking every 10s", genOk: "New mailbox created",
-      refOk: "Inbox refreshed", err: "Connection error: ", empty: "No messages yet",
-      noSubject: "(No subject)", autoLbl: "Auto check", otp: "Code: ",
-      copy: "Copy", copied: "Copied", msgs: "msg", srvLabel: "TempMail",
-      proxy: "proxy", from: "From:"
+      checking: "Checking inbox...",
+      ready: "Ready — auto-checking every 22s",
+      genOk: "New mailbox generated",
+      refOk: "Inbox refreshed",
+      err: "Connection error: ",
+      wait: "Short cooldown — try again in ",
+      sec: "s",
+      empty: "No messages yet",
+      noSubject: "(No subject)",
+      autoLbl: "Auto check",
+      otp: "Code: ",
+      copy: "Copy",
+      copied: "Copied",
+      msgs: "msg",
+      srvLabel: "Catchmail",
+      proxy: "proxy",
+      from: "From:",
+      loading: "Loading message...",
+      tapRead: "Tap to read message"
     },
     fr: {
-      creating: "Création de la boîte...", checking: "Vérification...",
-      ready: "Prêt — vérification chaque 10s", genOk: "Nouvelle boîte créée",
-      refOk: "Boîte actualisée", err: "Erreur : ", empty: "Aucun message pour le moment",
-      noSubject: "(Sans objet)", autoLbl: "Vérif auto", otp: "Code : ",
-      copy: "Copier", copied: "Copié", msgs: "msg", srvLabel: "TempMail",
-      proxy: "proxy", from: "De :"
+      checking: "Vérification...",
+      ready: "Prêt — vérification chaque 22s",
+      genOk: "Nouvelle adresse créée",
+      refOk: "Boîte actualisée",
+      err: "Erreur : ",
+      wait: "Pause courte — réessayez dans ",
+      sec: "s",
+      empty: "Aucun message pour le moment",
+      noSubject: "(Sans objet)",
+      autoLbl: "Vérif auto",
+      otp: "Code : ",
+      copy: "Copier",
+      copied: "Copié",
+      msgs: "msg",
+      srvLabel: "Catchmail",
+      proxy: "proxy",
+      from: "De :",
+      loading: "Chargement...",
+      tapRead: "Appuyer pour lire"
     },
     ru: {
-      creating: "Создание ящика...", checking: "Проверка входящих...",
-      ready: "Готово — автопроверка каждые 10с", genOk: "Создан новый ящик",
-      refOk: "Входящие обновлены", err: "Ошибка связи: ", empty: "Писем пока нет",
-      noSubject: "(Без темы)", autoLbl: "Автопроверка", otp: "Код: ",
-      copy: "Копировать", copied: "Скопировано", msgs: "шт", srvLabel: "TempMail",
-      proxy: "прокси", from: "От:"
+      checking: "Проверка входящих...",
+      ready: "Готово — автопроверка каждые 22с",
+      genOk: "Новый адрес создан",
+      refOk: "Входящие обновлены",
+      err: "Ошибка связи: ",
+      wait: "Короткая пауза — повтор через ",
+      sec: "с",
+      empty: "Писем пока нет",
+      noSubject: "(Без темы)",
+      autoLbl: "Автопроверка",
+      otp: "Код: ",
+      copy: "Копировать",
+      copied: "Скопировано",
+      msgs: "шт",
+      srvLabel: "Catchmail",
+      proxy: "прокси",
+      from: "От:",
+      loading: "Загрузка...",
+      tapRead: "Нажмите, чтобы прочитать"
     },
     de: {
-      creating: "Postfach wird erstellt...", checking: "Posteingang wird geprüft...",
-      ready: "Bereit — Auto-Check alle 10s", genOk: "Neues Postfach erstellt",
-      refOk: "Aktualisiert", err: "Verbindungsfehler: ", empty: "Noch keine Nachrichten",
-      noSubject: "(Kein Betreff)", autoLbl: "Auto-Check", otp: "Code: ",
-      copy: "Kopieren", copied: "Kopiert", msgs: "Nachr.", srvLabel: "TempMail",
-      proxy: "proxy", from: "Von:"
+      checking: "Posteingang wird geprüft...",
+      ready: "Bereit — Auto-Check alle 22s",
+      genOk: "Neue Adresse erstellt",
+      refOk: "Aktualisiert",
+      err: "Verbindungsfehler: ",
+      wait: "Kurze Pause — erneut in ",
+      sec: "s",
+      empty: "Noch keine Nachrichten",
+      noSubject: "(Kein Betreff)",
+      autoLbl: "Auto-Check",
+      otp: "Code: ",
+      copy: "Kopieren",
+      copied: "Kopiert",
+      msgs: "Nachr.",
+      srvLabel: "Catchmail",
+      proxy: "proxy",
+      from: "Von:",
+      loading: "Wird geladen...",
+      tapRead: "Zum Lesen tippen"
     },
     tr: {
-      creating: "Posta oluşturuluyor...", checking: "Gelen kutusu kontrol ediliyor...",
-      ready: "Hazır — her 10sn otomatik kontrol", genOk: "Yeni posta oluşturuldu",
-      refOk: "Gelen kutusu yenilendi", err: "Bağlantı hatası: ", empty: "Henüz mesaj yok",
-      noSubject: "(Konu yok)", autoLbl: "Oto kontrol", otp: "Kod: ",
-      copy: "Kopyala", copied: "Kopyalandı", msgs: "msj", srvLabel: "TempMail",
-      proxy: "proxy", from: "Kimden:"
+      checking: "Gelen kutusu kontrol ediliyor...",
+      ready: "Hazır — her 22sn otomatik kontrol",
+      genOk: "Yeni adres oluşturuldu",
+      refOk: "Gelen kutusu yenilendi",
+      err: "Bağlantı hatası: ",
+      wait: "Kısa bekleme — tekrar deneme: ",
+      sec: "sn",
+      empty: "Henüz mesaj yok",
+      noSubject: "(Konu yok)",
+      autoLbl: "Oto kontrol",
+      otp: "Kod: ",
+      copy: "Kopyala",
+      copied: "Kopyalandı",
+      msgs: "msj",
+      srvLabel: "Catchmail",
+      proxy: "proxy",
+      from: "Kimden:",
+      loading: "Yükleniyor...",
+      tapRead: "Okumak için dokunun"
     }
   };
 
@@ -20873,11 +20952,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function injectStyles() {
-    if (document.getElementById("dx-tm-v13-style")) return;
-    const old = document.getElementById("dx-tm-v12-style");
-    if (old) old.remove();
+    if (document.getElementById("dx-tm-v14-style")) return;
+    ["dx-tm-v12-style", "dx-tm-v13-style"].forEach(id => {
+      const old = document.getElementById(id);
+      if (old) old.remove();
+    });
     const st = document.createElement("style");
-    st.id = "dx-tm-v13-style";
+    st.id = "dx-tm-v14-style";
     st.textContent = `
       .dx-tm-card{
         cursor:pointer;padding:11px 12px;border-radius:12px;margin-bottom:8px;
@@ -20892,6 +20973,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .dx-tm-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
       .dx-tm-time{font-size:11px;color:rgba(226,232,240,0.62);white-space:nowrap;}
       .dx-tm-from{font-size:11.5px;color:rgba(148,163,184,0.92);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      .dx-tm-hint{font-size:11px;color:rgba(245,217,122,0.72);margin-top:5px;}
       .dx-tm-body{display:none;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.1);white-space:pre-wrap;word-break:break-word;font-size:12.8px;line-height:1.65;color:#f1f5f9;}
       .dx-tm-otp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin-bottom:9px;border-radius:9px;background:linear-gradient(180deg,rgba(16,185,129,0.14),rgba(6,78,59,0.18));border:1px solid rgba(52,211,153,0.42);}
       .dx-tm-otp-val{display:inline-flex;align-items:center;font-weight:800;font-size:13px;color:#6ee7b7;direction:ltr;letter-spacing:0.6px;}
@@ -20901,7 +20983,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function updateServerUI() {
     const badge = document.getElementById("tmSrvNameTxt");
-    if (badge) badge.textContent = "TempMail Live";
+    if (badge) badge.textContent = "Catchmail Live";
     const openBtn = document.getElementById("btnTmOpenWeb");
     if (openBtn) openBtn.remove();
     const bar = document.getElementById("tmSrvBar");
@@ -20924,57 +21006,60 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         targetBtn.classList.add("gold-on");
       }
     }
-    if (targetBtn && targetBtn.dataset.dxV13Icon !== "1") {
-      targetBtn.dataset.dxV13Icon = "1";
+    if (targetBtn && targetBtn.dataset.dxV14Icon !== "1") {
+      targetBtn.dataset.dxV14Icon = "1";
       targetBtn.innerHTML = `${srvMailIcon()}<span>${safeEsc(tr("srvLabel"))}</span>`;
     }
   }
 
+  function randAddr() {
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let local = "dx";
+    while (local.length < 10) local += chars[Math.floor(Math.random() * chars.length)];
+    return `${local}@${DOMAIN}`;
+  }
+
   function loadSaved() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.address && parsed.token) {
-          acct = parsed;
-          return true;
-        }
+      const saved = String(localStorage.getItem(STORAGE_KEY) || "").trim().toLowerCase();
+      if (saved && saved.endsWith(`@${DOMAIN}`)) {
+        currentAddr = saved;
+        return true;
       }
     } catch {}
     return false;
   }
-  function saveAcct() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(acct)); } catch {}
+
+  function saveAddr(addr) {
+    currentAddr = String(addr || "").trim().toLowerCase();
+    try { localStorage.setItem(STORAGE_KEY, currentAddr); } catch {}
     const box = document.getElementById("tmAddressBox");
-    if (box && acct.address) box.textContent = acct.address;
+    if (box && currentAddr) box.textContent = currentAddr;
     try {
       if (typeof tmState !== "undefined" && tmState) {
-        tmState.provider = "tempmail_lol";
-        tmState.preferred = "tempmail_lol";
+        tmState.provider = "catchmail";
+        tmState.preferred = "catchmail";
         tmState.base = API_BASE;
-        tmState.address = acct.address;
-        tmState.token = acct.token;
-        tmState.domain = (acct.address.split("@")[1] || "");
-        tmState.login = (acct.address.split("@")[0] || "");
+        tmState.address = currentAddr;
+        tmState.login = currentAddr.split("@")[0] || "";
+        tmState.domain = DOMAIN;
+        tmState.token = "";
+        tmState.password = "";
       }
       if (typeof persistTempMailToActiveVault === "function") persistTempMailToActiveVault();
     } catch {}
   }
 
-  async function apiCall(path, opts = {}) {
+  async function apiCall(path) {
     const target = `${API_BASE}${path}`;
     const proxyUrl = `/api/mail?url=${encodeURIComponent(target)}`;
     const via = tr("proxy");
-    const headers = { "Accept": "application/json" };
-    if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
     try {
       const res = await fetch(proxyUrl, {
-        method: opts.method || "GET",
-        headers,
-        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        method: "GET",
+        headers: { "Accept": "application/json" },
         cache: "no-store",
         signal: ctrl ? ctrl.signal : undefined
       });
@@ -20982,7 +21067,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       let data = null;
       try { data = text ? JSON.parse(text) : null; } catch {}
       if (!res.ok) {
-        const msg = (data && (data.error || data.message)) || `HTTP ${res.status}`;
+        if (res.status === 429) {
+          const ra = parseInt(res.headers.get("Retry-After") || "20", 10);
+          cooldownUntil = Date.now() + Math.max(5, isNaN(ra) ? 20 : ra) * 1000;
+        }
+        const msg = (data && (data.detail || (data.error && data.error.message) || data.error)) || `HTTP ${res.status}`;
         return { ok: false, status: res.status, data, error: `${msg} (${via})`, via };
       }
       return { ok: true, status: res.status, data, error: "", via };
@@ -20992,16 +21081,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } finally {
       if (timer) clearTimeout(timer);
     }
-  }
-
-  async function createInbox() {
-    const r = await apiCall("/v2/inbox/create", { method: "POST", body: {} });
-    if (!r.ok || !r.data || !r.data.address || !r.data.token) {
-      return { ok: false, error: r.error || "Create failed" };
-    }
-    acct = { address: String(r.data.address), token: String(r.data.token) };
-    saveAcct();
-    return { ok: true, error: "", via: r.via };
   }
 
   function renderInbox(items) {
@@ -21017,60 +21096,73 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
 
     mount.innerHTML = items.map((m, i) => `
-      <div class="dx-tm-card" data-tml-idx="${i}">
+      <div class="dx-tm-card" data-cm-idx="${i}">
         <div class="dx-tm-head">
           <div class="dx-tm-title">${msgIcon()}<span>${safeEsc(m.subject || tr("noSubject"))}</span></div>
           <div class="dx-tm-time">${safeEsc(fmtDate(m.date))}</div>
         </div>
         <div class="dx-tm-from">${safeEsc(tr("from"))} ${safeEsc(m.from || "")}</div>
+        <div class="dx-tm-hint">${safeEsc(tr("tapRead"))}</div>
         <div class="dx-tm-body"></div>
       </div>
     `).join("");
 
-    function fillRow(row, m) {
-      const box = row.querySelector(".dx-tm-body");
-      if (!box || !m) return;
-      box.style.display = "block";
-      if (box.dataset.loaded === "1") return;
-      const body = (m.body && String(m.body).trim()) ? String(m.body).trim() : cleanTextFromHtml(m.html || "");
-      const otp = extractOtp(`${m.subject || ""} ${body}`);
-      box.innerHTML = "";
-      if (otp) {
-        const otpDiv = document.createElement("div");
-        otpDiv.className = "dx-tm-otp";
-        otpDiv.innerHTML = `<span class="dx-tm-otp-val">${otpKeyIcon()}${safeEsc(tr("otp"))}${safeEsc(otp)}</span>`;
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "glass-btn green-on";
-        b.style.cssText = "min-height:28px;padding:0 10px;font-size:11.5px;display:inline-flex;align-items:center;";
-        b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copy"))}</span>`;
-        b.onclick = (ev) => {
-          ev.stopPropagation();
-          try { navigator.clipboard?.writeText(otp); } catch {}
-          b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copied"))}</span>`;
-          setTimeout(() => { b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copy"))}</span>`; }, 1400);
-        };
-        otpDiv.appendChild(b);
-        box.appendChild(otpDiv);
-      }
-      const textDiv = document.createElement("div");
-      textDiv.textContent = body || tr("empty");
-      box.appendChild(textDiv);
-      box.dataset.loaded = "1";
-    }
-
-    const rows = mount.querySelectorAll("[data-tml-idx]");
-    rows.forEach(row => {
-      row.addEventListener("click", () => {
+    mount.querySelectorAll("[data-cm-idx]").forEach(row => {
+      row.addEventListener("click", async () => {
         const box = row.querySelector(".dx-tm-body");
-        if (box && box.style.display === "block" && box.dataset.loaded === "1") {
+        const hint = row.querySelector(".dx-tm-hint");
+        const m = items[Number(row.dataset.cmIdx)];
+        if (!box || !m) return;
+        if (box.style.display === "block" && box.dataset.loaded === "1") {
           box.style.display = "none";
+          if (hint) hint.style.display = "block";
           return;
         }
-        fillRow(row, items[Number(row.dataset.tmlIdx)]);
+        box.style.display = "block";
+        if (hint) hint.style.display = "none";
+        if (box.dataset.loaded === "1") return;
+
+        if (Date.now() < cooldownUntil) {
+          const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
+          box.textContent = `${tr("wait")}${left}${tr("sec")}`;
+          return;
+        }
+        box.textContent = tr("loading");
+        const d = await apiCall(`/api/v1/message/${encodeURIComponent(m.id)}?mailbox=${encodeURIComponent(currentAddr)}`);
+        if (!d.ok || !d.data) {
+          box.textContent = `${tr("err")}${d.error || ""}`;
+          return;
+        }
+        const msg = d.data;
+        const rawText = msg.body && msg.body.text ? String(msg.body.text).trim() : "";
+        const rawHtml = msg.body && msg.body.html ? String(msg.body.html) : "";
+        const body = rawText || cleanTextFromHtml(rawHtml);
+        const otp = extractOtp(`${msg.subject || ""} ${body}`);
+        box.innerHTML = "";
+        if (otp) {
+          const otpDiv = document.createElement("div");
+          otpDiv.className = "dx-tm-otp";
+          otpDiv.innerHTML = `<span class="dx-tm-otp-val">${otpKeyIcon()}${safeEsc(tr("otp"))}${safeEsc(otp)}</span>`;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "glass-btn green-on";
+          b.style.cssText = "min-height:28px;padding:0 10px;font-size:11.5px;display:inline-flex;align-items:center;";
+          b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copy"))}</span>`;
+          b.onclick = (ev) => {
+            ev.stopPropagation();
+            try { navigator.clipboard?.writeText(otp); } catch {}
+            b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copied"))}</span>`;
+            setTimeout(() => { b.innerHTML = `${copyMiniIcon()}<span>${safeEsc(tr("copy"))}</span>`; }, 1400);
+          };
+          otpDiv.appendChild(b);
+          box.appendChild(otpDiv);
+        }
+        const textDiv = document.createElement("div");
+        textDiv.textContent = body || tr("empty");
+        box.appendChild(textDiv);
+        box.dataset.loaded = "1";
       });
     });
-    if (rows[0] && items[0]) fillRow(rows[0], items[0]);
   }
 
   function startLoop() {
@@ -21082,9 +21174,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       killOldTimer();
       if (!isModalOpen()) return;
       updateServerUI();
-      if (acct.address) {
+      if (currentAddr) {
         const box = document.getElementById("tmAddressBox");
-        if (box && box.textContent !== acct.address) box.textContent = acct.address;
+        if (box && box.textContent !== currentAddr) box.textContent = currentAddr;
       }
       secLeft--;
       setAutoLbl(secLeft);
@@ -21095,55 +21187,44 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }, 1000);
   }
 
-  async function doGenerate() {
-    if (busyGen) return false;
-    busyGen = true;
+  function doGenerate() {
     killOldTimer();
     updateServerUI();
-    setStatus(tr("creating"), "var(--gold)");
-    const mount = document.getElementById("tmInboxMount");
-    const cnt = document.getElementById("tmInboxCount");
-    if (cnt) cnt.textContent = "0";
-    if (mount) mount.innerHTML = `<div style="text-align:center;opacity:0.75;padding:16px 8px;font-size:13px;">${safeEsc(tr("creating"))}</div>`;
-
-    const r = await createInbox();
-    busyGen = false;
-    if (!r.ok) {
-      setStatus(`${tr("err")}${r.error}`, "#f87171");
-      return false;
-    }
-    toast(`${tr("genOk")}: ${acct.address}`);
+    saveAddr(randAddr());
+    renderInbox([]);
+    setStatus(tr("ready"), "var(--emerald)");
+    toast(`${tr("genOk")}: ${currentAddr}`);
     secLeft = POLL_SEC;
     setAutoLbl(secLeft);
     startLoop();
-    await doRefresh(true);
     return true;
   }
 
   async function doRefresh(force = false) {
     killOldTimer();
     updateServerUI();
-    if (!acct.token) {
-      await doGenerate();
+    if (!currentAddr) saveAddr(randAddr());
+
+    if (Date.now() < cooldownUntil) {
+      const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      setStatus(`${tr("wait")}${left}${tr("sec")}`, "var(--gold)");
       return;
     }
+
     const reqId = ++activeReqId;
     if (force) setStatus(tr("checking"), "var(--gold)");
-    const r = await apiCall(`/v2/inbox?token=${encodeURIComponent(acct.token)}`);
+    const r = await apiCall(`/api/v1/mailbox?address=${encodeURIComponent(currentAddr)}`);
     if (reqId !== activeReqId) return;
     if (!r.ok || !r.data) {
-      if (r.status === 404 || r.status === 401) {
-        await doGenerate();
-        return;
+      if (r.status === 429) {
+        const left = Math.max(1, Math.ceil((cooldownUntil - Date.now()) / 1000));
+        setStatus(`${tr("wait")}${left}${tr("sec")}`, "var(--gold)");
+      } else {
+        setStatus(`${tr("err")}${r.error || ""}`, "#f87171");
       }
-      setStatus(`${tr("err")}${r.error || ""}`, "#f87171");
       return;
     }
-    if (r.data.expired) {
-      await doGenerate();
-      return;
-    }
-    const list = Array.isArray(r.data.emails) ? r.data.emails : [];
+    const list = Array.isArray(r.data.messages) ? r.data.messages : [];
     renderInbox(list);
     setStatus(`${tr("ready")} • ${list.length} ${tr("msgs")} (${r.via})`, "var(--emerald)");
     if (force) toast(tr("refOk"));
@@ -21177,9 +21258,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       doGenerate();
       return;
     }
-    if (t.closest("#btnTmCopy") && acct.address) {
+    if (t.closest("#btnTmCopy") && currentAddr) {
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(acct.address);
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(currentAddr);
       } catch {}
       toast(tr("copied"));
     }
@@ -21189,14 +21270,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     injectStyles();
     killOldTimer();
     updateServerUI();
-    if (loadSaved()) {
-      saveAcct();
-      setStatus(tr("ready"), "var(--emerald)");
-      startLoop();
-      doRefresh(false);
-    } else {
-      doGenerate();
-    }
+    if (!loadSaved()) saveAddr(randAddr());
+    else saveAddr(currentAddr);
+    setStatus(tr("ready"), "var(--emerald)");
+    startLoop();
   }
 
   if (document.readyState === "loading") {
