@@ -23100,8 +23100,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tr-drawer-fix">
 (() => {
-  if (window.__DX_TR_DRAWER_FIX__) return;
-  window.__DX_TR_DRAWER_FIX__ = true;
+  if (window.__DX_TR_DRAWER_FIX_V2__) return;
+  window.__DX_TR_DRAWER_FIX_V2__ = true;
 
   const OCR_WORDS = [
     "سحب النصوص", "Extract Text", "Text Extractor", "OCR",
@@ -23116,8 +23116,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     de: "KI-Übersetzer",
     tr: "Akıllı Çevirmen"
   };
-  const SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="url(#dxTrFixG)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0">
-    <defs><linearGradient id="dxTrFixG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+  const SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="url(#dxTrFixG2)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0">
+    <defs><linearGradient id="dxTrFixG2" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#f7d774"/><stop offset="100%" stop-color="#2ee59d"/>
     </linearGradient></defs>
     <path d="M5 8h10M10 5v3M6 8c1 4.2 3.6 7 7.5 8.5M12.5 8c-1.2 3.4-3.7 6-7 7.8"/>
@@ -23162,7 +23162,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       clone.setAttribute("data-dx-tr-card", "drawer");
       clone.removeAttribute("id");
 
-      // استبدال النص فقط
       const tw = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
       let tn;
       while ((tn = tw.nextNode())) {
@@ -23172,16 +23171,27 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         }
       }
 
-      // استبدال أكبر أيقونة SVG (وترك سهم < متل ما هو)
+      // اختيار أول أيقونة بجهة العنوان (اليمين بالعربي، اليسار بالإنكليزي) وترك السهم < كما هو
       const svgs = [...clone.querySelectorAll("svg")];
       if (svgs.length) {
-        let best = svgs[0];
-        let maxW = 0;
-        svgs.forEach(s => {
-          const bw = parseFloat(getComputedStyle(s).width) || s.getBoundingClientRect().width || 16;
-          if (bw >= maxW) { maxW = bw; best = s; }
-        });
-        best.outerHTML = SVG_ICON;
+        const isRtl = getComputedStyle(row).direction === "rtl" || document.documentElement.dir === "rtl";
+        let target = svgs[0];
+        if (svgs.length > 1) {
+          const origSvgs = [...row.querySelectorAll("svg")];
+          if (origSvgs.length === svgs.length) {
+            let bestIdx = 0;
+            let bestX = origSvgs[0].getBoundingClientRect().left;
+            origSvgs.forEach((s, idx) => {
+              const x = s.getBoundingClientRect().left;
+              if (isRtl ? x > bestX : x < bestX) {
+                bestX = x;
+                bestIdx = idx;
+              }
+            });
+            target = svgs[bestIdx];
+          }
+        }
+        target.outerHTML = SVG_ICON;
       }
 
       clone.addEventListener("click", (e) => {
