@@ -21854,5 +21854,742 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
+  <script id="darkx-ai-translator">
+(() => {
+if (window.DX_AI_TRANSLATOR_NATIVE_V1) return;
+window.DX_AI_TRANSLATOR_NATIVE_V1 = true;
+​const API_URL = "/api/translate";
+const OCR_MATCH_WORDS = [
+"سحب النصوص",
+"Extract Text",
+"Text Extractor",
+"OCR",
+"Extraire texte",
+"Извлечь текст",
+"Text extrahieren",
+"Metin Çıkarma",
+"Metin Çıkar"
+];
+​const LANGUAGES = [
+{ code: "ar", api: "Arabic", label: "العربية" },
+{ code: "en", api: "English", label: "English" },
+{ code: "fr", api: "French", label: "Français" },
+{ code: "de", api: "German", label: "Deutsch" },
+{ code: "tr", api: "Turkish", label: "Türkçe" },
+{ code: "ru", api: "Russian", label: "Русский" },
+{ code: "es", api: "Spanish", label: "Español" },
+{ code: "it", api: "Italian", label: "Italiano" },
+{ code: "pt", api: "Portuguese", label: "Português" },
+{ code: "zh-CN", api: "Simplified Chinese", label: "中文 (简体)" },
+{ code: "zh-TW", api: "Traditional Chinese", label: "中文 (繁體)" },
+{ code: "ja", api: "Japanese", label: "日本語" },
+{ code: "ko", api: "Korean", label: "한국어" },
+{ code: "fa", api: "Persian (Farsi)", label: "فارسی" },
+{ code: "ku", api: "Kurdish", label: "کوردی" },
+{ code: "hi", api: "Hindi", label: "हिन्दी" },
+{ code: "ur", api: "Urdu", label: "اردو" },
+{ code: "bn", api: "Bengali", label: "বাংলা" },
+{ code: "nl", api: "Dutch", label: "Nederlands" },
+{ code: "pl", api: "Polish", label: "Polski" },
+{ code: "el", api: "Greek", label: "Ελληνικά" },
+{ code: "sv", api: "Swedish", label: "Svenska" },
+{ code: "no", api: "Norwegian", label: "Norsk" },
+{ code: "da", api: "Danish", label: "Dansk" },
+{ code: "fi", api: "Finnish", label: "Suomi" },
+{ code: "uk", api: "Ukrainian", label: "Українська" },
+{ code: "ro", api: "Romanian", label: "Română" },
+{ code: "cs", api: "Czech", label: "Čeština" },
+{ code: "id", api: "Indonesian", label: "Bahasa Indonesia" },
+{ code: "ms", api: "Malay", label: "Bahasa Melayu" },
+{ code: "vi", api: "Vietnamese", label: "Tiếng Việt" },
+{ code: "th", api: "Thai", label: "ไทย" },
+{ code: "he", api: "Hebrew", label: "עברית" },
+{ code: "sw", api: "Swahili", label: "Kiswahili" },
+{ code: "custom", api: "", label: "لغة أخرى (اكتبها)..." }
+];
+​const I18N = {
+ar: {
+cardTitle: "المترجم الذكي",
+cardSub: "ترجمة نصوص لا محدودة + صور وملفات PDF بكل لغات العالم",
+cardExp: "يترجم النصوص والكلمات بلا حدود مجاناً، ويستخدم Gemini AI لترجمة الصور وملفات PDF بدقة عالية لجميع لغات العالم.",
+targetLbl: "ترجم إلى:",
+customPh: "اكتب أي لغة أو لهجة (مثال: سوري، مصري، أرمني...)",
+modeFast: "مجاني لا محدود (نص)",
+modeAi: "Gemini AI (صور/PDF)",
+inputPh: "اكتب أو الصق النص هنا...",
+attachImg: "صورة",
+attachFile: "ملف / PDF",
+remove: "إزالة",
+translateBtn: "ترجمة الآن",
+working: "جاري الترجمة...",
+copyBtn: "نسخ",
+copied: "تم النسخ",
+clearBtn: "مسح",
+needInput: "اكتب نصاً أو أرفق صورة/ملفاً أولاً",
+needCustomLang: "اكتب اسم اللغة المطلوبة",
+errPrefix: "خطأ: ",
+rateImgErr: "وصلت لحد Gemini اليومي للصور/PDF — يرجع يتجدد غداً، والنصوص مستمرة مجاناً",
+imgReady: "تم تجهيز الصورة للترجمة",
+pdfReady: "تم تجهيز ملف PDF للترجمة",
+txtReady: "تم تحميل نص الملف داخل الخانة",
+badgeAi: "Gemini AI",
+badgeFree: "مجاني لا محدود",
+fileTooBig: "حجم الملف كبير — يرجى اختيار ملف أصغر من 6MB",
+openBtn: "فتح",
+pinned: "تم التثبيت بقائمة الاختصارات"
+},
+en: {
+cardTitle: "Smart Translator",
+cardSub: "Unlimited text + image & PDF translation in all languages",
+cardExp: "Translates text and words free without limits, and uses Gemini AI to accurately translate images and PDFs into all world languages.",
+targetLbl: "Translate to:",
+customPh: "Type any language or dialect...",
+modeFast: "Free Unlimited (Text)",
+modeAi: "Gemini AI (Img/PDF)",
+inputPh: "Type or paste text here...",
+attachImg: "Image",
+attachFile: "File / PDF",
+remove: "Remove",
+translateBtn: "Translate",
+working: "Translating...",
+copyBtn: "Copy",
+copied: "Copied",
+clearBtn: "Clear",
+needInput: "Enter text or attach an image/file first",
+needCustomLang: "Enter the target language name",
+errPrefix: "Error: ",
+rateImgErr: "Gemini daily limit reached for images/PDF — text remains free & unlimited",
+imgReady: "Image ready",
+pdfReady: "PDF ready",
+txtReady: "Text file loaded",
+badgeAi: "Gemini AI",
+badgeFree: "Free Unlimited",
+fileTooBig: "File is too large (max 6MB)",
+openBtn: "Open",
+pinned: "Added to shortcuts"
+},
+fr: {
+cardTitle: "Traducteur Intelligent",
+cardSub: "Texte illimité + images et PDF dans toutes les langues",
+cardExp: "Traduit le texte gratuitement sans limite et utilise Gemini AI pour les images et fichiers PDF.",
+targetLbl: "Traduire vers :",
+customPh: "Entrez n'importe quelle langue...",
+modeFast: "Illimité gratuit (Texte)",
+modeAi: "Gemini AI (Img/PDF)",
+inputPh: "Écrivez ou collez le texte...",
+attachImg: "Image",
+attachFile: "Fichier / PDF",
+remove: "Retirer",
+translateBtn: "Traduire",
+working: "Traduction...",
+copyBtn: "Copier",
+copied: "Copié",
+clearBtn: "Effacer",
+needInput: "Entrez un texte ou joignez un fichier",
+needCustomLang: "Entrez la langue cible",
+errPrefix: "Erreur : ",
+rateImgErr: "Limite Gemini atteinte pour images/PDF — le texte reste gratuit",
+imgReady: "Image prête",
+pdfReady: "PDF prêt",
+txtReady: "Fichier texte chargé",
+badgeAi: "Gemini AI",
+badgeFree: "Gratuit Illimité",
+fileTooBig: "Fichier trop volumineux (max 6 Mo)",
+openBtn: "Ouvrir",
+pinned: "Ajouté aux raccourcis"
+},
+ru: {
+cardTitle: "Умный переводчик",
+cardSub: "Безлимитный текст + фото и PDF на всех языках",
+cardExp: "Переводит текст бесплатно без ограничений и использует Gemini AI для точного перевода фото и PDF.",
+targetLbl: "Перевести на:",
+customPh: "Введите любой язык или диалект...",
+modeFast: "Безлимит (Текст)",
+modeAi: "Gemini AI (Фото/PDF)",
+inputPh: "Введите или вставьте текст...",
+attachImg: "Фото",
+attachFile: "Файл / PDF",
+remove: "Удалить",
+translateBtn: "Перевести",
+working: "Перевод...",
+copyBtn: "Копировать",
+copied: "Скопировано",
+clearBtn: "Очистить",
+needInput: "Введите текст или прикрепите файл",
+needCustomLang: "Укажите нужный язык",
+errPrefix: "Ошибка: ",
+rateImgErr: "Лимит Gemini для фото/PDF исчерпан — текст работает бесплатно",
+imgReady: "Фото готово",
+pdfReady: "PDF готов",
+txtReady: "Текстовый файл загружен",
+badgeAi: "Gemini AI",
+badgeFree: "Безлимит",
+fileTooBig: "Файл слишком большой (макс. 6 МБ)",
+openBtn: "Открыть",
+pinned: "Добавлено в меню"
+},
+de: {
+cardTitle: "Smarter Übersetzer",
+cardSub: "Unbegrenzter Text + Bilder & PDF in allen Sprachen",
+cardExp: "Übersetzt Texte kostenlos unbegrenzt und nutzt Gemini AI für Bilder und PDF-Dokumente.",
+targetLbl: "Übersetzen nach:",
+customPh: "Beliebige Sprache eingeben...",
+modeFast: "Gratis Unbegrenzt (Text)",
+modeAi: "Gemini AI (Bild/PDF)",
+inputPh: "Text hier eingeben oder einfügen...",
+attachImg: "Bild",
+attachFile: "Datei / PDF",
+remove: "Entfernen",
+translateBtn: "Übersetzen",
+working: "Übersetze...",
+copyBtn: "Kopieren",
+copied: "Kopiert",
+clearBtn: "Leeren",
+needInput: "Text eingeben oder Datei anhängen",
+needCustomLang: "Zielsprache eingeben",
+errPrefix: "Fehler: ",
+rateImgErr: "Gemini-Limit für Bilder/PDF erreicht — Text bleibt gratis",
+imgReady: "Bild bereit",
+pdfReady: "PDF bereit",
+txtReady: "Textdatei geladen",
+badgeAi: "Gemini AI",
+badgeFree: "Gratis Unbegrenzt",
+fileTooBig: "Datei zu groß (max. 6 MB)",
+openBtn: "Öffnen",
+pinned: "Zu Verknüpfungen hinzugefügt"
+},
+tr: {
+cardTitle: "Akıllı Çevirmen",
+cardSub: "Sınırsız metin + tüm dillerde görsel ve PDF çevirisi",
+cardExp: "Metinleri ücretsiz sınırsız çevirir ve görsel/PDF çevirisi için Gemini AI kullanır.",
+targetLbl: "Çeviri dili:",
+customPh: "Herhangi bir dil yazın...",
+modeFast: "Ücretsiz Sınırsız (Metin)",
+modeAi: "Gemini AI (Görsel/PDF)",
+inputPh: "Metni buraya yazın veya yapıştırın...",
+attachImg: "Görsel",
+attachFile: "Dosya / PDF",
+remove: "Kaldır",
+translateBtn: "Çevir",
+working: "Çevriliyor...",
+copyBtn: "Kopyala",
+copied: "Kopyalandı",
+clearBtn: "Temizle",
+needInput: "Önce metin yazın veya dosya ekleyin",
+needCustomLang: "Hedef dili yazın",
+errPrefix: "Hata: ",
+rateImgErr: "Görsel/PDF için Gemini limiti doldu — metin ücretsiz devam eder",
+imgReady: "Görsel hazır",
+pdfReady: "PDF hazır",
+txtReady: "Metin dosyası yüklendi",
+badgeAi: "Gemini AI",
+badgeFree: "Sınırsız Ücretsiz",
+fileTooBig: "Dosya çok büyük (maks. 6 MB)",
+openBtn: "Aç",
+pinned: "Kısayollara eklendi"
+}
+};
+​function getCurLang() {
+const dl = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+if (I18N[dl]) return dl;
+if (typeof lang === "string" && I18N[lang]) return lang;
+return "ar";
+}
+function tr(k) {
+const l = getCurLang();
+return (I18N[l] && I18N[l][k]) || I18N.ar[k] || k;
+}
+function toast(msg) {
+try { if (typeof showToast === "function") showToast(msg); } catch {}
+}
+function speakText(text) {
+try {
+if ("speechSynthesis" in window) {
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(text);
+u.lang = getCurLang() === "ar" ? "ar-SA" : getCurLang();
+window.speechSynthesis.speak(u);
+}
+} catch {}
+}
+​const svgTranslate = (size = 22) =>
+&lt;svg width=&quot;${size}&quot; height=&quot;${size}&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;m5 8 6 6&quot;/&gt;&lt;path d=&quot;m4 14 6-6 2-3&quot;/&gt;&lt;path d=&quot;M2 5h12&quot;/&gt;&lt;path d=&quot;M7 2h1&quot;/&gt;&lt;path d=&quot;m22 22-5-10-5 10&quot;/&gt;&lt;path d=&quot;M14 18h6&quot;/&gt;&lt;/svg&gt;;
+const svgImage = () =>
+&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;3&quot;/&gt;&lt;circle cx=&quot;9&quot; cy=&quot;9&quot; r=&quot;2&quot;/&gt;&lt;path d=&quot;m21 15-4.5-4.5L6 21&quot;/&gt;&lt;/svg&gt;;
+const svgFile = () =>
+&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z&quot;/&gt;&lt;path d=&quot;M14 2v6h6&quot;/&gt;&lt;path d=&quot;M16 13H8&quot;/&gt;&lt;path d=&quot;M16 17H8&quot;/&gt;&lt;/svg&gt;;
+const svgCopy = () =>
+&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;9&quot; y=&quot;9&quot; width=&quot;13&quot; height=&quot;13&quot; rx=&quot;2.5&quot;/&gt;&lt;path d=&quot;M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1&quot;/&gt;&lt;/svg&gt;;
+const svgCheck = () =>
+&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M20 6 9 17l-5-5&quot;/&gt;&lt;/svg&gt;;
+const svgClose = () =>
+&lt;svg width=&quot;16&quot; height=&quot;16&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M18 6 6 18&quot;/&gt;&lt;path d=&quot;m6 6 12 12&quot;/&gt;&lt;/svg&gt;;
+const svgTrash = () =>
+&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 6h18&quot;/&gt;&lt;path d=&quot;M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2&quot;/&gt;&lt;path d=&quot;M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6&quot;/&gt;&lt;/svg&gt;;
+const svgSpark = () =>
+&lt;svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z&quot;/&gt;&lt;/svg&gt;;
+const svgInfinity = () =>
+&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z&quot;/&gt;&lt;/svg&gt;;
+​function matchesOcrText(text) {
+const s = String(text || "");
+return OCR_MATCH_WORDS.some(w => s.includes(w));
+}
+​let mode = "fast";
+let fileBase64 = "";
+let fileMime = "";
+let fileName = "";
+​function injectStyles() {
+if (document.getElementById("dx-tr-native-style")) return;
+const st = document.createElement("style");
+st.id = "dx-tr-native-style";
+st.textContent = .dx-tr-backdrop{ position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center; background:rgba(3,6,12,0.82);backdrop-filter:blur(8px);padding:14px; } .dx-tr-backdrop.open{display:flex;} .dx-tr-modal{ width:100%;max-width:450px;max-height:92vh;overflow-y:auto; border-radius:18px;padding:15px;color:#f1f5f9; background:linear-gradient(180deg,#121623 0%,#0b0e17 100%); border:1px solid rgba(212,175,55,0.38); box-shadow:0 24px 60px rgba(0,0,0,0.68),inset 0 1px 0 rgba(255,243,196,0.1); font-family:inherit; } .dx-tr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;} .dx-tr-title{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#fff7d6;} .dx-tr-close{ width:32px;height:32px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center; background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);color:#cbd5e1; } .dx-tr-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;} .dx-tr-mode{ height:35px;border-radius:10px;cursor:pointer;font-size:11.5px;font-weight:700; display:inline-flex;align-items:center;justify-content:center;gap:6px; background:rgba(255,255,255,0.04);color:#94a3b8; border:1px solid rgba(255,255,255,0.1);transition:all .15s ease; } .dx-tr-mode.active{ color:#6ee7b7;border-color:rgba(52,211,153,0.68); background:linear-gradient(180deg,rgba(16,185,129,0.18),rgba(6,78,59,0.22)); } .dx-tr-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;} .dx-tr-lbl{font-size:12px;color:#cbd5e1;white-space:nowrap;} .dx-tr-select,.dx-tr-custom,.dx-tr-textarea{ width:100%;border-radius:11px;padding:9px 11px;font-size:13px;color:#f8fafc; background:rgba(6,10,18,0.9);border:1px solid rgba(212,175,55,0.26);outline:none; font-family:inherit;box-sizing:border-box; } .dx-tr-select:focus,.dx-tr-custom:focus,.dx-tr-textarea:focus{border-color:rgba(52,211,153,0.72);} .dx-tr-textarea{min-height:94px;resize:vertical;line-height:1.65;} .dx-tr-attach-row{display:flex;align-items:center;gap:8px;margin:8px 0 10px;flex-wrap:wrap;} .dx-tr-attach{ height:34px;padding:0 12px;border-radius:10px;cursor:pointer; display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700; color:#f5d97a;background:rgba(212,175,55,0.09);border:1px solid rgba(212,175,55,0.38); } .dx-tr-attach.pdf{color:#6ee7b7;background:rgba(16,185,129,0.09);border-color:rgba(52,211,153,0.38);} .dx-tr-preview{ display:none;align-items:center;justify-content:space-between;gap:8px; padding:7px 9px;border-radius:10px;margin-bottom:10px; background:rgba(16,185,129,0.08);border:1px solid rgba(52,211,153,0.32); } .dx-tr-preview.show{display:flex;} .dx-tr-preview img{max-height:70px;max-width:120px;border-radius:7px;object-fit:cover;} .dx-tr-fname{font-size:12px;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-width:0;} .dx-tr-actions{display:flex;gap:8px;margin-bottom:10px;} .dx-tr-go{ flex:1;height:39px;border-radius:11px;cursor:pointer;font-size:13px;font-weight:800; color:#052e22;background:linear-gradient(135deg,#6ee7b7,#10b981);border:none; } .dx-tr-go[disabled]{opacity:0.55;pointer-events:none;} .dx-tr-clear{ height:39px;padding:0 12px;border-radius:11px;cursor:pointer;font-size:12px;font-weight:700; display:inline-flex;align-items:center;gap:5px; color:#fca5a5;background:rgba(239,68,68,0.1);border:1px solid rgba(248,113,113,0.34); } .dx-tr-status{font-size:11.5px;min-height:16px;margin-bottom:6px;color:#6ee7b7;} .dx-tr-status.err{color:#f87171;} .dx-tr-out-wrap{ display:none;padding:11px;border-radius:12px; background:rgba(7,12,21,0.92);border:1px solid rgba(52,211,153,0.38); } .dx-tr-out-wrap.show{display:block;} .dx-tr-out-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;} .dx-tr-badge{ display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px; font-size:10.5px;font-weight:700;color:#6ee7b7; background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.38); } .dx-tr-badge.free{color:#f5d97a;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);} .dx-tr-out{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.7;color:#f1f5f9;} .dx-tr-copy{ height:28px;padding:0 10px;border-radius:8px;cursor:pointer; display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700; color:#f5d97a;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.42); };
+document.head.appendChild(st);
+}
+​function compressImage(file) {
+return new Promise((resolve, reject) => {
+const reader = new FileReader();
+reader.onerror = () => reject(new Error("FILE_READ"));
+reader.onload = () => {
+const img = new Image();
+img.onerror = () => reject(new Error("IMG_LOAD"));
+img.onload = () => {
+const maxSide = 1600;
+let w = img.width, h = img.height;
+if (w > maxSide || h > maxSide) {
+const scale = maxSide / Math.max(w, h);
+w = Math.round(w * scale);
+h = Math.round(h * scale);
+}
+const canvas = document.createElement("canvas");
+canvas.width = w;
+canvas.height = h;
+canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+resolve({ base64: dataUrl.split(",")[1] || "", mime: "image/jpeg", previewUrl: dataUrl });
+};
+img.src = String(reader.result || "");
+};
+reader.readAsDataURL(file);
+});
+}
+​function readPdfAsBase64(file) {
+return new Promise((resolve, reject) => {
+const reader = new FileReader();
+reader.onerror = () => reject(new Error("FILE_READ"));
+reader.onload = () => {
+const s = String(reader.result || "");
+resolve(s.includes(",") ? s.split(",")[1] : s);
+};
+reader.readAsDataURL(file);
+});
+}
+​async function translateFreeDirect(text, targetCode) {
+const clean = String(text || "").trim();
+if (!clean) return "";
+const url = https://translate.googleapis.com/translate_a/single?client=gtx&amp;sl=auto&amp;tl=${encodeURIComponent(targetCode)}&amp;dt=t&amp;q=${encodeURIComponent(clean)};
+const res = await fetch(url);
+if (!res.ok) throw new Error(HTTP ${res.status});
+const json = await res.json();
+if (Array.isArray(json) && Array.isArray(json[0])) {
+return json[0].map(p => (p && p[0] ? String(p[0]) : "")).join("").trim();
+}
+throw new Error("EMPTY");
+}
+​function ensureModal() {
+let backdrop = document.getElementById("modAiTranslatorModal");
+if (backdrop) return backdrop;
+​backdrop = document.createElement("div");
+backdrop.id = "modAiTranslatorModal";
+backdrop.className = "dx-tr-backdrop";
+backdrop.innerHTML = `
+<div class="dx-tr-modal" role="dialog" aria-modal="true">
+<div class="dx-tr-head">
+<div class="dx-tr-title">{svgTranslate(19)}&lt;span id=&quot;dxTrModalTitle&quot;&gt;{tr("cardTitle")}</span></div>
+<button type="button" class="dx-tr-close" id="dxTrClose" aria-label="Close">${svgClose()}</button>
+</div>
+​<div class="dx-tr-modes">
+<button type="button" class="dx-tr-mode active" id="dxTrModeFast">{svgInfinity()}&lt;span id=&quot;dxTrFastLbl&quot;&gt;{tr("modeFast")}</span></button>
+<button type="button" class="dx-tr-mode" id="dxTrModeAi">{svgSpark()}&lt;span id=&quot;dxTrAiLbl&quot;&gt;{tr("modeAi")}</span></button>
+</div>
+​<div class="dx-tr-row">
+<span class="dx-tr-lbl" id="dxTrTargetLbl">${tr("targetLbl")}</span>
+<select class="dx-tr-select" id="dxTrLangSelect">
+{LANGUAGES.map(l =&gt; `&lt;option value=&quot;${l.code}&quot;&gt;${l.label}&lt;/option&gt;`).join(&quot;&quot;)}
+&lt;/select&gt;
+&lt;/div&gt;
+&lt;input type=&quot;text&quot; class=&quot;dx-tr-custom&quot; id=&quot;dxTrCustomLang&quot; style=&quot;display:none;margin-bottom:8px;&quot; placeholder=&quot;{tr("customPh")}">
+​<textarea class="dx-tr-textarea" id="dxTrInput" placeholder="${tr("inputPh")}"></textarea>
+​<div class="dx-tr-attach-row">
+<button type="button" class="dx-tr-attach" id="dxTrAttachImgBtn">{svgImage()}<span id="dxTrImgLbl">{tr("attachImg")}</span></button>
+<button type="button" class="dx-tr-attach pdf" id="dxTrAttachFileBtn">{svgFile()}<span id="dxTrFileLbl">{tr("attachFile")}</span></button>
+<input type="file" id="dxTrImgInput" accept="image/*" style="display:none;">
+<input type="file" id="dxTrFileInput" accept="application/pdf,.txt,.md,.csv,.json,.html,.xml,.log" style="display:none;">
+</div>
+​<div class="dx-tr-preview" id="dxTrPreview">
+<img id="dxTrPreviewImg" alt="" style="display:none;">
+<div class="dx-tr-fname" id="dxTrFileName" style="display:none;"></div>
+<button type="button" class="dx-tr-clear" id="dxTrRemoveFile" style="height:30px;">{svgTrash()}<span>{tr("remove")}</span></button>
+</div>
+​<div class="dx-tr-actions">
+<button type="button" class="dx-tr-go" id="dxTrGoBtn">{tr("translateBtn")}</button>
+<button type="button" class="dx-tr-clear" id="dxTrClearBtn">{svgTrash()}<span id="dxTrClearLbl">${tr("clearBtn")}</span></button>
+</div>
+​<div class="dx-tr-status" id="dxTrStatus"></div>
+​<div class="dx-tr-out-wrap" id="dxTrOutWrap">
+<div class="dx-tr-out-top">
+<div class="dx-tr-badge" id="dxTrEngineBadge"></div>
+<button type="button" class="dx-tr-copy" id="dxTrCopyBtn">{svgCopy()}<span>{tr("copyBtn")}</span></button>
+</div>
+<div class="dx-tr-out" id="dxTrOut"></div>
+</div>
+</div>
+`;
+document.body.appendChild(backdrop);
+​const elModeFast = backdrop.querySelector("#dxTrModeFast");
+const elModeAi = backdrop.querySelector("#dxTrModeAi");
+const elSelect = backdrop.querySelector("#dxTrLangSelect");
+const elCustom = backdrop.querySelector("#dxTrCustomLang");
+const elInput = backdrop.querySelector("#dxTrInput");
+const elImgInput = backdrop.querySelector("#dxTrImgInput");
+const elFileInput = backdrop.querySelector("#dxTrFileInput");
+const elPreview = backdrop.querySelector("#dxTrPreview");
+const elPreviewImg = backdrop.querySelector("#dxTrPreviewImg");
+const elFileName = backdrop.querySelector("#dxTrFileName");
+const elGo = backdrop.querySelector("#dxTrGoBtn");
+const elStatus = backdrop.querySelector("#dxTrStatus");
+const elOutWrap = backdrop.querySelector("#dxTrOutWrap");
+const elOut = backdrop.querySelector("#dxTrOut");
+const elBadge = backdrop.querySelector("#dxTrEngineBadge");
+const elCopy = backdrop.querySelector("#dxTrCopyBtn");
+​function setMode(m) {
+mode = m;
+elModeFast.classList.toggle("active", m === "fast");
+elModeAi.classList.toggle("active", m === "ai");
+}
+function setStatus(msg, isErr = false) {
+elStatus.textContent = msg;
+elStatus.classList.toggle("err", isErr);
+}
+function clearAttachment() {
+fileBase64 = ""; fileMime = ""; fileName = "";
+elImgInput.value = ""; elFileInput.value = "";
+elPreview.classList.remove("show");
+elPreviewImg.style.display = "none"; elPreviewImg.removeAttribute("src");
+elFileName.style.display = "none"; elFileName.innerHTML = "";
+}
+​backdrop.querySelector("#dxTrClose").addEventListener("click", () => backdrop.classList.remove("open"));
+backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+elModeFast.addEventListener("click", () => setMode("fast"));
+elModeAi.addEventListener("click", () => setMode("ai"));
+elSelect.addEventListener("change", () => {
+elCustom.style.display = elSelect.value === "custom" ? "block" : "none";
+});
+​backdrop.querySelector("#dxTrAttachImgBtn").addEventListener("click", () => elImgInput.click());
+backdrop.querySelector("#dxTrAttachFileBtn").addEventListener("click", () => elFileInput.click());
+​elImgInput.addEventListener("change", async () => {
+const f = elImgInput.files && elImgInput.files[0];
+if (!f) return;
+try {
+clearAttachment();
+const res = await compressImage(f);
+fileBase64 = res.base64; fileMime = res.mime; fileName = f.name || "image.jpg";
+elPreviewImg.src = res.previewUrl; elPreviewImg.style.display = "block";
+elPreview.classList.add("show");
+setMode("ai");
+setStatus(tr("imgReady"), false);
+} catch {
+setStatus(tr("errPrefix") + "Image error", true);
+}
+});
+​elFileInput.addEventListener("change", async () => {
+const f = elFileInput.files && elFileInput.files[0];
+if (!f) return;
+if (f.size > 6 * 1024 * 1024) { setStatus(tr("fileTooBig"), true); return; }
+clearAttachment();
+const lower = (f.name || "").toLowerCase();
+if (f.type === "application/pdf" || lower.endsWith(".pdf")) {
+try {
+fileBase64 = await readPdfAsBase64(f);
+fileMime = "application/pdf";
+fileName = f.name || "document.pdf";
+elFileName.innerHTML = ${svgFile()}<span>${fileName}</span>;
+elFileName.style.display = "inline-flex";
+elPreview.classList.add("show");
+setMode("ai");
+setStatus(tr("pdfReady"), false);
+} catch {
+setStatus(tr("errPrefix") + "PDF error", true);
+}
+} else {
+try {
+const txt = await f.text();
+elInput.value = txt.slice(0, 18000);
+setStatus(tr("txtReady"), false);
+} catch {
+setStatus(tr("errPrefix") + "File error", true);
+}
+}
+});
+​backdrop.querySelector("#dxTrRemoveFile").addEventListener("click", () => { clearAttachment(); setStatus("", false); });
+backdrop.querySelector("#dxTrClearBtn").addEventListener("click", () => {
+elInput.value = ""; clearAttachment(); elOut.textContent = "";
+elOutWrap.classList.remove("show"); setStatus("", false);
+});
+elCopy.addEventListener("click", () => {
+const txt = elOut.textContent || "";
+if (!txt) return;
+try { navigator.clipboard?.writeText(txt); } catch {}
+elCopy.innerHTML = ${svgCheck()}<span>${tr("copied")}</span>;
+toast(tr("copied"));
+setTimeout(() => { elCopy.innerHTML = ${svgCopy()}<span>${tr("copyBtn")}</span>; }, 1400);
+});
+​elGo.addEventListener("click", async () => {
+const text = elInput.value.trim();
+if (!text && !fileBase64) { setStatus(tr("needInput"), true); return; }
+const selVal = elSelect.value;
+const langObj = LANGUAGES.find(l => l.code === selVal);
+const customName = elCustom.value.trim();
+if (selVal === "custom" && !customName) { setStatus(tr("needCustomLang"), true); return; }
+const targetApiName = selVal === "custom" ? customName : (langObj ? langObj.api : "Arabic");
+​elGo.disabled = true;
+setStatus(tr("working"), false);
+elOutWrap.classList.remove("show");
+​try {
+let translated = "";
+let usedFree = false;
+if (!fileBase64 && mode === "fast" && selVal !== "custom") {
+translated = await translateFreeDirect(text, selVal);
+usedFree = true;
+} else {
+const res = await fetch(API_URL, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+text,
+targetLang: targetApiName,
+targetCode: selVal,
+fileBase64,
+fileMime,
+mode: fileBase64 ? "ai" : mode
+})
+});
+const data = await res.json().catch(() => ({}));
+if (!res.ok) {
+if (res.status === 429 && !fileBase64 && selVal !== "custom") {
+translated = await translateFreeDirect(text, selVal);
+usedFree = true;
+} else if (res.status === 429 && fileBase64) {
+throw new Error(tr("rateImgErr"));
+} else {
+throw new Error(data.error || HTTP ${res.status});
+}
+} else {
+translated = String(data.text || "").trim();
+usedFree = data.engine === "free-unlimited" || data.engine === "free-fallback";
+}
+}
+elOut.dir = (selVal === "ar" || selVal === "fa" || selVal === "ur" || selVal === "he" || selVal === "ku") ? "rtl" : "auto";
+elOut.textContent = translated;
+elBadge.className = "dx-tr-badge" + (usedFree ? " free" : "");
+elBadge.innerHTML = usedFree
+? ${svgInfinity()}<span>${tr("badgeFree")}</span>
+: ${svgSpark()}<span>${tr("badgeAi")}</span>;
+elOutWrap.classList.add("show");
+setStatus("", false);
+} catch (e) {
+setStatus(${tr("errPrefix")}${(e && e.message) || "NET"}, true);
+} finally {
+elGo.disabled = false;
+}
+});
+​return backdrop;
+}
+​function openTranslatorModal() {
+const m = ensureModal();
+const setTxt = (id, v) => { const el = m.querySelector("#" + id); if (el) el.textContent = v; };
+setTxt("dxTrModalTitle", tr("cardTitle"));
+setTxt("dxTrFastLbl", tr("modeFast"));
+setTxt("dxTrAiLbl", tr("modeAi"));
+setTxt("dxTrTargetLbl", tr("targetLbl"));
+setTxt("dxTrImgLbl", tr("attachImg"));
+setTxt("dxTrFileLbl", tr("attachFile"));
+setTxt("dxTrGoBtn", tr("translateBtn"));
+setTxt("dxTrClearLbl", tr("clearBtn"));
+const inp = m.querySelector("#dxTrInput"); if (inp) inp.placeholder = tr("inputPh");
+const cInp = m.querySelector("#dxTrCustomLang"); if (cInp) cInp.placeholder = tr("customPh");
+m.classList.add("open");
+}
+​function replaceFirstTextLeaf(root, oldMatches, newText) {
+const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+let node;
+while ((node = walker.nextNode())) {
+const val = (node.nodeValue || "").trim();
+if (val && oldMatches.some(w => val.includes(w))) {
+node.nodeValue = newText;
+return true;
+}
+}
+return false;
+}
+​function syncGuideCount() {
+const tab = document.getElementById("tabPrivGuide");
+if (tab && tab.textContent && tab.textContent.includes("(28)")) {
+tab.textContent = tab.textContent.replace("(28)", "(29)");
+}
+}
+​// 1) Clone home grid card next to OCR ("سحب النصوص")
+function injectHomeCard() {
+const grids = document.querySelectorAll(".modules-grid, [id*='modulesGrid'], [id*='ModulesGrid']");
+grids.forEach(grid => {
+if (grid.querySelector("[data-dx-tr-card='home']")) return;
+const ocrCard = Array.from(grid.children).find(el => matchesOcrText(el.textContent));
+if (!ocrCard) return;
+​const clone = ocrCard.cloneNode(true);
+clone.setAttribute("data-dx-tr-card", "home");
+clone.removeAttribute("id");
+​// Replace main icon SVG (largest SVG inside icon box)
+const svgs = Array.from(clone.querySelectorAll("svg"));
+const mainSvg = svgs.find(s => Number(s.getAttribute("width") || 0) >= 20) || svgs[0];
+if (mainSvg) {
+const tmp = document.createElement("div");
+tmp.innerHTML = svgTranslate(Number(mainSvg.getAttribute("width") || 24));
+const ns = tmp.firstElementChild;
+if (ns) mainSvg.replaceWith(ns);
+}
+​// Replace title & description
+replaceFirstTextLeaf(clone, OCR_MATCH_WORDS, tr("cardTitle"));
+const descEl = clone.querySelector(".mod-sub, .module-sub, p");
+if (descEl) descEl.textContent = tr("cardSub");
+​// Clean old data attrs on buttons & wire speaker / + / card click
+clone.querySelectorAll("button").forEach(btn => {
+btn.removeAttribute("onclick");
+const txt = (btn.textContent || "").trim();
+const isPlus = txt === "+" || btn.innerHTML.includes("M12 5v14") || (btn.className || "").includes("pin") || (btn.className || "").includes("add") || (btn.getAttribute("data-shortcut") !== null) || (btn.getAttribute("data-pin") !== null);
+const isSpeaker = (btn.getAttribute("data-speak") !== null) || btn.innerHTML.includes("11 5 6 9") || btn.innerHTML.includes("polygon");
+Array.from(btn.attributes).forEach(a => {
+if (a.name.startsWith("data-") && a.name !== "data-dx-tr-card") btn.removeAttribute(a.name);
+});
+if (isSpeaker) {
+btn.addEventListener("click", (e) => {
+e.stopPropagation();
+e.preventDefault();
+speakText(${tr("cardTitle")}. ${tr("cardExp")});
+});
+} else if (isPlus) {
+btn.addEventListener("click", (e) => {
+e.stopPropagation();
+e.preventDefault();
+toast(tr("pinned"));
+});
+} else {
+btn.addEventListener("click", (e) => {
+e.stopPropagation();
+e.preventDefault();
+openTranslatorModal();
+});
+}
+});
+​clone.addEventListener("click", (e) => {
+if (e.target && e.target.closest && e.target.closest("button")) return;
+openTranslatorModal();
+});
+​ocrCard.insertAdjacentElement("afterend", clone);
+});
+}
+​// 2) Clone side drawer shortcut row next to OCR ("سحب النصوص")
+function injectDrawerItem() {
+const containers = document.querySelectorAll("#shortcutsMenu, [id*='shortcut'], .shortcuts-list, .drawer-list, #dotsMenu");
+containers.forEach(box => {
+if (box.querySelector("[data-dx-tr-card='drawer']")) return;
+const ocrItem = Array.from(box.children).find(el => matchesOcrText(el.textContent));
+if (!ocrItem) return;
+​const clone = ocrItem.cloneNode(true);
+clone.setAttribute("data-dx-tr-card", "drawer");
+clone.removeAttribute("id");
+clone.removeAttribute("onclick");
+Array.from(clone.attributes).forEach(a => {
+if (a.name.startsWith("data-") && a.name !== "data-dx-tr-card") clone.removeAttribute(a.name);
+});
+​const sv = clone.querySelector("svg");
+if (sv) {
+const tmp = document.createElement("div");
+tmp.innerHTML = svgTranslate(Number(sv.getAttribute("width") || 18));
+if (tmp.firstElementChild) sv.replaceWith(tmp.firstElementChild);
+}
+replaceFirstTextLeaf(clone, OCR_MATCH_WORDS, tr("cardTitle"));
+​clone.addEventListener("click", (e) => {
+e.preventDefault();
+e.stopPropagation();
+document.querySelectorAll(".open").forEach(el => {
+if (el.id === "dotsMenu" || el.id === "shortcutsMenu" || (el.className || "").includes("drawer")) {
+el.classList.remove("open");
+}
+});
+openTranslatorModal();
+});
+​ocrItem.insertAdjacentElement("afterend", clone);
+});
+}
+​// 3) Clone guide card inside #privGuideCardsMount ("دليل جميع الأزرار (29)")
+function injectGuideCard() {
+syncGuideCount();
+const mount = document.getElementById("privGuideCardsMount");
+if (!mount || mount.querySelector("[data-dx-tr-card='guide']")) return;
+const cards = Array.from(mount.querySelectorAll(".guide-module-card"));
+if (!cards.length) return;
+const ocrCard = cards.find(c => matchesOcrText(c.textContent)) || cards[cards.length - 1];
+const clone = ocrCard.cloneNode(true);
+clone.setAttribute("data-dx-tr-card", "guide");
+​const numTag = clone.querySelector(".tag-mono");
+if (numTag) numTag.textContent = #${String(cards.length + 1).padStart(2, "0")};
+​const emblem = clone.querySelector(".guide-art-emblem");
+if (emblem) emblem.innerHTML = svgTranslate(26);
+​const titleEl = Array.from(clone.querySelectorAll("div")).find(d => d.style && d.style.fontWeight === "900");
+if (titleEl) titleEl.textContent = tr("cardTitle");
+​const bodyEl = clone.querySelector(".guide-card-body > div");
+if (bodyEl) bodyEl.textContent = tr("cardExp");
+​const subTags = clone.querySelectorAll(".guide-card-body .tag-mono");
+if (subTags.length) subTags[subTags.length - 1].textContent = tr("cardSub");
+​const spBtn = clone.querySelector("[data-guide-speak]");
+if (spBtn) {
+spBtn.removeAttribute("data-guide-speak");
+spBtn.addEventListener("click", (e) => {
+e.stopPropagation();
+speakText(${tr("cardTitle")}. ${tr("cardExp")});
+});
+}
+​const opBtn = clone.querySelector("[data-guide-open]");
+if (opBtn) {
+opBtn.removeAttribute("data-guide-open");
+opBtn.textContent = tr("openBtn");
+opBtn.addEventListener("click", (e) => {
+e.stopPropagation();
+try { if (typeof closeModal === "function") closeModal("modPrivacySecurityModal"); } catch {}
+const pm = document.getElementById("modPrivacySecurityModal");
+if (pm) pm.classList.remove("open");
+openTranslatorModal();
+});
+}
+​mount.appendChild(clone);
+}
+​function scanAll() {
+injectHomeCard();
+injectDrawerItem();
+injectGuideCard();
+}
+​window.openDarkxAiTranslator = openTranslatorModal;
+​function boot() {
+injectStyles();
+scanAll();
+const obs = new MutationObserver(() => scanAll());
+obs.observe(document.body, { childList: true, subtree: true });
+}
+​if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", boot);
+} else {
+boot();
+}
+})();
+  </script>
 </body>
 </html>
