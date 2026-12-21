@@ -21856,8 +21856,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-ai-translator">
 (() => {
-  if (window.DX_AI_TRANSLATOR_NATIVE_V2) return;
-  window.DX_AI_TRANSLATOR_NATIVE_V2 = true;
+  if (window.DX_AI_TRANSLATOR_NATIVE_V3) return;
+  window.DX_AI_TRANSLATOR_NATIVE_V3 = true;
 
   const API_URL = "/api/translate";
   const OCR_MATCH_WORDS = [
@@ -21913,32 +21913,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const I18N = {
     ar: {
       cardTitle: "المترجم الذكي",
-      cardSub: "ترجمة نصوص لا محدودة + صور وملفات PDF بدقة فائقة",
-      cardExp: "يترجم النصوص بلا حدود مجاناً، ويستخدم Gemini AI لترجمة الصور وملفات PDF مع عرض النص الأصلي والمترجم وتصميم الصورة المترجمة بدقة عالية.",
-      modalSub: "ترجمة فورية احترافية للنصوص والصور وملفات PDF",
+      cardSub: "ترجمة نصوص لا محدودة + ترجمة صور بالذكاء الاصطناعي",
+      cardExp: "يترجم النصوص بلا حدود مجاناً، ويستخدم Gemini AI لترجمة الصور مع عرض النص الأصلي والمترجم وتصميم الصورة المترجمة بدقة عالية.",
+      modalSub: "ترجمة فورية احترافية للنصوص والصور HD",
       targetLbl: "ترجم إلى:",
       customPh: "اكتب أي لغة أو لهجة (مثال: سوري، مصري، أرمني...)",
       modeFast: "مجاني لا محدود",
-      modeAi: "Gemini AI صور/PDF",
+      modeAi: "Gemini AI للصور",
       inputPh: "اكتب أو الصق النص هنا...",
-      attachImg: "إرفاق صورة",
-      attachFile: "ملف / PDF",
+      attachImg: "إرفاق صورة للترجمة الذكية",
       remove: "إزالة",
       translateBtn: "ترجمة الآن",
       working: "جاري الترجمة بدقة...",
       copyBtn: "نسخ",
       copied: "تم النسخ",
       clearBtn: "مسح",
-      needInput: "اكتب نصاً أو أرفق صورة/ملفاً أولاً",
+      needInput: "اكتب نصاً أو أرفق صورة أولاً",
       needCustomLang: "اكتب اسم اللغة المطلوبة",
       errPrefix: "خطأ: ",
-      rateImgErr: "وصلت لحد Gemini اليومي للصور/PDF — يرجع يتجدد غداً، والنصوص مستمرة مجاناً",
+      rateImgErr: "وصلت لحد Gemini اليومي للصور — يرجع يتجدد غداً، والنصوص مستمرة مجاناً",
       imgReady: "تم تجهيز الصورة للترجمة الذكية",
-      pdfReady: "تم تجهيز ملف PDF للترجمة الذكية",
-      txtReady: "تم تحميل نص الملف داخل الخانة",
       badgeAi: "Gemini AI",
       badgeFree: "مجاني لا محدود",
-      fileTooBig: "حجم الملف كبير — يرجى اختيار ملف أصغر من 6MB",
       openBtn: "فتح",
       pinned: "تم التثبيت بقائمة الاختصارات",
       origTitle: "النص المسحوب من الصورة",
@@ -21951,32 +21947,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     },
     en: {
       cardTitle: "Smart Translator",
-      cardSub: "Unlimited text + HD image & PDF translation",
-      cardExp: "Translates text free without limits and uses Gemini AI for images and PDFs with extracted text and rendered translated image.",
-      modalSub: "Professional instant translation for text, images & PDFs",
+      cardSub: "Unlimited text + HD AI image translation",
+      cardExp: "Translates text free without limits and uses Gemini AI for images with extracted text and rendered translated image.",
+      modalSub: "Professional instant translation for text & HD images",
       targetLbl: "Translate to:",
       customPh: "Type any language or dialect...",
       modeFast: "Free Unlimited",
-      modeAi: "Gemini AI Img/PDF",
+      modeAi: "Gemini AI Images",
       inputPh: "Type or paste text here...",
-      attachImg: "Attach Image",
-      attachFile: "File / PDF",
+      attachImg: "Attach Image for AI Translation",
       remove: "Remove",
       translateBtn: "Translate Now",
       working: "Translating...",
       copyBtn: "Copy",
       copied: "Copied",
       clearBtn: "Clear",
-      needInput: "Enter text or attach an image/file first",
+      needInput: "Enter text or attach an image first",
       needCustomLang: "Enter the target language name",
       errPrefix: "Error: ",
-      rateImgErr: "Gemini daily limit reached for images/PDF — text remains free & unlimited",
+      rateImgErr: "Gemini daily limit reached for images — text remains free & unlimited",
       imgReady: "Image ready for AI translation",
-      pdfReady: "PDF ready for AI translation",
-      txtReady: "Text file loaded",
       badgeAi: "Gemini AI",
       badgeFree: "Free Unlimited",
-      fileTooBig: "File is too large (max 6MB)",
       openBtn: "Open",
       pinned: "Added to shortcuts",
       origTitle: "Extracted Image Text",
@@ -21989,32 +21981,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     },
     fr: {
       cardTitle: "Traducteur Intelligent",
-      cardSub: "Texte illimité + images et PDF HD",
-      cardExp: "Traduit le texte gratuitement sans limite et utilise Gemini AI pour les images et fichiers PDF.",
-      modalSub: "Traduction pro pour textes, images et PDF",
+      cardSub: "Texte illimité + traduction d'images HD",
+      cardExp: "Traduit le texte gratuitement sans limite et utilise Gemini AI pour les images.",
+      modalSub: "Traduction pro pour textes et images HD",
       targetLbl: "Traduire vers :",
       customPh: "Entrez n'importe quelle langue...",
       modeFast: "Illimité gratuit",
-      modeAi: "Gemini AI Img/PDF",
+      modeAi: "Gemini AI Images",
       inputPh: "Écrivez ou collez le texte...",
-      attachImg: "Image",
-      attachFile: "Fichier / PDF",
+      attachImg: "Joindre une image",
       remove: "Retirer",
       translateBtn: "Traduire",
       working: "Traduction...",
       copyBtn: "Copier",
       copied: "Copié",
       clearBtn: "Effacer",
-      needInput: "Entrez un texte ou joignez un fichier",
+      needInput: "Entrez un texte ou joignez une image",
       needCustomLang: "Entrez la langue cible",
       errPrefix: "Erreur : ",
-      rateImgErr: "Limite Gemini atteinte pour images/PDF — le texte reste gratuit",
+      rateImgErr: "Limite Gemini atteinte pour les images — le texte reste gratuit",
       imgReady: "Image prête",
-      pdfReady: "PDF prêt",
-      txtReady: "Fichier texte chargé",
       badgeAi: "Gemini AI",
       badgeFree: "Gratuit Illimité",
-      fileTooBig: "Fichier trop volumineux (max 6 Mo)",
       openBtn: "Ouvrir",
       pinned: "Ajouté aux raccourcis",
       origTitle: "Texte extrait",
@@ -22027,32 +22015,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     },
     ru: {
       cardTitle: "Умный переводчик",
-      cardSub: "Безлимитный текст + фото и PDF HD",
-      cardExp: "Переводит текст бесплатно без ограничений и использует Gemini AI для фото и PDF.",
-      modalSub: "Профессиональный перевод текста, фото и PDF",
+      cardSub: "Безлимитный текст + перевод фото HD",
+      cardExp: "Переводит текст бесплатно без ограничений и использует Gemini AI для фото.",
+      modalSub: "Профессиональный перевод текста и фото HD",
       targetLbl: "Перевести на:",
       customPh: "Введите любой язык или диалект...",
       modeFast: "Безлимит (Текст)",
-      modeAi: "Gemini AI Фото/PDF",
+      modeAi: "Gemini AI Фото",
       inputPh: "Введите или вставьте текст...",
-      attachImg: "Фото",
-      attachFile: "Файл / PDF",
+      attachImg: "Прикрепить фото",
       remove: "Удалить",
       translateBtn: "Перевести",
       working: "Перевод...",
       copyBtn: "Копировать",
       copied: "Скопировано",
       clearBtn: "Очистить",
-      needInput: "Введите текст или прикрепите файл",
+      needInput: "Введите текст или прикрепите фото",
       needCustomLang: "Укажите нужный язык",
       errPrefix: "Ошибка: ",
-      rateImgErr: "Лимит Gemini для фото/PDF исчерпан — текст работает бесплатно",
+      rateImgErr: "Лимит Gemini для фото исчерпан — текст работает бесплатно",
       imgReady: "Фото готово",
-      pdfReady: "PDF готов",
-      txtReady: "Текстовый файл загружен",
       badgeAi: "Gemini AI",
       badgeFree: "Безлимит",
-      fileTooBig: "Файл слишком большой (макс. 6 МБ)",
       openBtn: "Открыть",
       pinned: "Добавлено в меню",
       origTitle: "Текст с фото",
@@ -22065,32 +22049,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     },
     de: {
       cardTitle: "Smarter Übersetzer",
-      cardSub: "Unbegrenzter Text + Bilder & PDF HD",
-      cardExp: "Übersetzt Texte kostenlos unbegrenzt und nutzt Gemini AI für Bilder und PDF-Dokumente.",
-      modalSub: "Sofortübersetzung für Text, Bilder und PDF",
+      cardSub: "Unbegrenzter Text + HD-Bildübersetzung",
+      cardExp: "Übersetzt Texte kostenlos unbegrenzt und nutzt Gemini AI für Bilder.",
+      modalSub: "Sofortübersetzung für Text und HD-Bilder",
       targetLbl: "Übersetzen nach:",
       customPh: "Beliebige Sprache eingeben...",
       modeFast: "Gratis Unbegrenzt",
-      modeAi: "Gemini AI Bild/PDF",
+      modeAi: "Gemini AI Bilder",
       inputPh: "Text hier eingeben oder einfügen...",
-      attachImg: "Bild",
-      attachFile: "Datei / PDF",
+      attachImg: "Bild anhängen",
       remove: "Entfernen",
       translateBtn: "Übersetzen",
       working: "Übersetze...",
       copyBtn: "Kopieren",
       copied: "Kopiert",
       clearBtn: "Leeren",
-      needInput: "Text eingeben oder Datei anhängen",
+      needInput: "Text eingeben oder Bild anhängen",
       needCustomLang: "Zielsprache eingeben",
       errPrefix: "Fehler: ",
-      rateImgErr: "Gemini-Limit für Bilder/PDF erreicht — Text bleibt gratis",
+      rateImgErr: "Gemini-Limit für Bilder erreicht — Text bleibt gratis",
       imgReady: "Bild bereit",
-      pdfReady: "PDF bereit",
-      txtReady: "Textdatei geladen",
       badgeAi: "Gemini AI",
       badgeFree: "Gratis Unbegrenzt",
-      fileTooBig: "Datei zu groß (max. 6 MB)",
       openBtn: "Öffnen",
       pinned: "Zu Verknüpfungen hinzugefügt",
       origTitle: "Erkannter Bildtext",
@@ -22103,32 +22083,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     },
     tr: {
       cardTitle: "Akıllı Çevirmen",
-      cardSub: "Sınırsız metin + HD görsel ve PDF çevirisi",
-      cardExp: "Metinleri ücretsiz sınırsız çevirir ve görsel/PDF çevirisi için Gemini AI kullanır.",
-      modalSub: "Metin, görsel ve PDF için profesyonel çeviri",
+      cardSub: "Sınırsız metin + HD görsel çevirisi",
+      cardExp: "Metinleri ücretsiz sınırsız çevirir ve görsel çevirisi için Gemini AI kullanır.",
+      modalSub: "Metin ve HD görseller için profesyonel çeviri",
       targetLbl: "Çeviri dili:",
       customPh: "Herhangi bir dil yazın...",
       modeFast: "Ücretsiz Sınırsız",
-      modeAi: "Gemini AI Görsel/PDF",
+      modeAi: "Gemini AI Görsel",
       inputPh: "Metni buraya yazın veya yapıştırın...",
-      attachImg: "Görsel",
-      attachFile: "Dosya / PDF",
+      attachImg: "Görsel Ekle",
       remove: "Kaldır",
       translateBtn: "Çevir",
       working: "Çevriliyor...",
       copyBtn: "Kopyala",
       copied: "Kopyalandı",
       clearBtn: "Temizle",
-      needInput: "Önce metin yazın veya dosya ekleyin",
+      needInput: "Önce metin yazın veya görsel ekleyin",
       needCustomLang: "Hedef dili yazın",
       errPrefix: "Hata: ",
-      rateImgErr: "Görsel/PDF için Gemini limiti doldu — metin ücretsiz devam eder",
+      rateImgErr: "Görseller için Gemini limiti doldu — metin ücretsiz devam eder",
       imgReady: "Görsel hazır",
-      pdfReady: "PDF hazır",
-      txtReady: "Metin dosyası yüklendi",
       badgeAi: "Gemini AI",
       badgeFree: "Sınırsız Ücretsiz",
-      fileTooBig: "Dosya çok büyük (maks. 6 MB)",
       openBtn: "Aç",
       pinned: "Kısayollara eklendi",
       origTitle: "Görselden Alınan Metin",
@@ -22165,9 +22141,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } catch {}
   }
 
-  /* أيقونات SVG فخمة بتدرجات ذهبية/زمردية/سماوية */
+  /* أيقونات SVG فخمة بتدرجات ذهبية / زمردية / سماوية */
   let gid = 0;
-  const uid = (p) => `dxTrG_${p}_${++gid}`;
+  const uid = (p) => `dxTrG3_${p}_${++gid}`;
 
   const svgTranslate = (size = 22) => {
     const g1 = uid("tr1"), g2 = uid("tr2");
@@ -22191,20 +22167,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       <defs><linearGradient id="${g}" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stop-color="#fff3c4"/><stop offset="55%" stop-color="#d4af37"/><stop offset="100%" stop-color="#f59e0b"/>
       </linearGradient></defs>
-      <rect x="3" y="4" width="18" height="16" rx="4" stroke="url(#${g})" stroke-width="1.9" fill="rgba(212,175,55,0.1)"/>
+      <rect x="3" y="4" width="18" height="16" rx="4" stroke="url(#${g})" stroke-width="1.9" fill="rgba(212,175,55,0.12)"/>
       <circle cx="8.8" cy="9.4" r="1.8" fill="url(#${g})"/>
       <path d="m20.5 16-4.2-4.2a1.4 1.4 0 0 0-2 0L6.5 19.5" stroke="url(#${g})" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>`;
-  };
-
-  const svgFileLux = (size = 18) => {
-    const g = uid("fl");
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <defs><linearGradient id="${g}" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#a7f3d0"/><stop offset="55%" stop-color="#10b981"/><stop offset="100%" stop-color="#0ea5e9"/>
-      </linearGradient></defs>
-      <path d="M14 2.5H7.5a3 3 0 0 0-3 3v13a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3V8.2L14 2.5Z" stroke="url(#${g})" stroke-width="1.9" fill="rgba(16,185,129,0.1)" stroke-linejoin="round"/>
-      <path d="M14 2.5v4.5a1.5 1.5 0 0 0 1.5 1.5h4M8.5 13h7M8.5 16.5h4.8" stroke="url(#${g})" stroke-width="1.8" stroke-linecap="round"/>
     </svg>`;
   };
 
@@ -22244,83 +22209,77 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const svgWand = (size = 16) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4-1 2-2 1 2 1 1 2 1-2 2-1-2-1-1-2Z"/><path d="M4 20 14.5 9.5"/><path d="m12.5 7.5 4 4"/></svg>`;
 
-  function matchesOcrText(text) {
-    const s = String(text || "");
-    return OCR_MATCH_WORDS.some(w => s.includes(w));
-  }
-
   let mode = "fast";
-  let fileBase64 = "";
-  let fileMime = "";
-  let fileName = "";
-  let filePreviewUrl = "";
+  let imgBase64 = "";
+  let imgMime = "";
+  let imgPreviewUrl = "";
   let lastImgOriginalText = "";
   let lastImgTranslatedText = "";
   let lastImgTargetCode = "ar";
   let lastImgTargetLabel = "العربية";
-  let imgRenderStyle = "overlay"; // "overlay" | "card"
+  let imgRenderStyle = "overlay";
 
   function injectStyles() {
-    if (document.getElementById("dx-tr-native-style-v2")) return;
-    const old = document.getElementById("dx-tr-native-style");
-    if (old) old.remove();
+    if (document.getElementById("dx-tr-native-style-v3")) return;
+    ["dx-tr-native-style", "dx-tr-native-style-v2"].forEach(id => {
+      const old = document.getElementById(id);
+      if (old) old.remove();
+    });
     const st = document.createElement("style");
-    st.id = "dx-tr-native-style-v2";
+    st.id = "dx-tr-native-style-v3";
     st.textContent = `
-      .dx-tr-backdrop{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at top,rgba(16,185,129,0.12),rgba(2,5,12,0.88) 58%);backdrop-filter:blur(12px);padding:12px;}
+      .dx-tr-backdrop{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at top,rgba(16,185,129,0.14),rgba(2,5,12,0.9) 58%);backdrop-filter:blur(14px);padding:12px;}
       .dx-tr-backdrop.open{display:flex;}
-      .dx-tr-modal{width:100%;max-width:468px;max-height:92vh;overflow-y:auto;border-radius:22px;padding:16px;color:#f1f5f9;background:linear-gradient(165deg,#151b2b 0%,#0b0f1a 55%,#090d16 100%);border:1px solid rgba(212,175,55,0.42);box-shadow:0 28px 70px rgba(0,0,0,0.75),0 0 0 1px rgba(52,211,153,0.12),inset 0 1px 0 rgba(255,244,200,0.16);font-family:inherit;}
-      .dx-tr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(212,175,55,0.18);}
-      .dx-tr-head-left{display:flex;align-items:center;gap:10px;min-width:0;}
-      .dx-tr-emblem{width:42px;height:42px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(145deg,rgba(212,175,55,0.22),rgba(16,185,129,0.16));border:1px solid rgba(212,175,55,0.52);box-shadow:0 6px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,244,200,0.28);}
-      .dx-tr-title{font-size:15.5px;font-weight:900;color:#fff7d6;letter-spacing:0.2px;line-height:1.25;}
-      .dx-tr-sub{font-size:11px;color:#94a3b8;margin-top:2px;}
-      .dx-tr-close{width:34px;height:34px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);color:#cbd5e1;transition:all .15s ease;}
-      .dx-tr-close:hover{border-color:rgba(244,63,94,0.6);color:#fecaca;}
-      .dx-tr-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px;padding:4px;border-radius:14px;background:rgba(5,9,17,0.72);border:1px solid rgba(255,255,255,0.08);}
-      .dx-tr-mode{height:38px;border-radius:10px;cursor:pointer;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:#94a3b8;border:1px solid transparent;transition:all .18s ease;}
-      .dx-tr-mode.active{color:#ecfdf5;border-color:rgba(52,211,153,0.62);background:linear-gradient(145deg,rgba(16,185,129,0.26),rgba(6,78,59,0.34));box-shadow:0 4px 14px rgba(16,185,129,0.18),inset 0 1px 0 rgba(255,255,255,0.14);}
-      .dx-tr-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+      .dx-tr-modal{width:100%;max-width:468px;max-height:92vh;overflow-y:auto;border-radius:24px;padding:17px;color:#f1f5f9;background:linear-gradient(165deg,#171e30 0%,#0c111e 55%,#070b13 100%);border:1px solid rgba(212,175,55,0.48);box-shadow:0 30px 76px rgba(0,0,0,0.78),0 0 0 1px rgba(52,211,153,0.14),inset 0 1px 0 rgba(255,244,200,0.18);font-family:inherit;}
+      .dx-tr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:13px;margin-bottom:13px;border-bottom:1px solid rgba(212,175,55,0.2);}
+      .dx-tr-head-left{display:flex;align-items:center;gap:11px;min-width:0;}
+      .dx-tr-emblem{width:46px;height:46px;border-radius:15px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(145deg,rgba(212,175,55,0.26),rgba(16,185,129,0.18));border:1px solid rgba(212,175,55,0.62);box-shadow:0 8px 22px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,244,200,0.35);}
+      .dx-tr-title{font-size:16px;font-weight:900;color:#fff7d6;letter-spacing:0.2px;line-height:1.25;}
+      .dx-tr-sub{font-size:11.2px;color:#94a3b8;margin-top:2px;}
+      .dx-tr-close{width:35px;height:35px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);color:#cbd5e1;transition:all .15s ease;}
+      .dx-tr-close:hover{border-color:rgba(244,63,94,0.65);color:#fecaca;}
+      .dx-tr-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;padding:4px;border-radius:14px;background:rgba(5,9,17,0.78);border:1px solid rgba(255,255,255,0.08);}
+      .dx-tr-mode{height:39px;border-radius:10px;cursor:pointer;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:#94a3b8;border:1px solid transparent;transition:all .18s ease;}
+      .dx-tr-mode.active{color:#ecfdf5;border-color:rgba(52,211,153,0.65);background:linear-gradient(145deg,rgba(16,185,129,0.28),rgba(6,78,59,0.38));box-shadow:0 4px 16px rgba(16,185,129,0.22),inset 0 1px 0 rgba(255,255,255,0.16);}
+      .dx-tr-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
       .dx-tr-lbl{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap;}
       .dx-tr-lbl svg{color:#d4af37;}
-      .dx-tr-select,.dx-tr-custom,.dx-tr-textarea{width:100%;border-radius:12px;padding:10px 12px;font-size:13px;color:#f8fafc;background:rgba(5,9,18,0.92);border:1px solid rgba(212,175,55,0.28);outline:none;font-family:inherit;box-sizing:border-box;transition:border-color .15s ease,box-shadow .15s ease;}
-      .dx-tr-select:focus,.dx-tr-custom:focus,.dx-tr-textarea:focus{border-color:rgba(52,211,153,0.75);box-shadow:0 0 0 3px rgba(16,185,129,0.14);}
-      .dx-tr-textarea{min-height:88px;resize:vertical;line-height:1.65;}
-      .dx-tr-attach-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 11px;}
-      .dx-tr-attach{height:42px;padding:0 12px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:800;color:#fef3c7;background:linear-gradient(145deg,rgba(212,175,55,0.14),rgba(120,83,10,0.18));border:1px solid rgba(212,175,55,0.42);box-shadow:inset 0 1px 0 rgba(255,244,200,0.16);transition:transform .12s ease,border-color .15s ease;}
-      .dx-tr-attach:active{transform:scale(0.97);}
-      .dx-tr-attach.pdf{color:#d1fae5;background:linear-gradient(145deg,rgba(16,185,129,0.15),rgba(6,78,59,0.22));border-color:rgba(52,211,153,0.42);}
-      .dx-tr-preview{display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:12px;margin-bottom:11px;background:rgba(16,185,129,0.09);border:1px solid rgba(52,211,153,0.34);}
+      .dx-tr-select,.dx-tr-custom,.dx-tr-textarea{width:100%;border-radius:13px;padding:10px 12px;font-size:13px;color:#f8fafc;background:rgba(5,9,18,0.92);border:1px solid rgba(212,175,55,0.3);outline:none;font-family:inherit;box-sizing:border-box;transition:border-color .15s ease,box-shadow .15s ease;}
+      .dx-tr-select:focus,.dx-tr-custom:focus,.dx-tr-textarea:focus{border-color:rgba(52,211,153,0.78);box-shadow:0 0 0 3px rgba(16,185,129,0.15);}
+      .dx-tr-textarea{min-height:92px;resize:vertical;line-height:1.68;}
+      .dx-tr-attach-img{width:100%;height:46px;margin:10px 0 11px;padding:0 14px;border-radius:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:800;color:#fef3c7;background:linear-gradient(145deg,rgba(212,175,55,0.18),rgba(120,83,10,0.22));border:1px dashed rgba(212,175,55,0.58);box-shadow:inset 0 1px 0 rgba(255,244,200,0.18);transition:transform .12s ease,border-color .16s ease,background .16s ease;}
+      .dx-tr-attach-img:hover{border-style:solid;border-color:rgba(253,230,138,0.88);}
+      .dx-tr-attach-img:active{transform:scale(0.98);}
+      .dx-tr-preview{display:none;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:13px;margin-bottom:11px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.36);}
       .dx-tr-preview.show{display:flex;}
-      .dx-tr-preview img{max-height:72px;max-width:120px;border-radius:8px;object-fit:cover;border:1px solid rgba(212,175,55,0.35);}
-      .dx-tr-fname{font-size:12px;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-width:0;}
+      .dx-tr-preview img{max-height:76px;max-width:136px;border-radius:9px;object-fit:cover;border:1px solid rgba(212,175,55,0.45);}
       .dx-tr-actions{display:flex;gap:8px;margin-bottom:10px;}
-      .dx-tr-go{flex:1;height:42px;border-radius:12px;cursor:pointer;font-size:13.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#052e22;background:linear-gradient(135deg,#a7f3d0 0%,#34d399 48%,#10b981 100%);border:none;box-shadow:0 8px 22px rgba(16,185,129,0.28),inset 0 1px 0 rgba(255,255,255,0.45);transition:transform .12s ease;}
+      .dx-tr-go{flex:1;height:44px;border-radius:13px;cursor:pointer;font-size:13.8px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#052e22;background:linear-gradient(135deg,#bbf7d0 0%,#34d399 46%,#10b981 100%);border:none;box-shadow:0 10px 24px rgba(16,185,129,0.3),inset 0 1px 0 rgba(255,255,255,0.5);transition:transform .12s ease;}
       .dx-tr-go:active{transform:scale(0.98);}
       .dx-tr-go[disabled]{opacity:0.55;pointer-events:none;}
-      .dx-tr-clear{height:42px;padding:0 13px;border-radius:12px;cursor:pointer;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;color:#fecaca;background:rgba(239,68,68,0.12);border:1px solid rgba(248,113,113,0.38);}
+      .dx-tr-clear{height:44px;padding:0 14px;border-radius:13px;cursor:pointer;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;color:#fecaca;background:rgba(239,68,68,0.12);border:1px solid rgba(248,113,113,0.4);}
       .dx-tr-status{font-size:11.5px;font-weight:700;min-height:16px;margin-bottom:7px;color:#6ee7b7;}
       .dx-tr-status.err{color:#fca5a5;}
-      .dx-tr-out-wrap{display:none;flex-direction:column;gap:10px;padding:12px;border-radius:15px;background:rgba(6,11,20,0.95);border:1px solid rgba(52,211,153,0.38);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);}
+      .dx-tr-out-wrap{display:none;flex-direction:column;gap:10px;padding:13px;border-radius:16px;background:rgba(6,11,20,0.96);border:1px solid rgba(52,211,153,0.42);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);}
       .dx-tr-out-wrap.show{display:flex;}
       .dx-tr-out-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
-      .dx-tr-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.15);border:1px solid rgba(52,211,153,0.4);}
-      .dx-tr-badge.free{color:#fde68a;background:rgba(212,175,55,0.13);border-color:rgba(212,175,55,0.42);}
-      .dx-tr-copy{height:29px;padding:0 10px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fde68a;background:rgba(212,175,55,0.13);border:1px solid rgba(212,175,55,0.44);}
-      .dx-tr-section{padding:10px 11px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);display:flex;flex-direction:column;gap:7px;}
-      .dx-tr-section.gold{border-color:rgba(212,175,55,0.28);background:rgba(212,175,55,0.04);}
-      .dx-tr-section.emerald{border-color:rgba(52,211,153,0.3);background:rgba(16,185,129,0.04);}
+      .dx-tr-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.42);}
+      .dx-tr-badge.free{color:#fde68a;background:rgba(212,175,55,0.14);border-color:rgba(212,175,55,0.44);}
+      .dx-tr-copy{height:30px;padding:0 11px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fde68a;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.45);}
+      .dx-tr-section{padding:11px 12px;border-radius:13px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);display:flex;flex-direction:column;gap:8px;}
+      .dx-tr-section.gold{border-color:rgba(212,175,55,0.3);background:rgba(212,175,55,0.045);}
+      .dx-tr-section.emerald{border-color:rgba(52,211,153,0.32);background:rgba(16,185,129,0.045);}
       .dx-tr-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
       .dx-tr-sec-title{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#fde68a;}
       .dx-tr-sec-title.em{color:#6ee7b7;}
       .dx-tr-out{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.72;color:#f1f5f9;}
-      .dx-tr-canvas-wrap{border-radius:12px;overflow:hidden;border:1px solid rgba(212,175,55,0.38);background:#070b14;box-shadow:0 10px 26px rgba(0,0,0,0.48);}
+      .dx-tr-canvas-wrap{border-radius:13px;overflow:hidden;border:1px solid rgba(212,175,55,0.42);background:#070b14;box-shadow:0 12px 30px rgba(0,0,0,0.52);}
       .dx-tr-canvas-wrap canvas{display:block;width:100%;height:auto;}
       .dx-tr-img-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}
       .dx-tr-style-pills{display:inline-flex;gap:5px;}
-      .dx-tr-pill{height:28px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:800;color:#cbd5e1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);}
+      .dx-tr-pill{height:29px;padding:0 11px;border-radius:9px;cursor:pointer;font-size:11px;font-weight:800;color:#cbd5e1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);}
       .dx-tr-pill.active{color:#052e22;background:linear-gradient(135deg,#fde68a,#d4af37);border-color:#fde68a;}
-      .dx-tr-dl-btn{height:30px;padding:0 12px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#ecfdf5;background:linear-gradient(135deg,rgba(16,185,129,0.28),rgba(14,165,233,0.24));border:1px solid rgba(52,211,153,0.55);}
+      .dx-tr-dl-btn{height:31px;padding:0 12px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#ecfdf5;background:linear-gradient(135deg,rgba(16,185,129,0.3),rgba(14,165,233,0.26));border:1px solid rgba(52,211,153,0.58);}
     `;
     document.head.appendChild(st);
   }
@@ -22353,18 +22312,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     });
   }
 
-  function readPdfAsBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error("FILE_READ"));
-      reader.onload = () => {
-        const s = String(reader.result || "");
-        resolve(s.includes(",") ? s.split(",")[1] : s);
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
   async function translateFreeDirect(text, targetCode) {
     const clean = String(text || "").trim();
     if (!clean) return "";
@@ -22378,13 +22325,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     throw new Error("EMPTY");
   }
 
-  /* فصل النص الأصلي والمترجم بذكاء من رد Gemini */
   function parseDualImageResponse(rawText) {
     const txt = String(rawText || "").trim();
     const mOrig = txt.match(/\[\[DX_ORIG\]\]([\s\S]*?)\[\[DX_TRANS\]\]([\s\S]*)/i);
-    if (mOrig) {
-      return { orig: mOrig[1].trim(), trans: mOrig[2].trim() };
-    }
+    if (mOrig) return { orig: mOrig[1].trim(), trans: mOrig[2].trim() };
     return { orig: "", trans: txt };
   }
 
@@ -22470,7 +22414,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     canvas.width = W;
     canvas.height = H;
 
-    /* خلفية الصورة المموّهة أو بطاقة DARK_X الفخمة */
     if (img && styleMode === "overlay") {
       const scale = Math.max(W / img.width, H / img.height);
       const dw = img.width * scale, dh = img.height * scale;
@@ -22498,7 +22441,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ctx.fillRect(0, 0, W, H);
     }
 
-    /* إطار ذهبي خارجي */
     const rim = ctx.createLinearGradient(0, 0, W, H);
     rim.addColorStop(0, "#fff3c4");
     rim.addColorStop(0.5, "#d4af37");
@@ -22508,7 +22450,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     drawRoundRect(ctx, 14, 14, W - 28, H - 28, 28);
     ctx.stroke();
 
-    /* شريط العنوان العلوي */
     ctx.save();
     ctx.fillStyle = "rgba(212,175,55,0.14)";
     ctx.strokeStyle = "rgba(212,175,55,0.5)";
@@ -22528,7 +22469,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     ctx.fillText(String(targetLabel || targetCode).toUpperCase(), W - 62, 61);
     ctx.restore();
 
-    /* لوحة النص المترجم الزجاجية */
     const actualPanelTop = Math.round((H - footerH - headerH - panelH) / 2) + headerH + 6;
     const pTop = Math.max(panelTop, actualPanelTop);
     ctx.save();
@@ -22555,7 +22495,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
     ctx.restore();
 
-    /* تذييل أنيق */
     ctx.save();
     ctx.direction = "ltr";
     ctx.textAlign = "center";
@@ -22576,7 +22515,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       <div class="dx-tr-modal" role="dialog" aria-modal="true">
         <div class="dx-tr-head">
           <div class="dx-tr-head-left">
-            <div class="dx-tr-emblem">${svgTranslate(24)}</div>
+            <div class="dx-tr-emblem">${svgTranslate(25)}</div>
             <div style="min-width:0;">
               <div class="dx-tr-title" id="dxTrModalTitle">${tr("cardTitle")}</div>
               <div class="dx-tr-sub" id="dxTrModalSub">${tr("modalSub")}</div>
@@ -22597,20 +22536,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           </select>
         </div>
 
-        <input type="text" class="dx-tr-custom" id="dxTrCustomLang" style="display:none;margin-bottom:9px;" placeholder="${tr("customPh")}">
+        <input type="text" class="dx-tr-custom" id="dxTrCustomLang" style="display:none;margin-bottom:10px;" placeholder="${tr("customPh")}">
         <textarea class="dx-tr-textarea" id="dxTrInput" placeholder="${tr("inputPh")}"></textarea>
 
-        <div class="dx-tr-attach-row">
-          <button type="button" class="dx-tr-attach" id="dxTrAttachImgBtn">${svgImageLux(18)}<span id="dxTrImgLbl">${tr("attachImg")}</span></button>
-          <button type="button" class="dx-tr-attach pdf" id="dxTrAttachFileBtn">${svgFileLux(18)}<span id="dxTrFileLbl">${tr("attachFile")}</span></button>
-          <input type="file" id="dxTrImgInput" accept="image/*" style="display:none;">
-          <input type="file" id="dxTrFileInput" accept="application/pdf,.txt,.md,.csv,.json,.html,.xml,.log" style="display:none;">
-        </div>
+        <button type="button" class="dx-tr-attach-img" id="dxTrAttachImgBtn">
+          ${svgImageLux(19)}<span id="dxTrImgLbl">${tr("attachImg")}</span>
+        </button>
+        <input type="file" id="dxTrImgInput" accept="image/*" style="display:none;">
 
         <div class="dx-tr-preview" id="dxTrPreview">
           <img id="dxTrPreviewImg" alt="" style="display:none;">
-          <div class="dx-tr-fname" id="dxTrFileName" style="display:none;"></div>
-          <button type="button" class="dx-tr-clear" id="dxTrRemoveFile" style="height:32px;padding:0 10px;">${svgTrash(13)}<span>${tr("remove")}</span></button>
+          <button type="button" class="dx-tr-clear" id="dxTrRemoveImg" style="height:34px;padding:0 11px;">${svgTrash(13)}<span>${tr("remove")}</span></button>
         </div>
 
         <div class="dx-tr-actions">
@@ -22667,10 +22603,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const elCustom = backdrop.querySelector("#dxTrCustomLang");
     const elInput = backdrop.querySelector("#dxTrInput");
     const elImgInput = backdrop.querySelector("#dxTrImgInput");
-    const elFileInput = backdrop.querySelector("#dxTrFileInput");
     const elPreview = backdrop.querySelector("#dxTrPreview");
     const elPreviewImg = backdrop.querySelector("#dxTrPreviewImg");
-    const elFileName = backdrop.querySelector("#dxTrFileName");
     const elGo = backdrop.querySelector("#dxTrGoBtn");
     const elStatus = backdrop.querySelector("#dxTrStatus");
     const elOutWrap = backdrop.querySelector("#dxTrOutWrap");
@@ -22696,12 +22630,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       elStatus.textContent = msg;
       elStatus.classList.toggle("err", isErr);
     }
-    function clearAttachment() {
-      fileBase64 = ""; fileMime = ""; fileName = ""; filePreviewUrl = "";
-      elImgInput.value = ""; elFileInput.value = "";
+    function clearImage() {
+      imgBase64 = ""; imgMime = ""; imgPreviewUrl = "";
+      elImgInput.value = "";
       elPreview.classList.remove("show");
-      elPreviewImg.style.display = "none"; elPreviewImg.removeAttribute("src");
-      elFileName.style.display = "none"; elFileName.innerHTML = "";
+      elPreviewImg.style.display = "none";
+      elPreviewImg.removeAttribute("src");
     }
     function hideImageOutputs() {
       elOrigSec.style.display = "none";
@@ -22712,7 +22646,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (!lastImgTranslatedText) return;
       await renderTranslatedImageCanvas(
         elResultCanvas,
-        filePreviewUrl,
+        imgPreviewUrl,
         lastImgTranslatedText,
         lastImgTargetCode,
         lastImgTargetLabel,
@@ -22728,16 +22662,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       elCustom.style.display = elSelect.value === "custom" ? "block" : "none";
     });
     backdrop.querySelector("#dxTrAttachImgBtn").addEventListener("click", () => elImgInput.click());
-    backdrop.querySelector("#dxTrAttachFileBtn").addEventListener("click", () => elFileInput.click());
 
     elImgInput.addEventListener("change", async () => {
       const f = elImgInput.files && elImgInput.files[0];
       if (!f) return;
       try {
-        clearAttachment();
+        clearImage();
         const res = await compressImage(f);
-        fileBase64 = res.base64; fileMime = res.mime; fileName = f.name || "image.jpg"; filePreviewUrl = res.previewUrl;
-        elPreviewImg.src = res.previewUrl; elPreviewImg.style.display = "block";
+        imgBase64 = res.base64; imgMime = res.mime; imgPreviewUrl = res.previewUrl;
+        elPreviewImg.src = res.previewUrl;
+        elPreviewImg.style.display = "block";
         elPreview.classList.add("show");
         setMode("ai");
         setStatus(tr("imgReady"), false);
@@ -22746,41 +22680,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
     });
 
-    elFileInput.addEventListener("change", async () => {
-      const f = elFileInput.files && elFileInput.files[0];
-      if (!f) return;
-      if (f.size > 6 * 1024 * 1024) { setStatus(tr("fileTooBig"), true); return; }
-      clearAttachment();
-      const lower = (f.name || "").toLowerCase();
-      if (f.type === "application/pdf" || lower.endsWith(".pdf")) {
-        try {
-          fileBase64 = await readPdfAsBase64(f);
-          fileMime = "application/pdf";
-          fileName = f.name || "document.pdf";
-          elFileName.innerHTML = `${svgFileLux(16)}<span>${fileName}</span>`;
-          elFileName.style.display = "inline-flex";
-          elPreview.classList.add("show");
-          setMode("ai");
-          setStatus(tr("pdfReady"), false);
-        } catch {
-          setStatus(tr("errPrefix") + "PDF error", true);
-        }
-      } else {
-        try {
-          const txt = await f.text();
-          elInput.value = txt.slice(0, 18000);
-          setStatus(tr("txtReady"), false);
-        } catch {
-          setStatus(tr("errPrefix") + "File error", true);
-        }
-      }
-    });
-
-    backdrop.querySelector("#dxTrRemoveFile").addEventListener("click", () => {
-      clearAttachment(); hideImageOutputs(); setStatus("", false);
+    backdrop.querySelector("#dxTrRemoveImg").addEventListener("click", () => {
+      clearImage(); hideImageOutputs(); setStatus("", false);
     });
     backdrop.querySelector("#dxTrClearBtn").addEventListener("click", () => {
-      elInput.value = ""; clearAttachment(); elOut.textContent = ""; elOrigOut.textContent = "";
+      elInput.value = ""; clearImage(); elOut.textContent = ""; elOrigOut.textContent = "";
       lastImgOriginalText = ""; lastImgTranslatedText = "";
       hideImageOutputs(); elOutWrap.classList.remove("show"); setStatus("", false);
     });
@@ -22841,14 +22745,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
     elGo.addEventListener("click", async () => {
       const text = elInput.value.trim();
-      if (!text && !fileBase64) { setStatus(tr("needInput"), true); return; }
+      if (!text && !imgBase64) { setStatus(tr("needInput"), true); return; }
       const selVal = elSelect.value;
       const langObj = LANGUAGES.find(l => l.code === selVal);
       const customName = elCustom.value.trim();
       if (selVal === "custom" && !customName) { setStatus(tr("needCustomLang"), true); return; }
       const targetApiName = selVal === "custom" ? customName : (langObj ? langObj.api : "Arabic");
       const targetLabel = selVal === "custom" ? customName : (langObj ? langObj.label : targetApiName);
-      const isImageJob = !!(fileBase64 && fileMime.startsWith("image/"));
+      const isImageJob = !!imgBase64;
 
       elGo.disabled = true;
       setStatus(tr("working"), false);
@@ -22860,7 +22764,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         let extractedOrig = "";
         let usedFree = false;
 
-        if (!fileBase64 && mode === "fast" && selVal !== "custom") {
+        if (!isImageJob && mode === "fast" && selVal !== "custom") {
           translated = await translateFreeDirect(text, selVal);
           usedFree = true;
         } else {
@@ -22876,17 +22780,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
               text: finalPromptText,
               targetLang: targetApiName,
               targetCode: selVal,
-              fileBase64,
-              fileMime,
-              mode: fileBase64 ? "ai" : mode
+              fileBase64: imgBase64,
+              fileMime: imgMime,
+              mode: isImageJob ? "ai" : mode
             })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            if (res.status === 429 && !fileBase64 && selVal !== "custom") {
+            if (res.status === 429 && !isImageJob && selVal !== "custom") {
               translated = await translateFreeDirect(text, selVal);
               usedFree = true;
-            } else if (res.status === 429 && fileBase64) {
+            } else if (res.status === 429 && isImageJob) {
               throw new Error(tr("rateImgErr"));
             } else {
               throw new Error(data.error || `HTTP ${res.status}`);
@@ -22946,7 +22850,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     setTxt("dxTrAiLbl", tr("modeAi"));
     setTxt("dxTrTargetLbl", tr("targetLbl"));
     setTxt("dxTrImgLbl", tr("attachImg"));
-    setTxt("dxTrFileLbl", tr("attachFile"));
     setTxt("dxTrGoLbl", tr("translateBtn"));
     setTxt("dxTrClearLbl", tr("clearBtn"));
     setTxt("dxTrOrigTitle", tr("origTitle"));
@@ -22980,24 +22883,51 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  /* 1) بطاقة الرئيسية — زر واحد فقط تحت سحب النصوص */
-  function injectHomeCard() {
-    const grids = document.querySelectorAll(".modules-grid, #modulesGrid");
-    grids.forEach(grid => {
-      if (grid.querySelector("[data-dx-tr-card='home']")) return;
-      const ocrCard = Array.from(grid.children).find(el => {
-        if (el.dataset && el.dataset.dxTrCard) return false;
-        const txt = (el.textContent || "").trim();
-        return txt.length < 180 && matchesOcrText(txt);
-      });
-      if (!ocrCard) return;
+  /* بحث مباشر من النص بدون الاعتماد على أسماء ID/Class */
+  function getOcrTextNodes() {
+    const skipSel = "#modAiTranslatorModal, #privGuideCardsMount, #modPrivacySecurityModal, [data-dx-tr-card], script, style";
+    const out = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = (node.nodeValue || "").trim();
+      if (!val || val.length > 60) continue;
+      if (!OCR_MATCH_WORDS.some(w => val.includes(w))) continue;
+      const p = node.parentElement;
+      if (!p || p.closest(skipSel)) continue;
+      out.push(node);
+    }
+    return out;
+  }
 
-      const clone = ocrCard.cloneNode(true);
+  /* 1) بطاقة الرئيسية — مرة واحدة فقط بعد سحب النصوص */
+  function injectHomeCard() {
+    if (document.querySelector("[data-dx-tr-card='home']")) return;
+    const nodes = getOcrTextNodes();
+    for (const txtNode of nodes) {
+      let cur = txtNode.parentElement;
+      let matchedCard = null;
+      while (cur && cur !== document.body) {
+        const len = (cur.textContent || "").trim().length;
+        if (len > 260) break;
+        const btnCount = cur.querySelectorAll("button").length;
+        const svgCount = cur.querySelectorAll("svg").length;
+        const parent = cur.parentElement;
+        if (parent && parent.children.length >= 2 && btnCount >= 2 && svgCount >= 2 && svgCount <= 6 && len >= 12) {
+          matchedCard = cur;
+          break;
+        }
+        cur = parent;
+      }
+      if (!matchedCard || !matchedCard.parentElement) continue;
+      if (matchedCard.parentElement.querySelector("[data-dx-tr-card='home']")) return;
+
+      const clone = matchedCard.cloneNode(true);
       clone.setAttribute("data-dx-tr-card", "home");
       clone.removeAttribute("id");
 
       const svgs = Array.from(clone.querySelectorAll("svg"));
-      const mainSvg = svgs.find(s => Number(s.getAttribute("width") || 0) >= 20) || svgs[0];
+      const mainSvg = svgs.find(s => Number(s.getAttribute("width") || 0) >= 20) || svgs[svgs.length - 1];
       if (mainSvg) {
         const tmp = document.createElement("div");
         tmp.innerHTML = svgTranslate(Number(mainSvg.getAttribute("width") || 24));
@@ -23005,14 +22935,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
 
       replaceFirstTextLeaf(clone, OCR_MATCH_WORDS, tr("cardTitle"));
-      const descEl = clone.querySelector(".mod-sub, .module-sub, p");
-      if (descEl) descEl.textContent = tr("cardSub");
+      const subCand = Array.from(clone.querySelectorAll("div, p, span")).find(el => {
+        if (el.children.length > 0) return false;
+        const t = (el.textContent || "").trim();
+        return t.length > 12 && !t.includes(tr("cardTitle"));
+      });
+      if (subCand) subCand.textContent = tr("cardSub");
 
       clone.querySelectorAll("button").forEach(btn => {
         btn.removeAttribute("onclick");
         const txt = (btn.textContent || "").trim();
-        const isPlus = txt === "+" || btn.innerHTML.includes("M12 5v14") || (btn.className || "").includes("pin") || (btn.className || "").includes("add") || (btn.getAttribute("data-shortcut") !== null) || (btn.getAttribute("data-pin") !== null);
-        const isSpeaker = (btn.getAttribute("data-speak") !== null) || btn.innerHTML.includes("11 5 6 9") || btn.innerHTML.includes("polygon");
+        const isPlus = txt === "+" || btn.innerHTML.includes("M12 5v14") || (btn.className || "").includes("pin") || (btn.className || "").includes("add") || btn.getAttribute("data-shortcut") !== null || btn.getAttribute("data-pin") !== null;
+        const isSpeaker = btn.getAttribute("data-speak") !== null || btn.innerHTML.includes("11 5 6 9") || btn.innerHTML.includes("polygon");
         Array.from(btn.attributes).forEach(a => {
           if (a.name.startsWith("data-") && a.name !== "data-dx-tr-card") btn.removeAttribute(a.name);
         });
@@ -23038,54 +22972,65 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (e.target && e.target.closest && e.target.closest("button")) return;
         openTranslatorModal();
       });
-      ocrCard.insertAdjacentElement("afterend", clone);
-    });
+      matchedCard.insertAdjacentElement("afterend", clone);
+      return;
+    }
   }
 
-  /* 2) القائمة الجانبية — إصلاح جذري: يبحث عن العنصر المفرد فقط بدون استنساخ الحاوية */
+  /* 2) القائمة الجانبية — سطر واحد فقط تحت سحب النصوص */
   function injectDrawerItem() {
-    const root = document.getElementById("shortcutsMenu") || document.querySelector(".shortcuts-list");
-    if (!root) return;
-    if (root.querySelector("[data-dx-tr-card='drawer']")) return;
-
-    const candidates = Array.from(root.querySelectorAll("button, a, [role='menuitem'], li"));
-    const ocrItem = candidates.find(el => {
-      if (el.dataset && el.dataset.dxTrCard) return false;
-      if (el.querySelector("button, a, li")) return false;
-      const txt = (el.textContent || "").trim();
-      return txt.length > 0 && txt.length < 60 && matchesOcrText(txt);
-    });
-    if (!ocrItem || !ocrItem.parentElement) return;
-    if (ocrItem.parentElement.querySelector("[data-dx-tr-card='drawer']")) return;
-
-    const clone = ocrItem.cloneNode(true);
-    clone.setAttribute("data-dx-tr-card", "drawer");
-    clone.removeAttribute("id");
-    clone.removeAttribute("onclick");
-    Array.from(clone.attributes).forEach(a => {
-      if (a.name.startsWith("data-") && a.name !== "data-dx-tr-card") clone.removeAttribute(a.name);
-    });
-
-    const sv = clone.querySelector("svg");
-    if (sv) {
-      const tmp = document.createElement("div");
-      tmp.innerHTML = svgTranslate(Number(sv.getAttribute("width") || 18));
-      if (tmp.firstElementChild) sv.replaceWith(tmp.firstElementChild);
-    }
-
-    replaceFirstTextLeaf(clone, OCR_MATCH_WORDS, tr("cardTitle"));
-    clone.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      document.querySelectorAll(".open").forEach(el => {
-        if (el.id === "dotsMenu" || el.id === "shortcutsMenu" || (el.className || "").includes("drawer")) {
-          el.classList.remove("open");
+    if (document.querySelector("[data-dx-tr-card='drawer']")) return;
+    const nodes = getOcrTextNodes();
+    for (const txtNode of nodes) {
+      let cur = txtNode.parentElement;
+      let matchedRow = null;
+      while (cur && cur !== document.body) {
+        const len = (cur.textContent || "").trim().length;
+        if (len > 80) break;
+        const svgCount = cur.querySelectorAll("svg").length;
+        const nestedBtn = cur.querySelectorAll("button, a").length;
+        const parent = cur.parentElement;
+        if (parent && parent.children.length >= 5 && svgCount >= 1 && svgCount <= 3 && nestedBtn <= 1 && len > 0 && len < 65) {
+          if (cur.querySelectorAll("button").length < 2) {
+            matchedRow = cur;
+            break;
+          }
         }
-      });
-      openTranslatorModal();
-    });
+        cur = parent;
+      }
+      if (!matchedRow || !matchedRow.parentElement) continue;
+      if (matchedRow.parentElement.querySelector("[data-dx-tr-card='drawer']")) return;
 
-    ocrItem.insertAdjacentElement("afterend", clone);
+      const clone = matchedRow.cloneNode(true);
+      clone.setAttribute("data-dx-tr-card", "drawer");
+      clone.removeAttribute("id");
+      clone.removeAttribute("onclick");
+      Array.from(clone.attributes).forEach(a => {
+        if (a.name.startsWith("data-") && a.name !== "data-dx-tr-card") clone.removeAttribute(a.name);
+      });
+
+      const sv = clone.querySelector("svg");
+      if (sv) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = svgTranslate(Number(sv.getAttribute("width") || 18));
+        if (tmp.firstElementChild) sv.replaceWith(tmp.firstElementChild);
+      }
+
+      replaceFirstTextLeaf(clone, OCR_MATCH_WORDS, tr("cardTitle"));
+      clone.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll(".open").forEach(el => {
+          if (el.id === "dotsMenu" || el.id === "shortcutsMenu" || (el.className || "").includes("drawer")) {
+            el.classList.remove("open");
+          }
+        });
+        openTranslatorModal();
+      });
+
+      matchedRow.insertAdjacentElement("afterend", clone);
+      return;
+    }
   }
 
   /* 3) بطاقة الدليل داخل #privGuideCardsMount */
@@ -23095,7 +23040,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!mount || mount.querySelector("[data-dx-tr-card='guide']")) return;
     const cards = Array.from(mount.querySelectorAll(".guide-module-card"));
     if (!cards.length) return;
-    const ocrCard = cards.find(c => matchesOcrText(c.textContent)) || cards[cards.length - 1];
+    const ocrCard = cards.find(c => OCR_MATCH_WORDS.some(w => (c.textContent || "").includes(w))) || cards[cards.length - 1];
     const clone = ocrCard.cloneNode(true);
     clone.setAttribute("data-dx-tr-card", "guide");
     const numTag = clone.querySelector(".tag-mono");
