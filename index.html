@@ -24568,5 +24568,280 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   translateAll();
 })();
 </script>
+  <script id="darkx-hub-pro-media-addon">
+(() => {
+  if (window.DX_HUB_PRO_MEDIA_V2) return;
+  window.DX_HUB_PRO_MEDIA_V2 = true;
+
+  const I18N = {
+    ar: { locale: "ar-SA", dl: "تحميل الصورة", saved: "تم الحفظ", mic: "تسجيل صوتي", noMic: "متصفحك لا يدعم التسجيل الصوتي المباشر، جرّب Chrome." },
+    en: { locale: "en-US", dl: "Download",     saved: "Saved",    mic: "Voice input", noMic: "Voice input is not supported in this browser. Try Chrome." },
+    fr: { locale: "fr-FR", dl: "Télécharger",  saved: "Enregistré", mic: "Saisie vocale", noMic: "La saisie vocale n'est pas prise en charge par ce navigateur. Essayez Chrome." },
+    ru: { locale: "ru-RU", dl: "Скачать",      saved: "Сохранено", mic: "Голосовой ввод", noMic: "Голосовой ввод не поддерживается в этом браузере. Попробуйте Chrome." },
+    de: { locale: "de-DE", dl: "Speichern",    saved: "Gespeichert", mic: "Spracheingabe", noMic: "Spracheingabe wird in diesem Browser nicht unterstützt. Versuche Chrome." },
+    tr: { locale: "tr-TR", dl: "İndir",        saved: "Kaydedildi", mic: "Sesli giriş", noMic: "Bu tarayıcı sesli girişi desteklemiyor. Chrome'u deneyin." }
+  };
+
+  function getLang() {
+    const cands = [
+      document.documentElement.lang,
+      localStorage.getItem("dx_lang"),
+      typeof window.lang === "string" ? window.lang : ""
+    ];
+    for (const r of cands) {
+      const k = String(r || "").trim().slice(0, 2).toLowerCase();
+      if (I18N[k]) return k;
+    }
+    const btns = document.querySelectorAll("header button, nav button, button");
+    for (const b of btns) {
+      const txt = (b.textContent || "").trim().toUpperCase();
+      if (/^(AR|EN|FR|RU|DE|TR)$/.test(txt) && b.getBoundingClientRect().top < 90) {
+        return txt.toLowerCase();
+      }
+    }
+    return "ar";
+  }
+
+  function injectStyles() {
+    if (document.getElementById("dxHubProMediaCss")) return;
+    const st = document.createElement("style");
+    st.id = "dxHubProMediaCss";
+    st.textContent = `
+      .dx-img-dl-wrap {
+        position: relative;
+        display: block;
+        width: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .dx-img-dl-wrap > img {
+        display: block;
+        width: 100%;
+      }
+      .dx-img-dl-btn {
+        position: absolute;
+        bottom: 10px;
+        inset-inline-end: 10px;
+        height: 34px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(52, 211, 153, 0.55);
+        background: rgba(9, 14, 26, 0.80);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #6ee7b7;
+        font-size: 11.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(52, 211, 153, 0.12) inset;
+        transition: transform .16s ease, background .16s ease, border-color .16s ease, color .16s ease;
+        z-index: 4;
+      }
+      .dx-img-dl-btn:hover {
+        background: rgba(16, 185, 129, 0.24);
+        border-color: #34d399;
+        color: #ecfdf5;
+        transform: translateY(-1px);
+      }
+      .dx-img-dl-btn:active {
+        transform: scale(0.95);
+      }
+      .dx-img-dl-btn.saved {
+        background: rgba(16, 185, 129, 0.92);
+        border-color: #6ee7b7;
+        color: #052e16;
+      }
+
+      #dxHubMicBtn {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        border: 1px solid rgba(52, 211, 153, 0.36);
+        background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(34, 211, 238, 0.12));
+        color: #34d399;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease, color .16s ease;
+      }
+      #dxHubMicBtn:hover {
+        border-color: rgba(52, 211, 153, 0.72);
+        color: #a7f3d0;
+        transform: translateY(-1px);
+      }
+      #dxHubMicBtn:active {
+        transform: scale(0.94);
+      }
+      #dxHubMicBtn .dx-mic-wave {
+        display: none;
+        align-items: center;
+        gap: 2.5px;
+        height: 16px;
+      }
+      #dxHubMicBtn .dx-mic-wave i {
+        display: block;
+        width: 2.5px;
+        height: 6px;
+        border-radius: 99px;
+        background: #fda4af;
+        animation: dxWaveBar .7s ease-in-out infinite alternate;
+      }
+      #dxHubMicBtn .dx-mic-wave i:nth-child(2) { animation-delay: .18s; height: 12px; }
+      #dxHubMicBtn .dx-mic-wave i:nth-child(3) { animation-delay: .34s; height: 8px; }
+      #dxHubMicBtn.recording {
+        border-color: #fb7185;
+        background: linear-gradient(145deg, rgba(244, 63, 94, 0.26), rgba(225, 29, 72, 0.18));
+        color: #fda4af;
+        box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22), 0 0 16px rgba(244, 63, 94, 0.35);
+      }
+      #dxHubMicBtn.recording .dx-mic-idle { display: none; }
+      #dxHubMicBtn.recording .dx-mic-wave { display: inline-flex; }
+      @keyframes dxWaveBar {
+        from { transform: scaleY(0.45); opacity: 0.7; }
+        to   { transform: scaleY(1.25); opacity: 1; }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  const DL_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 19h14"/></svg>';
+  const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  const MIC_SVG = '<svg class="dx-mic-idle" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/></svg><span class="dx-mic-wave" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+  function downloadImage(src, btn) {
+    const a = document.createElement("a");
+    a.href = src;
+    a.download = `DARK_X_${Date.now()}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    const L = I18N[getLang()];
+    btn.classList.add("saved");
+    btn.innerHTML = `${CHECK_SVG}<span>${L.saved}</span>`;
+    setTimeout(() => {
+      const L2 = I18N[getLang()];
+      btn.classList.remove("saved");
+      btn.title = L2.dl;
+      btn.innerHTML = `${DL_SVG}<span>${L2.dl}</span>`;
+    }, 1600);
+  }
+
+  function enhanceBotImages() {
+    const hub = document.getElementById("modDarkxAiHubModal");
+    if (!hub) return;
+    const L = I18N[getLang()];
+
+    hub.querySelectorAll(".dx-hub-msg.bot img").forEach((img) => {
+      if (img.dataset.dxDlReady === "1") return;
+      const src = img.getAttribute("src") || "";
+      if (!src) return;
+      img.dataset.dxDlReady = "1";
+
+      const wrap = document.createElement("div");
+      wrap.className = "dx-img-dl-wrap";
+      img.parentElement.insertBefore(wrap, img);
+      wrap.appendChild(img);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dx-img-dl-btn";
+      btn.title = L.dl;
+      btn.innerHTML = `${DL_SVG}<span>${L.dl}</span>`;
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        downloadImage(img.currentSrc || img.src, btn);
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function updateLabels() {
+    const L = I18N[getLang()];
+    document.querySelectorAll(".dx-img-dl-btn:not(.saved)").forEach((btn) => {
+      if (btn.title !== L.dl) btn.title = L.dl;
+      const sp = btn.querySelector("span");
+      if (sp && sp.textContent !== L.dl) sp.textContent = L.dl;
+    });
+    const mic = document.getElementById("dxHubMicBtn");
+    if (mic) {
+      if (mic.title !== L.mic) mic.title = L.mic;
+      if (mic.getAttribute("aria-label") !== L.mic) mic.setAttribute("aria-label", L.mic);
+    }
+  }
+
+  function mountMicButton() {
+    const inp = document.getElementById("dxHubInp");
+    if (!inp || !inp.parentElement || document.getElementById("dxHubMicBtn")) return;
+    const L = I18N[getLang()];
+
+    const btn = document.createElement("button");
+    btn.id = "dxHubMicBtn";
+    btn.type = "button";
+    btn.title = L.mic;
+    btn.setAttribute("aria-label", L.mic);
+    btn.innerHTML = MIC_SVG;
+    inp.parentElement.insertBefore(btn, inp);
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let active = false;
+
+    btn.onclick = (e) => {
+      e.preventDefault();
+      const curL = I18N[getLang()];
+      if (!SR) {
+        alert(curL.noMic);
+        return;
+      }
+      if (active && rec) {
+        rec.stop();
+        return;
+      }
+      rec = new SR();
+      rec.lang = curL.locale;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      const base = inp.value ? inp.value.trim() + " " : "";
+      rec.onstart = () => { active = true; btn.classList.add("recording"); };
+      rec.onresult = (ev) => {
+        let txt = "";
+        for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+        inp.value = base + txt.trim();
+      };
+      rec.onerror = () => { active = false; btn.classList.remove("recording"); };
+      rec.onend = () => {
+        active = false;
+        btn.classList.remove("recording");
+        inp.focus();
+      };
+      rec.start();
+    };
+  }
+
+  function sync() {
+    injectStyles();
+    enhanceBotImages();
+    mountMicButton();
+    updateLabels();
+  }
+
+  let t = null;
+  const run = () => { clearTimeout(t); t = setTimeout(sync, 90); };
+  new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+  new MutationObserver(run).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("click", () => setTimeout(updateLabels, 120), true);
+  sync();
+})();
+</script>
 </body>
 </html>
