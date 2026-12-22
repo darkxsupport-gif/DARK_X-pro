@@ -23218,8 +23218,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tr-and-hub-addon">
 (() => {
-  if (window.DX_TR_HUB_ADDON_V5) return;
-  window.DX_TR_HUB_ADDON_V5 = true;
+  if (window.DX_TR_HUB_ADDON_V6) return;
+  window.DX_TR_HUB_ADDON_V6 = true;
 
   const DX_LOGO_DATA = "data:image/png;base64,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";
   const HUB_API = "/api/assistant";
@@ -23356,9 +23356,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 
   function injectStyles() {
-    if (document.getElementById("dx-tr-hub-v5-style")) return;
+    if (document.getElementById("dx-tr-hub-v6-style")) return;
     const st = document.createElement("style");
-    st.id = "dx-tr-hub-v5-style";
+    st.id = "dx-tr-hub-v6-style";
     st.textContent = `
       .dx-hub-icon-box{
         width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;
@@ -23532,16 +23532,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
 
       .dx-native-act-row{
-        display:flex;align-items:center;justify-content:space-between;gap:10px;
-        padding:11px 13px;margin-bottom:8px;border-radius:14px;
+        display:flex;align-items:center;justify-content:space-between;gap:8px;
+        padding:12px 13px;margin-bottom:8px;border-radius:14px;
         background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.14);
         direction:rtl;color:#f1f5f9;
       }
-      .dx-native-act-main{display:flex;align-items:center;gap:9px;min-width:0;}
-      .dx-native-act-title{font-size:13px;font-weight:700;color:#f8fafc;line-height:1.3;}
-      .dx-native-act-time{font-size:11px;color:#94a3b8;margin-top:2px;direction:ltr;text-align:right;}
+      .dx-native-act-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
+      .dx-native-act-main>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;}
+      .dx-native-act-title{font-size:13px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .dx-native-act-time{font-size:11px;color:#94a3b8;direction:ltr;white-space:nowrap;flex-shrink:0;}
       .dx-native-act-trash{
-        width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+        width:30px;height:36px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
         background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.42);color:#fb7185;cursor:pointer;flex-shrink:0;
       }
     `;
@@ -24003,35 +24004,39 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function findTranslatorDrawerRow() {
     const byAttr = document.querySelector('[data-dx-tr-card="drawer"]');
     if (byAttr) return byAttr;
-    const candidates = Array.from(document.querySelectorAll("button, a, div, li")).filter(el => {
-      if (el.closest('[data-dx-tr-card="home"], [data-dx-hub-card="home"], #privGuideCardsMount, #modDarkxAiHubModal')) return false;
-      const t = (el.textContent || "").replace(/[‹›<>]/g, "").trim();
-      if (t !== "المترجم الذكي") return false;
+    const all = Array.from(document.querySelectorAll("button, a, li, div")).filter(el => {
+      if (el.closest('[data-dx-tr-card="home"], [data-dx-hub-card="home"], #privGuideCardsMount, #modDarkxAiHubModal, #dxTrHubInfoPop')) return false;
+      const raw = (el.textContent || "").replace(/[‹›<>]/g, "").replace(/\s+/g, " ").trim();
+      if (raw !== "المترجم الذكي") return false;
       const r = el.getBoundingClientRect();
-      return r.height > 24 && r.height < 90 && el.parentElement && (el.parentElement.textContent || "").includes("سحب النصوص");
+      if (r.height < 28 || r.height > 78 || r.width < 120 || r.width > 340) return false;
+      let p = el.parentElement;
+      for (let i = 0; i < 4 && p; i++, p = p.parentElement) {
+        const pt = p.textContent || "";
+        if (pt.includes("سحب النصوص") && pt.includes("نشاطي")) return true;
+      }
+      return false;
     });
-    return candidates[0] || null;
+    return all.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height)[0] || null;
   }
 
   function mountDrawerHubRow() {
     if (document.querySelector('[data-dx-hub-card="drawer"]')) return;
     const trRow = findTranslatorDrawerRow();
     if (!trRow || !trRow.parentElement) return;
-
     const row = trRow.cloneNode(true);
     row.setAttribute("data-dx-hub-card", "drawer");
     row.removeAttribute("data-dx-tr-card");
     row.onclick = null;
     row.querySelectorAll("[onclick]").forEach(x => x.removeAttribute("onclick"));
-
     const svg = row.querySelector("svg");
     if (svg) svg.outerHTML = `<span class="dx-hub-icon-mini">${ICONS.hub}</span>`;
     row.querySelectorAll("*").forEach(el => {
-      if (el.children.length === 0 && (el.textContent || "").trim() === "المترجم الذكي") {
+      if (el.children.length === 0 && (el.textContent || "").replace(/\s+/g, " ").trim() === "المترجم الذكي") {
         el.innerHTML = 'مساعد <span dir="ltr">DARK_X</span>';
       }
     });
-    trRow.parentElement.insertBefore(row, trRow.nextSibling);
+    trRow.insertAdjacentElement("afterend", row);
   }
 
   function mountGuideHubCard() {
@@ -24088,6 +24093,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (target.closest('[data-dx-hub-card="drawer"]')) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); openHub(); return;
     }
+    if ((target.textContent || "").includes("حذف كافة الأنشطة")) { writeJson(K_ACT, []); setTimeout(injectIntoActivityModal, 80); return; }
     if ((target.textContent || "").includes("نشاطي")) {
       setTimeout(injectIntoActivityModal, 120);
       setTimeout(injectIntoActivityModal, 420);
