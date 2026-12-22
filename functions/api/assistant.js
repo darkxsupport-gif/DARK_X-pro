@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — V3 (Fast Edge Responses + Smart English Image Prompt Translation)
+// DARK_X V14.0 PRO — V4 (Fixed steps:4 + Smart English Image Prompt + Fast Replies)
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -96,7 +96,7 @@ function buildSystemPrompt(assistantId, lang) {
   return `${BASE_IDENTITY}\n\n${role}\n\nPreferred interface language: ${langLabel}. Always match the user's actual message language.`;
 }
 
-async function fetchWithTimeout(url, options, timeoutMs = 6500) {
+async function fetchWithTimeout(url, options, timeoutMs = 6000) {
   const ctrl = new AbortController();
   const id = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -106,7 +106,7 @@ async function fetchWithTimeout(url, options, timeoutMs = 6500) {
   }
 }
 
-async function callGemini(apiKey, systemPrompt, message, history, imagePart, timeoutMs = 6500) {
+async function callGemini(apiKey, systemPrompt, message, history, imagePart, timeoutMs = 6000) {
   const models = ["gemini-2.0-flash", "gemini-2.5-flash"];
   const contents = [];
 
@@ -198,7 +198,7 @@ async function translatePromptToEnglish(env, keys, rawPrompt, assistantId) {
   if (isAsciiOnly) return `${rawPrompt}, ${style}`;
 
   const translatorSys =
-    "You convert short image requests into ONE concise, literal, vivid English prompt for an image generator. Output ONLY the English prompt with zero quotes, zero explanations, and zero extra words. Always preserve food/dishes/objects faithfully.";
+    "Convert the user's short image request (may contain typos in Arabic or another language) into ONE concise, literal, vivid English prompt for an image generator. Output ONLY the English prompt with no quotes, no explanation, and no extra words.";
 
   try {
     const en = await callWorkersAI(env, translatorSys, rawPrompt, [], 80);
@@ -263,15 +263,19 @@ export async function onRequestPost(context) {
       const englishPrompt = await translatePromptToEnglish(env, keys, rawPrompt, assistantId);
       const imgRes = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
         prompt: englishPrompt,
-        num_steps: 4,
+        steps: 4,
       });
-      if (!imgRes?.image) throw new Error("No image data");
+      if (!imgRes?.image) throw new Error("NO_IMG");
       return jsonResp({
         image: `data:image/jpeg;base64,${imgRes.image}`,
         reply: localizedMsg(lang, `تم توليد صورة: ${rawPrompt}`, `Generated: ${rawPrompt}`),
       });
-    } catch {
-      return jsonResp({ error: localizedMsg(lang, "تعذّر توليد الصورة حالياً، جرّب وصفاً آخر بعد قليل.", "Could not generate image right now. Try again shortly.") }, 502);
+    } catch (e) {
+      const code = String(e?.message || "ERR").slice(0, 12);
+      return jsonResp(
+        { error: localizedMsg(lang, `تعذّر توليد الصورة حالياً (${code})، جرّب وصفاً آخر بعد قليل.`, `Could not generate image (${code}). Try again shortly.`) },
+        502
+      );
     }
   }
 
