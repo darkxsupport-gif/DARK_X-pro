@@ -23218,8 +23218,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tr-and-hub-addon">
 (() => {
-  if (window.DX_TR_HUB_ADDON_V4) return;
-  window.DX_TR_HUB_ADDON_V4 = true;
+  if (window.DX_TR_HUB_ADDON_V5) return;
+  window.DX_TR_HUB_ADDON_V5 = true;
 
   const DX_LOGO_DATA = "data:image/png;base64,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";
   const HUB_API = "/api/assistant";
@@ -23288,7 +23288,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       <path d="M7.2 14.5H16.8v4.2a1.3 1.3 0 0 1-1.3 1.3H8.5a1.3 1.3 0 0 1-1.3-1.3v-4.2Z" fill="url(#dxCkG)" fill-opacity="0.28" stroke="#fbbf24" stroke-width="1.6"/>
       <path d="M7.2 14.5C5.2 14 4 12.4 4 10.6c0-2 1.6-3.7 3.7-3.7.4 0 .8.06 1.1.18A4.2 4.2 0 0 1 12 4.8a4.2 4.2 0 0 1 3.2 2.28c.35-.12.72-.18 1.1-.18 2.1 0 3.7 1.7 3.7 3.7 0 1.8-1.2 3.4-3.2 3.9" stroke="url(#dxCkG)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M9.2 17.3h5.6" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>`
+    </svg>`,
+    trash: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
+    clock: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    speak: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg>`,
+    art: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 15l3-3 2.5 2.5L17 11l4 4"/><circle cx="8.5" cy="8.5" r="1.4"/></svg>`
   };
 
   const ASSISTANTS = [
@@ -23297,7 +23301,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       name: "مفسّر الأحلام",
       badge: "متخصص بالأحلام فقط",
       sub: "تفسير الرؤى والرموز والأحلام بدقة وهدوء، ومخصص لعالم الأحلام فقط.",
-      chatSub: "تفسير الرؤى • الرموز • سجل محفوظ",
+      chatSub: "تفسير الرؤى • صوت • صور • سجل محفوظ",
       color: "#a78bfa",
       welcome: "أهلاً بك في مفسّر الأحلام من DARK_X. احكِ لي حلمك بالتفصيل وسأفسّر لك رموزه بدقة وهدوء.",
       prompts: ["حلمت أني أطير فوق البحر", "ما معنى سقوط الأسنان؟", "رؤية البيت القديم في المنام"]
@@ -23307,7 +23311,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       name: "المساعد الدراسي",
       badge: "شرح • حل • تلخيص",
       sub: "يشرح الدروس، يحل المسائل خطوة بخطوة، ويفهم الصور والتمارين بكل اللغات.",
-      chatSub: "شرح دروس • حل مسائل • قراءة صور",
+      chatSub: "شرح دروس • صوت • قراءة وتوليد صور",
       color: "#2dd4bf",
       welcome: "أهلاً بك في المساعد الدراسي من DARK_X. أرسل سؤالك أو صورة التمرين وسأشرح لك الحل خطوة بخطوة.",
       prompts: ["لخّص لي قوانين نيوتن", "حل معادلة من الدرجة الثانية", "خطّة مراجعة سريعة للامتحان"]
@@ -23316,8 +23320,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       id: "story",
       name: "الراوي",
       badge: "روايات • قصص • مشاهد",
-      sub: "قصص وروايات طويلة مقسّمة إلى فصول مشوّقة مع ملصقات ومشاهد مصوّرة.",
-      chatSub: "روايات • قصص • مشاهد • سجل محفوظ",
+      sub: "قصص وروايات طويلة مقسّمة إلى فصول مشوّقة مع توليد مشاهد وصور.",
+      chatSub: "روايات • صوت • توليد مشاهد • سجل",
       color: "#e879f9",
       welcome: "أهلاً بك في عالم الراوي من DARK_X. اختر نوع القصة أو فكرتك وسأنسج لك رواية فخمة بفصول مشوّقة.",
       prompts: ["رواية خيال علمي", "قصة غموض تاريخية", "حكاية هادئة قبل النوم"]
@@ -23326,8 +23330,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       id: "cook",
       name: "مساعد الطبخ",
       badge: "وصفات • مقادير • بدائل",
-      sub: "وصفات عربية وعالمية مضبوطة، بدائل المكونات، وشرح خطوة بخطوة مع الصور.",
-      chatSub: "وصفات • مقادير • بدائل • سجل محفوظ",
+      sub: "وصفات عربية وعالمية مضبوطة، بدائل المكونات، وشرح صوتي وتوليد صور للأطباق.",
+      chatSub: "وصفات • صوت • صور أطباق • سجل محفوظ",
       color: "#fbbf24",
       welcome: "أهلاً بك في مساعد الطبخ من DARK_X. قلّي شو المكونات يلي عندك أو صوّرها، وبعطيك وصفة جاهزة ومضبوطة!",
       prompts: ["أكلة سريعة للعشاء", "بديل الكريمة بالطبخ", "وصفة حلويات فخمة"]
@@ -23345,16 +23349,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     hub: {
       title: "مساعد DARK_X",
       icon: ICONS.hub,
-      desc: "منظومة المساعدين الأربعة من شركة DARK_X: مفسّر الأحلام، المساعد الدراسي، الراوي مع مشاهد الروايات، ومساعد الطبخ — تدعم الصور وجميع اللغات مع سجل محفوظ خاص بكل مساعد وحدّ يومي عادل (10 رسائل لكل مساعد).",
-      meta: "4 مساعدين • سجل خاص • قراءة صور • 10 رسائل يومياً",
+      desc: "منظومة المساعدين الأربعة من شركة DARK_X: مفسّر الأحلام، المساعد الدراسي، الراوي مع مشاهد الروايات، ومساعد الطبخ — تدعم الصور والشرح الصوتي وتوليد الصور بجميع اللغات مع سجل محفوظ وحدّ يومي عادل (10 رسائل لكل مساعد).",
+      meta: "4 مساعدين • صوت • توليد صور • 10 رسائل يومياً",
       open: () => openHub()
     }
   };
 
   function injectStyles() {
-    if (document.getElementById("dx-tr-hub-v4-style")) return;
+    if (document.getElementById("dx-tr-hub-v5-style")) return;
     const st = document.createElement("style");
-    st.id = "dx-tr-hub-v4-style";
+    st.id = "dx-tr-hub-v5-style";
     st.textContent = `
       .dx-hub-icon-box{
         width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;
@@ -23365,15 +23369,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
       .dx-hub-icon-box svg{filter:drop-shadow(0 0 7px rgba(45,212,191,.42));display:block;}
       .dx-hub-icon-box.is-dreams{background:radial-gradient(circle at 30% 25%, rgba(167,139,250,.22), rgba(15,23,42,.92));border-color:rgba(167,139,250,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(167,139,250,.18);}
-      .dx-hub-icon-box.is-dreams svg{filter:drop-shadow(0 0 8px rgba(167,139,250,.5));}
       .dx-hub-icon-box.is-study{background:radial-gradient(circle at 30% 25%, rgba(45,212,191,.22), rgba(15,23,42,.92));border-color:rgba(45,212,191,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(45,212,191,.18);}
-      .dx-hub-icon-box.is-study svg{filter:drop-shadow(0 0 8px rgba(45,212,191,.5));}
       .dx-hub-icon-box.is-story{background:radial-gradient(circle at 30% 25%, rgba(232,121,249,.22), rgba(15,23,42,.92));border-color:rgba(232,121,249,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(232,121,249,.18);}
-      .dx-hub-icon-box.is-story svg{filter:drop-shadow(0 0 8px rgba(232,121,249,.5));}
       .dx-hub-icon-box.is-cook{background:radial-gradient(circle at 30% 25%, rgba(251,191,36,.22), rgba(15,23,42,.92));border-color:rgba(251,191,36,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(251,191,36,.18);}
-      .dx-hub-icon-box.is-cook svg{filter:drop-shadow(0 0 8px rgba(251,191,36,.5));}
 
-      .dx-hub-icon-mini{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0;}
+      .dx-hub-icon-mini{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex-shrink:0;}
       .dx-hub-icon-mini svg{width:20px;height:20px;filter:drop-shadow(0 0 6px rgba(45,212,191,.45));}
 
       #modDarkxAiHubModal{
@@ -23391,8 +23391,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
       .dx-hub-head{
         display:flex;align-items:center;justify-content:space-between;gap:10px;
-        padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.12);
-        background:rgba(15,23,42,.55);
+        padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.12);background:rgba(15,23,42,.55);
       }
       .dx-hub-title-wrap{display:flex;align-items:center;gap:10px;min-width:0;}
       .dx-hub-title{font-size:16px;font-weight:800;color:#f8fafc;line-height:1.25;}
@@ -23402,14 +23401,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         background:rgba(30,41,59,.55);color:#cbd5e1;font-size:18px;cursor:pointer;
         display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
       }
-      .dx-hub-grid{
-        display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px;overflow-y:auto;
-      }
+      .dx-hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px;overflow-y:auto;}
       .dx-hub-tile{
         display:flex;flex-direction:column;gap:8px;padding:13px 12px;border-radius:18px;
         background:linear-gradient(160deg, rgba(20,28,44,.92), rgba(11,17,29,.96));
         border:1px solid rgba(148,163,184,.16);cursor:pointer;text-align:right;color:#e2e8f0;
-        transition:transform .14s ease, border-color .14s ease;
       }
       .dx-hub-tile:active{transform:scale(.98);}
       .dx-hub-tile-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
@@ -23440,11 +23436,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         background:rgba(30,41,59,.62);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;
       }
       .dx-hub-stage{
-        position:relative;flex:1;min-height:280px;max-height:56vh;overflow-y:auto;padding:14px;
+        position:relative;flex:1;min-height:280px;max-height:54vh;overflow-y:auto;padding:14px;
         display:flex;flex-direction:column;gap:10px;background:#0a0f1a;
       }
       .dx-hub-wm{
-        position:sticky;top:50%;transform:translateY(-50%);
+        position:sticky;top:52%;transform:translateY(-50%);
         align-self:center;width:190px;height:190px;margin:-95px auto -95px;
         display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;z-index:0;
       }
@@ -23465,7 +23461,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         align-self:flex-end;background:linear-gradient(135deg, rgba(16,185,129,.22), rgba(14,165,233,.20));
         border:1px solid rgba(45,212,191,.34);color:#f8fafc;
       }
-      .dx-hub-msg img{max-width:100%;border-radius:10px;margin-bottom:6px;display:block;}
+      .dx-hub-msg img{max-width:100%;border-radius:11px;margin-bottom:6px;display:block;}
+      .dx-msg-actions{
+        display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:7px;
+        border-top:1px solid rgba(148,163,184,.12);
+      }
+      .dx-msg-actbtn{
+        display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;
+        padding:3px 9px;border-radius:8px;border:1px solid rgba(148,163,184,.22);
+        background:rgba(15,23,42,.65);color:#cbd5e1;cursor:pointer;
+      }
+      .dx-msg-actbtn.playing{border-color:#fde047;color:#fde047;}
       .dx-hub-chips{
         display:flex;gap:7px;overflow-x:auto;padding:8px 12px 4px;scrollbar-width:none;background:#0a0f1a;
       }
@@ -23478,28 +23484,32 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .dx-hub-imgprev.show{display:flex;}
       .dx-hub-imgprev img{width:42px;height:42px;border-radius:8px;object-fit:cover;}
       .dx-hub-composer{
-        display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgba(148,163,184,.12);
+        display:flex;align-items:center;gap:6px;padding:10px 10px;border-top:1px solid rgba(148,163,184,.12);
         background:rgba(12,18,30,.95);
       }
       .dx-hub-imgbtn{
-        width:40px;height:40px;border-radius:12px;border:1px solid rgba(250,204,21,.30);
+        width:38px;height:38px;border-radius:11px;border:1px solid rgba(250,204,21,.30);
         background:rgba(250,204,21,.08);color:#fde047;display:inline-flex;align-items:center;justify-content:center;
         cursor:pointer;flex-shrink:0;
       }
+      .dx-hub-genbtn{
+        width:38px;height:38px;border-radius:11px;border:1px solid rgba(232,121,249,.34);
+        background:rgba(232,121,249,.10);color:#f0abfc;display:inline-flex;align-items:center;justify-content:center;
+        cursor:pointer;flex-shrink:0;
+      }
       .dx-hub-inp{
-        flex:1;min-width:0;height:40px;padding:0 12px;border-radius:12px;
+        flex:1;min-width:0;height:38px;padding:0 11px;border-radius:11px;
         border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.92);color:#f8fafc;
         font-size:13px;outline:none;font-family:inherit;
       }
       .dx-hub-send{
-        height:40px;padding:0 16px;border-radius:12px;border:none;cursor:pointer;font-weight:800;font-size:13px;
+        height:38px;padding:0 14px;border-radius:11px;border:none;cursor:pointer;font-weight:800;font-size:12.5px;
         background:linear-gradient(135deg, #34d399, #fde047);color:#06121b;flex-shrink:0;
       }
 
       #dxTrHubInfoPop{
         position:fixed;inset:0;z-index:99995;display:none;align-items:center;justify-content:center;
-        padding:16px;background:rgba(2,6,23,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-        direction:rtl;
+        padding:16px;background:rgba(2,6,23,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);direction:rtl;
       }
       #dxTrHubInfoPop.open{display:flex;}
       .dx-info-card{
@@ -23521,21 +23531,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         background:rgba(14,165,233,.18);color:#e0f2fe;font-size:13px;font-weight:800;cursor:pointer;
       }
 
-      #dxCustomActivityBlock{
-        margin:8px 0 12px;padding:10px;border-radius:14px;
-        background:rgba(15,23,42,.72);border:1px solid rgba(56,189,248,.22);direction:rtl;
+      .dx-native-act-row{
+        display:flex;align-items:center;justify-content:space-between;gap:10px;
+        padding:11px 13px;margin-bottom:8px;border-radius:14px;
+        background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.14);
+        direction:rtl;color:#f1f5f9;
       }
-      .dx-act-hdr{font-size:12px;font-weight:800;color:#5eead4;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;}
-      .dx-act-row{
-        display:flex;align-items:center;justify-content:space-between;gap:8px;
-        padding:7px 9px;border-radius:10px;background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.12);
-        margin-bottom:6px;font-size:12px;color:#e2e8f0;
-      }
-      .dx-act-row:last-child{margin-bottom:0;}
-      .dx-act-time{font-size:10.5px;color:#94a3b8;margin-top:2px;}
-      .dx-act-del{
-        background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.3);color:#fda4af;
-        border-radius:8px;padding:2px 7px;font-size:12px;cursor:pointer;flex-shrink:0;
+      .dx-native-act-main{display:flex;align-items:center;gap:9px;min-width:0;}
+      .dx-native-act-title{font-size:13px;font-weight:700;color:#f8fafc;line-height:1.3;}
+      .dx-native-act-time{font-size:11px;color:#94a3b8;margin-top:2px;direction:ltr;text-align:right;}
+      .dx-native-act-trash{
+        width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+        background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.42);color:#fb7185;cursor:pointer;flex-shrink:0;
       }
     `;
     document.head.appendChild(st);
@@ -23546,84 +23553,87 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
   function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
-  function getRemaining(id) {
-    const q = readJson(K_QUOTA, {});
-    const day = todayKey();
-    const used = (q[day] && Number(q[day][id])) || 0;
-    return Math.max(0, DAILY_LIMIT - used);
-  }
-  function incUsed(id) {
-    const q = readJson(K_QUOTA, {});
-    const day = todayKey();
-    if (!q[day]) q[day] = {};
-    q[day][id] = (Number(q[day][id]) || 0) + 1;
-    writeJson(K_QUOTA, q);
-  }
+  function getRemaining(id) { const q = readJson(K_QUOTA, {}); const used = (q[todayKey()] && Number(q[todayKey()][id])) || 0; return Math.max(0, DAILY_LIMIT - used); }
+  function incUsed(id) { const q = readJson(K_QUOTA, {}); const day = todayKey(); if (!q[day]) q[day] = {}; q[day][id] = (Number(q[day][id]) || 0) + 1; writeJson(K_QUOTA, q); }
   function getHist(id) { const all = readJson(K_HIST, {}); return Array.isArray(all[id]) ? all[id] : []; }
   function saveHist(id, arr) { const all = readJson(K_HIST, {}); all[id] = arr.slice(-40); writeJson(K_HIST, all); }
 
   function logDxActivity(label, detail) {
     const now = new Date();
-    const ts = now.toISOString();
-    const timeStr = now.toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" }) + " • " +
-                    now.toLocaleDateString("ar-SY", { month: "2-digit", day: "2-digit" });
-    const entry = { id: "dxa_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), label, detail: detail || "", time: timeStr, ts };
+    const pad = n => String(n).padStart(2, "0");
+    const h = now.getHours();
+    const ampm = h >= 12 ? "م" : "ص";
+    const h12 = h % 12 || 12;
+    const timeStr = `${now.getFullYear()}/${pad(now.getMonth()+1)}/${pad(now.getDate())} • ${pad(h12)}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ${ampm}`;
+    const entry = { id: "dxa_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), label, detail: detail || "", time: timeStr, ts: Date.now() };
     const list = readJson(K_ACT, []);
-    if (list.length && list[0].label === label && (Date.now() - new Date(list[0].ts).getTime()) < 1500) return;
+    if (list.length && list[0].label === label && (Date.now() - Number(list[0].ts || 0)) < 1500) return;
     list.unshift(entry);
-    writeJson(K_ACT, list.slice(0, 50));
+    writeJson(K_ACT, list.slice(0, 40));
     ["logActivity","addActivity","recordActivity","pushActivity","appendActivity","dxLogActivity","trackActivity"].forEach(fn => {
       try { if (typeof window[fn] === "function") window[fn](label, detail || ""); } catch {}
     });
   }
 
   function injectIntoActivityModal() {
-    const items = readJson(K_ACT, []);
     const modals = Array.from(document.querySelectorAll('[id*="Activity" i], [id*="activity" i], .modal, [role="dialog"]'))
       .filter(el => {
         if (el.id === "modDarkxAiHubModal" || el.id === "dxTrHubInfoPop") return false;
         const cs = getComputedStyle(el);
         if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
         const t = el.textContent || "";
-        return t.includes("نشاطي") && (t.includes("حذف") || t.includes("سجل") || t.includes("الكل") || t.includes("مسح") || t.includes("الوقت") || t.includes("نشاط"));
+        return t.includes("نشاطي") && t.includes("حذف كافة الأنشطة");
       });
     if (!modals.length) return;
     const modal = modals[modals.length - 1];
-    const body = modal.querySelector('.modal-body, [id*="Mount" i], [id*="List" i], [id*="Body" i]') || modal;
-    let box = modal.querySelector("#dxCustomActivityBlock");
-    if (!items.length) { if (box) box.remove(); return; }
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "dxCustomActivityBlock";
-      body.insertBefore(box, body.firstChild);
-    }
-    box.innerHTML = `<div class="dx-act-hdr"><span>نشاط المترجم ومساعد <span dir="ltr">DARK_X</span> (${items.length})</span><button type="button" class="dx-act-del" id="dxActClearAll">مسح</button></div>` +
-      items.slice(0, 15).map(it => `
-        <div class="dx-act-row" data-act-id="${it.id}">
+    const body = modal.querySelector('[id*="List" i], [id*="Mount" i], .modal-body') || modal;
+    const items = readJson(K_ACT, []).slice(0, 10);
+
+    modal.querySelectorAll(".dx-native-act-row, #dxCustomActivityBlock").forEach(el => el.remove());
+    if (!items.length) return;
+
+    const frag = document.createDocumentFragment();
+    items.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "dx-native-act-row";
+      row.innerHTML = `
+        <div class="dx-native-act-main">
+          ${ICONS.clock}
           <div>
-            <div style="font-weight:700">${escapeHtml(it.label)}</div>
-            <div class="dx-act-time">${escapeHtml(it.time || "")}</div>
+            <div class="dx-native-act-title">${escapeHtml(it.label)}</div>
+            <div class="dx-native-act-time">${escapeHtml(it.time || "")}</div>
           </div>
-          <button type="button" class="dx-act-del" data-act-del="${it.id}">×</button>
-        </div>`).join("");
-    const clr = box.querySelector("#dxActClearAll");
-    if (clr) clr.onclick = (e) => { e.stopPropagation(); writeJson(K_ACT, []); box.remove(); };
-    box.querySelectorAll("[data-act-del]").forEach(b => {
-      b.onclick = (e) => {
+        </div>
+        <button type="button" class="dx-native-act-trash" data-act-del="${it.id}" aria-label="حذف">${ICONS.trash}</button>`;
+      row.querySelector("[data-act-del]").onclick = (e) => {
         e.stopPropagation();
-        const id = b.getAttribute("data-act-del");
-        writeJson(K_ACT, readJson(K_ACT, []).filter(x => x.id !== id));
+        writeJson(K_ACT, readJson(K_ACT, []).filter(x => x.id !== it.id));
         injectIntoActivityModal();
       };
+      frag.appendChild(row);
     });
+    const firstNative = Array.from(body.children).find(c => !c.querySelector("button")?.textContent?.includes("حذف كافة"));
+    if (firstNative) body.insertBefore(frag, firstNative);
+    else body.appendChild(frag);
   }
 
-  function speakText(text) {
+  let speakingBtn = null;
+  function speakText(text, btn) {
     try {
       if (!("speechSynthesis" in window)) return;
+      if (speakingBtn && speakingBtn === btn && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        btn.classList.remove("playing");
+        speakingBtn = null;
+        return;
+      }
       window.speechSynthesis.cancel();
+      if (speakingBtn) speakingBtn.classList.remove("playing");
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ar-SA"; u.rate = 0.96;
+      u.lang = /[a-zA-Z]/.test(text) && !/[\u0600-\u06FF]/.test(text) ? "en-US" : "ar-SA";
+      u.rate = 0.96;
+      if (btn) { btn.classList.add("playing"); speakingBtn = btn; }
+      u.onend = u.onerror = () => { if (btn) btn.classList.remove("playing"); if (speakingBtn === btn) speakingBtn = null; };
       window.speechSynthesis.speak(u);
     } catch {}
   }
@@ -23651,9 +23661,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     document.body.appendChild(pop);
     pop.addEventListener("click", e => { if (e.target === pop) pop.classList.remove("open"); });
     pop.querySelector("#dxInfoClose").addEventListener("click", () => pop.classList.remove("open"));
-    pop.querySelector("#dxInfoSpeak").addEventListener("click", () => {
+    pop.querySelector("#dxInfoSpeak").addEventListener("click", function() {
       const c = INFO_COPY[currentInfoKey];
-      if (c) speakText(c.title + ". " + c.desc);
+      if (c) speakText(c.title + ". " + c.desc, this);
     });
     pop.querySelector("#dxInfoOpen").addEventListener("click", () => {
       const c = INFO_COPY[currentInfoKey];
@@ -23662,10 +23672,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     });
     return pop;
   }
-
   function showInfoPopup(key) {
-    const c = INFO_COPY[key];
-    if (!c) return;
+    const c = INFO_COPY[key]; if (!c) return;
     currentInfoKey = key;
     const pop = ensureInfoPopup();
     pop.querySelector("#dxInfoIcon").innerHTML = c.icon;
@@ -23680,10 +23688,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     logDxActivity("فتح المترجم الذكي", "ترجمة نصوص وصور");
     const priv = document.getElementById("modPrivacySecurityModal");
     if (priv) priv.style.display = "none";
-    if (typeof window.openDarkxAiTranslator === "function") {
-      window.openDarkxAiTranslator();
-      return;
-    }
+    if (typeof window.openDarkxAiTranslator === "function") { window.openDarkxAiTranslator(); return; }
     const m = document.getElementById("modAiTranslatorModal");
     if (m) m.style.display = "flex";
   }
@@ -23700,6 +23705,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return m;
   }
   function closeHub() {
+    window.speechSynthesis?.cancel?.();
     const m = document.getElementById("modDarkxAiHubModal");
     if (m) m.classList.remove("open");
     pendingImageData = null;
@@ -23715,8 +23721,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function renderHome() {
     pendingImageData = null;
-    const shell = document.getElementById("dxHubShell");
-    if (!shell) return;
+    const shell = document.getElementById("dxHubShell"); if (!shell) return;
     shell.innerHTML = `
       <div class="dx-hub-head">
         <div class="dx-hub-title-wrap">
@@ -23748,14 +23753,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         <span>خوادم <span dir="ltr">DARK_X</span> النشطة • 10 رسائل يومياً لكل مساعد</span>
       </div>`;
     shell.querySelector("#dxHubCloseBtn").onclick = closeHub;
-    shell.querySelectorAll("[data-open-asst]").forEach(el => {
-      el.onclick = () => renderChat(el.getAttribute("data-open-asst"));
-    });
+    shell.querySelectorAll("[data-open-asst]").forEach(el => { el.onclick = () => renderChat(el.getAttribute("data-open-asst")); });
   }
 
   function renderChat(id) {
-    const a = ASSISTANTS.find(x => x.id === id);
-    if (!a) return renderHome();
+    const a = ASSISTANTS.find(x => x.id === id); if (!a) return renderHome();
     pendingImageData = null;
     logDxActivity("دخول " + a.name, "مساعد DARK_X");
 
@@ -23794,10 +23796,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       </div>
       <div class="dx-hub-composer">
         <input type="file" id="dxHubFile" accept="image/*" hidden />
-        <button type="button" class="dx-hub-imgbtn" id="dxHubImgBtn" aria-label="إرفاق صورة">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <button type="button" class="dx-hub-imgbtn" id="dxHubImgBtn" title="إرفاق صورة" aria-label="إرفاق صورة">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
         </button>
-        <input type="text" class="dx-hub-inp" id="dxHubInp" placeholder="اكتب رسالتك هنا أو أرفق صورة..." />
+        <button type="button" class="dx-hub-genbtn" id="dxHubGenImgBtn" title="توليد صورة بالذكاء الاصطناعي" aria-label="توليد صورة">
+          ${ICONS.art}
+        </button>
+        <input type="text" class="dx-hub-inp" id="dxHubInp" placeholder="اكتب رسالتك أو وصف الصورة..." />
         <button type="button" class="dx-hub-send" id="dxHubSend">إرسال</button>
       </div>`;
 
@@ -23807,6 +23812,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       div.className = "dx-hub-msg " + (role === "user" ? "user" : "bot");
       if (img) { const im = document.createElement("img"); im.src = img; div.appendChild(im); }
       const sp = document.createElement("span"); sp.textContent = text; div.appendChild(sp);
+      if (role === "bot" && text && !text.startsWith("جارٍ")) {
+        const bar = document.createElement("div");
+        bar.className = "dx-msg-actions";
+        const sBtn = document.createElement("button");
+        sBtn.type = "button"; sBtn.className = "dx-msg-actbtn";
+        sBtn.innerHTML = `${ICONS.speak} <span>استماع</span>`;
+        sBtn.onclick = () => speakText(sp.textContent || "", sBtn);
+        bar.appendChild(sBtn);
+        div.appendChild(bar);
+      }
       stage.appendChild(div);
       stage.scrollTop = stage.scrollHeight;
       return div;
@@ -23826,17 +23841,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     shell.querySelector("#dxHubImgBtn").onclick = () => fileInp.click();
     shell.querySelector("#dxHubImgRm").onclick = () => { pendingImageData = null; shell.querySelector("#dxHubImgPrev").classList.remove("show"); fileInp.value = ""; };
     fileInp.onchange = () => {
-      const f = fileInp.files && fileInp.files[0];
-      if (!f) return;
+      const f = fileInp.files && fileInp.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
         const im = new Image();
         im.onload = () => {
-          const maxW = 1024;
-          const sc = Math.min(1, maxW / Math.max(im.width, im.height));
+          const maxW = 1024, sc = Math.min(1, maxW / Math.max(im.width, im.height));
           const cv = document.createElement("canvas");
-          cv.width = Math.round(im.width * sc);
-          cv.height = Math.round(im.height * sc);
+          cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
           cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
           pendingImageData = cv.toDataURL("image/jpeg", 0.78);
           shell.querySelector("#dxHubImgTag").src = pendingImageData;
@@ -23848,17 +23860,50 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     };
 
     const sendBtn = shell.querySelector("#dxHubSend");
+    const genBtn = shell.querySelector("#dxHubGenImgBtn");
     const textInp = shell.querySelector("#dxHubInp");
     textInp.addEventListener("keydown", e => { if (e.key === "Enter") sendBtn.click(); });
+
+    function updateQuotaPill() {
+      const remNow = getRemaining(a.id);
+      const pill = shell.querySelector("#dxHubRem");
+      if (pill) { pill.textContent = `متبقي اليوم: ${remNow}/${DAILY_LIMIT}`; pill.classList.toggle("empty", remNow === 0); }
+    }
+
+    genBtn.onclick = async () => {
+      const prompt = (textInp.value || "").trim();
+      if (!prompt) { appendBubble("bot", "اكتب وصف الصورة بالخانة أولاً، ثم اضغط زر توليد الصورة."); return; }
+      if (getRemaining(a.id) <= 0) { appendBubble("bot", "انتهى حدّك اليومي لهذا المساعد (10/10). يتجدد غداً."); return; }
+      textInp.value = "";
+      appendBubble("user", "توليد صورة: " + prompt);
+      const waitEl = appendBubble("bot", "جارٍ رسم الصورة على خوادم DARK_X...");
+      genBtn.disabled = true; sendBtn.disabled = true;
+      try {
+        const res = await fetch(HUB_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "image", assistant: a.id, prompt })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.image) throw new Error(data.error || "خدمة توليد الصور تحتاج ربط env.AI في Cloudflare.");
+        incUsed(a.id); updateQuotaPill();
+        waitEl.remove();
+        const cap = data.reply || "تم توليد الصورة بناءً على وصفك.";
+        appendBubble("bot", cap, data.image);
+        const cur = getHist(a.id);
+        cur.push({ role: "user", text: "توليد صورة: " + prompt });
+        cur.push({ role: "assistant", text: cap, img: data.image });
+        saveHist(a.id, cur);
+      } catch (err) {
+        waitEl.querySelector("span").textContent = err.message || "تعذّر توليد الصورة حالياً.";
+      } finally { genBtn.disabled = false; sendBtn.disabled = false; }
+    };
 
     sendBtn.onclick = async () => {
       const msg = (textInp.value || "").trim();
       const img = pendingImageData;
       if (!msg && !img) return;
-      if (getRemaining(a.id) <= 0) {
-        appendBubble("bot", "انتهى حدّك اليومي لهذا المساعد (10/10). يتجدد الرصيد غداً بإذن الله.");
-        return;
-      }
+      if (getRemaining(a.id) <= 0) { appendBubble("bot", "انتهى حدّك اليومي لهذا المساعد (10/10). يتجدد الرصيد غداً بإذن الله."); return; }
       textInp.value = ""; pendingImageData = null;
       shell.querySelector("#dxHubImgPrev").classList.remove("show");
       fileInp.value = "";
@@ -23870,7 +23915,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       saveHist(a.id, cur);
 
       const waitEl = appendBubble("bot", "جارٍ المعالجة على خوادم DARK_X...");
-      sendBtn.disabled = true;
+      sendBtn.disabled = true; genBtn.disabled = true;
 
       try {
         const res = await fetch(HUB_API, {
@@ -23885,38 +23930,29 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.reply) throw new Error(data.error || "تعذّر الاتصال بخوادم DARK_X حالياً.");
-        incUsed(a.id);
-        const remNow = getRemaining(a.id);
-        const remPill = shell.querySelector("#dxHubRem");
-        if (remPill) {
-          remPill.textContent = `متبقي اليوم: ${remNow}/${DAILY_LIMIT}`;
-          remPill.classList.toggle("empty", remNow === 0);
-        }
-        waitEl.querySelector("span").textContent = data.reply;
+        incUsed(a.id); updateQuotaPill();
+        waitEl.remove();
+        appendBubble("bot", data.reply, data.image || null);
         const updated = getHist(a.id);
-        updated.push({ role: "assistant", text: data.reply });
+        updated.push({ role: "assistant", text: data.reply, img: data.image || undefined });
         saveHist(a.id, updated);
-        stage.scrollTop = stage.scrollHeight;
       } catch (err) {
         waitEl.querySelector("span").textContent = err.message || "حدث خطأ غير متوقع. حاول مرة أخرى.";
-      } finally {
-        sendBtn.disabled = false;
-      }
+      } finally { sendBtn.disabled = false; genBtn.disabled = false; }
     };
   }
 
   function isPlusButton(el) {
     if (!el || !el.closest) return null;
-    const btn = el.closest("button, [role='button'], span, div");
+    const btn = el.closest("button, [role='button']");
     if (!btn) return null;
     const txt = (btn.textContent || "").trim();
     if (txt === "+" || txt === "＋" || btn.getAttribute("data-dx-info-btn")) return btn;
     return null;
   }
-
   function isSpeakerButton(el) {
     if (!el || !el.closest) return null;
-    const btn = el.closest("button, [role='button'], [data-dx-speak-btn]");
+    const btn = el.closest("button, [role='button']");
     if (!btn) return null;
     if (btn.getAttribute("data-dx-speak-btn")) return btn;
     const aria = (btn.getAttribute("aria-label") || "").toLowerCase();
@@ -23935,22 +23971,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     clone.removeAttribute("data-dx-tr-card");
     clone.style.borderColor = "rgba(52, 211, 153, 0.34)";
 
-    const firstSvg = clone.querySelector("svg");
-    if (firstSvg) {
-      const box = firstSvg.closest("div") || firstSvg.parentElement;
-      if (box) {
-        box.innerHTML = ICONS.hub;
-        box.style.boxShadow = "inset 0 1px 0 rgba(255,255,255,.08), 0 0 16px rgba(45,212,191,.18)";
-        box.style.borderColor = "rgba(56,189,248,.34)";
-      }
-    }
+    const cardIconSvg = Array.from(clone.querySelectorAll("svg")).find(s => !s.closest("button"));
+    if (cardIconSvg) cardIconSvg.outerHTML = ICONS.hub;
 
     clone.querySelectorAll("*").forEach(el => {
       if (el.children.length === 0) {
         const t = (el.textContent || "").trim();
         if (t === "المترجم الذكي") el.innerHTML = 'مساعد <span dir="ltr">DARK_X</span>';
         else if (t.includes("ترجمة نصوص")) el.textContent = "تفسير أحلام • دراسة • روايات • طبخ";
-        else if (t === "+" || t === "＋") el.setAttribute("data-dx-info-btn", "hub");
       }
     });
     clone.querySelectorAll("button").forEach(b => {
@@ -23958,15 +23986,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (t === "+" || t === "＋") b.setAttribute("data-dx-info-btn", "hub");
       else if (t === "" && b.querySelector("svg")) b.setAttribute("data-dx-speak-btn", "hub");
     });
-
     clone.onclick = null;
     clone.querySelectorAll("[onclick]").forEach(x => x.removeAttribute("onclick"));
     trCard.parentElement.insertBefore(clone, trCard.nextSibling);
   }
 
   function tagTranslatorCardButtons() {
-    const trCard = document.querySelector('[data-dx-tr-card="home"]');
-    if (!trCard) return;
+    const trCard = document.querySelector('[data-dx-tr-card="home"]'); if (!trCard) return;
     trCard.querySelectorAll("button, [role='button']").forEach(b => {
       const t = (b.textContent || "").trim();
       if (t === "+" || t === "＋") b.setAttribute("data-dx-info-btn", "tr");
@@ -23974,17 +24000,32 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     });
   }
 
+  function findTranslatorDrawerRow() {
+    const byAttr = document.querySelector('[data-dx-tr-card="drawer"]');
+    if (byAttr) return byAttr;
+    const candidates = Array.from(document.querySelectorAll("button, a, div, li")).filter(el => {
+      if (el.closest('[data-dx-tr-card="home"], [data-dx-hub-card="home"], #privGuideCardsMount, #modDarkxAiHubModal')) return false;
+      const t = (el.textContent || "").replace(/[‹›<>]/g, "").trim();
+      if (t !== "المترجم الذكي") return false;
+      const r = el.getBoundingClientRect();
+      return r.height > 24 && r.height < 90 && el.parentElement && (el.parentElement.textContent || "").includes("سحب النصوص");
+    });
+    return candidates[0] || null;
+  }
+
   function mountDrawerHubRow() {
-    const trRow = document.querySelector('[data-dx-tr-card="drawer"]');
-    if (!trRow || !trRow.parentElement) return;
     if (document.querySelector('[data-dx-hub-card="drawer"]')) return;
+    const trRow = findTranslatorDrawerRow();
+    if (!trRow || !trRow.parentElement) return;
 
     const row = trRow.cloneNode(true);
     row.setAttribute("data-dx-hub-card", "drawer");
     row.removeAttribute("data-dx-tr-card");
     row.onclick = null;
+    row.querySelectorAll("[onclick]").forEach(x => x.removeAttribute("onclick"));
+
     const svg = row.querySelector("svg");
-    if (svg && svg.parentElement) svg.outerHTML = `<span class="dx-hub-icon-mini">${ICONS.hub}</span>`;
+    if (svg) svg.outerHTML = `<span class="dx-hub-icon-mini">${ICONS.hub}</span>`;
     row.querySelectorAll("*").forEach(el => {
       if (el.children.length === 0 && (el.textContent || "").trim() === "المترجم الذكي") {
         el.innerHTML = 'مساعد <span dir="ltr">DARK_X</span>';
@@ -24003,8 +24044,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     card.setAttribute("data-dx-hub-card", "guide");
     card.removeAttribute("data-dx-tr-card");
     card.onclick = null;
-    const iconBox = card.querySelector("svg") && card.querySelector("svg").closest("div");
-    if (iconBox && !iconBox.querySelector("button")) iconBox.innerHTML = ICONS.hub;
+    const cardIconSvg = Array.from(card.querySelectorAll("svg")).find(s => !s.closest("button"));
+    if (cardIconSvg) cardIconSvg.outerHTML = ICONS.hub;
 
     card.querySelectorAll("*").forEach(el => {
       if (el.children.length === 0) {
@@ -24012,29 +24053,22 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (t === "#29") el.textContent = "#30";
         else if (t === "المترجم الذكي") el.innerHTML = 'مساعد <span dir="ltr">DARK_X</span>';
         else if (t.includes("يترجم النصوص")) el.textContent = INFO_COPY.hub.desc;
-        else if (t.includes("ترجمة نصوص لا محدودة")) el.textContent = "4 مساعدين • سجل خاص • قراءة صور • 10 رسائل/يوم";
+        else if (t.includes("ترجمة نصوص لا محدودة")) el.textContent = "4 مساعدين • صوت • توليد صور • 10 رسائل/يوم";
       }
     });
     card.querySelectorAll("button").forEach(b => {
       const t = (b.textContent || "").trim();
-      if (t.includes("فتح")) {
-        b.textContent = "فتح";
-        b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openHub(); };
-      } else if (b.querySelector("svg") || t.includes("🔊")) {
-        b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); speakText("مساعد DARK_X. " + INFO_COPY.hub.desc); };
-      }
+      if (t.includes("فتح")) { b.textContent = "فتح"; b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openHub(); }; }
+      else if (b.querySelector("svg") || t.includes("🔊")) { b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); speakText("مساعد DARK_X. " + INFO_COPY.hub.desc, b); }; }
     });
     mount.appendChild(card);
 
     const tab = document.getElementById("tabPrivGuide");
-    if (tab && tab.textContent && tab.textContent.includes("(29)")) {
-      tab.textContent = tab.textContent.replace("(29)", "(30)");
-    }
+    if (tab && tab.textContent && tab.textContent.includes("(29)")) tab.textContent = tab.textContent.replace("(29)", "(30)");
   }
 
   document.addEventListener("click", (e) => {
-    const target = e.target;
-    if (!target || !target.closest) return;
+    const target = e.target; if (!target || !target.closest) return;
 
     const hubHome = target.closest('[data-dx-hub-card="home"]');
     if (hubHome) {
@@ -24054,18 +24088,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (target.closest('[data-dx-hub-card="drawer"]')) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); openHub(); return;
     }
-    if (target.closest('[data-dx-tr-card="drawer"]')) {
-      logDxActivity("فتح المترجم الذكي", "من قائمة الاختصارات");
-      return;
-    }
-    const trGuide = target.closest('[data-dx-tr-card="guide"]');
-    if (trGuide && target.closest("button") && (target.closest("button").textContent || "").includes("فتح")) {
-      logDxActivity("فتح المترجم الذكي", "من دليل الخصوصية #29");
-      return;
-    }
     if ((target.textContent || "").includes("نشاطي")) {
       setTimeout(injectIntoActivityModal, 120);
-      setTimeout(injectIntoActivityModal, 450);
+      setTimeout(injectIntoActivityModal, 420);
     }
   }, true);
 
@@ -24079,10 +24104,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   let timer = null;
-  function scheduleSync() {
-    if (timer) return;
-    timer = setTimeout(() => { timer = null; syncAll(); }, 180);
-  }
+  function scheduleSync() { if (timer) return; timer = setTimeout(() => { timer = null; syncAll(); }, 180); }
   syncAll();
   new MutationObserver(scheduleSync).observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
