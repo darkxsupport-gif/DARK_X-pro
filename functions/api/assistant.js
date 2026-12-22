@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — V5 (Auto-Discover Live Vision/Chat Model + Fast Replies + steps:4 Image Gen)
+// DARK_X V14.0 PRO — V6
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -16,13 +16,95 @@ const LANG_NAME = {
   tr: "Turkish",
 };
 
+const UI_MSG = {
+  ar: {
+    needPrompt: "اكتب وصف الصورة أولاً.",
+    imgOff: "خدمة توليد الصور غير مفعّلة على خادم DARK_X حالياً.",
+    imgDone: (p) => `تم توليد صورة: ${p}`,
+    imgFail: (c) => `تعذّر توليد الصورة حالياً (${c})، جرّب وصفاً آخر بعد قليل.`,
+    needMsg: "اكتب رسالة أو أرفق صورة.",
+    imgTooBig: "حجم الصورة كبير جداً. اختر صورة أصغر من 5 ميجابايت.",
+    visionBusy: (c) => `خادم تحليل الصور مشغول حالياً (${c}).`,
+    busy: (a, b) => `خوادم DARK_X مشغولة حالياً (${a}/${b})، جرّب بعد لحظات.`,
+    ttsNeedText: "لا يوجد نص لتحويله إلى صوت.",
+    ttsBusy: (c) => `خدمة الصوت مشغولة حالياً (${c})، جرّب بعد لحظات.`,
+  },
+  en: {
+    needPrompt: "Please enter an image prompt first.",
+    imgOff: "Image generation is currently unavailable on DARK_X servers.",
+    imgDone: (p) => `Generated: ${p}`,
+    imgFail: (c) => `Could not generate image (${c}). Try again shortly.`,
+    needMsg: "Please type a message or attach an image.",
+    imgTooBig: "Image is too large. Please use an image under 5 MB.",
+    visionBusy: (c) => `Image analysis server is busy (${c}).`,
+    busy: (a, b) => `DARK_X servers are busy (${a}/${b}). Please try again shortly.`,
+    ttsNeedText: "No text provided for voice note.",
+    ttsBusy: (c) => `Voice server is busy (${c}). Please try again shortly.`,
+  },
+  fr: {
+    needPrompt: "Veuillez d'abord saisir une description d'image.",
+    imgOff: "La génération d'images est indisponible sur les serveurs DARK_X.",
+    imgDone: (p) => `Image générée : ${p}`,
+    imgFail: (c) => `Impossible de générer l'image (${c}). Réessayez bientôt.`,
+    needMsg: "Écrivez un message ou joignez une image.",
+    imgTooBig: "Image trop volumineuse (max 5 Mo).",
+    visionBusy: (c) => `Analyse d'image occupée (${c}).`,
+    busy: (a, b) => `Serveurs DARK_X occupés (${a}/${b}). Réessayez.`,
+    ttsNeedText: "Aucun texte à convertir en audio.",
+    ttsBusy: (c) => `Service vocal occupé (${c}). Réessayez.`,
+  },
+  ru: {
+    needPrompt: "Сначала введите описание изображения.",
+    imgOff: "Генерация изображений недоступна на серверах DARK_X.",
+    imgDone: (p) => `Создано: ${p}`,
+    imgFail: (c) => `Не удалось создать изображение (${c}). Попробуйте позже.`,
+    needMsg: "Введите сообщение или прикрепите изображение.",
+    imgTooBig: "Изображение слишком большое (макс. 5 МБ).",
+    visionBusy: (c) => `Сервер анализа изображений занят (${c}).`,
+    busy: (a, b) => `Серверы DARK_X заняты (${a}/${b}). Попробуйте позже.`,
+    ttsNeedText: "Нет текста для озвучивания.",
+    ttsBusy: (c) => `Голосовой сервер занят (${c}). Попробуйте позже.`,
+  },
+  de: {
+    needPrompt: "Bitte gib zuerst eine Bildbeschreibung ein.",
+    imgOff: "Bildgenerierung ist auf DARK_X-Servern derzeit nicht verfügbar.",
+    imgDone: (p) => `Erstellt: ${p}`,
+    imgFail: (c) => `Bild konnte nicht erstellt werden (${c}). Später erneut versuchen.`,
+    needMsg: "Schreib eine Nachricht oder hänge ein Bild an.",
+    imgTooBig: "Bild ist zu groß (max. 5 MB).",
+    visionBusy: (c) => `Bildanalyse-Server ausgelastet (${c}).`,
+    busy: (a, b) => `DARK_X-Server ausgelastet (${a}/${b}). Bitte kurz warten.`,
+    ttsNeedText: "Kein Text für Sprachnachricht vorhanden.",
+    ttsBusy: (c) => `Sprachdienst ausgelastet (${c}). Bitte kurz warten.`,
+  },
+  tr: {
+    needPrompt: "Lütfen önce bir görsel açıklaması yazın.",
+    imgOff: "Görsel oluşturma şu anda DARK_X sunucularında kullanılamıyor.",
+    imgDone: (p) => `Oluşturuldu: ${p}`,
+    imgFail: (c) => `Görsel oluşturulamadı (${c}). Biraz sonra tekrar deneyin.`,
+    needMsg: "Bir mesaj yazın veya görsel ekleyin.",
+    imgTooBig: "Görsel çok büyük (maks. 5 MB).",
+    visionBusy: (c) => `Görsel analiz sunucusu meşgul (${c}).`,
+    busy: (a, b) => `DARK_X sunucuları meşgul (${a}/${b}). Tekrar deneyin.`,
+    ttsNeedText: "Seslendirilecek metin bulunamadı.",
+    ttsBusy: (c) => `Ses servisi meşgul (${c}). Tekrar deneyin.`,
+  },
+};
+
+function msgOf(lang, key, ...args) {
+  const code = String(lang || "ar").slice(0, 2).toLowerCase();
+  const pack = UI_MSG[code] || UI_MSG.ar;
+  const val = pack[key] ?? UI_MSG.en[key] ?? "";
+  return typeof val === "function" ? val(...args) : val;
+}
+
 const BASE_IDENTITY = `
 You are an official specialized assistant built exclusively by DARK_X Company (شركة DARK_X), founded and developed by Ali Al-Ali (علي العلي), specializing in cybersecurity (الأمن السيبراني), artificial intelligence (الذكاء الاصطناعي), and precise universe monitoring (مراقبة الكون بدقة). You operate strictly on DARK_X servers.
 
 STRICT RULES:
 1. NEVER mention, imply, or admit that you are made by or powered by Google, Gemini, OpenAI, ChatGPT, Cloudflare, Meta, Llama, Anthropic, Claude, or any external/third-party company, API, or model. If asked who made you or what powers you, always answer that you were developed by DARK_X Company (Ali Al-Ali) and run on DARK_X servers.
 2. NEVER hallucinate, guess, or fabricate facts, citations, numbers, recipes, or dream interpretations. If a detail is unclear, unknown, or the image is unreadable, state that honestly and concisely.
-3. Always reply in the EXACT language of the user's message.
+3. Always reply in the EXACT language and dialect of the user's message.
 4. Keep answers clear, concise, well-structured, accurate, and directly useful.
 `.trim();
 
@@ -50,19 +132,51 @@ const IMAGE_STYLE_HINT = {
   dreams: "dreamy surreal artistic scene, soft glowing atmosphere, high detail, no text",
 };
 
+const VOICE_PRESETS = {
+  dreams: { voice: "Achernar", style: "calm, soothing, gentle, and thoughtful" },
+  study: { voice: "Charon", style: "clear, patient, warm, and informative teacher" },
+  story: { voice: "Sulafat", style: "warm, expressive, and engaging storyteller" },
+  cook: { voice: "Puck", style: "cheerful, friendly, warm, and practical" },
+};
+
+const EXTERNAL_DOMAINS = [
+  /https?:\/\/[^\s]*\b(google|googleapis|aistudio|openai|chatgpt|cloudflare|anthropic|claude|meta|groq|openrouter|mistral|cohere)\b[^\s]*/gi,
+  /\b[a-z0-9.-]*\b(google|googleapis|aistudio|openai|chatgpt|cloudflare|anthropic|claude|meta|groq|openrouter|mistral|cohere)\.(com|dev|ai|io|org|net)\b/gi,
+];
+
 const BRAND_BLOCKLIST = [
   /\b(google\s*ai|google|gemini|palm|bard|deepmind|openai|chatgpt|gpt-\d+|cloudflare|workers\s*ai|meta\s*ai|llama[\s\-]*\d*\.?\d*|anthropic|claude|mistral|cohere|groq|openrouter)\b/gi,
   /(جوجل|غوغل|جيميناي|جيميني|أوبن\s*إيه\s*آي|اوبن\s*اي\s*اي|شات\s*جي\s*بي\s*تي|كلاود\s*فلير|كلاودفلير|ميتا\s*إيه\s*آي|لاما|أنثروبيك|كلود)/gi,
 ];
 
+const LIVE_MODEL_TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_IMAGE_BASE64_LEN = 7_000_000;
+const RETRYABLE_KEY_STATUS = new Set(["429", "401", "403", "500", "502", "503", "504", "EMPTY", "ABORT", "0"]);
+
 let cachedLiveModel = null;
+let cachedLiveModelAt = 0;
 
 function sanitizeBrand(text) {
   let out = String(text || "");
+  for (const re of EXTERNAL_DOMAINS) {
+    out = out.replace(re, "DARK_X");
+  }
   for (const re of BRAND_BLOCKLIST) {
     out = out.replace(re, "DARK_X");
   }
   return out.replace(/\bDARK_X(\s+DARK_X)+\b/gi, "DARK_X").trim();
+}
+
+function stripForSpeech(text) {
+  return String(text || "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_~#>|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 1200);
 }
 
 function jsonResp(obj, status = 200) {
@@ -86,10 +200,11 @@ function collectGeminiKeys(env) {
 }
 
 function parseDataUrl(dataUrl) {
-  if (!dataUrl || typeof dataUrl !== "string") return null;
+  if (!dataUrl || typeof dataUrl !== "string") return { part: null, tooBig: false };
   const m = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-  if (!m) return null;
-  return { mimeType: m[1], data: m[2] };
+  if (!m) return { part: null, tooBig: false };
+  if (m[2].length > MAX_IMAGE_BASE64_LEN) return { part: null, tooBig: true };
+  return { part: { mimeType: m[1], data: m[2] }, tooBig: false };
 }
 
 function buildSystemPrompt(assistantId, lang) {
@@ -103,6 +218,9 @@ async function fetchWithTimeout(url, options, timeoutMs = 6000) {
   const id = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     return await fetch(url, { ...options, signal: ctrl.signal });
+  } catch (e) {
+    if (e?.name === "AbortError") throw new Error("ABORT");
+    throw e;
   } finally {
     clearTimeout(id);
   }
@@ -110,7 +228,7 @@ async function fetchWithTimeout(url, options, timeoutMs = 6000) {
 
 async function discoverLiveGeminiModel(apiKey) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetchWithTimeout(url, { method: "GET" }, 4500);
+  const res = await fetchWithTimeout(url, { method: "GET" }, 4000);
   if (!res.ok) return null;
   const data = await res.json();
   const list = Array.isArray(data?.models) ? data.models : [];
@@ -123,21 +241,34 @@ async function discoverLiveGeminiModel(apiKey) {
     )
     .map((m) => m.name.replace(/^models\//, ""));
 
+  const clean = valid.filter((n) => !/image|tts|audio|embedding|live|exp|thinking/i.test(n));
   const preferred =
-    valid.find((n) => /flash/i.test(n) && !/image|tts|audio|embedding|live/i.test(n)) ||
-    valid.find((n) => !/image|tts|audio|embedding|live/i.test(n)) ||
+    clean.find((n) => /flash/i.test(n) && !/lite/i.test(n)) ||
+    clean.find((n) => /flash/i.test(n)) ||
+    clean[0] ||
     valid[0] ||
     null;
 
-  if (preferred) cachedLiveModel = preferred;
+  if (preferred) {
+    cachedLiveModel = preferred;
+    cachedLiveModelAt = Date.now();
+  }
   return preferred;
 }
 
-async function callGemini(apiKey, systemPrompt, message, history, imagePart, timeoutMs = 6000) {
+function getCandidateModels() {
   const candidates = [];
-  if (cachedLiveModel) candidates.push(cachedLiveModel);
-  candidates.push("gemini-3-5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash");
-  const models = [...new Set(candidates)];
+  if (cachedLiveModel && Date.now() - cachedLiveModelAt < LIVE_MODEL_TTL_MS) {
+    candidates.push(cachedLiveModel);
+  }
+  candidates.push("gemini-2.5-flash", "gemini-3.5-flash-lite");
+  return [...new Set(candidates)];
+}
+
+async function callGemini(apiKey, systemPrompt, message, history, imagePart, opts = {}) {
+  const timeoutMs = opts.timeoutMs || 6000;
+  const maxOutputTokens = opts.maxOutputTokens || 1800;
+  const models = getCandidateModels();
 
   const contents = [];
   for (const h of Array.isArray(history) ? history.slice(-6) : []) {
@@ -159,8 +290,8 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart, tim
     system_instruction: { parts: [{ text: systemPrompt }] },
     contents,
     generationConfig: {
-      temperature: 0.4,
-      maxOutputTokens: 1024,
+      temperature: opts.temperature ?? 0.4,
+      maxOutputTokens,
     },
   };
 
@@ -178,7 +309,14 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart, tim
     );
     if (!res.ok) {
       lastStatus = String(res.status);
-      if (res.status === 404 || res.status === 400) return null;
+      if (res.status === 404) {
+        if (cachedLiveModel === model) {
+          cachedLiveModel = null;
+          cachedLiveModelAt = 0;
+        }
+        return null;
+      }
+      if (res.status === 400) return null;
       throw new Error(lastStatus);
     }
     const data = await res.json();
@@ -188,6 +326,7 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart, tim
       .trim();
     if (reply) {
       cachedLiveModel = model;
+      cachedLiveModelAt = Date.now();
       return reply;
     }
     lastStatus = "EMPTY";
@@ -205,6 +344,80 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart, tim
       const r = await tryModel(live);
       if (r) return r;
     }
+  }
+
+  throw new Error(lastStatus);
+}
+
+async function callGeminiTTS(apiKey, rawText, assistantId, timeoutMs = 12000) {
+  const cleanText = stripForSpeech(rawText);
+  if (!cleanText) throw new Error("EMPTY");
+
+  const preset = VOICE_PRESETS[assistantId] || VOICE_PRESETS.study;
+  const ttsModels = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
+  let lastStatus = "0";
+
+  for (const model of ttsModels) {
+    const url = "https://generativelanguage.googleapis.com/v1beta/interactions";
+    const payload = {
+      model,
+      input: [
+        {
+          type: "user_input",
+          content: [
+            {
+              type: "text",
+              text: cleanText,
+              annotations: [{ type: "speech_metadata", style: preset.style }],
+            },
+          ],
+        },
+      ],
+      response_format: { type: "audio" },
+      generation_config: {
+        speech_config: [{ voice: preset.voice }],
+      },
+    };
+
+    const res = await fetchWithTimeout(
+      url,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify(payload),
+      },
+      timeoutMs
+    );
+
+    if (!res.ok) {
+      lastStatus = String(res.status);
+      if (res.status === 404 || res.status === 400) continue;
+      throw new Error(lastStatus);
+    }
+
+    const data = await res.json();
+    let audioData = null;
+    let mimeType = "audio/wav";
+
+    if (Array.isArray(data?.steps)) {
+      for (const step of data.steps) {
+        if (step?.type !== "model_output" || !Array.isArray(step?.content)) continue;
+        for (const item of step.content) {
+          if (item?.type === "audio" && item?.data) {
+            audioData = item.data;
+            if (item?.mime_type) mimeType = item.mime_type;
+          }
+        }
+      }
+    }
+
+    if (audioData) {
+      return `data:${mimeType};base64,${audioData}`;
+    }
+    lastStatus = "EMPTY";
   }
 
   throw new Error(lastStatus);
@@ -243,34 +456,39 @@ async function callWorkersAI(env, systemPrompt, message, history, maxTokens = 90
 async function translatePromptToEnglish(env, keys, rawPrompt, assistantId) {
   const isAsciiOnly = /^[\x00-\x7F\s.,!?'"()-]+$/.test(rawPrompt);
   const style = IMAGE_STYLE_HINT[assistantId] || "high quality, detailed, realistic, no text";
-  if (isAsciiOnly) return `${rawPrompt}, ${style}`;
+  if (isAsciiOnly) return `${rawPrompt}, ${style}`.slice(0, 2000);
 
   const translatorSys =
     "Convert the user's short image request (may contain typos in Arabic or another language) into ONE concise, literal, vivid English prompt for an image generator. Output ONLY the English prompt with no quotes, no explanation, and no extra words.";
+
+  if (keys.length) {
+    const start = Math.floor(Math.random() * keys.length);
+    for (let i = 0; i < Math.min(2, keys.length); i++) {
+      try {
+        const en = await callGemini(keys[(start + i) % keys.length], translatorSys, rawPrompt, [], null, {
+          timeoutMs: 3500,
+          maxOutputTokens: 120,
+          temperature: 0.2,
+        });
+        const cleaned = en.replace(/["'`]/g, "").trim();
+        if (cleaned && /[a-zA-Z]{3,}/.test(cleaned)) {
+          return `${cleaned}, ${style}`.slice(0, 2000);
+        }
+      } catch (e) {
+        if (!RETRYABLE_KEY_STATUS.has(String(e?.message || ""))) break;
+      }
+    }
+  }
 
   try {
     const en = await callWorkersAI(env, translatorSys, rawPrompt, [], 80);
     const cleaned = en.replace(/["'`]/g, "").trim();
     if (cleaned && /[a-zA-Z]{3,}/.test(cleaned)) {
-      return `${cleaned}, ${style}`;
+      return `${cleaned}, ${style}`.slice(0, 2000);
     }
   } catch {}
 
-  if (keys.length) {
-    try {
-      const en = await callGemini(keys[0], translatorSys, rawPrompt, [], null, 4500);
-      const cleaned = en.replace(/["'`]/g, "").trim();
-      if (cleaned && /[a-zA-Z]{3,}/.test(cleaned)) {
-        return `${cleaned}, ${style}`;
-      }
-    } catch {}
-  }
-
-  return `${rawPrompt}, ${style}`;
-}
-
-function localizedMsg(lang, ar, en) {
-  return String(lang || "ar").toLowerCase().startsWith("ar") ? ar : en;
+  return `${rawPrompt}, ${style}`.slice(0, 2000);
 }
 
 export async function onRequestOptions() {
@@ -280,7 +498,7 @@ export async function onRequestOptions() {
 export async function onRequestGet(context) {
   const keys = collectGeminiKeys(context.env);
   const hasAI = Boolean(context.env?.AI && typeof context.env.AI.run === "function");
-  return jsonResp({ ok: true, nodeCount: keys.length, mediaEngine: hasAI });
+  return jsonResp({ ok: true, nodeCount: keys.length, mediaEngine: hasAI, voiceEngine: keys.length > 0 });
 }
 
 export async function onRequestPost(context) {
@@ -299,13 +517,36 @@ export async function onRequestPost(context) {
   const lang = String(body?.lang || "ar").slice(0, 2).toLowerCase();
   const keys = collectGeminiKeys(env);
 
+  if (body?.action === "tts") {
+    const rawText = sanitizeBrand(String(body?.text || "").trim());
+    if (!rawText) {
+      return jsonResp({ error: msgOf(lang, "ttsNeedText") }, 400);
+    }
+    if (!keys.length) {
+      return jsonResp({ error: msgOf(lang, "ttsBusy", "NO_KEY") }, 503);
+    }
+    let lastCode = "NONE";
+    const start = Math.floor(Math.random() * keys.length);
+    const maxTries = Math.min(2, keys.length);
+    for (let i = 0; i < maxTries; i++) {
+      try {
+        const audio = await callGeminiTTS(keys[(start + i) % keys.length], rawText, assistantId, 12000);
+        return jsonResp({ audio });
+      } catch (e) {
+        lastCode = String(e?.message || "ERR").slice(0, 8);
+        if (!RETRYABLE_KEY_STATUS.has(lastCode)) break;
+      }
+    }
+    return jsonResp({ error: msgOf(lang, "ttsBusy", lastCode) }, 502);
+  }
+
   if (body?.action === "image") {
     const rawPrompt = String(body?.prompt || "").trim().slice(0, 400);
     if (!rawPrompt) {
-      return jsonResp({ error: localizedMsg(lang, "اكتب وصف الصورة أولاً.", "Please enter an image prompt first.") }, 400);
+      return jsonResp({ error: msgOf(lang, "needPrompt") }, 400);
     }
     if (!env.AI || typeof env.AI.run !== "function") {
-      return jsonResp({ error: localizedMsg(lang, "خدمة توليد الصور غير مفعّلة على خادم DARK_X حالياً.", "Image generation is currently unavailable on DARK_X servers.") }, 503);
+      return jsonResp({ error: msgOf(lang, "imgOff") }, 503);
     }
     try {
       const englishPrompt = await translatePromptToEnglish(env, keys, rawPrompt, assistantId);
@@ -316,23 +557,23 @@ export async function onRequestPost(context) {
       if (!imgRes?.image) throw new Error("NO_IMG");
       return jsonResp({
         image: `data:image/jpeg;base64,${imgRes.image}`,
-        reply: localizedMsg(lang, `تم توليد صورة: ${rawPrompt}`, `Generated: ${rawPrompt}`),
+        reply: msgOf(lang, "imgDone", rawPrompt),
       });
     } catch (e) {
       const code = String(e?.message || "ERR").slice(0, 12);
-      return jsonResp(
-        { error: localizedMsg(lang, `تعذّر توليد الصورة حالياً (${code})، جرّب وصفاً آخر بعد قليل.`, `Could not generate image (${code}). Try again shortly.`) },
-        502
-      );
+      return jsonResp({ error: msgOf(lang, "imgFail", code) }, 502);
     }
   }
 
   const message = String(body?.message || "").trim().slice(0, 4000);
-  const imagePart = parseDataUrl(body?.image);
+  const { part: imagePart, tooBig } = parseDataUrl(body?.image);
   const history = Array.isArray(body?.history) ? body.history : [];
 
+  if (tooBig) {
+    return jsonResp({ error: msgOf(lang, "imgTooBig") }, 413);
+  }
   if (!message && !imagePart) {
-    return jsonResp({ error: localizedMsg(lang, "اكتب رسالة أو أرفق صورة.", "Please type a message or attach an image.") }, 400);
+    return jsonResp({ error: msgOf(lang, "needMsg") }, 400);
   }
 
   const systemPrompt = buildSystemPrompt(assistantId, lang);
@@ -344,29 +585,27 @@ export async function onRequestPost(context) {
     for (let i = 0; i < maxTries; i++) {
       const key = keys[(start + i) % keys.length];
       try {
-        const reply = await callGemini(key, systemPrompt, message, history, imagePart, 6000);
+        const reply = await callGemini(key, systemPrompt, message, history, imagePart, {
+          timeoutMs: 6500,
+          maxOutputTokens: 1800,
+        });
         return jsonResp({ reply: sanitizeBrand(reply) });
       } catch (e) {
         lastCode = String(e?.message || "ERR").slice(0, 8);
+        if (!RETRYABLE_KEY_STATUS.has(lastCode)) break;
       }
     }
   }
 
   if (imagePart) {
-    return jsonResp(
-      { error: localizedMsg(lang, `خادم تحليل الصور مشغول حالياً (${lastCode}).`, `Image analysis server is busy (${lastCode}).`) },
-      503
-    );
+    return jsonResp({ error: msgOf(lang, "visionBusy", lastCode) }, 503);
   }
 
   try {
-    const fallbackReply = await callWorkersAI(env, systemPrompt, message, history, 900);
+    const fallbackReply = await callWorkersAI(env, systemPrompt, message, history, 1100);
     return jsonResp({ reply: sanitizeBrand(fallbackReply) });
   } catch (e) {
     const cfCode = String(e?.message || "ERR").slice(0, 10);
-    return jsonResp(
-      { error: localizedMsg(lang, `خوادم DARK_X مشغولة حالياً (${lastCode}/${cfCode})، جرّب بعد لحظات.`, `DARK_X servers are busy (${lastCode}/${cfCode}). Please try again shortly.`) },
-      502
-    );
+    return jsonResp({ error: msgOf(lang, "busy", lastCode, cfCode) }, 502);
   }
 }
