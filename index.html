@@ -24167,8 +24167,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-hub-i18n-patch">
 (() => {
-  if (window.DX_HUB_I18N_PATCH_V1) return;
-  window.DX_HUB_I18N_PATCH_V1 = true;
+  if (window.DX_HUB_I18N_PATCH_V2) return;
+  window.DX_HUB_I18N_PATCH_V2 = true;
 
   const T = {
     ar: {
@@ -24347,20 +24347,127 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   };
 
+  const OCR_WORDS = [
+    "سحب النصوص", "Text OCR", "Extract Text", "Text Extractor", "OCR",
+    "Extraire texte", "Извлечь текст", "Text extrahieren", "Metin Çıkarma", "Metin Çıkar"
+  ];
+  const TR_ICON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>';
+  const HUB_ICON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>';
+
   function getLang() {
-    const cands = [document.documentElement.lang, localStorage.getItem("dx_lang"), typeof window.lang === "string" ? window.lang : ""];
+    const cands = [
+      document.documentElement.lang,
+      localStorage.getItem("dx_lang"),
+      typeof window.lang === "string" ? window.lang : ""
+    ];
     for (const r of cands) {
       const k = String(r || "").trim().slice(0, 2).toLowerCase();
       if (T[k]) return k;
     }
+    const btns = document.querySelectorAll("header button, nav button, button");
+    for (const b of btns) {
+      const txt = (b.textContent || "").trim().toUpperCase();
+      if (/^(AR|EN|FR|RU|DE|TR)$/.test(txt) && b.getBoundingClientRect().top < 90) {
+        return txt.toLowerCase();
+      }
+    }
     return "ar";
+  }
+
+  function findVisibleOcrRow() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const t = (n.nodeValue || "").trim();
+      if (!t || t.length > 48) continue;
+      if (!OCR_WORDS.some(k => t.includes(k))) continue;
+      let el = n.parentElement;
+      for (let i = 0; i < 6 && el && el !== document.body; i++, el = el.parentElement) {
+        if (el.closest('[data-dx-tr-card="home"], [data-dx-hub-card="home"], #modAiTranslatorModal, #privGuideCardsMount, #modDarkxAiHubModal, #dxTrHubInfoPop, #modPrivacySecurityModal')) break;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const parent = el.parentElement;
+        if (!parent || parent.children.length < 4) continue;
+        const txt = (el.textContent || "").trim();
+        if (r.height >= 24 && r.height <= 90 && r.width < window.innerWidth * 0.9 && txt.length > 0 && txt.length <= 54) {
+          return el;
+        }
+      }
+    }
+    return null;
+  }
+
+  function setRowText(row, title) {
+    const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = tw.nextNode())) {
+      const v = (n.nodeValue || "").trim();
+      if (v.length >= 2 && v !== "<" && v !== ">") {
+        if (n.nodeValue !== title) n.nodeValue = title;
+        break;
+      }
+    }
+  }
+
+  function buildDrawerClone(ocrRow, attrName, title, iconSvg) {
+    const row = ocrRow.cloneNode(true);
+    row.setAttribute(attrName, "drawer");
+    row.removeAttribute("id");
+    row.removeAttribute("onclick");
+    row.querySelectorAll("[onclick]").forEach(x => x.removeAttribute("onclick"));
+    Array.from(row.attributes).forEach(a => {
+      if (a.name.startsWith("data-") && a.name !== attrName) row.removeAttribute(a.name);
+    });
+    setRowText(row, title);
+    const svgs = Array.from(row.querySelectorAll("svg"));
+    if (svgs.length) {
+      const icon = svgs.find(s => !/chevron|arrow|left|right/i.test(s.getAttribute("class") || "")) || svgs[0];
+      icon.outerHTML = iconSvg;
+    }
+    return row;
+  }
+
+  function ensureDrawerRows(L) {
+    const ocrRow = findVisibleOcrRow();
+    if (!ocrRow || !ocrRow.parentElement) return;
+    const parent = ocrRow.parentElement;
+
+    let trRow = parent.querySelector('[data-dx-tr-card="drawer"]');
+    if (!trRow) {
+      trRow = buildDrawerClone(ocrRow, "data-dx-tr-card", L.trTitle, TR_ICON_SVG);
+      ocrRow.insertAdjacentElement("afterend", trRow);
+    } else {
+      setRowText(trRow, L.trTitle);
+    }
+
+    let hubRow = parent.querySelector('[data-dx-hub-card="drawer"]');
+    if (!hubRow) {
+      hubRow = buildDrawerClone(ocrRow, "data-dx-hub-card", L.hubTitle, HUB_ICON_SVG);
+      trRow.insertAdjacentElement("afterend", hubRow);
+    } else {
+      setRowText(hubRow, L.hubTitle);
+      if (hubRow.previousElementSibling !== trRow) {
+        trRow.insertAdjacentElement("afterend", hubRow);
+      }
+    }
+  }
+
+  function openModalFallback(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.style.display = "";
+    m.classList.add("open");
+    if (typeof window.openModal === "function") {
+      try { window.openModal(id); } catch (_) {}
+    }
   }
 
   function translateAll() {
     const lang = getLang();
     const L = T[lang];
 
-    // 1) Home card
+    ensureDrawerRows(L);
+
     const home = document.querySelector('[data-dx-hub-card="home"]');
     if (home) {
       const leafs = Array.from(home.querySelectorAll("*")).filter(el => el.children.length === 0 && (el.textContent || "").trim().length > 0 && !el.closest("button"));
@@ -24368,20 +24475,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (leafs[1] && leafs[1].textContent.trim() !== L.cardSub) leafs[1].textContent = L.cardSub;
     }
 
-    // 2) Shortcuts drawer row
-    document.querySelectorAll('[data-dx-hub-card="drawer"]').forEach(row => {
-      const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-      let n;
-      while ((n = tw.nextNode())) {
-        const v = (n.nodeValue || "").trim();
-        if (v.length >= 3 && n.nodeValue !== L.hubTitle) {
-          n.nodeValue = L.hubTitle;
-          break;
-        }
-      }
-    });
-
-    // 3) Privacy guide card #30
     const g = document.querySelector('[data-dx-hub-card="guide"]');
     if (g) {
       const titleEl = Array.from(g.querySelectorAll("div")).find(d => d.style && d.style.fontWeight === "900");
@@ -24394,7 +24487,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (opBtn && /فتح|Open|Ouvrir|Открыть|Öffnen|Aç/.test(opBtn.textContent || "")) opBtn.textContent = L.open;
     }
 
-    // 4) Info popup (+)
     const pop = document.getElementById("dxTrHubInfoPop");
     if (pop && pop.classList.contains("open")) {
       pop.style.direction = L.dir;
@@ -24407,7 +24499,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       const op = pop.querySelector("#dxInfoOpen"); if (op) op.textContent = L.open;
     }
 
-    // 5) Hub modal (Home grid OR Chat view)
     const hub = document.getElementById("modDarkxAiHubModal");
     if (hub) {
       hub.style.direction = L.dir;
@@ -24454,11 +24545,26 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t && t.closest) {
+      const trDrawer = t.closest('[data-dx-tr-card="drawer"]');
+      if (trDrawer) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        const menu = trDrawer.closest(".open, .show");
+        if (menu) menu.classList.remove("open", "show");
+        openModalFallback("modAiTranslatorModal");
+        return;
+      }
+    }
+    setTimeout(translateAll, 60);
+    setTimeout(translateAll, 240);
+  }, true);
+
   let timer = null;
   const run = () => { clearTimeout(timer); timer = setTimeout(translateAll, 80); };
   new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
   new MutationObserver(run).observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
-  document.addEventListener("click", () => { setTimeout(translateAll, 60); setTimeout(translateAll, 220); }, true);
   translateAll();
 })();
 </script>
