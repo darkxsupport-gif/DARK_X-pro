@@ -24165,5 +24165,302 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   new MutationObserver(scheduleSync).observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
 })();
 </script>
+  <script id="darkx-hub-i18n-patch">
+(() => {
+  if (window.DX_HUB_I18N_PATCH_V1) return;
+  window.DX_HUB_I18N_PATCH_V1 = true;
+
+  const T = {
+    ar: {
+      dir: "rtl",
+      hubTitle: "مساعد DARK_X",
+      hubTitleHtml: 'مساعد <span dir="ltr">DARK_X</span>',
+      hubSub: "منظومة الذكاء المتخصص • خوادم DARK_X",
+      cardSub: "تفسير أحلام • دراسة • روايات • طبخ",
+      footer: "خوادم DARK_X النشطة • 10 رسائل يومياً لكل مساعد",
+      hubDesc: "منظومة المساعدين الأربعة من شركة DARK_X: مفسّر الأحلام، المساعد الدراسي، الراوي مع مشاهد الروايات، ومساعد الطبخ — تدعم الصور والشرح الصوتي وتوليد الصور بجميع اللغات مع سجل محفوظ وحدّ يومي عادل (10 رسائل لكل مساعد).",
+      hubMeta: "4 مساعدين • صوت • توليد صور • 10 رسائل يومياً",
+      trTitle: "المترجم الذكي",
+      trDesc: "يترجم النصوص بلا حدود مجاناً، ويدعم ترجمة الصور بدقة عالية مع عرض النص الأصلي والمترجم وتنسيق واضح بكل اللغات.",
+      trMeta: "ترجمة نصوص لا محدودة • ترجمة صور بالذكاء الاصطناعي",
+      speakExp: "استماع للشرح",
+      listen: "استماع",
+      open: "فتح",
+      back: "رجوع",
+      clear: "مسح السجل",
+      rem: "متبقي اليوم",
+      send: "إرسال",
+      ph: "اكتب رسالتك أو وصف الصورة...",
+      imgAtt: "تم إرفاق صورة",
+      rm: "إزالة",
+      asst: {
+        dreams: { name: "مفسّر الأحلام", badge: "متخصص بالأحلام فقط", sub: "تفسير الرؤى والرموز والأحلام بدقة وهدوء، ومخصص لعالم الأحلام فقط.", chatSub: "تفسير الرؤى • صوت • صور • سجل محفوظ", welcome: "أهلاً بك في مفسّر الأحلام من DARK_X. احكِ لي حلمك بالتفصيل وسأفسّر لك رموزه بدقة وهدوء.", chips: ["حلمت أني أطير فوق البحر", "ما معنى سقوط الأسنان؟", "رؤية البيت القديم في المنام"] },
+        study:  { name: "المساعد الدراسي", badge: "شرح • حل • تلخيص", sub: "يشرح الدروس، يحل المسائل خطوة بخطوة، ويفهم الصور والتمارين بكل اللغات.", chatSub: "شرح دروس • صوت • قراءة وتوليد صور", welcome: "أهلاً بك في المساعد الدراسي من DARK_X. أرسل سؤالك أو صورة التمرين وسأشرح لك الحل خطوة بخطوة.", chips: ["لخّص لي قوانين نيوتن", "حل معادلة من الدرجة الثانية", "خطّة مراجعة سريعة للامتحان"] },
+        story:  { name: "الراوي", badge: "روايات • قصص • مشاهد", sub: "قصص وروايات طويلة مقسّمة إلى فصول مشوّقة مع توليد مشاهد وصور.", chatSub: "روايات • صوت • توليد مشاهد • سجل", welcome: "أهلاً بك في عالم الراوي من DARK_X. اختر نوع القصة أو فكرتك وسأنسج لك رواية فخمة بفصول مشوّقة.", chips: ["رواية خيال علمي", "قصة غموض تاريخية", "حكاية هادئة قبل النوم"] },
+        cook:   { name: "مساعد الطبخ", badge: "وصفات • مقادير • بدائل", sub: "وصفات عربية وعالمية مضبوطة، بدائل المكونات، وشرح صوتي وتوليد صور للأطباق.", chatSub: "وصفات • صوت • صور أطباق • سجل محفوظ", welcome: "أهلاً بك في مساعد الطبخ من DARK_X. قلّي شو المكونات يلي عندك أو صوّرها، وبعطيك وصفة جاهزة ومضبوطة!", chips: ["أكلة سريعة للعشاء", "بديل الكريمة بالطبخ", "وصفة حلويات فخمة"] }
+      }
+    },
+    en: {
+      dir: "ltr",
+      hubTitle: "DARK_X Assistant",
+      hubTitleHtml: '<span dir="ltr">DARK_X</span> Assistant',
+      hubSub: "Specialized AI Hub • DARK_X Servers",
+      cardSub: "Dreams • Study • Stories • Cooking",
+      footer: "Active DARK_X Servers • 10 messages/day per assistant",
+      hubDesc: "The four specialized assistants from DARK_X: Dream Interpreter, Study Tutor, Storyteller with generated scenes, and Cooking Assistant — with image reading, voice explanations, image generation, and saved history (10 messages/day each).",
+      hubMeta: "4 Assistants • Voice • Image Gen • 10 msgs/day",
+      trTitle: "Smart Translator",
+      trDesc: "Translates text free without limits and supports HD AI image translation showing both original and translated text.",
+      trMeta: "Unlimited text • AI image translation",
+      speakExp: "Listen",
+      listen: "Listen",
+      open: "Open",
+      back: "Back",
+      clear: "Clear Chat",
+      rem: "Left today",
+      send: "Send",
+      ph: "Type your message or image prompt...",
+      imgAtt: "Image attached",
+      rm: "Remove",
+      asst: {
+        dreams: { name: "Dream Interpreter", badge: "Dreams Only", sub: "Calm, accurate interpretation of dreams and symbols. Strictly for dreams.", chatSub: "Dreams • Voice • Images • Saved history", welcome: "Welcome to DARK_X Dream Interpreter. Share your dream in detail and I'll interpret its symbols thoughtfully.", chips: ["I dreamed of flying over the sea", "Meaning of losing teeth?", "Dreaming of an old house"] },
+        study:  { name: "Study Tutor", badge: "Explain • Solve • Summarize", sub: "Explains lessons, solves step by step, and reads exercise photos in any language.", chatSub: "Tutor • Voice • Image reading & gen", welcome: "Welcome to DARK_X Study Tutor. Send your question or a photo of your exercise for a step-by-step solution.", chips: ["Summarize Newton's laws", "Solve a quadratic equation", "Quick exam review plan"] },
+        story:  { name: "Storyteller", badge: "Novels • Stories • Scenes", sub: "Long-form stories and novels in engaging chapters with generated scenes.", chatSub: "Stories • Voice • Scene images • History", welcome: "Welcome to DARK_X Storyteller. Choose a genre or share your idea and I'll craft a gripping story.", chips: ["Sci-fi novel", "Historical mystery", "Calm bedtime story"] },
+        cook:   { name: "Cooking Assistant", badge: "Recipes • Ratios • Swaps", sub: "Accurate recipes, ingredient substitutes, voice tips, and dish visuals.", chatSub: "Recipes • Voice • Dish images • History", welcome: "Welcome to DARK_X Cooking Assistant. Tell me your ingredients or send a photo for a ready recipe!", chips: ["Quick dinner idea", "Heavy cream substitute", "Luxury dessert recipe"] }
+      }
+    },
+    fr: {
+      dir: "ltr",
+      hubTitle: "Assistant DARK_X",
+      hubTitleHtml: 'Assistant <span dir="ltr">DARK_X</span>',
+      hubSub: "IA Spécialisée • Serveurs DARK_X",
+      cardSub: "Rêves • Études • Récits • Cuisine",
+      footer: "Serveurs DARK_X actifs • 10 messages/jour par assistant",
+      hubDesc: "Les 4 assistants spécialisés de DARK_X : Interprète de rêves, Tuteur scolaire, Conteur avec scènes illustrées et Assistant cuisine — lecture d'images, voix, génération d'images et historique (10 messages/jour).",
+      hubMeta: "4 Assistants • Voix • Images IA • 10/jour",
+      trTitle: "Traducteur Intelligent",
+      trDesc: "Traduit le texte gratuitement sans limite et traduit les images HD avec texte original et traduit.",
+      trMeta: "Texte illimité • Traduction d'images IA",
+      speakExp: "Écouter",
+      listen: "Écouter",
+      open: "Ouvrir",
+      back: "Retour",
+      clear: "Effacer",
+      rem: "Restant",
+      send: "Envoyer",
+      ph: "Écrivez un message ou décrivez l'image...",
+      imgAtt: "Image jointe",
+      rm: "Retirer",
+      asst: {
+        dreams: { name: "Interprète de rêves", badge: "Rêves uniquement", sub: "Interprétation claire des rêves et symboles, dédiée uniquement aux songes.", chatSub: "Rêves • Voix • Images • Historique", welcome: "Bienvenue sur l'Interprète de rêves DARK_X. Racontez votre rêve en détail.", chips: ["J'ai rêvé de voler sur la mer", "Perdre ses dents en rêve ?", "Rêver d'une vieille maison"] },
+        study:  { name: "Tuteur scolaire", badge: "Cours • Exercices • Résumés", sub: "Explique les leçons, résout étape par étape et lit vos photos d'exercices.", chatSub: "Tuteur • Voix • Images IA", welcome: "Bienvenue sur le Tuteur scolaire DARK_X. Envoyez votre question ou la photo d'un exercice.", chips: ["Résume les lois de Newton", "Équation du 2nd degré", "Plan de révision rapide"] },
+        story:  { name: "Le Conteur", badge: "Romans • Histoires • Scènes", sub: "Histoires et romans en chapitres avec génération de scènes illustrées.", chatSub: "Récits • Voix • Scènes IA • Historique", welcome: "Bienvenue dans l'univers du Conteur DARK_X. Choisissez un genre ou une idée.", chips: ["Roman de science-fiction", "Mystère historique", "Histoire calme du soir"] },
+        cook:   { name: "Assistant cuisine", badge: "Recettes • Dosages • Substituts", sub: "Recettes précises, alternatives d'ingrédients, conseils vocaux et photos de plats.", chatSub: "Recettes • Voix • Plats • Historique", welcome: "Bienvenue dans l'Assistant cuisine DARK_X. Dites-moi vos ingrédients ou envoyez une photo !", chips: ["Dîner rapide ce soir", "Remplacer la crème fraîche", "Dessert raffiné"] }
+      }
+    },
+    ru: {
+      dir: "ltr",
+      hubTitle: "Помощник DARK_X",
+      hubTitleHtml: 'Помощник <span dir="ltr">DARK_X</span>',
+      hubSub: "Специализированный ИИ • Серверы DARK_X",
+      cardSub: "Сны • Учёба • Истории • Кулинария",
+      footer: "Серверы DARK_X активны • 10 сообщений/день",
+      hubDesc: "Четыре специализированных помощника DARK_X: Толкователь снов, Учебный наставник, Рассказчик со сценами и Кулинарный помощник — фото, озвучка, генерация изображений и история (10/день).",
+      hubMeta: "4 помощника • Голос • Фото ИИ • 10/день",
+      trTitle: "Умный переводчик",
+      trDesc: "Безлимитный бесплатный перевод текста и HD-перевод изображений с оригиналом и переводом.",
+      trMeta: "Безлимитный текст • ИИ-перевод фото",
+      speakExp: "Озвучить",
+      listen: "Слушать",
+      open: "Открыть",
+      back: "Назад",
+      clear: "Очистить",
+      rem: "Осталось",
+      send: "Отправить",
+      ph: "Введите сообщение или описание фото...",
+      imgAtt: "Фото прикреплено",
+      rm: "Удалить",
+      asst: {
+        dreams: { name: "Толкователь снов", badge: "Только сны", sub: "Спокойное и точное толкование снов и символов.", chatSub: "Сны • Голос • Фото • История", welcome: "Добро пожаловать в Толкователь снов DARK_X. Опишите ваш сон подробно.", chips: ["Лечу над морем", "К чему выпадают зубы?", "Сон о старом доме"] },
+        study:  { name: "Учебный наставник", badge: "Разбор • Решение • Конспект", sub: "Объясняет темы, решает задачи по шагам и понимает фото заданий.", chatSub: "Учёба • Голос • Фото ИИ", welcome: "Добро пожаловать в Учебный наставник DARK_X. Пришлите вопрос или фото задачи.", chips: ["Законы Ньютона кратко", "Квадратное уравнение", "План подготовки"] },
+        story:  { name: "Рассказчик", badge: "Романы • Истории • Сцены", sub: "Рассказы и романы по главам с генерацией иллюстраций.", chatSub: "Истории • Голос • Сцены ИИ", welcome: "Добро пожаловать к Рассказчику DARK_X. Выберите жанр или идею.", chips: ["Научная фантастика", "Исторический детектив", "Сказка на ночь"] },
+        cook:   { name: "Кулинарный помощник", badge: "Рецепты • Пропорции • Замены", sub: "Точные рецепты, замены продуктов, голосовые подсказки и фото блюд.", chatSub: "Рецепты • Голос • Фото блюд", welcome: "Добро пожаловать в Кулинарный помощник DARK_X. Напишите продукты или пришлите фото!", chips: ["Быстрый ужин", "Чем заменить сливки?", "Вкусный десерт"] }
+      }
+    },
+    de: {
+      dir: "ltr",
+      hubTitle: "DARK_X-Assistent",
+      hubTitleHtml: '<span dir="ltr">DARK_X</span>-Assistent',
+      hubSub: "Spezialisierte KI • DARK_X-Server",
+      cardSub: "Träume • Lernen • Geschichten • Kochen",
+      footer: "DARK_X-Server aktiv • 10 Nachrichten/Tag",
+      hubDesc: "Die 4 spezialisierten Assistenten von DARK_X: Traumdeuter, Lernhilfe, Erzähler mit Szenenbildern und Kochassistent — Bilderkennung, Sprache, Bildgenerierung und Verlauf (10/Tag).",
+      hubMeta: "4 Assistenten • Sprache • KI-Bilder • 10/Tag",
+      trTitle: "Smarter Übersetzer",
+      trDesc: "Übersetzt Texte kostenlos unbegrenzt und unterstützt HD-KI-Bildübersetzung.",
+      trMeta: "Unbegrenzter Text • KI-Bildübersetzung",
+      speakExp: "Anhören",
+      listen: "Anhören",
+      open: "Öffnen",
+      back: "Zurück",
+      clear: "Löschen",
+      rem: "Heute übrig",
+      send: "Senden",
+      ph: "Nachricht oder Bildbeschreibung eingeben...",
+      imgAtt: "Bild angehängt",
+      rm: "Entfernen",
+      asst: {
+        dreams: { name: "Traumdeuter", badge: "Nur Träume", sub: "Ruhige, präzise Deutung von Träumen und Symbolen.", chatSub: "Träume • Sprache • Bilder • Verlauf", welcome: "Willkommen beim DARK_X-Traumdeuter. Erzähle deinen Traum im Detail.", chips: ["Ich flog über das Meer", "Zahnverlust im Traum?", "Altes Haus im Traum"] },
+        study:  { name: "Lernhilfe", badge: "Erklären • Lösen • Kurzfassung", sub: "Erklärt Themen, löst Aufgaben Schritt für Schritt und liest Aufgabenfotos.", chatSub: "Lernen • Sprache • KI-Bilder", welcome: "Willkommen bei der DARK_X-Lernhilfe. Sende eine Frage oder ein Foto.", chips: ["Newtons Gesetze", "Quadratische Gleichung", "Schneller Lernplan"] },
+        story:  { name: "Erzähler", badge: "Romane • Geschichten • Szenen", sub: "Geschichten und Romane in Kapiteln mit generierten Szenenbildern.", chatSub: "Geschichten • Sprache • Szenen", welcome: "Willkommen beim DARK_X-Erzähler. Wähle ein Genre oder teile deine Idee.", chips: ["Sci-Fi-Roman", "Historischer Krimi", "Gutenachtgeschichte"] },
+        cook:   { name: "Kochassistent", badge: "Rezepte • Mengen • Ersatz", sub: "Präzise Rezepte, Zutatenalternativen, Sprachtipps und Gerichtsbilder.", chatSub: "Rezepte • Sprache • Gerichte", welcome: "Willkommen beim DARK_X-Kochassistenten. Sag mir deine Zutaten oder sende ein Foto!", chips: ["Schnelles Abendessen", "Sahne-Ersatz", "Edles Dessertrezept"] }
+      }
+    },
+    tr: {
+      dir: "ltr",
+      hubTitle: "DARK_X Asistanı",
+      hubTitleHtml: '<span dir="ltr">DARK_X</span> Asistanı',
+      hubSub: "Uzman Yapay Zekâ • DARK_X Sunucuları",
+      cardSub: "Rüya • Ders • Hikâye • Yemek",
+      footer: "DARK_X sunucuları aktif • Günde 10 mesaj",
+      hubDesc: "DARK_X'in 4 özel asistanı: Rüya Yorumcusu, Ders Asistanı, sahneli Hikâye Anlatıcısı ve Yemek Asistanı — görsel okuma, sesli anlatım, görsel üretimi ve geçmiş (10/gün).",
+      hubMeta: "4 Asistan • Ses • Görsel Üretimi • 10/gün",
+      trTitle: "Akıllı Çevirmen",
+      trDesc: "Metinleri ücretsiz sınırsız çevirir ve HD görsel çevirisini destekler.",
+      trMeta: "Sınırsız metin • AI görsel çevirisi",
+      speakExp: "Dinle",
+      listen: "Dinle",
+      open: "Aç",
+      back: "Geri",
+      clear: "Geçmişi Sil",
+      rem: "Bugün kalan",
+      send: "Gönder",
+      ph: "Mesajınızı veya görsel tarifini yazın...",
+      imgAtt: "Görsel eklendi",
+      rm: "Kaldır",
+      asst: {
+        dreams: { name: "Rüya Yorumcusu", badge: "Sadece rüyalar", sub: "Rüya ve sembollerin sakin ve doğru yorumu.", chatSub: "Rüya • Ses • Görsel • Geçmiş", welcome: "DARK_X Rüya Yorumcusuna hoş geldiniz. Rüyanızı ayrıntılı anlatın.", chips: ["Deniz üstünde uçmak", "Diş dökülmesi ne demek?", "Eski bir ev görmek"] },
+        study:  { name: "Ders Asistanı", badge: "Anlatım • Çözüm • Özet", sub: "Konuları anlatır, soruları adım adım çözer ve soru fotoğraflarını anlar.", chatSub: "Ders • Ses • Görsel AI", welcome: "DARK_X Ders Asistanına hoş geldiniz. Sorunuzu veya fotoğrafını gönderin.", chips: ["Newton yasalarını özetle", "İkinci derece denklem", "Hızlı tekrar planı"] },
+        story:  { name: "Hikâye Anlatıcısı", badge: "Roman • Hikâye • Sahne", sub: "Sahne görselleriyle bölümler hâlinde sürükleyici hikâyeler.", chatSub: "Hikâye • Ses • Sahneler", welcome: "DARK_X Hikâye Anlatıcısına hoş geldiniz. Bir tür veya fikir seçin.", chips: ["Bilim kurgu romanı", "Tarihi gizem", "Huzurlu uyku hikâyesi"] },
+        cook:   { name: "Yemek Asistanı", badge: "Tarif • Ölçü • Alternatif", sub: "Ölçüsü tam tarifler, alternatifler, sesli anlatım ve yemek görselleri.", chatSub: "Tarif • Ses • Yemek görselleri", welcome: "DARK_X Yemek Asistanına hoş geldiniz. Malzemelerinizi yazın ya da fotoğraf gönderin!", chips: ["Pratik akşam yemeği", "Krema yerine ne konur?", "Şık tatlı tarifi"] }
+      }
+    }
+  };
+
+  function getLang() {
+    const cands = [document.documentElement.lang, localStorage.getItem("dx_lang"), typeof window.lang === "string" ? window.lang : ""];
+    for (const r of cands) {
+      const k = String(r || "").trim().slice(0, 2).toLowerCase();
+      if (T[k]) return k;
+    }
+    return "ar";
+  }
+
+  function translateAll() {
+    const lang = getLang();
+    const L = T[lang];
+
+    // 1) Home card
+    const home = document.querySelector('[data-dx-hub-card="home"]');
+    if (home) {
+      const leafs = Array.from(home.querySelectorAll("*")).filter(el => el.children.length === 0 && (el.textContent || "").trim().length > 0 && !el.closest("button"));
+      if (leafs[0] && leafs[0].textContent.trim() !== L.hubTitle) leafs[0].innerHTML = L.hubTitleHtml;
+      if (leafs[1] && leafs[1].textContent.trim() !== L.cardSub) leafs[1].textContent = L.cardSub;
+    }
+
+    // 2) Shortcuts drawer row
+    document.querySelectorAll('[data-dx-hub-card="drawer"]').forEach(row => {
+      const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = tw.nextNode())) {
+        const v = (n.nodeValue || "").trim();
+        if (v.length >= 3 && n.nodeValue !== L.hubTitle) {
+          n.nodeValue = L.hubTitle;
+          break;
+        }
+      }
+    });
+
+    // 3) Privacy guide card #30
+    const g = document.querySelector('[data-dx-hub-card="guide"]');
+    if (g) {
+      const titleEl = Array.from(g.querySelectorAll("div")).find(d => d.style && d.style.fontWeight === "900");
+      if (titleEl) titleEl.innerHTML = L.hubTitleHtml;
+      const bodyEl = g.querySelector(".guide-card-body > div");
+      if (bodyEl) bodyEl.textContent = L.hubDesc;
+      const tags = g.querySelectorAll(".guide-card-body .tag-mono");
+      if (tags.length) tags[tags.length - 1].textContent = L.hubMeta;
+      const opBtn = g.querySelector("button:last-of-type");
+      if (opBtn && /فتح|Open|Ouvrir|Открыть|Öffnen|Aç/.test(opBtn.textContent || "")) opBtn.textContent = L.open;
+    }
+
+    // 4) Info popup (+)
+    const pop = document.getElementById("dxTrHubInfoPop");
+    if (pop && pop.classList.contains("open")) {
+      pop.style.direction = L.dir;
+      const tt = pop.querySelector("#dxInfoTitle");
+      const isTr = tt && /المترجم|Translator|Traducteur|переводчик|Übersetzer|Çevirmen/i.test(tt.textContent || "");
+      if (tt) tt.textContent = isTr ? L.trTitle : L.hubTitle;
+      const dd = pop.querySelector("#dxInfoDesc"); if (dd) dd.textContent = isTr ? L.trDesc : L.hubDesc;
+      const mm = pop.querySelector("#dxInfoMeta"); if (mm) mm.textContent = isTr ? L.trMeta : L.hubMeta;
+      const sp = pop.querySelector("#dxInfoSpeak"); if (sp) sp.textContent = `🔊 ${L.speakExp}`;
+      const op = pop.querySelector("#dxInfoOpen"); if (op) op.textContent = L.open;
+    }
+
+    // 5) Hub modal (Home grid OR Chat view)
+    const hub = document.getElementById("modDarkxAiHubModal");
+    if (hub) {
+      hub.style.direction = L.dir;
+      const tiles = hub.querySelectorAll("[data-open-asst]");
+      if (tiles.length) {
+        const ht = hub.querySelector(".dx-hub-title"); if (ht) ht.innerHTML = L.hubTitleHtml;
+        const hs = hub.querySelector(".dx-hub-sub"); if (hs) hs.textContent = L.hubSub;
+        const ft = hub.querySelector(".dx-hub-foot > span:last-child"); if (ft) ft.textContent = L.footer;
+        tiles.forEach(tile => {
+          const a = L.asst[tile.getAttribute("data-open-asst")]; if (!a) return;
+          const tn = tile.querySelector(".dx-hub-tname"); if (tn) tn.textContent = a.name;
+          const tb = tile.querySelector(".dx-hub-tbadge"); if (tb) tb.textContent = a.badge;
+          const td = tile.querySelector(".dx-hub-tdesc"); if (td) td.textContent = a.sub;
+        });
+      } else {
+        const box = hub.querySelector(".dx-hub-head .dx-hub-icon-box");
+        const id = ["dreams", "study", "story", "cook"].find(k => box && box.classList.contains("is-" + k));
+        const a = id ? L.asst[id] : null;
+        if (a) {
+          const ht = hub.querySelector(".dx-hub-title"); if (ht) ht.textContent = a.name;
+          const hs = hub.querySelector(".dx-hub-sub"); if (hs) hs.textContent = a.chatSub;
+          const chips = hub.querySelectorAll(".dx-hub-chip");
+          chips.forEach((c, idx) => {
+            if (a.chips[idx]) { c.textContent = a.chips[idx]; c.setAttribute("data-chip", a.chips[idx]); }
+          });
+          const firstMsg = hub.querySelector(".dx-hub-stage .dx-hub-msg.bot > span");
+          if (firstMsg && /DARK_X/.test(firstMsg.textContent || "") && (firstMsg.textContent || "").length < 180) {
+            firstMsg.textContent = a.welcome;
+          }
+        }
+        const back = hub.querySelector("#dxHubBack"); if (back) back.textContent = L.back;
+        const clr = hub.querySelector("#dxHubClear"); if (clr) clr.textContent = L.clear;
+        const rem = hub.querySelector("#dxHubRem");
+        if (rem) {
+          const m = (rem.textContent || "").match(/(\d+\s*\/\s*\d+)/);
+          if (m) rem.textContent = `${L.rem}: ${m[1].replace(/\s+/g, "")}`;
+        }
+        const inp = hub.querySelector("#dxHubInp"); if (inp) inp.placeholder = L.ph;
+        const send = hub.querySelector("#dxHubSend"); if (send) send.textContent = L.send;
+        const prevTxt = hub.querySelector("#dxHubImgPrev > span"); if (prevTxt) prevTxt.textContent = L.imgAtt;
+        const prevRm = hub.querySelector("#dxHubImgRm"); if (prevRm) prevRm.textContent = L.rm;
+        hub.querySelectorAll(".dx-msg-actbtn > span").forEach(sp => { sp.textContent = L.listen; });
+      }
+    }
+  }
+
+  let timer = null;
+  const run = () => { clearTimeout(timer); timer = setTimeout(translateAll, 80); };
+  new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+  new MutationObserver(run).observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("click", () => { setTimeout(translateAll, 60); setTimeout(translateAll, 220); }, true);
+  translateAll();
+})();
+</script>
 </body>
 </html>
