@@ -23218,903 +23218,873 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tr-and-hub-addon">
 (() => {
-  if (window.DX_TR_HUB_ADDON_V3) return;
-  window.DX_TR_HUB_ADDON_V3 = true;
+  if (window.DX_TR_HUB_ADDON_V4) return;
+  window.DX_TR_HUB_ADDON_V4 = true;
 
-  const API_URL = "/api/assistant";
+  const DX_LOGO_DATA = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANwAAADcCAMAAAAshD+zAAAAP1BMVEX///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC5M6L8AAAAEHRSTlMA/kwvkG+vzgAAAAAAAAAAw2acwQAAB5dJREFUeNrtXenW4yAITUDw/d942i9mF9Q2EdPx/pvlnHrDZRFJHIaOjo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo7/GeDYv8Ds6AV4AfEXeCH5cRy9A/w1i6F7ERsJf1GMb5u5n/QzfFOj/V8BEE1e92xj8o4a0vvPB3h+pifCe+3LHyLENhQdPIsbrWabYkoK/Jyg8+YDqzozwfAUbrhYsASenqDJyQh+LEfb/GD2N0yweNdi79zgXrXZU/i9vSfBzcfCB2yzRaP+917hTDLODNRKdGHYYGmDs8NJITEd8qdSO/UYLOBD8hayW+5y57xPLRou7nBcvqNoSZ2zx0WTQPE6J37cSvESlISXcFu2TW04H4TaJFZ0+W8KnhbozaqMGe7bXS80oEoXDPhpnBS8j+3phRW4aw23lKzeMrRgcLlIrKRrPNqQHsgud9kPsBU5Esn5C5+fUVp3Ijm6VB5kRM7HUzheKxAL15PJXa5//l1y75+i3yX3qoYqa1MOKLdkVV81blJVcq/fq1lPQ2VyL63UCyxYndwAXC2wiNu5O33B1SNH0V3BrYGt0jGRnwpbuLP8immzijTFXHC339c4AasfLpdYBlWcLr4Vr/Bg7ZooFR7s7XM7bOV0E706TscGuqyW6Ux0WSPTeTtdVtoYuF/VpYtuWH9Bl+Ihlp9ybYAet+EMMXmfcGPMhGAkiBbPlDU3FDtrIFEolxyV5etSCSmRwaj4vjDPZ7kyOYoaaV4e5QwBYO6Zc8zE9+5AZCMJOjqfLXLmsMA4jpVrdFazAQjTKfjBqqMjE1glG5SY7qgmyDpUHyt73NZ0FH2q4tiUTwrzXA0ZbBxF03lx3SdFJenHrXv/jtyrphvkiTdIREywFqVqulGMA6fVp4TJFqLcep3QBhuz2OmWQRtRbnOdjz5bbcx0yFy+kShn5aGcDlwWO6fEFLIS5UwqvkBICJN1YYL8T9XO60j2r5QwIaOAZjtRbk0H3whT4gCWogxPneMLBLG8OJlAUJ+pKGdSoPXW5Vd8Ujs7ZyvKDGEqlRjrEZONRTmTE/yLVMvsVpr5IgkakNOFKfqeSwjTWpQzJWGB+RuXrFfUBhtyHK8n8lJ1rjDRiNy0TlY23pjoBmF7olyfuPD4URXeUCLMwY6cT7pdSmjNiXKzJBd3O78rRLV2EbYmyu3zFtyOFdPwkC3MwZac5HakpIOM7qudKPcLElYIsi4zGuyWb2mdVAbyY08axDUlysOCSTdQ+mSgKVEelwPC85ecjnJOfuxeHYyxkCKHSx9EcUOiPAtJUJePLz3r1MPuoD3OQkppPkGOm4on0ihKJrsDOUg3Am3JTQvGPHYuM4tDK+SmKAFS0PNyQOHGqi95E5rFDnJEaSdMOemSxI4/2fNAM+Sy2WWK0kqYkZSmJO0gLxdZMbTXZYhtcTCfXUmHCNtIBZBmRzlNZ3NhRvWjsvOrCqmoK+vaIDcZRmeHqe5RA8IUHjAtJOSW3oZcVsO5vjAl9ai2m4+3yo4K6gtTXMFqO0oqLDol1oAw5ce72o4SE27xgQawF6ainTVmQvkkjXAy5Fohl2DHmiid9A/YCrlhrVVQGaUR5eeshakrh9aHrZiBS4ZsnCk5iYOXNzJOsCkYCzMrP4G4p3FRFqgcL9QUZl72JSXkn2mwHkhdY+S2ZYsgM5c/TIqNkQvWQGViHaJdI9MaM5fcrD+t++MjS6fkAH8L5OZFa0KjiOgsTVdALizbKbbAcxMP0uP5TZALFECT5jkUejthFpGbo3jRPhvthFlGbtYTl+QvZybMsRTKV7uljymNVsIs87l1VViwYrISZgE1CHpkRZo+/0d8O+R4W2VpBqGGYkoeMzjkLSi0CLdI7v1deIwlLqf1KynvZ4YmsZFmXHD+yTenbA8KuK25mivg16gJTZ3xXydN1IznH8wO5RbKvdqs48+cNN4tNVYlvVPaeDe4XrXLgXy8Q3RrWnBV352cjYe+yoBNzSTqjz2UuyNL1SRDuy7D/fQqn2D6TeSQtHkZPZg+jFG5HJt9Ae49EedxqEsu5Dk36K53yS0p4S3UugXLVpvy6MbXnz12FuSCvZY4zYnm5+dF39/nw+uX5byNm+jHG9Tpw/v1BnuOiZBL0/v0frf5UxnOZDcMO+Up9D66320ZjbEad6ddvazRG0ufv5t1gXZ7RbcLi6iOB5fw80vH21l2MXgf9Tm7b5hURPgqmW0D6kAvNbKY/PY4bfuBYN0VxAM9SF4KKl9Ru/myxzR2Zd9bO9LDnKtqvaPtdz0R9tct+yYMt3U2OovrU0zVZSuf9T3emoj8NTduqA9Px4oL+Ctu1Nb9mSGWbNZEH105HCrn1pq9QYzbgplK7bcc6A7tYTLWrmAGl09tPZdo8wApXMm6367mOSCv3bV2D8cClUPBBU51Qb/9OETbB38hlpw+DA3HK71DTodt2H3AwVHg52M7ApzuLv+7xByPG0UaHoHZ1TjzVMONz7puYL2zO7Ul+PuP/Lhj9oXgX8Ec/Q/86CN23AVLz38O93K7Jb54evJsxGQix7ExmMcT27PEnHsgOjo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6/g/8A13RMxBydiV4AAAAAElFTkSuQmCC";
+  const HUB_API = "/api/assistant";
   const DAILY_LIMIT = 10;
-  const QUOTA_KEY = "dx_hub_quota_v2";
-  const HIST_KEY = "dx_hub_hist_v2";
-  const ACT_KEY = "dx_custom_activity_v1";
-  const TR_WORDS = [
-    "المترجم الذكي", "Smart Translator", "Traducteur IA",
-    "Умный переводчик", "KI-Übersetzer", "Akıllı Çevirmen"
-  ];
+  const K_QUOTA = "dx_hub_quota_v2";
+  const K_HIST = "dx_hub_hist_v2";
+  const K_ACT = "dx_custom_activity_v1";
 
-  const I18N = {
-    ar: {
-      trTitle: "المترجم الذكي",
-      trExp: "يترجم النصوص بلا حدود مجاناً بأكثر من 34 لغة، ويستخدم الذكاء الاصطناعي لترجمة الصور مع استخراج النص الأصلي وتصميم صورة مترجمة جاهزة للتحميل بدقة HD.",
-      hubTitle: "مساعد DARK_X",
-      hubSub: "منظومة الذكاء المتخصص • خوادم DARK_X",
-      cardSub: "تفسير أحلام • دراسة • روايات • طبخ",
-      hubExp: "منظومة المساعدين الأربعة من شركة DARK_X: مفسّر الأحلام، المساعد الدراسي، الراوي مع مشاهد الروايات، ومساعد الطبخ — تدعم الصور وجميع اللغات مع سجل محفوظ خاص بكل مساعد وحدّ يومي عادل (10 رسائل لكل مساعد).",
-      guideMeta: "4 مساعدين + سجل خاص + قراءة صور + 10 رسائل/يوم",
-      footerNote: "خوادم DARK_X النشطة • 10 رسائل يومياً لكل مساعد",
-      openBtn: "فتح",
-      speakBtn: "استماع",
-      back: "رجوع",
-      clear: "مسح السجل",
-      historyLbl: "سجل محفوظ",
-      copy: "نسخ",
-      copied: "تم النسخ",
-      removeImg: "إزالة",
-      send: "إرسال",
-      leftLbl: "متبقي اليوم:",
-      limitHit: "وصلت للحدّ اليومي (10 رسائل) لهذا المساعد. يتجدّد تلقائياً غداً، أو يمكنك استخدام باقي المساعدين!",
-      thinking: "جاري المعالجة عبر خوادم DARK_X...",
-      placeholder: "اكتب رسالتك هنا أو أرفق صورة...",
-      offlineNotice: "الواجهة والسجل والحدّ اليومي جاهزين بالكامل! باقي فقط ربط ملف السيرفر /api/assistant.js بالخطوة الجاية لتفعيل الردود الحية.",
-      personas: {
-        dreams: {
-          name: "مفسّر الأحلام",
-          tag: "متخصص بالأحلام فقط",
-          desc: "تفسير الرؤى والرموز والأحلام بدقة وهدوء، ومخصص لعالم الأحلام فقط.",
-          welcome: "أهلاً بك في مفسّر الأحلام من DARK_X. احكي لي حلمك بالتفصيل (أو أرفق صورة لرمز رأيته) وسأفسّره لك بدقة.",
-          chips: ["حلمت بماء صافٍ", "تفسير رؤية السفر", "حلمت بسقوط الأسنان"]
-        },
-        study: {
-          name: "المساعد الدراسي",
-          tag: "شرح • حل • تلخيص",
-          desc: "يشرح الدروس، يحل المسائل خطوة بخطوة، ويفهم الصور والتمارين بكل اللغات.",
-          welcome: "أهلاً بك في المساعد الدراسي من DARK_X. اكتب سؤالك أو صوّر أي مسألة أو صفحة كتاب وسأشرحها لك بأسلوب مبسّط ودقيق.",
-          chips: ["لخّص لي درساً", "حل مسألة مع الشرح", "اختبرني بـ 5 أسئلة"]
-        },
-        story: {
-          name: "الراوي",
-          tag: "روايات • قصص • مشاهد",
-          desc: "قصص وروايات طويلة مقسّمة إلى فصول مشوّقة مع ملصقات ومشاهد مصوّرة.",
-          welcome: "أهلاً بك في عالم الراوي من DARK_X. اختر نوع القصة أو فكرتك وسأنسج لك رواية فخمة بفصول مشوّقة.",
-          chips: ["رواية خيال علمي", "قصة غموض تاريخية", "حكاية هادئة قبل النوم"]
-        },
-        cook: {
-          name: "مساعد الطبخ",
-          tag: "وصفات • مقادير • بدائل",
-          desc: "وصفات عربية وعالمية مضبوطة، بدائل المكونات، وشرح خطوة بخطوة مع الصور.",
-          welcome: "أهلاً بك في مساعد الطبخ من DARK_X. قلي شو المكونات يلي عندك أو صوّرها، وبعطيك وصفة جاهزة ومضبوطة!",
-          chips: ["أكلة سريعة للعشاء", "بديل الكريمة بالطبخ", "وصفة حلويات فخمة"]
-        }
-      }
-    },
-    en: {
-      trTitle: "Smart Translator",
-      trExp: "Unlimited free text translation in 34+ languages, plus AI image translation with extracted text and downloadable HD previews.",
-      hubTitle: "DARK_X Assistant",
-      hubSub: "Specialized Intelligence • DARK_X Servers",
-      cardSub: "Dreams • Study • Stories • Cooking",
-      hubExp: "Four specialized DARK_X assistants with private saved chat history, image understanding, multilingual replies, and 10 messages/day per assistant.",
-      guideMeta: "4 assistants + saved history + vision + 10/day",
-      footerNote: "DARK_X Servers Active • 10 messages/day per assistant",
-      openBtn: "Open", speakBtn: "Listen", back: "Back", clear: "Clear History",
-      historyLbl: "Saved History", copy: "Copy", copied: "Copied", removeImg: "Remove", send: "Send",
-      leftLbl: "Left today:",
-      limitHit: "You reached the daily limit (10 messages) for this assistant. Resets tomorrow!",
-      thinking: "Processing on DARK_X servers...",
-      placeholder: "Type your message or attach an image...",
-      offlineNotice: "UI, history & daily quota are ready! Connect /api/assistant.js next to activate live replies.",
-      personas: {
-        dreams: { name: "Dream Interpreter", tag: "Dreams Only", desc: "Dedicated solely to dream symbols and calm interpretations.", welcome: "Welcome to DARK_X Dream Interpreter. Describe your dream in detail.", chips: ["Dream of clear water", "Flying dream meaning", "Traveling in a dream"] },
-        study: { name: "Study Assistant", tag: "Learn • Solve • Summarize", desc: "Step-by-step tutoring, summaries, and image problem solving.", welcome: "Ask a question or upload a photo of a problem.", chips: ["Summarize a topic", "Solve step-by-step", "Quiz me (5 Qs)"] },
-        story: { name: "Storyteller", tag: "Novels • Chapters • Scenes", desc: "Long-form stories and chapters with atmospheric scenes.", welcome: "Tell me your genre or story idea.", chips: ["Sci-fi epic", "Historical mystery", "Cozy bedtime tale"] },
-        cook: { name: "Cooking Assistant", tag: "Recipes • Steps • Swaps", desc: "Accurate recipes, ingredient swaps, and photo-based meal ideas.", welcome: "Tell me what ingredients you have!", chips: ["Quick dinner idea", "Cream substitute", "Luxury dessert recipe"] }
-      }
-    }
-  };
-
-  function getLangKey() {
-    let k = "ar";
-    try {
-      if (typeof lang === "string" && lang) k = lang;
-      else k = localStorage.getItem("dx_lang") || document.documentElement.lang || "ar";
-    } catch {}
-    k = String(k).toLowerCase().slice(0, 2);
-    return I18N[k] ? k : "ar";
-  }
-  const t = () => I18N[getLangKey()] || I18N.ar;
-  const isRtl = () => getLangKey() === "ar";
-  const todayStr = () => new Date().toISOString().slice(0, 10);
-
-  function logDxActivity(actionTitle, detail = "") {
-    const label = detail ? `${actionTitle} — ${detail}` : actionTitle;
-    try {
-      if (typeof window.logActivity === "function") window.logActivity(label);
-      else if (typeof window.addActivity === "function") window.addActivity(label);
-      else if (typeof window.recordActivity === "function") window.recordActivity(label);
-      else if (typeof window.pushActivity === "function") window.pushActivity(label);
-    } catch {}
-    try {
-      const list = JSON.parse(localStorage.getItem(ACT_KEY) || "[]");
-      list.unshift({ title: label, ts: Date.now() });
-      localStorage.setItem(ACT_KEY, JSON.stringify(list.slice(0, 120)));
-    } catch {}
-  }
-
-  function getQuotaData() {
-    const today = todayStr();
-    try {
-      const raw = JSON.parse(localStorage.getItem(QUOTA_KEY) || "{}");
-      if (raw.date !== today) return { date: today, used: { dreams: 0, study: 0, story: 0, cook: 0 } };
-      return { date: today, used: { dreams: 0, study: 0, story: 0, cook: 0, ...(raw.used || {}) } };
-    } catch {
-      return { date: today, used: { dreams: 0, study: 0, story: 0, cook: 0 } };
-    }
-  }
-  function getRemaining(pKey) {
-    return Math.max(0, DAILY_LIMIT - (Number(getQuotaData().used[pKey]) || 0));
-  }
-  function incUsed(pKey) {
-    const q = getQuotaData();
-    q.used[pKey] = (Number(q.used[pKey]) || 0) + 1;
-    try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch {}
-  }
-
-  function loadHistories() {
-    try {
-      const h = JSON.parse(localStorage.getItem(HIST_KEY) || "{}");
-      return {
-        dreams: Array.isArray(h.dreams) ? h.dreams : [],
-        study: Array.isArray(h.study) ? h.study : [],
-        story: Array.isArray(h.story) ? h.story : [],
-        cook: Array.isArray(h.cook) ? h.cook : []
-      };
-    } catch {
-      return { dreams: [], study: [], story: [], cook: [] };
-    }
-  }
-  let histories = loadHistories();
-  function saveHistories() {
-    try {
-      const slim = {};
-      ["dreams", "study", "story", "cook"].forEach((k) => {
-        slim[k] = (histories[k] || []).slice(-40).map((m) => ({
-          role: m.role,
-          text: m.text,
-          ts: m.ts || Date.now(),
-          imgUrl: m.imgUrl && m.imgUrl.length < 180000 ? m.imgUrl : ""
-        }));
-      });
-      localStorage.setItem(HIST_KEY, JSON.stringify(slim));
-    } catch {}
-  }
-
-  function speakText(text) {
-    try {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = isRtl() ? "ar-SA" : "en-US";
-        window.speechSynthesis.speak(u);
-      }
-    } catch {}
-  }
-
-  function compressImgFile(file) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onerror = reject;
-      r.onload = () => {
-        const im = new Image();
-        im.onerror = reject;
-        im.onload = () => {
-          const max = 960;
-          let w = im.width, h = im.height;
-          if (w > max || h > max) {
-            const s = max / Math.max(w, h);
-            w = Math.round(w * s);
-            h = Math.round(h * s);
-          }
-          const c = document.createElement("canvas");
-          c.width = w; c.height = h;
-          c.getContext("2d").drawImage(im, 0, 0, w, h);
-          const dataUrl = c.toDataURL("image/jpeg", 0.78);
-          resolve({ dataUrl, mime: "image/jpeg", base64: dataUrl.split(",")[1] || "" });
-        };
-        im.src = String(r.result || "");
-      };
-      r.readAsDataURL(file);
-    });
-  }
-
-  // أيقونات SVG فخمة ومشعّة متعددة الطبقات
-  let gid = 0;
-  const uid = (p) => `dxLux_${p}_${++gid}`;
-
-  const SVGS = {
-    tr: () => {
-      const g1 = uid("tr1"), g2 = uid("tr2");
-      return `<svg viewBox="0 0 24 24" fill="none" style="width:24px;height:24px;flex-shrink:0;filter:drop-shadow(0 0 6px rgba(247,215,116,.55))">
-        <defs>
-          <linearGradient id="${g1}" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6"/><stop offset="50%" stop-color="#f7d774"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient>
-          <linearGradient id="${g2}" x1="10" y1="10" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
-        </defs>
-        <path d="M3.5 5.8h10M8.5 3v2.8M5.2 5.8c.7 3.8 2.8 6.8 6 8.6M11.6 5.8c-.9 3.6-3 6.5-6.6 8.2" stroke="url(#${g1})" stroke-width="2" stroke-linecap="round"/>
-        <path d="M12.6 20.5l3.9-9.5 3.9 9.5M14.1 17.5h4.8" stroke="url(#${g2})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="19.5" cy="4.8" r="1.2" fill="#f7d774"/>
-      </svg>`;
-    },
-    hub: (sz = 22) => {
-      const g1 = uid("hb1"), g2 = uid("hb2");
-      return `<svg viewBox="0 0 28 28" fill="none" style="width:${sz}px;height:${sz}px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(46,229,157,.55))">
-        <defs>
-          <linearGradient id="${g1}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff3c4"/><stop offset="42%" stop-color="#f7d774"/><stop offset="75%" stop-color="#2ee59d"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
-          <radialGradient id="${g2}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2ee59d" stop-opacity=".45"/><stop offset="100%" stop-color="#2ee59d" stop-opacity="0"/></radialGradient>
-        </defs>
-        <circle cx="14" cy="14" r="11" fill="url(#${g2})" stroke="url(#${g1})" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>
-        <path d="M14 3.2l2.6 6.4 6.4 2.6-6.4 2.6L14 21.2l-2.6-6.4L5 12.2l6.4-2.6L14 3.2z" fill="url(#${g1})" fill-opacity=".22" stroke="url(#${g1})" stroke-width="1.8" stroke-linejoin="round"/>
-        <circle cx="14" cy="12.2" r="1.6" fill="#fff7d6"/>
-        <path d="M21.5 18.8l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z" fill="#f7d774"/>
-      </svg>`;
-    },
-    dreams: () => {
-      const g = uid("dr");
-      return `<svg viewBox="0 0 28 28" fill="none" style="width:28px;height:28px;filter:drop-shadow(0 0 9px rgba(167,139,250,.7))">
-        <defs><linearGradient id="${g}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f7d774"/></linearGradient></defs>
-        <path d="M21.8 17A9.2 9.2 0 0 1 10.8 6a8.6 8.6 0 1 0 11 11z" fill="url(#${g})" fill-opacity=".22" stroke="url(#${g})" stroke-width="1.9" stroke-linejoin="round"/>
-        <path d="M19.5 4.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" fill="#fef08a"/>
-        <circle cx="23.4" cy="11.4" r="1.2" fill="#e9d5ff"/>
-        <circle cx="15.2" cy="9.2" r=".95" fill="#f7d774"/>
-      </svg>`;
-    },
-    study: () => {
-      const g = uid("st");
-      return `<svg viewBox="0 0 28 28" fill="none" style="width:28px;height:28px;filter:drop-shadow(0 0 9px rgba(46,229,157,.65))">
-        <defs><linearGradient id="${g}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="50%" stop-color="#2ee59d"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs>
-        <path d="M2.8 10.8L14 5.5l11.2 5.3L14 16.1 2.8 10.8z" fill="url(#${g})" fill-opacity=".24" stroke="url(#${g})" stroke-width="1.9" stroke-linejoin="round"/>
-        <path d="M7.2 13.2v5c0 1.7 3 3.2 6.8 3.2s6.8-1.5 6.8-3.2v-5" stroke="url(#${g})" stroke-width="1.9" stroke-linecap="round"/>
-        <path d="M25 11v6.2" stroke="#f7d774" stroke-width="1.9" stroke-linecap="round"/>
-        <circle cx="25" cy="18.6" r="1.4" fill="#f7d774"/>
-      </svg>`;
-    },
-    story: () => {
-      const g = uid("sr");
-      return `<svg viewBox="0 0 28 28" fill="none" style="width:28px;height:28px;filter:drop-shadow(0 0 9px rgba(244,114,182,.65))">
-        <defs><linearGradient id="${g}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#f472b6"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
-        <path d="M14 8.2C11.9 6.7 8.8 6.1 4.6 6.7v14.1c4.2-.6 7.3 0 9.4 1.5 2.1-1.5 5.2-2.1 9.4-1.5V6.7c-4.2-.6-7.3 0-9.4 1.5z" fill="url(#${g})" fill-opacity=".2" stroke="url(#${g})" stroke-width="1.9" stroke-linejoin="round"/>
-        <path d="M14 8.2v14.1M8 11.2h3.4M8 14.6h3.4M16.6 11.2H20M16.6 14.6H20" stroke="url(#${g})" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M20.6 2l.65 1.5 1.5.65-1.5.65-.65 1.5-.65-1.5-1.5-.65 1.5-.65.65-1.5z" fill="#fef08a"/>
-      </svg>`;
-    },
-    cook: () => {
-      const g = uid("ck");
-      return `<svg viewBox="0 0 28 28" fill="none" style="width:28px;height:28px;filter:drop-shadow(0 0 9px rgba(251,191,36,.68))">
-        <defs><linearGradient id="${g}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fef08a"/><stop offset="52%" stop-color="#fb923c"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient></defs>
-        <path d="M8.2 13a4.3 4.3 0 0 1 1.6-8.2 4.8 4.8 0 0 1 8.4 0 4.3 4.3 0 0 1 1.6 8.2v4.8H8.2V13z" fill="url(#${g})" fill-opacity=".22" stroke="url(#${g})" stroke-width="1.9" stroke-linejoin="round"/>
-        <rect x="8.2" y="17.8" width="11.6" height="4.8" rx="1.6" fill="url(#${g})" fill-opacity=".15" stroke="url(#${g})" stroke-width="1.9"/>
-        <path d="M11 20.2h6" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M11.8 11.2c.4-.8 1.2-.8 1.6 0M14.6 11.2c.4-.8 1.2-.8 1.6 0" stroke="#fef08a" stroke-width="1.3" stroke-linecap="round"/>
-      </svg>`;
-    },
-    watermark: () => `<svg viewBox="0 0 220 220" fill="none" class="dx-hub-wm-svg" aria-hidden="true">
+  const ICONS = {
+    hub: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="dxWmG" x1="20" y1="20" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#f7d774"/><stop offset="50%" stop-color="#2ee59d"/><stop offset="100%" stop-color="#38bdf8"/>
+        <linearGradient id="dxHubG1" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#34d399"/>
+          <stop offset="55%" stop-color="#22d3ee"/>
+          <stop offset="100%" stop-color="#facc15"/>
         </linearGradient>
-        <radialGradient id="dxWmGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#2ee59d" stop-opacity=".24"/><stop offset="65%" stop-color="#f7d774" stop-opacity=".06"/><stop offset="100%" stop-color="#000" stop-opacity="0"/>
-        </radialGradient>
       </defs>
-      <circle cx="110" cy="110" r="98" fill="url(#dxWmGlow)"/>
-      <circle cx="110" cy="110" r="82" stroke="url(#dxWmG)" stroke-width="1.2" stroke-dasharray="6 6" opacity=".55"/>
-      <polygon points="110,32 174,69 174,143 110,180 46,143 46,69" stroke="url(#dxWmG)" stroke-width="2" fill="rgba(255,255,255,.018)"/>
-      <polygon points="110,48 160,77 160,135 110,164 60,135 60,77" stroke="url(#dxWmG)" stroke-width="1" opacity=".5"/>
-      <text x="110" y="114" text-anchor="middle" fill="url(#dxWmG)" font-family="system-ui,Segoe UI,sans-serif" font-weight="900" font-size="38" letter-spacing="3">DX</text>
-      <text x="110" y="138" text-anchor="middle" fill="#f7d774" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="13" letter-spacing="4" opacity=".88">DARK_X</text>
+      <path d="M12 2.4L14.5 9.5L21.6 12L14.5 14.5L12 21.6L9.5 14.5L2.4 12L9.5 9.5L12 2.4Z" fill="url(#dxHubG1)"/>
+      <path d="M19 3.2L19.8 5.2L21.8 6L19.8 6.8L19 8.8L18.2 6.8L16.2 6L18.2 5.2L19 3.2Z" fill="#fde047"/>
+    </svg>`,
+    tr: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+      <path d="M5 7h7M8.5 5v2M10.5 7c-.5 3.1-2.5 5.8-5.5 7.4" stroke="#facc15" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M6.4 10.2c1 1.7 2.4 3.1 4.1 4.1" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M13 19l3.3-8.5L19.6 19M14.2 16.4h4.2" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    dreams: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dxDrG" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#c4b5fd"/>
+          <stop offset="100%" stop-color="#60a5fa"/>
+        </linearGradient>
+      </defs>
+      <path d="M19.8 14.3A8 8 0 0 1 9.7 4.2a8.2 8.2 0 1 0 10.1 10.1Z" fill="url(#dxDrG)"/>
+      <path d="M16.8 3.6l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5Z" fill="#fde047"/>
+      <circle cx="20" cy="8.7" r="0.9" fill="#e0f2fe"/>
+    </svg>`,
+    study: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dxStG" x1="2" y1="5" x2="22" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#34d399"/>
+          <stop offset="100%" stop-color="#22d3ee"/>
+        </linearGradient>
+      </defs>
+      <path d="M12 4.3L2.5 9.2 12 14.1l9.5-4.9L12 4.3Z" fill="url(#dxStG)"/>
+      <path d="M6.2 12.1v4.1c0 1.4 2.6 2.8 5.8 2.8s5.8-1.4 5.8-2.8v-4.1L12 15.1l-5.8-3Z" fill="#0ea5e9" fill-opacity="0.45" stroke="#5eead4" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M21 9.6v5.2" stroke="#fde047" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>`,
+    story: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dxSyG" x1="2" y1="4" x2="22" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f472b6"/>
+          <stop offset="100%" stop-color="#c084fc"/>
+        </linearGradient>
+      </defs>
+      <path d="M3.2 6.6c0-.8.7-1.4 1.5-1.3 2.5.2 5.2 1.1 7.3 2.6v11.6c-2.1-1.3-4.8-2.1-7.4-2.3-.8 0-1.4-.7-1.4-1.5V6.6Z" fill="url(#dxSyG)" fill-opacity="0.32" stroke="#f472b6" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M20.8 6.6c0-.8-.7-1.4-1.5-1.3-2.5.2-5.2 1.1-7.3 2.6v11.6c2.1-1.3 4.8-2.1 7.4-2.3.8 0 1.4-.7 1.4-1.5V6.6Z" fill="#a855f7" fill-opacity="0.3" stroke="#e879f9" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M12 2.4l.45 1.35 1.35.45-1.35.45L12 6l-.45-1.35L10.2 4.2l1.35-.45L12 2.4Z" fill="#fde047"/>
+    </svg>`,
+    cook: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dxCkG" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="100%" stop-color="#f97316"/>
+        </linearGradient>
+      </defs>
+      <path d="M7.2 14.5H16.8v4.2a1.3 1.3 0 0 1-1.3 1.3H8.5a1.3 1.3 0 0 1-1.3-1.3v-4.2Z" fill="url(#dxCkG)" fill-opacity="0.28" stroke="#fbbf24" stroke-width="1.6"/>
+      <path d="M7.2 14.5C5.2 14 4 12.4 4 10.6c0-2 1.6-3.7 3.7-3.7.4 0 .8.06 1.1.18A4.2 4.2 0 0 1 12 4.8a4.2 4.2 0 0 1 3.2 2.28c.35-.12.72-.18 1.1-.18 2.1 0 3.7 1.7 3.7 3.7 0 1.8-1.2 3.4-3.2 3.9" stroke="url(#dxCkG)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9.2 17.3h5.6" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/>
     </svg>`
   };
 
+  const ASSISTANTS = [
+    {
+      id: "dreams",
+      name: "مفسّر الأحلام",
+      badge: "متخصص بالأحلام فقط",
+      sub: "تفسير الرؤى والرموز والأحلام بدقة وهدوء، ومخصص لعالم الأحلام فقط.",
+      chatSub: "تفسير الرؤى • الرموز • سجل محفوظ",
+      color: "#a78bfa",
+      welcome: "أهلاً بك في مفسّر الأحلام من DARK_X. احكِ لي حلمك بالتفصيل وسأفسّر لك رموزه بدقة وهدوء.",
+      prompts: ["حلمت أني أطير فوق البحر", "ما معنى سقوط الأسنان؟", "رؤية البيت القديم في المنام"]
+    },
+    {
+      id: "study",
+      name: "المساعد الدراسي",
+      badge: "شرح • حل • تلخيص",
+      sub: "يشرح الدروس، يحل المسائل خطوة بخطوة، ويفهم الصور والتمارين بكل اللغات.",
+      chatSub: "شرح دروس • حل مسائل • قراءة صور",
+      color: "#2dd4bf",
+      welcome: "أهلاً بك في المساعد الدراسي من DARK_X. أرسل سؤالك أو صورة التمرين وسأشرح لك الحل خطوة بخطوة.",
+      prompts: ["لخّص لي قوانين نيوتن", "حل معادلة من الدرجة الثانية", "خطّة مراجعة سريعة للامتحان"]
+    },
+    {
+      id: "story",
+      name: "الراوي",
+      badge: "روايات • قصص • مشاهد",
+      sub: "قصص وروايات طويلة مقسّمة إلى فصول مشوّقة مع ملصقات ومشاهد مصوّرة.",
+      chatSub: "روايات • قصص • مشاهد • سجل محفوظ",
+      color: "#e879f9",
+      welcome: "أهلاً بك في عالم الراوي من DARK_X. اختر نوع القصة أو فكرتك وسأنسج لك رواية فخمة بفصول مشوّقة.",
+      prompts: ["رواية خيال علمي", "قصة غموض تاريخية", "حكاية هادئة قبل النوم"]
+    },
+    {
+      id: "cook",
+      name: "مساعد الطبخ",
+      badge: "وصفات • مقادير • بدائل",
+      sub: "وصفات عربية وعالمية مضبوطة، بدائل المكونات، وشرح خطوة بخطوة مع الصور.",
+      chatSub: "وصفات • مقادير • بدائل • سجل محفوظ",
+      color: "#fbbf24",
+      welcome: "أهلاً بك في مساعد الطبخ من DARK_X. قلّي شو المكونات يلي عندك أو صوّرها، وبعطيك وصفة جاهزة ومضبوطة!",
+      prompts: ["أكلة سريعة للعشاء", "بديل الكريمة بالطبخ", "وصفة حلويات فخمة"]
+    }
+  ];
+
+  const INFO_COPY = {
+    tr: {
+      title: "المترجم الذكي",
+      icon: ICONS.tr,
+      desc: "يترجم النصوص بلا حدود مجاناً، ويدعم ترجمة الصور بدقة عالية مع عرض النص الأصلي والمترجم وتنسيق واضح بكل اللغات.",
+      meta: "ترجمة نصوص لا محدودة • ترجمة صور بالذكاء الاصطناعي",
+      open: () => openTranslatorSafe()
+    },
+    hub: {
+      title: "مساعد DARK_X",
+      icon: ICONS.hub,
+      desc: "منظومة المساعدين الأربعة من شركة DARK_X: مفسّر الأحلام، المساعد الدراسي، الراوي مع مشاهد الروايات، ومساعد الطبخ — تدعم الصور وجميع اللغات مع سجل محفوظ خاص بكل مساعد وحدّ يومي عادل (10 رسائل لكل مساعد).",
+      meta: "4 مساعدين • سجل خاص • قراءة صور • 10 رسائل يومياً",
+      open: () => openHub()
+    }
+  };
+
   function injectStyles() {
-    if (document.getElementById("dx-tr-hub-addon-style-v3")) return;
-    const old = document.getElementById("dx-tr-hub-addon-style-v2");
-    if (old) old.remove();
+    if (document.getElementById("dx-tr-hub-v4-style")) return;
     const st = document.createElement("style");
-    st.id = "dx-tr-hub-addon-style-v3";
+    st.id = "dx-tr-hub-v4-style";
     st.textContent = `
-      .dx-info-pop{position:fixed;inset:0;z-index:100050;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(4,7,14,.86);backdrop-filter:blur(12px);font-family:"Cairo","Tajawal",system-ui,sans-serif;}
-      .dx-info-pop.open{display:flex;}
-      .dx-info-box{width:100%;max-width:390px;border-radius:22px;padding:18px;color:#f1f5f9;background:linear-gradient(165deg,#131d31,#090d16);border:1px solid rgba(247,215,116,.46);box-shadow:0 24px 68px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.1);}
-      .dx-info-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
-      .dx-info-brand{display:flex;align-items:center;gap:10px;}
-      .dx-info-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(247,215,116,.2),rgba(46,229,157,.16));border:1px solid rgba(247,215,116,.48);box-shadow:0 0 20px rgba(247,215,116,.18);}
-      .dx-info-title{font-size:16px;font-weight:900;color:#fff;}
-      .dx-info-body{font-size:13.2px;line-height:1.78;color:#cbd5e1;padding:13px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:14px;}
-      .dx-info-acts{display:flex;gap:8px;}
-      .dx-info-btn{flex:1;height:42px;border-radius:12px;border:none;cursor:pointer;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
-      .dx-info-btn.pri{color:#052016;background:linear-gradient(135deg,#2ee59d,#f7d774);box-shadow:0 6px 18px rgba(46,229,157,.28);}
-      .dx-info-btn.sec{color:#fde68a;background:rgba(247,215,116,.12);border:1px solid rgba(247,215,116,.38);}
-      .dx-info-x{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e2e8f0;cursor:pointer;font-size:16px;}
+      .dx-hub-icon-box{
+        width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;
+        background:radial-gradient(circle at 30% 25%, rgba(45,212,191,.20), rgba(15,23,42,.92));
+        border:1px solid rgba(56,189,248,.34);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 0 18px rgba(45,212,191,.16);
+        flex-shrink:0;
+      }
+      .dx-hub-icon-box svg{filter:drop-shadow(0 0 7px rgba(45,212,191,.42));display:block;}
+      .dx-hub-icon-box.is-dreams{background:radial-gradient(circle at 30% 25%, rgba(167,139,250,.22), rgba(15,23,42,.92));border-color:rgba(167,139,250,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(167,139,250,.18);}
+      .dx-hub-icon-box.is-dreams svg{filter:drop-shadow(0 0 8px rgba(167,139,250,.5));}
+      .dx-hub-icon-box.is-study{background:radial-gradient(circle at 30% 25%, rgba(45,212,191,.22), rgba(15,23,42,.92));border-color:rgba(45,212,191,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(45,212,191,.18);}
+      .dx-hub-icon-box.is-study svg{filter:drop-shadow(0 0 8px rgba(45,212,191,.5));}
+      .dx-hub-icon-box.is-story{background:radial-gradient(circle at 30% 25%, rgba(232,121,249,.22), rgba(15,23,42,.92));border-color:rgba(232,121,249,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(232,121,249,.18);}
+      .dx-hub-icon-box.is-story svg{filter:drop-shadow(0 0 8px rgba(232,121,249,.5));}
+      .dx-hub-icon-box.is-cook{background:radial-gradient(circle at 30% 25%, rgba(251,191,36,.22), rgba(15,23,42,.92));border-color:rgba(251,191,36,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(251,191,36,.18);}
+      .dx-hub-icon-box.is-cook svg{filter:drop-shadow(0 0 8px rgba(251,191,36,.5));}
 
-      #modDarkxAiHubModal{position:fixed;inset:0;z-index:100020;display:none;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 0%,rgba(18,36,52,.9),rgba(4,7,14,.96));backdrop-filter:blur(15px);font-family:"Cairo","Tajawal",system-ui,sans-serif;}
+      .dx-hub-icon-mini{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0;}
+      .dx-hub-icon-mini svg{width:20px;height:20px;filter:drop-shadow(0 0 6px rgba(45,212,191,.45));}
+
+      #modDarkxAiHubModal{
+        position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;
+        padding:12px;background:rgba(3,7,18,.80);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+        direction:rtl;font-family:inherit;
+      }
       #modDarkxAiHubModal.open{display:flex;}
-      .dx-hub-sheet{width:100%;max-width:540px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(165deg,rgba(16,24,40,.98),rgba(7,11,20,.99));border:1px solid rgba(247,215,116,.4);box-shadow:0 28px 86px rgba(0,0,0,.82),0 0 0 1px rgba(46,229,157,.14),inset 0 1px 0 rgba(255,255,255,.1);border-radius:24px;color:#f1f5f9;}
-      .dx-hub-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(90deg,rgba(247,215,116,.09),rgba(46,229,157,.07),rgba(56,189,248,.05));}
-      .dx-hub-hdr-main{display:flex;align-items:center;gap:11px;min-width:0;}
-      .dx-hub-logo{width:48px;height:48px;border-radius:15px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(145deg,rgba(247,215,116,.18),rgba(46,229,157,.16));border:1px solid rgba(247,215,116,.5);box-shadow:0 0 22px rgba(46,229,157,.2);}
-      .dx-hub-title{font-size:16.5px;font-weight:900;color:#fff;}
-      .dx-hub-sub{font-size:11.2px;color:#94a3b8;margin-top:2px;}
-      .dx-hub-hbtn{width:38px;height:38px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e2e8f0;display:grid;place-items:center;flex-shrink:0;transition:.16s;}
-      .dx-hub-hbtn:hover{border-color:rgba(247,215,116,.5);color:#fff;}
-      .dx-hub-grid-view{padding:15px;overflow-y:auto;}
-      .dx-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
-      .dx-hub-card{cursor:pointer;text-align:start;padding:15px 13px;border-radius:19px;background:linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:9px;transition:transform .18s ease,border-color .2s ease,box-shadow .2s ease;}
-      .dx-hub-card:hover{transform:translateY(-2px);}
-      .dx-hub-card[data-p="dreams"]{border-color:rgba(167,139,250,.28);}
-      .dx-hub-card[data-p="study"]{border-color:rgba(46,229,157,.28);}
-      .dx-hub-card[data-p="story"]{border-color:rgba(244,114,182,.28);}
-      .dx-hub-card[data-p="cook"]{border-color:rgba(251,191,36,.28);}
-      .dx-hub-card[data-p="dreams"]:hover{border-color:rgba(167,139,250,.75);box-shadow:0 10px 28px rgba(139,92,246,.22);}
-      .dx-hub-card[data-p="study"]:hover{border-color:rgba(46,229,157,.75);box-shadow:0 10px 28px rgba(46,229,157,.22);}
-      .dx-hub-card[data-p="story"]:hover{border-color:rgba(244,114,182,.75);box-shadow:0 10px 28px rgba(244,114,182,.22);}
-      .dx-hub-card[data-p="cook"]:hover{border-color:rgba(251,191,36,.75);box-shadow:0 10px 28px rgba(251,191,36,.22);}
-      .dx-hub-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;}
-      .dx-hub-card-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.35);}
-      .dx-hub-card[data-p="dreams"] .dx-hub-card-ic{background:linear-gradient(145deg,rgba(139,92,246,.26),rgba(247,215,116,.14));border-color:rgba(167,139,250,.48);}
-      .dx-hub-card[data-p="study"]  .dx-hub-card-ic{background:linear-gradient(145deg,rgba(56,189,248,.24),rgba(46,229,157,.18));border-color:rgba(46,229,157,.48);}
-      .dx-hub-card[data-p="story"]  .dx-hub-card-ic{background:linear-gradient(145deg,rgba(244,114,182,.24),rgba(247,215,116,.16));border-color:rgba(244,114,182,.48);}
-      .dx-hub-card[data-p="cook"]   .dx-hub-card-ic{background:linear-gradient(145deg,rgba(251,191,36,.26),rgba(251,146,60,.16));border-color:rgba(251,191,36,.48);}
-      .dx-hub-qbadge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(46,229,157,.16);color:#6ee7b7;border:1px solid rgba(46,229,157,.38);direction:ltr;}
-      .dx-hub-qbadge.empty{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(248,113,113,.42);}
-      .dx-hub-card-name{font-size:14.4px;font-weight:800;color:#fff;}
-      .dx-hub-card-tag{font-size:10px;font-weight:700;padding:2.5px 9px;border-radius:999px;width:fit-content;background:rgba(255,255,255,.07);color:#fde68a;border:1px solid rgba(247,215,116,.28);}
-      .dx-hub-card-desc{font-size:11.2px;line-height:1.54;color:#94a3b8;}
-      .dx-hub-footer-note{margin-top:14px;text-align:center;font-size:11.3px;font-weight:700;color:#6ee7b7;display:flex;align-items:center;justify-content:center;gap:7px;}
-      .dx-hub-dot{width:8px;height:8px;border-radius:50%;background:#2ee59d;box-shadow:0 0 10px #2ee59d;}
+      .dx-hub-shell{
+        width:100%;max-width:440px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
+        background:linear-gradient(180deg, rgba(13,20,33,.98) 0%, rgba(9,14,24,.99) 100%);
+        border:1px solid rgba(56,189,248,.22);border-radius:22px;
+        box-shadow:0 24px 60px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.04) inset;
+        color:#f1f5f9;
+      }
+      .dx-hub-head{
+        display:flex;align-items:center;justify-content:space-between;gap:10px;
+        padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.12);
+        background:rgba(15,23,42,.55);
+      }
+      .dx-hub-title-wrap{display:flex;align-items:center;gap:10px;min-width:0;}
+      .dx-hub-title{font-size:16px;font-weight:800;color:#f8fafc;line-height:1.25;}
+      .dx-hub-sub{font-size:11.5px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .dx-hub-x{
+        width:36px;height:36px;border-radius:12px;border:1px solid rgba(148,163,184,.2);
+        background:rgba(30,41,59,.55);color:#cbd5e1;font-size:18px;cursor:pointer;
+        display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+      }
+      .dx-hub-grid{
+        display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px;overflow-y:auto;
+      }
+      .dx-hub-tile{
+        display:flex;flex-direction:column;gap:8px;padding:13px 12px;border-radius:18px;
+        background:linear-gradient(160deg, rgba(20,28,44,.92), rgba(11,17,29,.96));
+        border:1px solid rgba(148,163,184,.16);cursor:pointer;text-align:right;color:#e2e8f0;
+        transition:transform .14s ease, border-color .14s ease;
+      }
+      .dx-hub-tile:active{transform:scale(.98);}
+      .dx-hub-tile-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+      .dx-hub-qpill{
+        font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;
+        background:rgba(16,185,129,.14);color:#6ee7b7;border:1px solid rgba(16,185,129,.35);direction:ltr;
+      }
+      .dx-hub-qpill.empty{background:rgba(244,63,94,.14);color:#fda4af;border-color:rgba(244,63,94,.38);}
+      .dx-hub-tname{font-size:14px;font-weight:800;color:#f8fafc;}
+      .dx-hub-tbadge{
+        font-size:10.5px;padding:3px 8px;border-radius:999px;align-self:flex-start;
+        background:rgba(250,204,21,.08);color:#fde68a;border:1px solid rgba(250,204,21,.22);
+      }
+      .dx-hub-tdesc{font-size:11.5px;line-height:1.5;color:#94a3b8;}
+      .dx-hub-foot{
+        padding:10px 14px;text-align:center;font-size:11.5px;color:#5eead4;font-weight:600;
+        border-top:1px solid rgba(148,163,184,.1);background:rgba(10,16,28,.8);
+        display:flex;align-items:center;justify-content:center;gap:7px;
+      }
+      .dx-hub-dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981;flex-shrink:0;}
 
-      .dx-hub-chat-view{display:none;flex-direction:column;flex:1;min-height:0;}
-      .dx-hub-chat-view.active{display:flex;}
-      .dx-hub-chat-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);}
-      .dx-hub-pill{font-size:10.8px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(46,229,157,.16);color:#6ee7b7;border:1px solid rgba(46,229,157,.38);}
-      .dx-hub-pill.warn{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(248,113,113,.4);}
-      .dx-hub-text-btn{cursor:pointer;font-size:11.2px;font-weight:700;padding:5px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e2e8f0;}
-      .dx-hub-stage{position:relative;flex:1;display:flex;flex-direction:column;min-height:260px;max-height:52vh;overflow:hidden;}
-      .dx-hub-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;opacity:.22;}
-      .dx-hub-wm-svg{width:205px;height:205px;filter:drop-shadow(0 0 22px rgba(46,229,157,.35));}
-      .dx-hub-msgs{position:relative;z-index:1;flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:10px;}
-      .dx-hub-msg{max-width:89%;padding:10px 13px;border-radius:16px;font-size:13.3px;line-height:1.72;white-space:pre-wrap;word-break:break-word;backdrop-filter:blur(6px);}
-      .dx-hub-msg.user{align-self:flex-start;background:linear-gradient(135deg,rgba(46,229,157,.22),rgba(56,189,248,.18));border:1px solid rgba(46,229,157,.38);color:#fff;}
-      .dx-hub-msg.bot{align-self:flex-end;background:rgba(15,23,42,.78);border:1px solid rgba(247,215,116,.24);color:#f1f5f9;}
-      .dx-hub-msg img.dx-hub-att{display:block;max-width:210px;max-height:180px;border-radius:11px;margin-bottom:7px;border:1px solid rgba(247,215,116,.4);object-fit:cover;}
-      .dx-hub-msg-act{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:#64748b;}
-      .dx-hub-copy{cursor:pointer;font-size:10.5px;padding:3px 9px;border-radius:8px;border:1px solid rgba(247,215,116,.34);background:rgba(247,215,116,.12);color:#fde68a;}
-      .dx-hub-chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px 9px;border-top:1px solid rgba(255,255,255,.05);background:rgba(10,15,26,.65);}
-      .dx-hub-chip{cursor:pointer;font-size:11px;padding:5.5px 11px;border-radius:999px;background:rgba(255,255,255,.055);border:1px solid rgba(247,215,116,.22);color:#e2e8f0;transition:.15s;}
-      .dx-hub-chip:hover{border-color:rgba(46,229,157,.55);color:#fff;}
-      .dx-hub-preview{display:none;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid rgba(255,255,255,.08);background:rgba(247,215,116,.07);}
-      .dx-hub-preview.show{display:flex;}
-      .dx-hub-preview img{width:40px;height:40px;border-radius:9px;object-fit:cover;}
-      .dx-hub-composer{display:flex;align-items:flex-end;gap:8px;padding:10px 11px 12px;border-top:1px solid rgba(255,255,255,.1);background:rgba(7,11,20,.96);}
-      .dx-hub-input{flex:1;resize:none;min-height:42px;max-height:110px;border-radius:13px;padding:10px 12px;font-size:13.3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;outline:none;font-family:inherit;}
-      .dx-hub-input:focus{border-color:rgba(46,229,157,.55);}
-      .dx-hub-send{height:42px;padding:0 16px;border-radius:12px;border:none;cursor:pointer;font-weight:900;font-size:13px;color:#052016;background:linear-gradient(135deg,#2ee59d,#6ee7b7,#f7d774);box-shadow:0 6px 18px rgba(46,229,157,.28);flex-shrink:0;}
-      .dx-hub-send:disabled{opacity:.5;cursor:not-allowed;}
+      .dx-hub-toolbar{
+        display:flex;align-items:center;justify-content:space-between;gap:8px;
+        padding:9px 14px;border-bottom:1px solid rgba(148,163,184,.10);background:rgba(12,18,30,.7);
+      }
+      .dx-hub-tbtn{
+        padding:5px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.24);
+        background:rgba(30,41,59,.62);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;
+      }
+      .dx-hub-stage{
+        position:relative;flex:1;min-height:280px;max-height:56vh;overflow-y:auto;padding:14px;
+        display:flex;flex-direction:column;gap:10px;background:#0a0f1a;
+      }
+      .dx-hub-wm{
+        position:sticky;top:50%;transform:translateY(-50%);
+        align-self:center;width:190px;height:190px;margin:-95px auto -95px;
+        display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;z-index:0;
+      }
+      .dx-hub-wm-img{
+        width:180px;height:180px;object-fit:contain;opacity:0.12;
+        filter:drop-shadow(0 0 18px rgba(45,212,191,.30));
+        pointer-events:none;user-select:none;
+      }
+      .dx-hub-msg{
+        position:relative;z-index:1;max-width:86%;padding:11px 13px;border-radius:15px;
+        font-size:13.5px;line-height:1.62;white-space:pre-wrap;word-wrap:break-word;
+      }
+      .dx-hub-msg.bot{
+        align-self:flex-start;background:rgba(20,28,44,.90);border:1px solid rgba(148,163,184,.18);color:#e2e8f0;
+        backdrop-filter:blur(4px);
+      }
+      .dx-hub-msg.user{
+        align-self:flex-end;background:linear-gradient(135deg, rgba(16,185,129,.22), rgba(14,165,233,.20));
+        border:1px solid rgba(45,212,191,.34);color:#f8fafc;
+      }
+      .dx-hub-msg img{max-width:100%;border-radius:10px;margin-bottom:6px;display:block;}
+      .dx-hub-chips{
+        display:flex;gap:7px;overflow-x:auto;padding:8px 12px 4px;scrollbar-width:none;background:#0a0f1a;
+      }
+      .dx-hub-chips::-webkit-scrollbar{display:none;}
+      .dx-hub-chip{
+        white-space:nowrap;font-size:11.5px;padding:6px 11px;border-radius:999px;
+        background:rgba(30,41,59,.7);border:1px solid rgba(148,163,184,.2);color:#cbd5e1;cursor:pointer;flex-shrink:0;
+      }
+      .dx-hub-imgprev{display:none;align-items:center;gap:8px;padding:6px 12px;background:#0d1422;border-top:1px solid rgba(148,163,184,.1);}
+      .dx-hub-imgprev.show{display:flex;}
+      .dx-hub-imgprev img{width:42px;height:42px;border-radius:8px;object-fit:cover;}
+      .dx-hub-composer{
+        display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgba(148,163,184,.12);
+        background:rgba(12,18,30,.95);
+      }
+      .dx-hub-imgbtn{
+        width:40px;height:40px;border-radius:12px;border:1px solid rgba(250,204,21,.30);
+        background:rgba(250,204,21,.08);color:#fde047;display:inline-flex;align-items:center;justify-content:center;
+        cursor:pointer;flex-shrink:0;
+      }
+      .dx-hub-inp{
+        flex:1;min-width:0;height:40px;padding:0 12px;border-radius:12px;
+        border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.92);color:#f8fafc;
+        font-size:13px;outline:none;font-family:inherit;
+      }
+      .dx-hub-send{
+        height:40px;padding:0 16px;border-radius:12px;border:none;cursor:pointer;font-weight:800;font-size:13px;
+        background:linear-gradient(135deg, #34d399, #fde047);color:#06121b;flex-shrink:0;
+      }
+
+      #dxTrHubInfoPop{
+        position:fixed;inset:0;z-index:99995;display:none;align-items:center;justify-content:center;
+        padding:16px;background:rgba(2,6,23,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+        direction:rtl;
+      }
+      #dxTrHubInfoPop.open{display:flex;}
+      .dx-info-card{
+        width:100%;max-width:360px;background:linear-gradient(180deg, rgba(16,24,39,.98), rgba(10,16,28,.99));
+        border:1px solid rgba(56,189,248,.30);border-radius:20px;padding:18px;
+        box-shadow:0 22px 50px rgba(0,0,0,.62);color:#f1f5f9;
+      }
+      .dx-info-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+      .dx-info-title{font-size:16px;font-weight:800;color:#f8fafc;flex:1;}
+      .dx-info-desc{font-size:13.5px;line-height:1.68;color:#cbd5e1;margin-bottom:10px;}
+      .dx-info-meta{font-size:11.5px;color:#94a3b8;margin-bottom:16px;}
+      .dx-info-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+      .dx-info-speak{
+        padding:8px 13px;border-radius:11px;border:1px solid rgba(250,204,21,.34);
+        background:rgba(250,204,21,.08);color:#fde047;font-size:12.5px;font-weight:700;cursor:pointer;
+      }
+      .dx-info-open{
+        padding:8px 22px;border-radius:999px;border:1px solid rgba(56,189,248,.42);
+        background:rgba(14,165,233,.18);color:#e0f2fe;font-size:13px;font-weight:800;cursor:pointer;
+      }
+
+      #dxCustomActivityBlock{
+        margin:8px 0 12px;padding:10px;border-radius:14px;
+        background:rgba(15,23,42,.72);border:1px solid rgba(56,189,248,.22);direction:rtl;
+      }
+      .dx-act-hdr{font-size:12px;font-weight:800;color:#5eead4;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;}
+      .dx-act-row{
+        display:flex;align-items:center;justify-content:space-between;gap:8px;
+        padding:7px 9px;border-radius:10px;background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.12);
+        margin-bottom:6px;font-size:12px;color:#e2e8f0;
+      }
+      .dx-act-row:last-child{margin-bottom:0;}
+      .dx-act-time{font-size:10.5px;color:#94a3b8;margin-top:2px;}
+      .dx-act-del{
+        background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.3);color:#fda4af;
+        border-radius:8px;padding:2px 7px;font-size:12px;cursor:pointer;flex-shrink:0;
+      }
     `;
     document.head.appendChild(st);
   }
 
-  function showInfoPopup({ iconHtml, title, body, onOpen }) {
-    injectStyles();
-    let pop = document.getElementById("dxTrHubInfoPop");
-    if (!pop) {
-      pop = document.createElement("div");
-      pop.id = "dxTrHubInfoPop";
-      pop.className = "dx-info-pop";
-      pop.innerHTML = `
-        <div class="dx-info-box" role="dialog" aria-modal="true">
-          <div class="dx-info-top">
-            <div class="dx-info-brand">
-              <div class="dx-info-ic" id="dxInfoIc"></div>
-              <div class="dx-info-title" id="dxInfoTitle"></div>
-            </div>
-            <button type="button" class="dx-info-x" id="dxInfoX">×</button>
-          </div>
-          <div class="dx-info-body" id="dxInfoBody"></div>
-          <div class="dx-info-acts">
-            <button type="button" class="dx-info-btn sec" id="dxInfoSpeak"></button>
-            <button type="button" class="dx-info-btn pri" id="dxInfoOpen"></button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(pop);
-      pop.addEventListener("click", (e) => { if (e.target === pop) pop.classList.remove("open"); });
-      pop.querySelector("#dxInfoX").onclick = () => pop.classList.remove("open");
-    }
-    const tr = t();
-    pop.dir = isRtl() ? "rtl" : "ltr";
-    pop.querySelector("#dxInfoIc").innerHTML = iconHtml;
-    pop.querySelector("#dxInfoTitle").textContent = title;
-    pop.querySelector("#dxInfoBody").textContent = body;
-    pop.querySelector("#dxInfoSpeak").textContent = tr.speakBtn;
-    pop.querySelector("#dxInfoOpen").textContent = tr.openBtn;
-    pop.querySelector("#dxInfoSpeak").onclick = () => speakText(`${title}. ${body}`);
-    pop.querySelector("#dxInfoOpen").onclick = () => { pop.classList.remove("open"); onOpen && onOpen(); };
-    pop.classList.add("open");
+  function readJson(k, fb) { try { return JSON.parse(localStorage.getItem(k) || "") || fb; } catch { return fb; } }
+  function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+  function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+  function getRemaining(id) {
+    const q = readJson(K_QUOTA, {});
+    const day = todayKey();
+    const used = (q[day] && Number(q[day][id])) || 0;
+    return Math.max(0, DAILY_LIMIT - used);
   }
-
-  function hookTranslatorCardAndOpen() {
-    if (window.openDarkxAiTranslator && !window.openDarkxAiTranslator.__dxLogged) {
-      const origOpen = window.openDarkxAiTranslator;
-      const wrapped = function (...args) {
-        logDxActivity(t().trTitle, "فتح");
-        return origOpen.apply(this, args);
-      };
-      wrapped.__dxLogged = true;
-      window.openDarkxAiTranslator = wrapped;
-    }
-
-    const trCard = document.querySelector('[data-dx-tr-card="home"]');
-    if (trCard && !trCard.__dxPlusFixed) {
-      trCard.__dxPlusFixed = true;
-      trCard.addEventListener("click", (e) => {
-        const btn = e.target && e.target.closest ? e.target.closest("button") : null;
-        if (!btn) { logDxActivity(t().trTitle, "فتح"); return; }
-        const txt = (btn.textContent || "").trim();
-        const isPlus = txt === "+" || btn.innerHTML.includes("M12 5v14");
-        if (isPlus) {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation();
-          logDxActivity(t().trTitle, "عرض الشرح");
-          showInfoPopup({
-            iconHtml: SVGS.tr(),
-            title: t().trTitle,
-            body: t().trExp,
-            onOpen: () => window.openDarkxAiTranslator && window.openDarkxAiTranslator()
-          });
-        }
-      }, true);
-    }
-
-    const trDrawer = document.querySelector('[data-dx-tr-card="drawer"]');
-    if (trDrawer && !trDrawer.__dxLogFixed) {
-      trDrawer.__dxLogFixed = true;
-      trDrawer.addEventListener("click", () => logDxActivity(t().trTitle, "من الاختصارات"), true);
-    }
+  function incUsed(id) {
+    const q = readJson(K_QUOTA, {});
+    const day = todayKey();
+    if (!q[day]) q[day] = {};
+    q[day][id] = (Number(q[day][id]) || 0) + 1;
+    writeJson(K_QUOTA, q);
   }
+  function getHist(id) { const all = readJson(K_HIST, {}); return Array.isArray(all[id]) ? all[id] : []; }
+  function saveHist(id, arr) { const all = readJson(K_HIST, {}); all[id] = arr.slice(-40); writeJson(K_HIST, all); }
 
-  let activePersona = null;
-  let pendingImage = null;
-
-  function buildModal() {
-    let m = document.getElementById("modDarkxAiHubModal");
-    if (m) return m;
-    injectStyles();
-    m = document.createElement("div");
-    m.id = "modDarkxAiHubModal";
-    m.innerHTML = `
-      <div class="dx-hub-sheet" role="dialog" aria-modal="true">
-        <div class="dx-hub-hdr">
-          <div class="dx-hub-hdr-main">
-            <div class="dx-hub-logo" id="dxHubHdrIcon">${SVGS.hub(26)}</div>
-            <div>
-              <div class="dx-hub-title" id="dxHubHdrTitle"></div>
-              <div class="dx-hub-sub" id="dxHubHdrSub"></div>
-            </div>
-          </div>
-          <button type="button" class="dx-hub-hbtn" id="dxHubCloseBtn">×</button>
-        </div>
-
-        <div class="dx-hub-grid-view" id="dxHubGridView">
-          <div class="dx-hub-grid" id="dxHubGridMount"></div>
-          <div class="dx-hub-footer-note"><span class="dx-hub-dot"></span><span id="dxHubFooterTxt"></span></div>
-        </div>
-
-        <div class="dx-hub-chat-view" id="dxHubChatView">
-          <div class="dx-hub-chat-bar">
-            <button type="button" class="dx-hub-text-btn" id="dxHubBackBtn"></button>
-            <span class="dx-hub-pill" id="dxHubQuotaPill"></span>
-            <button type="button" class="dx-hub-text-btn" id="dxHubClearBtn"></button>
-          </div>
-          <div class="dx-hub-stage">
-            <div class="dx-hub-wm">${SVGS.watermark()}</div>
-            <div class="dx-hub-msgs" id="dxHubMsgs"></div>
-          </div>
-          <div class="dx-hub-chips" id="dxHubChips"></div>
-          <div class="dx-hub-preview" id="dxHubPreview">
-            <img id="dxHubPreviewImg" alt="">
-            <span id="dxHubPreviewLbl" style="font-size:11.5px;color:#fde68a;flex:1"></span>
-            <button type="button" class="dx-hub-text-btn" id="dxHubRemoveImgBtn"></button>
-          </div>
-          <div class="dx-hub-composer">
-            <input type="file" id="dxHubImgInput" accept="image/*" style="display:none">
-            <button type="button" class="dx-hub-hbtn" id="dxHubAttachBtn" title="إرفاق صورة">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#f7d774" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 5px rgba(247,215,116,.5))"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
-            </button>
-            <textarea class="dx-hub-input" id="dxHubInput" rows="1"></textarea>
-            <button type="button" class="dx-hub-send" id="dxHubSendBtn"></button>
-          </div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(m);
-    m.addEventListener("click", (e) => { if (e.target === m) closeModal(); });
-    m.querySelector("#dxHubCloseBtn").onclick = closeModal;
-    m.querySelector("#dxHubBackBtn").onclick = showGrid;
-    m.querySelector("#dxHubClearBtn").onclick = () => {
-      if (!activePersona) return;
-      histories[activePersona] = [];
-      saveHistories();
-      renderMessages();
-    };
-    m.querySelector("#dxHubAttachBtn").onclick = () => m.querySelector("#dxHubImgInput").click();
-    m.querySelector("#dxHubImgInput").onchange = async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      try {
-        pendingImage = await compressImgFile(f);
-        m.querySelector("#dxHubPreviewImg").src = pendingImage.dataUrl;
-        m.querySelector("#dxHubPreviewLbl").textContent = f.name;
-        m.querySelector("#dxHubPreview").classList.add("show");
-      } catch {}
-      e.target.value = "";
-    };
-    m.querySelector("#dxHubRemoveImgBtn").onclick = clearPendingImage;
-    m.querySelector("#dxHubSendBtn").onclick = sendMessage;
-    m.querySelector("#dxHubInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-    });
-    return m;
-  }
-
-  function clearPendingImage() {
-    pendingImage = null;
-    const p = document.getElementById("dxHubPreview");
-    if (p) p.classList.remove("show");
-  }
-
-  function updateQuotaPill() {
-    if (!activePersona) return;
-    const rem = getRemaining(activePersona);
-    const pill = document.getElementById("dxHubQuotaPill");
-    const send = document.getElementById("dxHubSendBtn");
-    if (pill) {
-      pill.textContent = `${t().leftLbl} ${rem}/${DAILY_LIMIT}`;
-      pill.classList.toggle("warn", rem === 0);
-    }
-    if (send) send.disabled = rem === 0;
-  }
-
-  function renderGrid() {
-    const tr = t();
-    const m = buildModal();
-    m.dir = isRtl() ? "rtl" : "ltr";
-    m.querySelector("#dxHubHdrIcon").innerHTML = SVGS.hub(26);
-    m.querySelector("#dxHubHdrTitle").innerHTML = isRtl()
-      ? `مساعد <span dir="ltr">DARK_X</span>`
-      : tr.hubTitle;
-    m.querySelector("#dxHubHdrSub").textContent = tr.hubSub;
-    m.querySelector("#dxHubFooterTxt").textContent = tr.footerNote;
-    const mount = m.querySelector("#dxHubGridMount");
-    mount.innerHTML = ["dreams", "study", "story", "cook"].map((key) => {
-      const p = tr.personas[key];
-      const rem = getRemaining(key);
-      return `
-        <button type="button" class="dx-hub-card" data-p="${key}">
-          <div class="dx-hub-card-top">
-            <div class="dx-hub-card-ic">${SVGS[key]()}</div>
-            <span class="dx-hub-qbadge ${rem === 0 ? "empty" : ""}">${rem}/${DAILY_LIMIT}</span>
-          </div>
-          <div class="dx-hub-card-name">${p.name}</div>
-          <span class="dx-hub-card-tag">${p.tag}</span>
-          <div class="dx-hub-card-desc">${p.desc}</div>
-        </button>`;
-    }).join("");
-    mount.querySelectorAll(".dx-hub-card").forEach((btn) => {
-      btn.onclick = () => openPersona(btn.getAttribute("data-p"));
+  function logDxActivity(label, detail) {
+    const now = new Date();
+    const ts = now.toISOString();
+    const timeStr = now.toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" }) + " • " +
+                    now.toLocaleDateString("ar-SY", { month: "2-digit", day: "2-digit" });
+    const entry = { id: "dxa_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), label, detail: detail || "", time: timeStr, ts };
+    const list = readJson(K_ACT, []);
+    if (list.length && list[0].label === label && (Date.now() - new Date(list[0].ts).getTime()) < 1500) return;
+    list.unshift(entry);
+    writeJson(K_ACT, list.slice(0, 50));
+    ["logActivity","addActivity","recordActivity","pushActivity","appendActivity","dxLogActivity","trackActivity"].forEach(fn => {
+      try { if (typeof window[fn] === "function") window[fn](label, detail || ""); } catch {}
     });
   }
 
-  function showGrid() {
-    activePersona = null;
-    clearPendingImage();
-    const m = buildModal();
-    renderGrid();
-    m.querySelector("#dxHubGridView").style.display = "block";
-    m.querySelector("#dxHubChatView").classList.remove("active");
-  }
-
-  function openPersona(key) {
-    activePersona = key;
-    clearPendingImage();
-    const tr = t();
-    const p = tr.personas[key];
-    logDxActivity(tr.hubTitle, p.name);
-    const m = buildModal();
-    m.dir = isRtl() ? "rtl" : "ltr";
-    m.querySelector("#dxHubHdrIcon").innerHTML = SVGS[key]();
-    m.querySelector("#dxHubHdrTitle").textContent = p.name;
-    m.querySelector("#dxHubHdrSub").textContent = `${p.tag} • ${tr.historyLbl}`;
-    m.querySelector("#dxHubBackBtn").textContent = tr.back;
-    m.querySelector("#dxHubClearBtn").textContent = tr.clear;
-    m.querySelector("#dxHubRemoveImgBtn").textContent = tr.removeImg;
-    m.querySelector("#dxHubSendBtn").textContent = tr.send;
-    m.querySelector("#dxHubInput").placeholder = tr.placeholder;
-    m.querySelector("#dxHubGridView").style.display = "none";
-    m.querySelector("#dxHubChatView").classList.add("active");
-    updateQuotaPill();
-    renderMessages();
-    const chips = m.querySelector("#dxHubChips");
-    chips.innerHTML = p.chips.map(c => `<button type="button" class="dx-hub-chip">${c}</button>`).join("");
-    chips.querySelectorAll(".dx-hub-chip").forEach((b) => {
-      b.onclick = () => {
-        if (getRemaining(activePersona) <= 0) return;
-        m.querySelector("#dxHubInput").value = b.textContent;
-        sendMessage();
-      };
-    });
-  }
-
-  function renderMessages() {
-    const tr = t();
-    const p = tr.personas[activePersona];
-    const box = document.getElementById("dxHubMsgs");
-    if (!box || !p) return;
-    box.innerHTML = "";
-    const list = histories[activePersona] || [];
-    if (!list.length) {
-      const w = document.createElement("div");
-      w.className = "dx-hub-msg bot";
-      w.textContent = p.welcome;
-      box.appendChild(w);
-    } else {
-      list.forEach((item) => {
-        const d = document.createElement("div");
-        d.className = "dx-hub-msg " + item.role;
-        if (item.imgUrl) {
-          const im = document.createElement("img");
-          im.src = item.imgUrl;
-          im.className = "dx-hub-att";
-          d.appendChild(im);
-        }
-        const txt = document.createElement("div");
-        txt.textContent = item.text;
-        d.appendChild(txt);
-        const meta = document.createElement("div");
-        meta.className = "dx-hub-msg-act";
-        const tsSpan = document.createElement("span");
-        tsSpan.textContent = item.ts ? new Date(item.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-        meta.appendChild(tsSpan);
-        if (item.role === "bot") {
-          const cb = document.createElement("button");
-          cb.type = "button";
-          cb.className = "dx-hub-copy";
-          cb.textContent = tr.copy;
-          cb.onclick = () => {
-            navigator.clipboard?.writeText(item.text).catch(() => {});
-            cb.textContent = tr.copied;
-            setTimeout(() => { cb.textContent = tr.copy; }, 1400);
-          };
-          meta.appendChild(cb);
-        }
-        d.appendChild(meta);
-        box.appendChild(d);
+  function injectIntoActivityModal() {
+    const items = readJson(K_ACT, []);
+    const modals = Array.from(document.querySelectorAll('[id*="Activity" i], [id*="activity" i], .modal, [role="dialog"]'))
+      .filter(el => {
+        if (el.id === "modDarkxAiHubModal" || el.id === "dxTrHubInfoPop") return false;
+        const cs = getComputedStyle(el);
+        if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
+        const t = el.textContent || "";
+        return t.includes("نشاطي") && (t.includes("حذف") || t.includes("سجل") || t.includes("الكل") || t.includes("مسح") || t.includes("الوقت") || t.includes("نشاط"));
       });
+    if (!modals.length) return;
+    const modal = modals[modals.length - 1];
+    const body = modal.querySelector('.modal-body, [id*="Mount" i], [id*="List" i], [id*="Body" i]') || modal;
+    let box = modal.querySelector("#dxCustomActivityBlock");
+    if (!items.length) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "dxCustomActivityBlock";
+      body.insertBefore(box, body.firstChild);
     }
-    box.scrollTop = box.scrollHeight;
+    box.innerHTML = `<div class="dx-act-hdr"><span>نشاط المترجم ومساعد <span dir="ltr">DARK_X</span> (${items.length})</span><button type="button" class="dx-act-del" id="dxActClearAll">مسح</button></div>` +
+      items.slice(0, 15).map(it => `
+        <div class="dx-act-row" data-act-id="${it.id}">
+          <div>
+            <div style="font-weight:700">${escapeHtml(it.label)}</div>
+            <div class="dx-act-time">${escapeHtml(it.time || "")}</div>
+          </div>
+          <button type="button" class="dx-act-del" data-act-del="${it.id}">×</button>
+        </div>`).join("");
+    const clr = box.querySelector("#dxActClearAll");
+    if (clr) clr.onclick = (e) => { e.stopPropagation(); writeJson(K_ACT, []); box.remove(); };
+    box.querySelectorAll("[data-act-del]").forEach(b => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        const id = b.getAttribute("data-act-del");
+        writeJson(K_ACT, readJson(K_ACT, []).filter(x => x.id !== id));
+        injectIntoActivityModal();
+      };
+    });
   }
 
-  async function sendMessage() {
-    if (!activePersona) return;
-    const tr = t();
-    if (getRemaining(activePersona) <= 0) {
-      histories[activePersona].push({ role: "bot", text: tr.limitHit, ts: Date.now() });
-      saveHistories();
-      renderMessages();
-      updateQuotaPill();
+  function speakText(text) {
+    try {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA"; u.rate = 0.96;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  let currentInfoKey = null;
+  function ensureInfoPopup() {
+    let pop = document.getElementById("dxTrHubInfoPop");
+    if (pop) return pop;
+    pop = document.createElement("div");
+    pop.id = "dxTrHubInfoPop";
+    pop.innerHTML = `
+      <div class="dx-info-card" role="dialog" aria-modal="true">
+        <div class="dx-info-top">
+          <div class="dx-hub-icon-box" id="dxInfoIcon"></div>
+          <div class="dx-info-title" id="dxInfoTitle"></div>
+          <button type="button" class="dx-hub-x" id="dxInfoClose" aria-label="إغلاق">×</button>
+        </div>
+        <div class="dx-info-desc" id="dxInfoDesc"></div>
+        <div class="dx-info-meta" id="dxInfoMeta"></div>
+        <div class="dx-info-actions">
+          <button type="button" class="dx-info-speak" id="dxInfoSpeak">🔊 استماع للشرح</button>
+          <button type="button" class="dx-info-open" id="dxInfoOpen">فتح</button>
+        </div>
+      </div>`;
+    document.body.appendChild(pop);
+    pop.addEventListener("click", e => { if (e.target === pop) pop.classList.remove("open"); });
+    pop.querySelector("#dxInfoClose").addEventListener("click", () => pop.classList.remove("open"));
+    pop.querySelector("#dxInfoSpeak").addEventListener("click", () => {
+      const c = INFO_COPY[currentInfoKey];
+      if (c) speakText(c.title + ". " + c.desc);
+    });
+    pop.querySelector("#dxInfoOpen").addEventListener("click", () => {
+      const c = INFO_COPY[currentInfoKey];
+      pop.classList.remove("open");
+      if (c) c.open();
+    });
+    return pop;
+  }
+
+  function showInfoPopup(key) {
+    const c = INFO_COPY[key];
+    if (!c) return;
+    currentInfoKey = key;
+    const pop = ensureInfoPopup();
+    pop.querySelector("#dxInfoIcon").innerHTML = c.icon;
+    pop.querySelector("#dxInfoTitle").textContent = c.title;
+    pop.querySelector("#dxInfoDesc").textContent = c.desc;
+    pop.querySelector("#dxInfoMeta").textContent = c.meta;
+    pop.classList.add("open");
+    logDxActivity("عرض شرح " + c.title, "زر +");
+  }
+
+  function openTranslatorSafe() {
+    logDxActivity("فتح المترجم الذكي", "ترجمة نصوص وصور");
+    const priv = document.getElementById("modPrivacySecurityModal");
+    if (priv) priv.style.display = "none";
+    if (typeof window.openDarkxAiTranslator === "function") {
+      window.openDarkxAiTranslator();
       return;
     }
-    const inp = document.getElementById("dxHubInput");
-    const btn = document.getElementById("dxHubSendBtn");
-    const text = (inp.value || "").trim();
-    if (!text && !pendingImage) return;
-
-    const imgCopy = pendingImage ? { ...pendingImage } : null;
-    inp.value = "";
-    clearPendingImage();
-
-    histories[activePersona].push({ role: "user", text: text || "[صورة]", imgUrl: imgCopy?.dataUrl || "", ts: Date.now() });
-    const waitIdx = histories[activePersona].push({ role: "bot", text: tr.thinking, ts: Date.now() }) - 1;
-    renderMessages();
-    btn.disabled = true;
-
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          persona: activePersona,
-          message: text,
-          lang: getLangKey(),
-          history: histories[activePersona].slice(0, -2).slice(-10).map(h => ({ role: h.role, text: h.text })),
-          imageBase64: imgCopy?.base64 || null,
-          imageMime: imgCopy?.mime || null
-        })
-      });
-      if (!res.ok) throw new Error("not_ready");
-      const data = await res.json();
-      incUsed(activePersona);
-      histories[activePersona][waitIdx] = {
-        role: "bot",
-        text: data.reply || data.text || tr.offlineNotice,
-        imgUrl: data.imageUrl || "",
-        ts: Date.now()
-      };
-    } catch {
-      histories[activePersona][waitIdx] = { role: "bot", text: tr.offlineNotice, ts: Date.now() };
-    } finally {
-      saveHistories();
-      btn.disabled = getRemaining(activePersona) === 0;
-      renderMessages();
-      updateQuotaPill();
-    }
+    const m = document.getElementById("modAiTranslatorModal");
+    if (m) m.style.display = "flex";
   }
 
-  function openModal() {
-    logDxActivity(t().hubTitle, "فتح");
-    const m = buildModal();
-    showGrid();
-    m.classList.add("open");
+  let pendingImageData = null;
+  function ensureHubModal() {
+    let m = document.getElementById("modDarkxAiHubModal");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "modDarkxAiHubModal";
+    m.innerHTML = `<div class="dx-hub-shell" role="dialog" aria-modal="true" id="dxHubShell"></div>`;
+    document.body.appendChild(m);
+    m.addEventListener("click", e => { if (e.target === m) closeHub(); });
+    return m;
   }
-  function closeModal() {
+  function closeHub() {
     const m = document.getElementById("modDarkxAiHubModal");
     if (m) m.classList.remove("open");
+    pendingImageData = null;
   }
-  window.openDarkxAiHub = openModal;
-
-  function replaceFirstText(root, words, replacement) {
-    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = tw.nextNode())) {
-      if (words.some(w => (n.nodeValue || "").includes(w))) { n.nodeValue = replacement; return true; }
-    }
-    return false;
+  function openHub(assistantId) {
+    const priv = document.getElementById("modPrivacySecurityModal");
+    if (priv) priv.style.display = "none";
+    ensureHubModal().classList.add("open");
+    if (assistantId) renderChat(assistantId);
+    else { logDxActivity("فتح مساعد DARK_X", "مركز المساعدين الأربعة"); renderHome(); }
   }
+  window.openDarkxAiHub = openHub;
 
-  function injectHubHome() {
-    if (document.querySelector('[data-dx-hub-card="home"]')) return;
-    const anchor = document.querySelector('[data-dx-tr-card="home"]');
-    if (!anchor || !anchor.parentElement) return;
-    const tr = t();
-    const clone = anchor.cloneNode(true);
-    clone.setAttribute("data-dx-hub-card", "home");
-    clone.removeAttribute("data-dx-tr-card");
-    clone.removeAttribute("id");
-    replaceFirstText(clone, TR_WORDS, tr.hubTitle);
-    const descParts = ["ترجمة نصوص", "Unlimited text", "Traduction", "Безлимитный", "Unbegrenzte", "Sınırsız"];
-    const tw = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
-    let tn;
-    while ((tn = tw.nextNode())) {
-      if (descParts.some(p => (tn.nodeValue || "").includes(p))) { tn.nodeValue = tr.cardSub; break; }
-    }
-    const svgs = [...clone.querySelectorAll("svg")];
-    if (svgs.length) {
-      const origSvgs = [...anchor.querySelectorAll("svg")];
-      let target = svgs[0];
-      if (origSvgs.length === svgs.length) {
-        let bestIdx = 0, maxW = 0;
-        origSvgs.forEach((s, idx) => {
-          const w = s.getBoundingClientRect().width || parseFloat(getComputedStyle(s).width) || 0;
-          if (w > maxW) { maxW = w; bestIdx = idx; }
-        });
-        target = svgs[bestIdx];
-      }
-      target.outerHTML = SVGS.hub(24);
-    }
-    clone.addEventListener("click", (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest("button") : null;
-      if (btn) {
-        const txt = (btn.textContent || "").trim();
-        const isPlus = txt === "+" || btn.innerHTML.includes("M12 5v14");
-        const isSpk = btn.innerHTML.includes("11 5 6 9") || btn.innerHTML.includes("polygon");
-        e.preventDefault(); e.stopPropagation();
-        if (isSpk) { speakText(`${tr.hubTitle}. ${tr.hubExp}`); return; }
-        if (isPlus) {
-          logDxActivity(tr.hubTitle, "عرض الشرح");
-          showInfoPopup({ iconHtml: SVGS.hub(26), title: tr.hubTitle, body: tr.hubExp, onOpen: openModal });
-          return;
-        }
-      }
-      e.preventDefault(); e.stopPropagation();
-      openModal();
-    }, true);
-    anchor.insertAdjacentElement("afterend", clone);
-  }
-
-  function injectHubDrawer() {
-    document.querySelectorAll('[data-dx-tr-card="drawer"]').forEach((anchor) => {
-      if (!anchor.parentElement || anchor.parentElement.querySelector('[data-dx-hub-card="drawer"]')) return;
-      const tr = t();
-      const clone = anchor.cloneNode(true);
-      clone.setAttribute("data-dx-hub-card", "drawer");
-      clone.removeAttribute("data-dx-tr-card");
-      clone.removeAttribute("id");
-      replaceFirstText(clone, TR_WORDS, tr.hubTitle);
-      const svgs = [...clone.querySelectorAll("svg")];
-      if (svgs.length) {
-        const rtl = getComputedStyle(anchor).direction === "rtl" || document.documentElement.dir === "rtl";
-        let target = svgs[0];
-        if (svgs.length > 1) {
-          const origSvgs = [...anchor.querySelectorAll("svg")];
-          if (origSvgs.length === svgs.length) {
-            let bestIdx = 0, bestX = origSvgs[0].getBoundingClientRect().left;
-            origSvgs.forEach((s, idx) => {
-              const x = s.getBoundingClientRect().left;
-              if (rtl ? x > bestX : x < bestX) { bestX = x; bestIdx = idx; }
-            });
-            target = svgs[bestIdx];
-          }
-        }
-        target.outerHTML = SVGS.hub(20);
-      }
-      clone.addEventListener("click", (e) => {
-        e.preventDefault(); e.stopPropagation();
-        const menu = anchor.closest(".open, .show, [style*='display: block'], [style*='display: flex']");
-        openModal();
-        if (menu && menu.classList.contains("open")) menu.classList.remove("open");
-      }, true);
-      anchor.insertAdjacentElement("afterend", clone);
+  function renderHome() {
+    pendingImageData = null;
+    const shell = document.getElementById("dxHubShell");
+    if (!shell) return;
+    shell.innerHTML = `
+      <div class="dx-hub-head">
+        <div class="dx-hub-title-wrap">
+          <div class="dx-hub-icon-box">${ICONS.hub}</div>
+          <div>
+            <div class="dx-hub-title">مساعد <span dir="ltr">DARK_X</span></div>
+            <div class="dx-hub-sub">منظومة الذكاء المتخصص • خوادم <span dir="ltr">DARK_X</span></div>
+          </div>
+        </div>
+        <button type="button" class="dx-hub-x" id="dxHubCloseBtn" aria-label="إغلاق">×</button>
+      </div>
+      <div class="dx-hub-grid">
+        ${ASSISTANTS.map(a => {
+          const rem = getRemaining(a.id);
+          return `
+          <div class="dx-hub-tile" data-open-asst="${a.id}" style="border-color:${rem ? a.color+"44" : "rgba(244,63,94,.4)"}">
+            <div class="dx-hub-tile-top">
+              <div class="dx-hub-icon-box is-${a.id}">${ICONS[a.id]}</div>
+              <span class="dx-hub-qpill ${rem ? "" : "empty"}">${rem}/${DAILY_LIMIT}</span>
+            </div>
+            <div class="dx-hub-tname">${a.name}</div>
+            <div class="dx-hub-tbadge">${a.badge}</div>
+            <div class="dx-hub-tdesc">${a.sub}</div>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="dx-hub-foot">
+        <span class="dx-hub-dot"></span>
+        <span>خوادم <span dir="ltr">DARK_X</span> النشطة • 10 رسائل يومياً لكل مساعد</span>
+      </div>`;
+    shell.querySelector("#dxHubCloseBtn").onclick = closeHub;
+    shell.querySelectorAll("[data-open-asst]").forEach(el => {
+      el.onclick = () => renderChat(el.getAttribute("data-open-asst"));
     });
   }
 
-  function injectHubGuide() {
-    const mount = document.getElementById("privGuideCardsMount");
-    if (!mount || mount.querySelector('[data-dx-hub-card="guide"]')) return;
-    const anchor = mount.querySelector('[data-dx-tr-card="guide"]');
-    if (!anchor) return;
-    const tr = t();
-    const clone = anchor.cloneNode(true);
-    clone.setAttribute("data-dx-hub-card", "guide");
-    clone.removeAttribute("data-dx-tr-card");
-    clone.removeAttribute("id");
-    const numTag = clone.querySelector(".tag-mono");
-    if (numTag) numTag.textContent = "#30";
-    const emb = clone.querySelector(".guide-art-emblem");
-    if (emb) emb.innerHTML = SVGS.hub(28);
-    const titleEl = [...clone.querySelectorAll("div")].find(d => d.style && d.style.fontWeight === "900");
-    if (titleEl) titleEl.textContent = tr.hubTitle;
-    const bodyEl = clone.querySelector(".guide-card-body > div");
-    if (bodyEl) bodyEl.textContent = tr.hubExp;
-    const subTags = clone.querySelectorAll(".guide-card-body .tag-mono");
-    if (subTags.length) subTags[subTags.length - 1].textContent = tr.guideMeta;
-    const sp = clone.querySelectorAll("button")[0];
-    if (sp) sp.onclick = (e) => { e.stopPropagation(); speakText(`${tr.hubTitle}. ${tr.hubExp}`); };
-    const op = clone.querySelectorAll("button")[1];
-    if (op) {
-      op.textContent = tr.openBtn;
-      op.onclick = (e) => {
-        e.stopPropagation();
-        const pm = document.getElementById("modPrivacySecurityModal");
-        if (pm) pm.classList.remove("open");
-        openModal();
-      };
+  function renderChat(id) {
+    const a = ASSISTANTS.find(x => x.id === id);
+    if (!a) return renderHome();
+    pendingImageData = null;
+    logDxActivity("دخول " + a.name, "مساعد DARK_X");
+
+    const shell = document.getElementById("dxHubShell");
+    const rem = getRemaining(a.id);
+    const hist = getHist(a.id);
+
+    shell.innerHTML = `
+      <div class="dx-hub-head">
+        <div class="dx-hub-title-wrap">
+          <div class="dx-hub-icon-box is-${a.id}">${ICONS[a.id]}</div>
+          <div>
+            <div class="dx-hub-title">${a.name}</div>
+            <div class="dx-hub-sub">${a.chatSub}</div>
+          </div>
+        </div>
+        <button type="button" class="dx-hub-x" id="dxHubCloseBtn" aria-label="إغلاق">×</button>
+      </div>
+      <div class="dx-hub-toolbar">
+        <button type="button" class="dx-hub-tbtn" id="dxHubBack">رجوع</button>
+        <span class="dx-hub-qpill ${rem ? "" : "empty"}" id="dxHubRem">متبقي اليوم: ${rem}/${DAILY_LIMIT}</span>
+        <button type="button" class="dx-hub-tbtn" id="dxHubClear">مسح السجل</button>
+      </div>
+      <div class="dx-hub-stage" id="dxHubStage">
+        <div class="dx-hub-wm" aria-hidden="true">
+          <img class="dx-hub-wm-img" src="${DX_LOGO_DATA}" alt="" />
+        </div>
+      </div>
+      <div class="dx-hub-chips">
+        ${a.prompts.map(p => `<button type="button" class="dx-hub-chip" data-chip="${escapeHtml(p)}">${escapeHtml(p)}</button>`).join("")}
+      </div>
+      <div class="dx-hub-imgprev" id="dxHubImgPrev">
+        <img id="dxHubImgTag" src="" alt="" />
+        <span style="font-size:12px;color:#cbd5e1;flex:1">تم إرفاق صورة</span>
+        <button type="button" class="dx-hub-tbtn" id="dxHubImgRm">إزالة</button>
+      </div>
+      <div class="dx-hub-composer">
+        <input type="file" id="dxHubFile" accept="image/*" hidden />
+        <button type="button" class="dx-hub-imgbtn" id="dxHubImgBtn" aria-label="إرفاق صورة">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </button>
+        <input type="text" class="dx-hub-inp" id="dxHubInp" placeholder="اكتب رسالتك هنا أو أرفق صورة..." />
+        <button type="button" class="dx-hub-send" id="dxHubSend">إرسال</button>
+      </div>`;
+
+    const stage = shell.querySelector("#dxHubStage");
+    function appendBubble(role, text, img) {
+      const div = document.createElement("div");
+      div.className = "dx-hub-msg " + (role === "user" ? "user" : "bot");
+      if (img) { const im = document.createElement("img"); im.src = img; div.appendChild(im); }
+      const sp = document.createElement("span"); sp.textContent = text; div.appendChild(sp);
+      stage.appendChild(div);
+      stage.scrollTop = stage.scrollHeight;
+      return div;
     }
-    anchor.insertAdjacentElement("afterend", clone);
+
+    if (!hist.length) appendBubble("bot", a.welcome);
+    else hist.forEach(h => appendBubble(h.role, h.text, h.img || null));
+
+    shell.querySelector("#dxHubCloseBtn").onclick = closeHub;
+    shell.querySelector("#dxHubBack").onclick = renderHome;
+    shell.querySelector("#dxHubClear").onclick = () => { saveHist(a.id, []); renderChat(a.id); };
+    shell.querySelectorAll("[data-chip]").forEach(btn => {
+      btn.onclick = () => { shell.querySelector("#dxHubInp").value = btn.getAttribute("data-chip"); shell.querySelector("#dxHubSend").click(); };
+    });
+
+    const fileInp = shell.querySelector("#dxHubFile");
+    shell.querySelector("#dxHubImgBtn").onclick = () => fileInp.click();
+    shell.querySelector("#dxHubImgRm").onclick = () => { pendingImageData = null; shell.querySelector("#dxHubImgPrev").classList.remove("show"); fileInp.value = ""; };
+    fileInp.onchange = () => {
+      const f = fileInp.files && fileInp.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const maxW = 1024;
+          const sc = Math.min(1, maxW / Math.max(im.width, im.height));
+          const cv = document.createElement("canvas");
+          cv.width = Math.round(im.width * sc);
+          cv.height = Math.round(im.height * sc);
+          cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+          pendingImageData = cv.toDataURL("image/jpeg", 0.78);
+          shell.querySelector("#dxHubImgTag").src = pendingImageData;
+          shell.querySelector("#dxHubImgPrev").classList.add("show");
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    const sendBtn = shell.querySelector("#dxHubSend");
+    const textInp = shell.querySelector("#dxHubInp");
+    textInp.addEventListener("keydown", e => { if (e.key === "Enter") sendBtn.click(); });
+
+    sendBtn.onclick = async () => {
+      const msg = (textInp.value || "").trim();
+      const img = pendingImageData;
+      if (!msg && !img) return;
+      if (getRemaining(a.id) <= 0) {
+        appendBubble("bot", "انتهى حدّك اليومي لهذا المساعد (10/10). يتجدد الرصيد غداً بإذن الله.");
+        return;
+      }
+      textInp.value = ""; pendingImageData = null;
+      shell.querySelector("#dxHubImgPrev").classList.remove("show");
+      fileInp.value = "";
+
+      const cur = getHist(a.id);
+      const shownText = msg || "تم إرسال صورة";
+      appendBubble("user", shownText, img);
+      cur.push({ role: "user", text: shownText, img: img ? img : undefined });
+      saveHist(a.id, cur);
+
+      const waitEl = appendBubble("bot", "جارٍ المعالجة على خوادم DARK_X...");
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch(HUB_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            assistant: a.id,
+            message: msg || "حلّل هذه الصورة بدقة",
+            image: img || undefined,
+            history: cur.slice(-8).map(h => ({ role: h.role === "user" ? "user" : "assistant", text: h.text }))
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.reply) throw new Error(data.error || "تعذّر الاتصال بخوادم DARK_X حالياً.");
+        incUsed(a.id);
+        const remNow = getRemaining(a.id);
+        const remPill = shell.querySelector("#dxHubRem");
+        if (remPill) {
+          remPill.textContent = `متبقي اليوم: ${remNow}/${DAILY_LIMIT}`;
+          remPill.classList.toggle("empty", remNow === 0);
+        }
+        waitEl.querySelector("span").textContent = data.reply;
+        const updated = getHist(a.id);
+        updated.push({ role: "assistant", text: data.reply });
+        saveHist(a.id, updated);
+        stage.scrollTop = stage.scrollHeight;
+      } catch (err) {
+        waitEl.querySelector("span").textContent = err.message || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+      } finally {
+        sendBtn.disabled = false;
+      }
+    };
+  }
+
+  function isPlusButton(el) {
+    if (!el || !el.closest) return null;
+    const btn = el.closest("button, [role='button'], span, div");
+    if (!btn) return null;
+    const txt = (btn.textContent || "").trim();
+    if (txt === "+" || txt === "＋" || btn.getAttribute("data-dx-info-btn")) return btn;
+    return null;
+  }
+
+  function isSpeakerButton(el) {
+    if (!el || !el.closest) return null;
+    const btn = el.closest("button, [role='button'], [data-dx-speak-btn]");
+    if (!btn) return null;
+    if (btn.getAttribute("data-dx-speak-btn")) return btn;
+    const aria = (btn.getAttribute("aria-label") || "").toLowerCase();
+    if (aria.includes("صوت") || aria.includes("استماع") || aria.includes("speak") || aria.includes("audio")) return btn;
+    if ((btn.textContent || "").trim() === "" && btn.querySelector("svg") && btn.offsetWidth > 0 && btn.offsetWidth <= 52) return btn;
+    return null;
+  }
+
+  function mountHomeHubCard() {
+    const trCard = document.querySelector('[data-dx-tr-card="home"]');
+    if (!trCard || !trCard.parentElement) return;
+    if (document.querySelector('[data-dx-hub-card="home"]')) return;
+
+    const clone = trCard.cloneNode(true);
+    clone.setAttribute("data-dx-hub-card", "home");
+    clone.removeAttribute("data-dx-tr-card");
+    clone.style.borderColor = "rgba(52, 211, 153, 0.34)";
+
+    const firstSvg = clone.querySelector("svg");
+    if (firstSvg) {
+      const box = firstSvg.closest("div") || firstSvg.parentElement;
+      if (box) {
+        box.innerHTML = ICONS.hub;
+        box.style.boxShadow = "inset 0 1px 0 rgba(255,255,255,.08), 0 0 16px rgba(45,212,191,.18)";
+        box.style.borderColor = "rgba(56,189,248,.34)";
+      }
+    }
+
+    clone.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0) {
+        const t = (el.textContent || "").trim();
+        if (t === "المترجم الذكي") el.innerHTML = 'مساعد <span dir="ltr">DARK_X</span>';
+        else if (t.includes("ترجمة نصوص")) el.textContent = "تفسير أحلام • دراسة • روايات • طبخ";
+        else if (t === "+" || t === "＋") el.setAttribute("data-dx-info-btn", "hub");
+      }
+    });
+    clone.querySelectorAll("button").forEach(b => {
+      const t = (b.textContent || "").trim();
+      if (t === "+" || t === "＋") b.setAttribute("data-dx-info-btn", "hub");
+      else if (t === "" && b.querySelector("svg")) b.setAttribute("data-dx-speak-btn", "hub");
+    });
+
+    clone.onclick = null;
+    clone.querySelectorAll("[onclick]").forEach(x => x.removeAttribute("onclick"));
+    trCard.parentElement.insertBefore(clone, trCard.nextSibling);
+  }
+
+  function tagTranslatorCardButtons() {
+    const trCard = document.querySelector('[data-dx-tr-card="home"]');
+    if (!trCard) return;
+    trCard.querySelectorAll("button, [role='button']").forEach(b => {
+      const t = (b.textContent || "").trim();
+      if (t === "+" || t === "＋") b.setAttribute("data-dx-info-btn", "tr");
+      else if (t === "" && b.querySelector("svg")) b.setAttribute("data-dx-speak-btn", "tr");
+    });
+  }
+
+  function mountDrawerHubRow() {
+    const trRow = document.querySelector('[data-dx-tr-card="drawer"]');
+    if (!trRow || !trRow.parentElement) return;
+    if (document.querySelector('[data-dx-hub-card="drawer"]')) return;
+
+    const row = trRow.cloneNode(true);
+    row.setAttribute("data-dx-hub-card", "drawer");
+    row.removeAttribute("data-dx-tr-card");
+    row.onclick = null;
+    const svg = row.querySelector("svg");
+    if (svg && svg.parentElement) svg.outerHTML = `<span class="dx-hub-icon-mini">${ICONS.hub}</span>`;
+    row.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0 && (el.textContent || "").trim() === "المترجم الذكي") {
+        el.innerHTML = 'مساعد <span dir="ltr">DARK_X</span>';
+      }
+    });
+    trRow.parentElement.insertBefore(row, trRow.nextSibling);
+  }
+
+  function mountGuideHubCard() {
+    const mount = document.getElementById("privGuideCardsMount");
+    const trGuide = document.querySelector('[data-dx-tr-card="guide"]') || (mount && mount.lastElementChild);
+    if (!mount || !trGuide) return;
+    if (document.querySelector('[data-dx-hub-card="guide"]')) return;
+
+    const card = trGuide.cloneNode(true);
+    card.setAttribute("data-dx-hub-card", "guide");
+    card.removeAttribute("data-dx-tr-card");
+    card.onclick = null;
+    const iconBox = card.querySelector("svg") && card.querySelector("svg").closest("div");
+    if (iconBox && !iconBox.querySelector("button")) iconBox.innerHTML = ICONS.hub;
+
+    card.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0) {
+        const t = (el.textContent || "").trim();
+        if (t === "#29") el.textContent = "#30";
+        else if (t === "المترجم الذكي") el.innerHTML = 'مساعد <span dir="ltr">DARK_X</span>';
+        else if (t.includes("يترجم النصوص")) el.textContent = INFO_COPY.hub.desc;
+        else if (t.includes("ترجمة نصوص لا محدودة")) el.textContent = "4 مساعدين • سجل خاص • قراءة صور • 10 رسائل/يوم";
+      }
+    });
+    card.querySelectorAll("button").forEach(b => {
+      const t = (b.textContent || "").trim();
+      if (t.includes("فتح")) {
+        b.textContent = "فتح";
+        b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openHub(); };
+      } else if (b.querySelector("svg") || t.includes("🔊")) {
+        b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); speakText("مساعد DARK_X. " + INFO_COPY.hub.desc); };
+      }
+    });
+    mount.appendChild(card);
+
     const tab = document.getElementById("tabPrivGuide");
-    if (tab && tab.textContent.includes("(29)")) tab.textContent = tab.textContent.replace("(29)", "(30)");
+    if (tab && tab.textContent && tab.textContent.includes("(29)")) {
+      tab.textContent = tab.textContent.replace("(29)", "(30)");
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const target = e.target;
+    if (!target || !target.closest) return;
+
+    const hubHome = target.closest('[data-dx-hub-card="home"]');
+    if (hubHome) {
+      if (isPlusButton(target)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); showInfoPopup("hub"); return; }
+      if (isSpeakerButton(target)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); speakText("مساعد DARK_X. " + INFO_COPY.hub.desc); return; }
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); openHub(); return;
+    }
+
+    const trHome = target.closest('[data-dx-tr-card="home"]');
+    if (trHome) {
+      if (isPlusButton(target)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); showInfoPopup("tr"); return; }
+      if (isSpeakerButton(target)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); speakText("المترجم الذكي. " + INFO_COPY.tr.desc); return; }
+      logDxActivity("فتح المترجم الذكي", "ترجمة نصوص وصور");
+      return;
+    }
+
+    if (target.closest('[data-dx-hub-card="drawer"]')) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); openHub(); return;
+    }
+    if (target.closest('[data-dx-tr-card="drawer"]')) {
+      logDxActivity("فتح المترجم الذكي", "من قائمة الاختصارات");
+      return;
+    }
+    const trGuide = target.closest('[data-dx-tr-card="guide"]');
+    if (trGuide && target.closest("button") && (target.closest("button").textContent || "").includes("فتح")) {
+      logDxActivity("فتح المترجم الذكي", "من دليل الخصوصية #29");
+      return;
+    }
+    if ((target.textContent || "").includes("نشاطي")) {
+      setTimeout(injectIntoActivityModal, 120);
+      setTimeout(injectIntoActivityModal, 450);
+    }
+  }, true);
+
+  function syncAll() {
+    injectStyles();
+    mountHomeHubCard();
+    tagTranslatorCardButtons();
+    mountDrawerHubRow();
+    mountGuideHubCard();
+    injectIntoActivityModal();
   }
 
   let timer = null;
-  const runAll = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      hookTranslatorCardAndOpen();
-      injectHubHome();
-      injectHubDrawer();
-      injectHubGuide();
-    }, 150);
-  };
-  document.addEventListener("click", runAll, true);
-  const mo = new MutationObserver(runAll);
-  if (document.body) mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
-  runAll();
+  function scheduleSync() {
+    if (timer) return;
+    timer = setTimeout(() => { timer = null; syncAll(); }, 180);
+  }
+  syncAll();
+  new MutationObserver(scheduleSync).observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body>
