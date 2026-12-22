@@ -23218,8 +23218,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="darkx-tr-and-hub-addon">
 (() => {
-  if (window.DX_TR_HUB_ADDON_V2) return;
-  window.DX_TR_HUB_ADDON_V2 = true;
+  if (window.DX_TR_HUB_ADDON_V3) return;
+  window.DX_TR_HUB_ADDON_V3 = true;
 
   const API_URL = "/api/assistant";
   const DAILY_LIMIT = 10;
@@ -23240,7 +23240,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       cardSub: "تفسير أحلام • دراسة • روايات • طبخ",
       hubExp: "منظومة المساعدين الأربعة من شركة DARK_X: مفسّر الأحلام، المساعد الدراسي، الراوي مع مشاهد الروايات، ومساعد الطبخ — تدعم الصور وجميع اللغات مع سجل محفوظ خاص بكل مساعد وحدّ يومي عادل (10 رسائل لكل مساعد).",
       guideMeta: "4 مساعدين + سجل خاص + قراءة صور + 10 رسائل/يوم",
-      openBtn: "فتح الآن",
+      footerNote: "خوادم DARK_X النشطة • 10 رسائل يومياً لكل مساعد",
+      openBtn: "فتح",
       speakBtn: "استماع",
       back: "رجوع",
       clear: "مسح السجل",
@@ -23254,7 +23255,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       thinking: "جاري المعالجة عبر خوادم DARK_X...",
       placeholder: "اكتب رسالتك هنا أو أرفق صورة...",
       offlineNotice: "الواجهة والسجل والحدّ اليومي جاهزين بالكامل! باقي فقط ربط ملف السيرفر /api/assistant.js بالخطوة الجاية لتفعيل الردود الحية.",
-      coreBadge: "DARK_X Core",
       personas: {
         dreams: {
           name: "مفسّر الأحلام",
@@ -23294,14 +23294,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       cardSub: "Dreams • Study • Stories • Cooking",
       hubExp: "Four specialized DARK_X assistants with private saved chat history, image understanding, multilingual replies, and 10 messages/day per assistant.",
       guideMeta: "4 assistants + saved history + vision + 10/day",
-      openBtn: "Open Now", speakBtn: "Listen", back: "Back", clear: "Clear History",
+      footerNote: "DARK_X Servers Active • 10 messages/day per assistant",
+      openBtn: "Open", speakBtn: "Listen", back: "Back", clear: "Clear History",
       historyLbl: "Saved History", copy: "Copy", copied: "Copied", removeImg: "Remove", send: "Send",
       leftLbl: "Left today:",
       limitHit: "You reached the daily limit (10 messages) for this assistant. Resets tomorrow!",
       thinking: "Processing on DARK_X servers...",
       placeholder: "Type your message or attach an image...",
       offlineNotice: "UI, history & daily quota are ready! Connect /api/assistant.js next to activate live replies.",
-      coreBadge: "DARK_X Core",
       personas: {
         dreams: { name: "Dream Interpreter", tag: "Dreams Only", desc: "Dedicated solely to dream symbols and calm interpretations.", welcome: "Welcome to DARK_X Dream Interpreter. Describe your dream in detail.", chips: ["Dream of clear water", "Flying dream meaning", "Traveling in a dream"] },
         study: { name: "Study Assistant", tag: "Learn • Solve • Summarize", desc: "Step-by-step tutoring, summaries, and image problem solving.", welcome: "Ask a question or upload a photo of a problem.", chips: ["Summarize a topic", "Solve step-by-step", "Quiz me (5 Qs)"] },
@@ -23324,7 +23324,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const isRtl = () => getLangKey() === "ar";
   const todayStr = () => new Date().toISOString().slice(0, 10);
 
-  // تسجيل النشاط بـ "نشاطي"
   function logDxActivity(actionTitle, detail = "") {
     const label = detail ? `${actionTitle} — ${detail}` : actionTitle;
     try {
@@ -23340,7 +23339,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } catch {}
   }
 
-  // إدارة الحدّ اليومي (10 رسائل لكل مساعد باليوم)
   function getQuotaData() {
     const today = todayStr();
     try {
@@ -23352,8 +23350,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
   function getRemaining(pKey) {
-    const q = getQuotaData();
-    return Math.max(0, DAILY_LIMIT - (Number(q.used[pKey]) || 0));
+    return Math.max(0, DAILY_LIMIT - (Number(getQuotaData().used[pKey]) || 0));
   }
   function incUsed(pKey) {
     const q = getQuotaData();
@@ -23361,7 +23358,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch {}
   }
 
-  // إدارة السجل المحفوظ لكل مساعد
   function loadHistories() {
     try {
       const h = JSON.parse(localStorage.getItem(HIST_KEY) || "{}");
@@ -23429,87 +23425,181 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     });
   }
 
-  // أيقونات SVG فخمة بتدرجات ذهبية/زمردية/سماوية
+  // أيقونات SVG فخمة ومشعّة متعددة الطبقات
+  let gid = 0;
+  const uid = (p) => `dxLux_${p}_${++gid}`;
+
   const SVGS = {
-    tr: (id = "dxTrInfoG") => `<svg viewBox="0 0 24 24" fill="none" stroke="url(#${id})" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;flex-shrink:0"><defs><linearGradient id="${id}" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff3c4"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient></defs><path d="M4 6h10M9 3.5V6M5.5 6c.7 3.8 2.8 6.8 6 8.6M11.5 6c-.8 3.6-3 6.5-6.5 8.2"/><path d="M13 20.5L16.7 11l3.8 9.5M14.3 17.6h4.9"/></svg>`,
-    hub: (id = "dxHubMainG2") => `<svg viewBox="0 0 24 24" fill="none" stroke="url(#${id})" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex-shrink:0"><defs><linearGradient id="${id}" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f7d774"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient></defs><path d="M12 2.4l2.4 5.5 5.5 2.4-5.5 2.4L12 18.2l-2.4-5.5-5.5-2.4 5.5-2.4L12 2.4z"/><path d="M19 16.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8.8-1.8z"/><circle cx="5.4" cy="18.6" r="1.1" fill="url(#${id})" stroke="none"/></svg>`,
-    dreams: `<svg viewBox="0 0 24 24" fill="none" stroke="url(#dxHDreamG2)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="dxHDreamG2" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f7d774"/></linearGradient></defs><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/><path d="M17 4.2l.65 1.55L19.2 6.4l-1.55.65L17 8.6l-.65-1.55-1.55-.65 1.55-.65L17 4.2z"/><circle cx="20.2" cy="10.2" r="0.95" fill="#f7d774" stroke="none"/></svg>`,
-    study: `<svg viewBox="0 0 24 24" fill="none" stroke="url(#dxHStudyG2)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="dxHStudyG2" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#2ee59d"/><stop offset="100%" stop-color="#a7f3d0"/></linearGradient></defs><path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5z"/><path d="M6.2 11.4v4.4c0 1.4 2.6 2.7 5.8 2.7s5.8-1.3 5.8-2.7v-4.4"/><path d="M21.5 9.5v5.3"/><circle cx="21.5" cy="15.8" r="0.95" fill="#2ee59d" stroke="none"/></svg>`,
-    story: `<svg viewBox="0 0 24 24" fill="none" stroke="url(#dxHStoryG2)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="dxHStoryG2" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f7d774"/><stop offset="50%" stop-color="#f472b6"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs><path d="M12 6.5C10.2 5.2 7.5 4.7 4 5.2v12.6c3.5-.5 6.2 0 8 1.3 1.8-1.3 4.5-1.8 8-1.3V5.2c-3.5-.5-6.2 0-8 1.3z"/><path d="M12 6.5v12.6"/><path d="M18.2 2.4l.45 1.05 1.05.45-1.05.45-.45 1.05-.45-1.05-1.05-.45 1.05-.45.45-1.05z"/></svg>`,
-    cook: `<svg viewBox="0 0 24 24" fill="none" stroke="url(#dxHCookG2)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="dxHCookG2" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fbbf24"/><stop offset="55%" stop-color="#fb923c"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient></defs><path d="M7 10.8a3.8 3.8 0 0 1 1.4-7.3 4.2 4.2 0 0 1 7.2 0 3.8 3.8 0 0 1 1.4 7.3V15H7v-4.2z"/><path d="M7 15h10v3.2a1.3 1.3 0 0 1-1.3 1.3H8.3A1.3 1.3 0 0 1 7 18.2V15z"/><path d="M9.5 17.3h5"/></svg>`
+    tr: () => {
+      const g1 = uid("tr1"), g2 = uid("tr2");
+      return `<svg viewBox="0 0 24 24" fill="none" style="width:24px;height:24px;flex-shrink:0;filter:drop-shadow(0 0 6px rgba(247,215,116,.55))">
+        <defs>
+          <linearGradient id="${g1}" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff7d6"/><stop offset="50%" stop-color="#f7d774"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient>
+          <linearGradient id="${g2}" x1="10" y1="10" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+        </defs>
+        <path d="M3.5 5.8h10M8.5 3v2.8M5.2 5.8c.7 3.8 2.8 6.8 6 8.6M11.6 5.8c-.9 3.6-3 6.5-6.6 8.2" stroke="url(#${g1})" stroke-width="2" stroke-linecap="round"/>
+        <path d="M12.6 20.5l3.9-9.5 3.9 9.5M14.1 17.5h4.8" stroke="url(#${g2})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="19.5" cy="4.8" r="1.2" fill="#f7d774"/>
+      </svg>`;
+    },
+    hub: (sz = 22) => {
+      const g1 = uid("hb1"), g2 = uid("hb2");
+      return `<svg viewBox="0 0 28 28" fill="none" style="width:${sz}px;height:${sz}px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(46,229,157,.55))">
+        <defs>
+          <linearGradient id="${g1}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff3c4"/><stop offset="42%" stop-color="#f7d774"/><stop offset="75%" stop-color="#2ee59d"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+          <radialGradient id="${g2}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2ee59d" stop-opacity=".45"/><stop offset="100%" stop-color="#2ee59d" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="14" cy="14" r="11" fill="url(#${g2})" stroke="url(#${g1})" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>
+        <path d="M14 3.2l2.6 6.4 6.4 2.6-6.4 2.6L14 21.2l-2.6-6.4L5 12.2l6.4-2.6L14 3.2z" fill="url(#${g1})" fill-opacity=".22" stroke="url(#${g1})" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="14" cy="12.2" r="1.6" fill="#fff7d6"/>
+        <path d="M21.5 18.8l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z" fill="#f7d774"/>
+      </svg>`;
+    },
+    dreams: () => {
+      const g = uid("dr");
+      return `<svg viewBox="0 0 28 28" fill="none" style="width:28px;height:28px;filter:drop-shadow(0 0 9px rgba(167,139,250,.7))">
+        <defs><linearGradient id="${g}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="50%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f7d774"/></linearGradient></defs>
+        <path d="M21.8 17A9.2 9.2 0 0 1 10.8 6a8.6 8.6 0 1 0 11 11z" fill="url(#${g})" fill-opacity=".22" stroke="url(#${g})" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M19.5 4.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" fill="#fef08a"/>
+        <circle cx="23.4" cy="11.4" r="1.2" fill="#e9d5ff"/>
+        <circle cx="15.2" cy="9.2" r=".95" fill="#f7d774"/>
+      </svg>`;
+    },
+    study: () => {
+      const g = uid("st");
+      return `<svg viewBox="0 0 28 28" fill="none" style="width:28px;height:28px;filter:drop-shadow(0 0 9px rgba(46,229,157,.65))">
+        <defs><linearGradient id="${g}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="50%" stop-color="#2ee59d"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs>
+        <path d="M2.8 10.8L14 5.5l11.2 5.3L14 16.1 2.8 10.8z" fill="url(#${g})" fill-opacity=".24" stroke="url(#${g})" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M7.2 13.2v5c0 1.7 3 3.2 6.8 3.2s6.8-1.5 6.8-3.2v-5" stroke="url(#${g})" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M25 11v6.2" stroke="#f7d774" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="25" cy="18.6" r="1.4" fill="#f7d774"/>
+      </svg>`;
+    },
+    story: () => {
+      const g = uid("sr");
+      return `<svg viewBox="0 0 28 28" fill="none" style="width:28px;height:28px;filter:drop-shadow(0 0 9px rgba(244,114,182,.65))">
+        <defs><linearGradient id="${g}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#f472b6"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+        <path d="M14 8.2C11.9 6.7 8.8 6.1 4.6 6.7v14.1c4.2-.6 7.3 0 9.4 1.5 2.1-1.5 5.2-2.1 9.4-1.5V6.7c-4.2-.6-7.3 0-9.4 1.5z" fill="url(#${g})" fill-opacity=".2" stroke="url(#${g})" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M14 8.2v14.1M8 11.2h3.4M8 14.6h3.4M16.6 11.2H20M16.6 14.6H20" stroke="url(#${g})" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M20.6 2l.65 1.5 1.5.65-1.5.65-.65 1.5-.65-1.5-1.5-.65 1.5-.65.65-1.5z" fill="#fef08a"/>
+      </svg>`;
+    },
+    cook: () => {
+      const g = uid("ck");
+      return `<svg viewBox="0 0 28 28" fill="none" style="width:28px;height:28px;filter:drop-shadow(0 0 9px rgba(251,191,36,.68))">
+        <defs><linearGradient id="${g}" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fef08a"/><stop offset="52%" stop-color="#fb923c"/><stop offset="100%" stop-color="#2ee59d"/></linearGradient></defs>
+        <path d="M8.2 13a4.3 4.3 0 0 1 1.6-8.2 4.8 4.8 0 0 1 8.4 0 4.3 4.3 0 0 1 1.6 8.2v4.8H8.2V13z" fill="url(#${g})" fill-opacity=".22" stroke="url(#${g})" stroke-width="1.9" stroke-linejoin="round"/>
+        <rect x="8.2" y="17.8" width="11.6" height="4.8" rx="1.6" fill="url(#${g})" fill-opacity=".15" stroke="url(#${g})" stroke-width="1.9"/>
+        <path d="M11 20.2h6" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M11.8 11.2c.4-.8 1.2-.8 1.6 0M14.6 11.2c.4-.8 1.2-.8 1.6 0" stroke="#fef08a" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`;
+    },
+    watermark: () => `<svg viewBox="0 0 220 220" fill="none" class="dx-hub-wm-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="dxWmG" x1="20" y1="20" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f7d774"/><stop offset="50%" stop-color="#2ee59d"/><stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+        <radialGradient id="dxWmGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#2ee59d" stop-opacity=".24"/><stop offset="65%" stop-color="#f7d774" stop-opacity=".06"/><stop offset="100%" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="110" cy="110" r="98" fill="url(#dxWmGlow)"/>
+      <circle cx="110" cy="110" r="82" stroke="url(#dxWmG)" stroke-width="1.2" stroke-dasharray="6 6" opacity=".55"/>
+      <polygon points="110,32 174,69 174,143 110,180 46,143 46,69" stroke="url(#dxWmG)" stroke-width="2" fill="rgba(255,255,255,.018)"/>
+      <polygon points="110,48 160,77 160,135 110,164 60,135 60,77" stroke="url(#dxWmG)" stroke-width="1" opacity=".5"/>
+      <text x="110" y="114" text-anchor="middle" fill="url(#dxWmG)" font-family="system-ui,Segoe UI,sans-serif" font-weight="900" font-size="38" letter-spacing="3">DX</text>
+      <text x="110" y="138" text-anchor="middle" fill="#f7d774" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="13" letter-spacing="4" opacity=".88">DARK_X</text>
+    </svg>`
   };
 
   function injectStyles() {
-    if (document.getElementById("dx-tr-hub-addon-style-v2")) return;
+    if (document.getElementById("dx-tr-hub-addon-style-v3")) return;
+    const old = document.getElementById("dx-tr-hub-addon-style-v2");
+    if (old) old.remove();
     const st = document.createElement("style");
-    st.id = "dx-tr-hub-addon-style-v2";
+    st.id = "dx-tr-hub-addon-style-v3";
     st.textContent = `
       .dx-info-pop{position:fixed;inset:0;z-index:100050;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(4,7,14,.86);backdrop-filter:blur(12px);font-family:"Cairo","Tajawal",system-ui,sans-serif;}
       .dx-info-pop.open{display:flex;}
-      .dx-info-box{width:100%;max-width:390px;border-radius:22px;padding:18px;color:#f1f5f9;background:linear-gradient(165deg,#131d31,#090d16);border:1px solid rgba(247,215,116,.42);box-shadow:0 24px 68px rgba(0,0,0,.78);}
+      .dx-info-box{width:100%;max-width:390px;border-radius:22px;padding:18px;color:#f1f5f9;background:linear-gradient(165deg,#131d31,#090d16);border:1px solid rgba(247,215,116,.46);box-shadow:0 24px 68px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.1);}
       .dx-info-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
       .dx-info-brand{display:flex;align-items:center;gap:10px;}
-      .dx-info-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(247,215,116,.18),rgba(46,229,157,.14));border:1px solid rgba(247,215,116,.42);}
+      .dx-info-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(247,215,116,.2),rgba(46,229,157,.16));border:1px solid rgba(247,215,116,.48);box-shadow:0 0 20px rgba(247,215,116,.18);}
       .dx-info-title{font-size:16px;font-weight:900;color:#fff;}
-      .dx-info-body{font-size:13.2px;line-height:1.78;color:#cbd5e1;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:14px;}
+      .dx-info-body{font-size:13.2px;line-height:1.78;color:#cbd5e1;padding:13px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:14px;}
       .dx-info-acts{display:flex;gap:8px;}
       .dx-info-btn{flex:1;height:42px;border-radius:12px;border:none;cursor:pointer;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
-      .dx-info-btn.pri{color:#052016;background:linear-gradient(135deg,#2ee59d,#f7d774);}
+      .dx-info-btn.pri{color:#052016;background:linear-gradient(135deg,#2ee59d,#f7d774);box-shadow:0 6px 18px rgba(46,229,157,.28);}
       .dx-info-btn.sec{color:#fde68a;background:rgba(247,215,116,.12);border:1px solid rgba(247,215,116,.38);}
       .dx-info-x{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e2e8f0;cursor:pointer;font-size:16px;}
 
-      #modDarkxAiHubModal{position:fixed;inset:0;z-index:100020;display:none;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 0%,rgba(18,32,48,.9),rgba(4,7,14,.95));backdrop-filter:blur(14px);font-family:"Cairo","Tajawal",system-ui,sans-serif;}
+      #modDarkxAiHubModal{position:fixed;inset:0;z-index:100020;display:none;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 0%,rgba(18,36,52,.9),rgba(4,7,14,.96));backdrop-filter:blur(15px);font-family:"Cairo","Tajawal",system-ui,sans-serif;}
       #modDarkxAiHubModal.open{display:flex;}
-      .dx-hub-sheet{width:100%;max-width:540px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(165deg,rgba(16,24,39,.98),rgba(8,12,21,.99));border:1px solid rgba(247,215,116,.34);box-shadow:0 26px 80px rgba(0,0,0,.78);border-radius:22px;color:#f1f5f9;}
-      .dx-hub-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(90deg,rgba(247,215,116,.08),rgba(46,229,157,.06));}
-      .dx-hub-hdr-main{display:flex;align-items:center;gap:10px;min-width:0;}
-      .dx-hub-logo{width:44px;height:44px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(145deg,rgba(247,215,116,.16),rgba(46,229,157,.14));border:1px solid rgba(247,215,116,.42);}
-      .dx-hub-logo svg{width:24px;height:24px;}
-      .dx-hub-title{font-size:16px;font-weight:900;color:#fff;}
+      .dx-hub-sheet{width:100%;max-width:540px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(165deg,rgba(16,24,40,.98),rgba(7,11,20,.99));border:1px solid rgba(247,215,116,.4);box-shadow:0 28px 86px rgba(0,0,0,.82),0 0 0 1px rgba(46,229,157,.14),inset 0 1px 0 rgba(255,255,255,.1);border-radius:24px;color:#f1f5f9;}
+      .dx-hub-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(90deg,rgba(247,215,116,.09),rgba(46,229,157,.07),rgba(56,189,248,.05));}
+      .dx-hub-hdr-main{display:flex;align-items:center;gap:11px;min-width:0;}
+      .dx-hub-logo{width:48px;height:48px;border-radius:15px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(145deg,rgba(247,215,116,.18),rgba(46,229,157,.16));border:1px solid rgba(247,215,116,.5);box-shadow:0 0 22px rgba(46,229,157,.2);}
+      .dx-hub-title{font-size:16.5px;font-weight:900;color:#fff;}
       .dx-hub-sub{font-size:11.2px;color:#94a3b8;margin-top:2px;}
-      .dx-hub-hbtn{width:38px;height:38px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e2e8f0;display:grid;place-items:center;flex-shrink:0;}
+      .dx-hub-hbtn{width:38px;height:38px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e2e8f0;display:grid;place-items:center;flex-shrink:0;transition:.16s;}
+      .dx-hub-hbtn:hover{border-color:rgba(247,215,116,.5);color:#fff;}
       .dx-hub-grid-view{padding:15px;overflow-y:auto;}
-      .dx-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;}
-      .dx-hub-card{cursor:pointer;text-align:start;padding:14px 12px;border-radius:18px;background:linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.11);display:flex;flex-direction:column;gap:8px;transition:.18s ease;}
-      .dx-hub-card:hover{transform:translateY(-2px);border-color:rgba(247,215,116,.52);}
+      .dx-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+      .dx-hub-card{cursor:pointer;text-align:start;padding:15px 13px;border-radius:19px;background:linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:9px;transition:transform .18s ease,border-color .2s ease,box-shadow .2s ease;}
+      .dx-hub-card:hover{transform:translateY(-2px);}
+      .dx-hub-card[data-p="dreams"]{border-color:rgba(167,139,250,.28);}
+      .dx-hub-card[data-p="study"]{border-color:rgba(46,229,157,.28);}
+      .dx-hub-card[data-p="story"]{border-color:rgba(244,114,182,.28);}
+      .dx-hub-card[data-p="cook"]{border-color:rgba(251,191,36,.28);}
+      .dx-hub-card[data-p="dreams"]:hover{border-color:rgba(167,139,250,.75);box-shadow:0 10px 28px rgba(139,92,246,.22);}
+      .dx-hub-card[data-p="study"]:hover{border-color:rgba(46,229,157,.75);box-shadow:0 10px 28px rgba(46,229,157,.22);}
+      .dx-hub-card[data-p="story"]:hover{border-color:rgba(244,114,182,.75);box-shadow:0 10px 28px rgba(244,114,182,.22);}
+      .dx-hub-card[data-p="cook"]:hover{border-color:rgba(251,191,36,.75);box-shadow:0 10px 28px rgba(251,191,36,.22);}
       .dx-hub-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;}
-      .dx-hub-card-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);}
-      .dx-hub-card-ic svg{width:25px;height:25px;}
-      .dx-hub-qbadge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(46,229,157,.14);color:#6ee7b7;border:1px solid rgba(46,229,157,.32);}
-      .dx-hub-qbadge.empty{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(248,113,113,.38);}
-      .dx-hub-card-name{font-size:14.2px;font-weight:800;color:#fff;}
-      .dx-hub-card-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;width:fit-content;background:rgba(255,255,255,.07);color:#fde68a;border:1px solid rgba(247,215,116,.24);}
-      .dx-hub-card-desc{font-size:11.2px;line-height:1.52;color:#94a3b8;}
-      .dx-hub-footer-note{margin-top:13px;text-align:center;font-size:11px;color:#6ee7b7;display:flex;align-items:center;justify-content:center;gap:6px;}
-      .dx-hub-dot{width:7px;height:7px;border-radius:50%;background:#2ee59d;box-shadow:0 0 8px #2ee59d;}
+      .dx-hub-card-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.35);}
+      .dx-hub-card[data-p="dreams"] .dx-hub-card-ic{background:linear-gradient(145deg,rgba(139,92,246,.26),rgba(247,215,116,.14));border-color:rgba(167,139,250,.48);}
+      .dx-hub-card[data-p="study"]  .dx-hub-card-ic{background:linear-gradient(145deg,rgba(56,189,248,.24),rgba(46,229,157,.18));border-color:rgba(46,229,157,.48);}
+      .dx-hub-card[data-p="story"]  .dx-hub-card-ic{background:linear-gradient(145deg,rgba(244,114,182,.24),rgba(247,215,116,.16));border-color:rgba(244,114,182,.48);}
+      .dx-hub-card[data-p="cook"]   .dx-hub-card-ic{background:linear-gradient(145deg,rgba(251,191,36,.26),rgba(251,146,60,.16));border-color:rgba(251,191,36,.48);}
+      .dx-hub-qbadge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(46,229,157,.16);color:#6ee7b7;border:1px solid rgba(46,229,157,.38);direction:ltr;}
+      .dx-hub-qbadge.empty{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(248,113,113,.42);}
+      .dx-hub-card-name{font-size:14.4px;font-weight:800;color:#fff;}
+      .dx-hub-card-tag{font-size:10px;font-weight:700;padding:2.5px 9px;border-radius:999px;width:fit-content;background:rgba(255,255,255,.07);color:#fde68a;border:1px solid rgba(247,215,116,.28);}
+      .dx-hub-card-desc{font-size:11.2px;line-height:1.54;color:#94a3b8;}
+      .dx-hub-footer-note{margin-top:14px;text-align:center;font-size:11.3px;font-weight:700;color:#6ee7b7;display:flex;align-items:center;justify-content:center;gap:7px;}
+      .dx-hub-dot{width:8px;height:8px;border-radius:50%;background:#2ee59d;box-shadow:0 0 10px #2ee59d;}
 
       .dx-hub-chat-view{display:none;flex-direction:column;flex:1;min-height:0;}
       .dx-hub-chat-view.active{display:flex;}
       .dx-hub-chat-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);}
-      .dx-hub-pill{font-size:10.8px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(46,229,157,.14);color:#6ee7b7;border:1px solid rgba(46,229,157,.32);}
-      .dx-hub-pill.warn{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(248,113,113,.38);}
-      .dx-hub-text-btn{cursor:pointer;font-size:11.2px;font-weight:700;padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e2e8f0;}
-      .dx-hub-msgs{flex:1;min-height:240px;max-height:50vh;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:10px;}
-      .dx-hub-msg{max-width:89%;padding:10px 13px;border-radius:15px;font-size:13.3px;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
-      .dx-hub-msg.user{align-self:flex-start;background:linear-gradient(135deg,rgba(46,229,157,.18),rgba(56,189,248,.16));border:1px solid rgba(46,229,157,.34);color:#fff;}
-      .dx-hub-msg.bot{align-self:flex-end;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);color:#f1f5f9;}
+      .dx-hub-pill{font-size:10.8px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(46,229,157,.16);color:#6ee7b7;border:1px solid rgba(46,229,157,.38);}
+      .dx-hub-pill.warn{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(248,113,113,.4);}
+      .dx-hub-text-btn{cursor:pointer;font-size:11.2px;font-weight:700;padding:5px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e2e8f0;}
+      .dx-hub-stage{position:relative;flex:1;display:flex;flex-direction:column;min-height:260px;max-height:52vh;overflow:hidden;}
+      .dx-hub-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;opacity:.22;}
+      .dx-hub-wm-svg{width:205px;height:205px;filter:drop-shadow(0 0 22px rgba(46,229,157,.35));}
+      .dx-hub-msgs{position:relative;z-index:1;flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:10px;}
+      .dx-hub-msg{max-width:89%;padding:10px 13px;border-radius:16px;font-size:13.3px;line-height:1.72;white-space:pre-wrap;word-break:break-word;backdrop-filter:blur(6px);}
+      .dx-hub-msg.user{align-self:flex-start;background:linear-gradient(135deg,rgba(46,229,157,.22),rgba(56,189,248,.18));border:1px solid rgba(46,229,157,.38);color:#fff;}
+      .dx-hub-msg.bot{align-self:flex-end;background:rgba(15,23,42,.78);border:1px solid rgba(247,215,116,.24);color:#f1f5f9;}
       .dx-hub-msg img.dx-hub-att{display:block;max-width:210px;max-height:180px;border-radius:11px;margin-bottom:7px;border:1px solid rgba(247,215,116,.4);object-fit:cover;}
       .dx-hub-msg-act{margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:#64748b;}
-      .dx-hub-copy{cursor:pointer;font-size:10.5px;padding:3px 9px;border-radius:8px;border:1px solid rgba(247,215,116,.3);background:rgba(247,215,116,.1);color:#fde68a;}
-      .dx-hub-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 9px;}
-      .dx-hub-chip{cursor:pointer;font-size:11px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.13);color:#cbd5e1;}
+      .dx-hub-copy{cursor:pointer;font-size:10.5px;padding:3px 9px;border-radius:8px;border:1px solid rgba(247,215,116,.34);background:rgba(247,215,116,.12);color:#fde68a;}
+      .dx-hub-chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px 9px;border-top:1px solid rgba(255,255,255,.05);background:rgba(10,15,26,.65);}
+      .dx-hub-chip{cursor:pointer;font-size:11px;padding:5.5px 11px;border-radius:999px;background:rgba(255,255,255,.055);border:1px solid rgba(247,215,116,.22);color:#e2e8f0;transition:.15s;}
+      .dx-hub-chip:hover{border-color:rgba(46,229,157,.55);color:#fff;}
       .dx-hub-preview{display:none;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid rgba(255,255,255,.08);background:rgba(247,215,116,.07);}
       .dx-hub-preview.show{display:flex;}
       .dx-hub-preview img{width:40px;height:40px;border-radius:9px;object-fit:cover;}
-      .dx-hub-composer{display:flex;align-items:flex-end;gap:8px;padding:10px 11px 12px;border-top:1px solid rgba(255,255,255,.09);background:rgba(7,11,20,.94);}
+      .dx-hub-composer{display:flex;align-items:flex-end;gap:8px;padding:10px 11px 12px;border-top:1px solid rgba(255,255,255,.1);background:rgba(7,11,20,.96);}
       .dx-hub-input{flex:1;resize:none;min-height:42px;max-height:110px;border-radius:13px;padding:10px 12px;font-size:13.3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;outline:none;font-family:inherit;}
-      .dx-hub-send{height:42px;padding:0 15px;border-radius:12px;border:none;cursor:pointer;font-weight:900;font-size:13px;color:#052016;background:linear-gradient(135deg,#2ee59d,#6ee7b7,#f7d774);flex-shrink:0;}
+      .dx-hub-input:focus{border-color:rgba(46,229,157,.55);}
+      .dx-hub-send{height:42px;padding:0 16px;border-radius:12px;border:none;cursor:pointer;font-weight:900;font-size:13px;color:#052016;background:linear-gradient(135deg,#2ee59d,#6ee7b7,#f7d774);box-shadow:0 6px 18px rgba(46,229,157,.28);flex-shrink:0;}
       .dx-hub-send:disabled{opacity:.5;cursor:not-allowed;}
     `;
     document.head.appendChild(st);
   }
 
-  // نافذة الشرح الفخمة لزر (+) في المترجم الذكي ومساعد DARK_X
   function showInfoPopup({ iconHtml, title, body, onOpen }) {
     injectStyles();
     let pop = document.getElementById("dxTrHubInfoPop");
@@ -23549,7 +23639,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     pop.classList.add("open");
   }
 
-  // تصليح زر (+) وتسجيل "نشاطي" للمترجم الذكي بدون تعديل سكريبت المترجم الأصلي
   function hookTranslatorCardAndOpen() {
     if (window.openDarkxAiTranslator && !window.openDarkxAiTranslator.__dxLogged) {
       const origOpen = window.openDarkxAiTranslator;
@@ -23575,7 +23664,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           e.stopImmediatePropagation();
           logDxActivity(t().trTitle, "عرض الشرح");
           showInfoPopup({
-            iconHtml: SVGS.tr("dxTrPopG"),
+            iconHtml: SVGS.tr(),
             title: t().trTitle,
             body: t().trExp,
             onOpen: () => window.openDarkxAiTranslator && window.openDarkxAiTranslator()
@@ -23591,7 +23680,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  // بناء نافذة مساعد DARK_X
   let activePersona = null;
   let pendingImage = null;
 
@@ -23605,7 +23693,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       <div class="dx-hub-sheet" role="dialog" aria-modal="true">
         <div class="dx-hub-hdr">
           <div class="dx-hub-hdr-main">
-            <div class="dx-hub-logo" id="dxHubHdrIcon">${SVGS.hub("dxHubHdrG2")}</div>
+            <div class="dx-hub-logo" id="dxHubHdrIcon">${SVGS.hub(26)}</div>
             <div>
               <div class="dx-hub-title" id="dxHubHdrTitle"></div>
               <div class="dx-hub-sub" id="dxHubHdrSub"></div>
@@ -23616,7 +23704,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
         <div class="dx-hub-grid-view" id="dxHubGridView">
           <div class="dx-hub-grid" id="dxHubGridMount"></div>
-          <div class="dx-hub-footer-note"><span class="dx-hub-dot"></span><span>DARK_X Neural Cluster • 10/يوم لكل مساعد</span></div>
+          <div class="dx-hub-footer-note"><span class="dx-hub-dot"></span><span id="dxHubFooterTxt"></span></div>
         </div>
 
         <div class="dx-hub-chat-view" id="dxHubChatView">
@@ -23625,7 +23713,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
             <span class="dx-hub-pill" id="dxHubQuotaPill"></span>
             <button type="button" class="dx-hub-text-btn" id="dxHubClearBtn"></button>
           </div>
-          <div class="dx-hub-msgs" id="dxHubMsgs"></div>
+          <div class="dx-hub-stage">
+            <div class="dx-hub-wm">${SVGS.watermark()}</div>
+            <div class="dx-hub-msgs" id="dxHubMsgs"></div>
+          </div>
           <div class="dx-hub-chips" id="dxHubChips"></div>
           <div class="dx-hub-preview" id="dxHubPreview">
             <img id="dxHubPreviewImg" alt="">
@@ -23635,7 +23726,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           <div class="dx-hub-composer">
             <input type="file" id="dxHubImgInput" accept="image/*" style="display:none">
             <button type="button" class="dx-hub-hbtn" id="dxHubAttachBtn" title="إرفاق صورة">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#f7d774" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#f7d774" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 5px rgba(247,215,116,.5))"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
             </button>
             <textarea class="dx-hub-input" id="dxHubInput" rows="1"></textarea>
             <button type="button" class="dx-hub-send" id="dxHubSendBtn"></button>
@@ -23695,9 +23786,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const tr = t();
     const m = buildModal();
     m.dir = isRtl() ? "rtl" : "ltr";
-    m.querySelector("#dxHubHdrIcon").innerHTML = SVGS.hub("dxHubHdrG2");
-    m.querySelector("#dxHubHdrTitle").textContent = tr.hubTitle;
+    m.querySelector("#dxHubHdrIcon").innerHTML = SVGS.hub(26);
+    m.querySelector("#dxHubHdrTitle").innerHTML = isRtl()
+      ? `مساعد <span dir="ltr">DARK_X</span>`
+      : tr.hubTitle;
     m.querySelector("#dxHubHdrSub").textContent = tr.hubSub;
+    m.querySelector("#dxHubFooterTxt").textContent = tr.footerNote;
     const mount = m.querySelector("#dxHubGridMount");
     mount.innerHTML = ["dreams", "study", "story", "cook"].map((key) => {
       const p = tr.personas[key];
@@ -23705,7 +23799,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       return `
         <button type="button" class="dx-hub-card" data-p="${key}">
           <div class="dx-hub-card-top">
-            <div class="dx-hub-card-ic">${SVGS[key]}</div>
+            <div class="dx-hub-card-ic">${SVGS[key]()}</div>
             <span class="dx-hub-qbadge ${rem === 0 ? "empty" : ""}">${rem}/${DAILY_LIMIT}</span>
           </div>
           <div class="dx-hub-card-name">${p.name}</div>
@@ -23735,7 +23829,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     logDxActivity(tr.hubTitle, p.name);
     const m = buildModal();
     m.dir = isRtl() ? "rtl" : "ltr";
-    m.querySelector("#dxHubHdrIcon").innerHTML = SVGS[key];
+    m.querySelector("#dxHubHdrIcon").innerHTML = SVGS[key]();
     m.querySelector("#dxHubHdrTitle").textContent = p.name;
     m.querySelector("#dxHubHdrSub").textContent = `${p.tag} • ${tr.historyLbl}`;
     m.querySelector("#dxHubBackBtn").textContent = tr.back;
@@ -23912,7 +24006,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         });
         target = svgs[bestIdx];
       }
-      target.outerHTML = SVGS.hub("dxHubHomeG2");
+      target.outerHTML = SVGS.hub(24);
     }
     clone.addEventListener("click", (e) => {
       const btn = e.target && e.target.closest ? e.target.closest("button") : null;
@@ -23924,7 +24018,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (isSpk) { speakText(`${tr.hubTitle}. ${tr.hubExp}`); return; }
         if (isPlus) {
           logDxActivity(tr.hubTitle, "عرض الشرح");
-          showInfoPopup({ iconHtml: SVGS.hub("dxHubPopG2"), title: tr.hubTitle, body: tr.hubExp, onOpen: openModal });
+          showInfoPopup({ iconHtml: SVGS.hub(26), title: tr.hubTitle, body: tr.hubExp, onOpen: openModal });
           return;
         }
       }
@@ -23958,7 +24052,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
             target = svgs[bestIdx];
           }
         }
-        target.outerHTML = SVGS.hub("dxHubDrawG2");
+        target.outerHTML = SVGS.hub(20);
       }
       clone.addEventListener("click", (e) => {
         e.preventDefault(); e.stopPropagation();
@@ -23983,7 +24077,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const numTag = clone.querySelector(".tag-mono");
     if (numTag) numTag.textContent = "#30";
     const emb = clone.querySelector(".guide-art-emblem");
-    if (emb) emb.innerHTML = SVGS.hub("dxHubGuideG2");
+    if (emb) emb.innerHTML = SVGS.hub(28);
     const titleEl = [...clone.querySelectorAll("div")].find(d => d.style && d.style.fontWeight === "900");
     if (titleEl) titleEl.textContent = tr.hubTitle;
     const bodyEl = clone.querySelector(".guide-card-body > div");
