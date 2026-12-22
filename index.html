@@ -23231,14 +23231,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const ICONS = {
     hub: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="dxHubG1" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#34d399"/>
-          <stop offset="55%" stop-color="#22d3ee"/>
-          <stop offset="100%" stop-color="#facc15"/>
+        <linearGradient id="dxHubG1" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="50%" stop-color="#4ade80"/>
+          <stop offset="100%" stop-color="#2dd4bf"/>
         </linearGradient>
       </defs>
-      <path d="M12 2.4L14.5 9.5L21.6 12L14.5 14.5L12 21.6L9.5 14.5L2.4 12L9.5 9.5L12 2.4Z" fill="url(#dxHubG1)"/>
-      <path d="M19 3.2L19.8 5.2L21.8 6L19.8 6.8L19 8.8L18.2 6.8L16.2 6L18.2 5.2L19 3.2Z" fill="#fde047"/>
+      <path d="M11 3.2L13.2 9.4L19.4 11.6L13.2 13.8L11 20L8.8 13.8L2.6 11.6L8.8 9.4L11 3.2Z" fill="url(#dxHubG1)" fill-opacity="0.18" stroke="url(#dxHubG1)" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M18.4 15.6L19.1 17.5L21 18.2L19.1 18.9L18.4 20.8L17.7 18.9L15.8 18.2L17.7 17.5L18.4 15.6Z" fill="#fde047"/>
     </svg>`,
     tr: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
       <path d="M5 7h7M8.5 5v2M10.5 7c-.5 3.1-2.5 5.8-5.5 7.4" stroke="#facc15" stroke-width="1.9" stroke-linecap="round"/>
@@ -23449,8 +23449,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;z-index:0;
       }
       .dx-hub-wm-img{
-        width:180px;height:180px;object-fit:contain;opacity:0.12;
-        filter:drop-shadow(0 0 18px rgba(45,212,191,.30));
+        width:170px;height:170px;object-fit:contain;opacity:0.15;
+        filter:drop-shadow(0 0 16px rgba(45,212,191,.35));
         pointer-events:none;user-select:none;
       }
       .dx-hub-msg{
