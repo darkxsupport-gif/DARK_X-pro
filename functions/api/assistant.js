@@ -1,9 +1,9 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — Specialized 4-Assistant Backend (Multi-Key + Workers AI Fallback)
+// DARK_X V14.0 PRO — Specialized 4-Assistant Backend (Auto-Key Discovery + Multi-Model Fallback)
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
@@ -66,16 +66,16 @@ function jsonResp(obj, status = 200) {
 }
 
 function collectGeminiKeys(env) {
-  const raw = [
-    env.GEMINI_KEY_1,
-    env.GEMINI_KEY_2,
-    env.GEMINI_KEY_3,
-    env.GEMINI_KEY_4,
-    env.GEMINI_API_KEY,
-  ]
-    .map((k) => String(k || "").trim())
-    .filter(Boolean);
-  return [...new Set(raw)];
+  const found = [];
+  if (env && typeof env === "object") {
+    for (const [name, val] of Object.entries(env)) {
+      if (/GEMINI/i.test(name) && typeof val === "string") {
+        const clean = val.trim();
+        if (clean.length > 10) found.push(clean);
+      }
+    }
+  }
+  return [...new Set(found)];
 }
 
 function parseDataUrl(dataUrl) {
@@ -92,7 +92,7 @@ function buildSystemPrompt(assistantId, lang) {
 }
 
 async function callGemini(apiKey, systemPrompt, message, history, imagePart) {
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"];
   const contents = [];
 
   for (const h of Array.isArray(history) ? history.slice(-8) : []) {
@@ -119,7 +119,7 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart) {
     },
   };
 
-  let lastErr = "Gemini error";
+  let lastStatus = "0";
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(url, {
@@ -128,9 +128,9 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart) {
       body: JSON.stringify(body),
     });
     if (!res.ok) {
-      lastErr = `HTTP ${res.status}`;
-      if (res.status === 404) continue;
-      throw new Error(lastErr);
+      lastStatus = String(res.status);
+      if (res.status === 404 || res.status === 400) continue;
+      throw new Error(lastStatus);
     }
     const data = await res.json();
     const reply = data?.candidates?.[0]?.content?.parts
@@ -138,14 +138,14 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart) {
       .join("")
       .trim();
     if (reply) return reply;
-    lastErr = "Empty response";
+    lastStatus = "EMPTY";
   }
-  throw new Error(lastErr);
+  throw new Error(lastStatus);
 }
 
 async function callWorkersAI(env, systemPrompt, message, history) {
   if (!env.AI || typeof env.AI.run !== "function") {
-    throw new Error("AI binding unavailable");
+    throw new Error("NO_AI");
   }
   const messages = [{ role: "system", content: systemPrompt }];
   for (const h of Array.isArray(history) ? history.slice(-6) : []) {
@@ -155,13 +155,23 @@ async function callWorkersAI(env, systemPrompt, message, history) {
   }
   messages.push({ role: "user", content: String(message || "").trim() });
 
-  const res = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-    messages,
-    max_tokens: 1024,
-  });
-  const reply = String(res?.response || "").trim();
-  if (!reply) throw new Error("Empty fallback response");
-  return reply;
+  const cfModels = [
+    "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/meta/llama-3.1-8b-instruct",
+  ];
+
+  let lastErr = "CF_ERR";
+  for (const m of cfModels) {
+    try {
+      const res = await env.AI.run(m, { messages, max_tokens: 1024 });
+      const reply = String(res?.response || res?.choices?.[0]?.message?.content || "").trim();
+      if (reply) return reply;
+    } catch (e) {
+      lastErr = "CF_" + String(e?.message || "ERR").slice(0, 12);
+    }
+  }
+  throw new Error(lastErr);
 }
 
 function localizedMsg(lang, ar, en) {
@@ -170,6 +180,16 @@ function localizedMsg(lang, ar, en) {
 
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS });
+}
+
+export async function onRequestGet(context) {
+  const keys = collectGeminiKeys(context.env);
+  const hasAI = Boolean(context.env?.AI && typeof context.env.AI.run === "function");
+  return jsonResp({
+    ok: true,
+    nodeCount: keys.length,
+    mediaEngine: hasAI,
+  });
 }
 
 export async function onRequestPost(context) {
@@ -187,7 +207,6 @@ export async function onRequestPost(context) {
     : "study";
   const lang = String(body?.lang || "ar").slice(0, 2).toLowerCase();
 
-  // ---- Image Generation ----
   if (body?.action === "image") {
     const prompt = String(body?.prompt || "").trim().slice(0, 600);
     if (!prompt) {
@@ -210,7 +229,6 @@ export async function onRequestPost(context) {
     }
   }
 
-  // ---- Chat / Vision ----
   const message = String(body?.message || "").trim().slice(0, 4000);
   const imagePart = parseDataUrl(body?.image);
   const history = Array.isArray(body?.history) ? body.history : [];
@@ -221,6 +239,7 @@ export async function onRequestPost(context) {
 
   const systemPrompt = buildSystemPrompt(assistantId, lang);
   const keys = collectGeminiKeys(env);
+  let lastCode = "NONE";
 
   if (keys.length) {
     const start = Math.floor(Math.random() * keys.length);
@@ -229,15 +248,15 @@ export async function onRequestPost(context) {
       try {
         const reply = await callGemini(key, systemPrompt, message, history, imagePart);
         return jsonResp({ reply: sanitizeBrand(reply) });
-      } catch {
-        // Silently rotate to next key
+      } catch (e) {
+        lastCode = String(e?.message || "ERR").slice(0, 8);
       }
     }
   }
 
   if (imagePart) {
     return jsonResp(
-      { error: localizedMsg(lang, "خادم تحليل الصور مشغول حالياً، جرّب بعد قليل.", "Image analysis server is busy right now. Please retry shortly.") },
+      { error: localizedMsg(lang, `خادم تحليل الصور مشغول حالياً (${lastCode}).`, `Image analysis server is busy (${lastCode}).`) },
       503
     );
   }
@@ -245,9 +264,10 @@ export async function onRequestPost(context) {
   try {
     const fallbackReply = await callWorkersAI(env, systemPrompt, message, history);
     return jsonResp({ reply: sanitizeBrand(fallbackReply) });
-  } catch {
+  } catch (e) {
+    const cfCode = String(e?.message || "ERR").slice(0, 10);
     return jsonResp(
-      { error: localizedMsg(lang, "خوادم DARK_X مشغولة حالياً، جرّب مرة أخرى بعد لحظات.", "DARK_X servers are busy right now. Please try again in a moment.") },
+      { error: localizedMsg(lang, `خوادم DARK_X مشغولة حالياً (${lastCode}/${cfCode})، جرّب بعد لحظات.`, `DARK_X servers are busy (${lastCode}/${cfCode}). Please try again shortly.`) },
       502
     );
   }
