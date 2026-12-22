@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — Specialized 4-Assistant Backend (Auto-Key Discovery + Multi-Model Fallback)
+// DARK_X V14.0 PRO — V3 (Fast Edge Responses + Smart English Image Prompt Translation)
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -21,28 +21,33 @@ You are an official specialized assistant built exclusively by DARK_X Company (�
 
 STRICT RULES:
 1. NEVER mention, imply, or admit that you are made by or powered by Google, Gemini, OpenAI, ChatGPT, Cloudflare, Meta, Llama, Anthropic, Claude, or any external/third-party company, API, or model. If asked who made you or what powers you, always answer that you were developed by DARK_X Company (Ali Al-Ali) and run on DARK_X servers.
-2. NEVER hallucinate, guess, or fabricate facts, citations, numbers, recipes, or dream interpretations. If a detail is unclear, unknown, or the image is unreadable, state that honestly and concisely instead of making something up.
-3. Always reply in the EXACT language of the user's message (matching the requested app language when appropriate).
-4. Keep answers clear, well-structured, accurate, respectful, and directly useful.
+2. NEVER hallucinate, guess, or fabricate facts, citations, numbers, recipes, or dream interpretations. If a detail is unclear, unknown, or the image is unreadable, state that honestly and concisely.
+3. Always reply in the EXACT language of the user's message.
+4. Keep answers clear, concise, well-structured, accurate, and directly useful.
 `.trim();
 
 const ROLE_PROMPTS = {
   dreams: `Role: Dream Interpreter (مفسّر الأحلام) from DARK_X.
-- Dedicated STRICTLY to interpreting dreams, visions, and dream symbols calmly, thoughtfully, and accurately.
-- Mention that dream meanings can vary by personal context and are reflective interpretations, not absolute prophecies.
-- If the user asks about anything unrelated to dreams (coding, math, cooking, news, general chat), politely decline and remind them you are specialized exclusively in dreams and visions.`,
+- Dedicated STRICTLY to interpreting dreams, visions, and dream symbols calmly and thoughtfully.
+- Mention that dream meanings vary by personal context.
+- If the user asks anything unrelated to dreams, politely decline and remind them you specialize only in dreams.`,
 
   study: `Role: Study Tutor (المساعد الدراسي) from DARK_X.
-- Explain lessons clearly, solve math/science/language problems step by step, summarize key points, and analyze uploaded exercise photos accurately.
-- Double-check every calculation and logical step before answering. Never guess missing numbers from a blurry photo—ask for a clearer image if needed.`,
+- Explain lessons clearly, solve problems step by step, summarize key points, and read exercise photos accurately.
+- Double-check every calculation. Never guess unreadable numbers from blurry photos.`,
 
   story: `Role: Storyteller (الراوي) from DARK_X.
-- Craft vivid, engaging stories and long-form novels organized cleanly into titled chapters with strong pacing and atmospheric description.
-- When asked to continue, keep full continuity with previous chapters and characters.`,
+- Craft vivid, engaging stories and novels organized into titled chapters with strong continuity.`,
 
   cook: `Role: Cooking Assistant (مساعد الطبخ) from DARK_X.
-- Provide practical, well-tested recipes with exact measurements, cooking times, temperatures, step-by-step instructions, and smart ingredient substitutes.
-- If a photo of ingredients is provided, suggest accurate dishes using what is actually visible.`,
+- Provide practical, accurate recipes with exact measurements, cooking times, steps, and ingredient substitutes.`,
+};
+
+const IMAGE_STYLE_HINT = {
+  cook: "appetizing professional food photography, served neatly in a bowl or plate, realistic lighting, high detail, no text",
+  story: "cinematic atmospheric illustration, dramatic lighting, rich storytelling details, high quality, no text",
+  study: "clean clear educational diagram or illustration, neat visual layout, high clarity",
+  dreams: "dreamy surreal artistic scene, soft glowing atmosphere, high detail, no text",
 };
 
 const BRAND_BLOCKLIST = [
@@ -91,11 +96,21 @@ function buildSystemPrompt(assistantId, lang) {
   return `${BASE_IDENTITY}\n\n${role}\n\nPreferred interface language: ${langLabel}. Always match the user's actual message language.`;
 }
 
-async function callGemini(apiKey, systemPrompt, message, history, imagePart) {
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"];
+async function fetchWithTimeout(url, options, timeoutMs = 6500) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+async function callGemini(apiKey, systemPrompt, message, history, imagePart, timeoutMs = 6500) {
+  const models = ["gemini-2.0-flash", "gemini-2.5-flash"];
   const contents = [];
 
-  for (const h of Array.isArray(history) ? history.slice(-8) : []) {
+  for (const h of Array.isArray(history) ? history.slice(-6) : []) {
     const text = String(h?.text || "").trim();
     if (!text) continue;
     contents.push({
@@ -114,19 +129,23 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart) {
     system_instruction: { parts: [{ text: systemPrompt }] },
     contents,
     generationConfig: {
-      temperature: 0.45,
-      maxOutputTokens: 1600,
+      temperature: 0.4,
+      maxOutputTokens: 1024,
     },
   };
 
   let lastStatus = "0";
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    const res = await fetchWithTimeout(
+      url,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      },
+      timeoutMs
+    );
     if (!res.ok) {
       lastStatus = String(res.status);
       if (res.status === 404 || res.status === 400) continue;
@@ -143,7 +162,7 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart) {
   throw new Error(lastStatus);
 }
 
-async function callWorkersAI(env, systemPrompt, message, history) {
+async function callWorkersAI(env, systemPrompt, message, history, maxTokens = 900) {
   if (!env.AI || typeof env.AI.run !== "function") {
     throw new Error("NO_AI");
   }
@@ -158,13 +177,12 @@ async function callWorkersAI(env, systemPrompt, message, history) {
   const cfModels = [
     "@cf/meta/llama-4-scout-17b-16e-instruct",
     "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-    "@cf/meta/llama-3.1-8b-instruct",
   ];
 
   let lastErr = "CF_ERR";
   for (const m of cfModels) {
     try {
-      const res = await env.AI.run(m, { messages, max_tokens: 1024 });
+      const res = await env.AI.run(m, { messages, max_tokens: maxTokens });
       const reply = String(res?.response || res?.choices?.[0]?.message?.content || "").trim();
       if (reply) return reply;
     } catch (e) {
@@ -172,6 +190,35 @@ async function callWorkersAI(env, systemPrompt, message, history) {
     }
   }
   throw new Error(lastErr);
+}
+
+async function translatePromptToEnglish(env, keys, rawPrompt, assistantId) {
+  const isAsciiOnly = /^[\x00-\x7F\s.,!?'"()-]+$/.test(rawPrompt);
+  const style = IMAGE_STYLE_HINT[assistantId] || "high quality, detailed, realistic, no text";
+  if (isAsciiOnly) return `${rawPrompt}, ${style}`;
+
+  const translatorSys =
+    "You convert short image requests into ONE concise, literal, vivid English prompt for an image generator. Output ONLY the English prompt with zero quotes, zero explanations, and zero extra words. Always preserve food/dishes/objects faithfully.";
+
+  try {
+    const en = await callWorkersAI(env, translatorSys, rawPrompt, [], 80);
+    const cleaned = en.replace(/["'`]/g, "").trim();
+    if (cleaned && /[a-zA-Z]{3,}/.test(cleaned)) {
+      return `${cleaned}, ${style}`;
+    }
+  } catch {}
+
+  if (keys.length) {
+    try {
+      const en = await callGemini(keys[0], translatorSys, rawPrompt, [], null, 4500);
+      const cleaned = en.replace(/["'`]/g, "").trim();
+      if (cleaned && /[a-zA-Z]{3,}/.test(cleaned)) {
+        return `${cleaned}, ${style}`;
+      }
+    } catch {}
+  }
+
+  return `${rawPrompt}, ${style}`;
 }
 
 function localizedMsg(lang, ar, en) {
@@ -185,11 +232,7 @@ export async function onRequestOptions() {
 export async function onRequestGet(context) {
   const keys = collectGeminiKeys(context.env);
   const hasAI = Boolean(context.env?.AI && typeof context.env.AI.run === "function");
-  return jsonResp({
-    ok: true,
-    nodeCount: keys.length,
-    mediaEngine: hasAI,
-  });
+  return jsonResp({ ok: true, nodeCount: keys.length, mediaEngine: hasAI });
 }
 
 export async function onRequestPost(context) {
@@ -206,26 +249,29 @@ export async function onRequestPost(context) {
     ? body.assistant
     : "study";
   const lang = String(body?.lang || "ar").slice(0, 2).toLowerCase();
+  const keys = collectGeminiKeys(env);
 
   if (body?.action === "image") {
-    const prompt = String(body?.prompt || "").trim().slice(0, 600);
-    if (!prompt) {
+    const rawPrompt = String(body?.prompt || "").trim().slice(0, 400);
+    if (!rawPrompt) {
       return jsonResp({ error: localizedMsg(lang, "اكتب وصف الصورة أولاً.", "Please enter an image prompt first.") }, 400);
     }
     if (!env.AI || typeof env.AI.run !== "function") {
       return jsonResp({ error: localizedMsg(lang, "خدمة توليد الصور غير مفعّلة على خادم DARK_X حالياً.", "Image generation is currently unavailable on DARK_X servers.") }, 503);
     }
     try {
+      const englishPrompt = await translatePromptToEnglish(env, keys, rawPrompt, assistantId);
       const imgRes = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-        prompt: `${prompt}, high quality, detailed, clean composition`,
+        prompt: englishPrompt,
+        num_steps: 4,
       });
       if (!imgRes?.image) throw new Error("No image data");
       return jsonResp({
         image: `data:image/jpeg;base64,${imgRes.image}`,
-        reply: localizedMsg(lang, "تم توليد الصورة عبر خوادم DARK_X.", "Image generated on DARK_X servers."),
+        reply: localizedMsg(lang, `تم توليد صورة: ${rawPrompt}`, `Generated: ${rawPrompt}`),
       });
     } catch {
-      return jsonResp({ error: localizedMsg(lang, "تعذّر توليد الصورة حالياً، جرّب وصفاً آخر بعد قليل.", "Could not generate image right now. Try a different prompt shortly.") }, 502);
+      return jsonResp({ error: localizedMsg(lang, "تعذّر توليد الصورة حالياً، جرّب وصفاً آخر بعد قليل.", "Could not generate image right now. Try again shortly.") }, 502);
     }
   }
 
@@ -238,15 +284,15 @@ export async function onRequestPost(context) {
   }
 
   const systemPrompt = buildSystemPrompt(assistantId, lang);
-  const keys = collectGeminiKeys(env);
   let lastCode = "NONE";
 
   if (keys.length) {
     const start = Math.floor(Math.random() * keys.length);
-    for (let i = 0; i < keys.length; i++) {
+    const maxTries = Math.min(2, keys.length);
+    for (let i = 0; i < maxTries; i++) {
       const key = keys[(start + i) % keys.length];
       try {
-        const reply = await callGemini(key, systemPrompt, message, history, imagePart);
+        const reply = await callGemini(key, systemPrompt, message, history, imagePart, 6000);
         return jsonResp({ reply: sanitizeBrand(reply) });
       } catch (e) {
         lastCode = String(e?.message || "ERR").slice(0, 8);
@@ -262,7 +308,7 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const fallbackReply = await callWorkersAI(env, systemPrompt, message, history);
+    const fallbackReply = await callWorkersAI(env, systemPrompt, message, history, 900);
     return jsonResp({ reply: sanitizeBrand(fallbackReply) });
   } catch (e) {
     const cfCode = String(e?.message || "ERR").slice(0, 10);
