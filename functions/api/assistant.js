@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — V4 (Fixed steps:4 + Smart English Image Prompt + Fast Replies)
+// DARK_X V14.0 PRO — V5 (Auto-Discover Live Vision/Chat Model + Fast Replies + steps:4 Image Gen)
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -55,6 +55,8 @@ const BRAND_BLOCKLIST = [
   /(جوجل|غوغل|جيميناي|جيميني|أوبن\s*إيه\s*آي|اوبن\s*اي\s*اي|شات\s*جي\s*بي\s*تي|كلاود\s*فلير|كلاودفلير|ميتا\s*إيه\s*آي|لاما|أنثروبيك|كلود)/gi,
 ];
 
+let cachedLiveModel = null;
+
 function sanitizeBrand(text) {
   let out = String(text || "");
   for (const re of BRAND_BLOCKLIST) {
@@ -106,10 +108,38 @@ async function fetchWithTimeout(url, options, timeoutMs = 6000) {
   }
 }
 
-async function callGemini(apiKey, systemPrompt, message, history, imagePart, timeoutMs = 6000) {
-  const models = ["gemini-2.0-flash", "gemini-2.5-flash"];
-  const contents = [];
+async function discoverLiveGeminiModel(apiKey) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetchWithTimeout(url, { method: "GET" }, 4500);
+  if (!res.ok) return null;
+  const data = await res.json();
+  const list = Array.isArray(data?.models) ? data.models : [];
+  const valid = list
+    .filter(
+      (m) =>
+        Array.isArray(m?.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes("generateContent") &&
+        /^models\/gemini-/i.test(m?.name || "")
+    )
+    .map((m) => m.name.replace(/^models\//, ""));
 
+  const preferred =
+    valid.find((n) => /flash/i.test(n) && !/image|tts|audio|embedding|live/i.test(n)) ||
+    valid.find((n) => !/image|tts|audio|embedding|live/i.test(n)) ||
+    valid[0] ||
+    null;
+
+  if (preferred) cachedLiveModel = preferred;
+  return preferred;
+}
+
+async function callGemini(apiKey, systemPrompt, message, history, imagePart, timeoutMs = 6000) {
+  const candidates = [];
+  if (cachedLiveModel) candidates.push(cachedLiveModel);
+  candidates.push("gemini-3-5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash");
+  const models = [...new Set(candidates)];
+
+  const contents = [];
   for (const h of Array.isArray(history) ? history.slice(-6) : []) {
     const text = String(h?.text || "").trim();
     if (!text) continue;
@@ -135,7 +165,7 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart, tim
   };
 
   let lastStatus = "0";
-  for (const model of models) {
+  const tryModel = async (model) => {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetchWithTimeout(
       url,
@@ -148,7 +178,7 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart, tim
     );
     if (!res.ok) {
       lastStatus = String(res.status);
-      if (res.status === 404 || res.status === 400) continue;
+      if (res.status === 404 || res.status === 400) return null;
       throw new Error(lastStatus);
     }
     const data = await res.json();
@@ -156,9 +186,27 @@ async function callGemini(apiKey, systemPrompt, message, history, imagePart, tim
       ?.map((p) => p?.text || "")
       .join("")
       .trim();
-    if (reply) return reply;
+    if (reply) {
+      cachedLiveModel = model;
+      return reply;
+    }
     lastStatus = "EMPTY";
+    return null;
+  };
+
+  for (const model of models) {
+    const r = await tryModel(model);
+    if (r) return r;
   }
+
+  if (lastStatus === "404") {
+    const live = await discoverLiveGeminiModel(apiKey);
+    if (live && !models.includes(live)) {
+      const r = await tryModel(live);
+      if (r) return r;
+    }
+  }
+
   throw new Error(lastStatus);
 }
 
