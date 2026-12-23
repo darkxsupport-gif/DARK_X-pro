@@ -24569,10 +24569,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 })();
 </script>
   <script id="darkx-hub-pro-media-addon">
-// DARK_X Hub Pro Media, Memory, Inline Videos & Smart Notification Addon V11
+// DARK_X Hub Pro Media, Memory, Inline Videos & Smart Notification Addon V13
+// - Prevents chat/drawer switches from aborting active /api/assistant requests
+// - Tracks finished replies/images that arrive while away & auto-injects them when you return to the chat
+// - Sleek frosted-glass emerald toast notification with crisp icon (+ optional Browser Notification when tab is hidden)
+// - Full 6-language live UI + RTL/LTR (ar, en, fr, ru, de, tr)
+// - Crisp SVG icons, real voice recording (action:"transcribe"), Voice Notes (action:"tts"), **bold** cleanup
+// - Persistent Cross-Assistant Memory across all 4 assistants in localStorage
+
 (() => {
-  if (window.DX_HUB_PRO_MEDIA_V11) return;
-  window.DX_HUB_PRO_MEDIA_V11 = true;
+  if (window.DX_HUB_PRO_MEDIA_V13) return;
+  window.DX_HUB_PRO_MEDIA_V13 = true;
 
   const LOCALE = { ar: "ar-SA", en: "en-US", fr: "fr-FR", ru: "ru-RU", de: "de-DE", tr: "tr-TR" };
   const ASSIST_NAME = {
@@ -24637,14 +24644,27 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const assistName = (id) => (ASSIST_NAME[id] && ASSIST_NAME[id][getLang()]) || (ASSIST_NAME.study[getLang()]);
 
   function detectAssistant() {
+    const msgs = document.getElementById("dxHubMsgs");
+    if (msgs && msgs.offsetParent !== null) {
+      let node = msgs.parentElement;
+      for (let i = 0; i < 3 && node; i++) {
+        const clone = node.cloneNode(true);
+        clone.querySelectorAll("#dxHubMsgs, .dx-vid-deck, input, textarea, button").forEach((el) => el.remove());
+        const ht = String(clone.innerText || clone.textContent || "").trim().slice(0, 180);
+        if (ht) {
+          if (/مفسّر الأحلام|مفسر الأحلام|dream interpreter|interprète de rêves|толкователь снов|traumdeuter|rüya tabircisi/i.test(ht)) return "dreams";
+          if (/مساعد الطبخ|cooking assistant|assistant cuisine|кулинарный помощник|kochassistent|mutfak asistanı/i.test(ht)) return "cook";
+          if (/الراوي|storyteller|conteur|рассказчик|erzähler|hikayeci/i.test(ht)) return "story";
+          if (/المساعد الدراسي|study tutor|tuteur d'étude|учебный помощник|lernassistent|çalışma asistanı/i.test(ht)) return "study";
+        }
+        node = node.parentElement;
+      }
+    }
     try {
+      if (["dreams", "study", "story", "cook"].includes(window.__DX_LAST_AID__)) return window.__DX_LAST_AID__;
       const saved = String(localStorage.getItem("dx_hub_active") || "").toLowerCase();
       if (["dreams", "study", "story", "cook"].includes(saved)) return saved;
     } catch {}
-    const hdr = document.body ? (document.body.innerText || "") : "";
-    if (/أحلام|dream|rêve|сновид|traum|rüya/i.test(hdr)) return "dreams";
-    if (/طبخ|cook|recipe|cuisine|готов|kochen|yemek/i.test(hdr)) return "cook";
-    if (/راوي|story|novel|conte|истор|geschicht|hikay/i.test(hdr)) return "story";
     return "study";
   }
 
@@ -24696,9 +24716,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!Array.isArray(list) || !list.length) return;
 
     const existingText = msgs.innerText || "";
+    const remaining = [];
     let appended = false;
 
     list.forEach((item) => {
+      // Skip items older than 2 hours
       if (Date.now() - (item.ts || 0) > 2 * 60 * 60 * 1000) return;
 
       const replySnippet = String(item.reply || "").replace(/\s+/g, " ").trim().slice(0, 32);
@@ -24748,12 +24770,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (appended) {
       try { msgs.scrollTop = msgs.scrollHeight; } catch {}
     }
+    void remaining;
   }
 
-  function renderVideoDeck(videos, searchUrl, assistantId) {
+  function renderVideoDeck(videos, searchUrl, assistantId, force = false) {
     const msgs = document.getElementById("dxHubMsgs");
     if (!msgs) return;
-    if (assistantId && detectAssistant() !== assistantId) return;
+    if (!force && assistantId && detectAssistant() !== assistantId) return;
 
     const cleanVideos = Array.isArray(videos)
       ? videos.filter((v) => v && v.id && v.url && v.embedUrl).slice(0, 3)
@@ -24939,6 +24962,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       setTimeout(() => toast.remove(), 280);
     }, 6200);
 
+    // Optional native notification if user left the browser tab
     if (document.hidden && "Notification" in window && Notification.permission === "granted") {
       try {
         new Notification(title, { body: `${body} — DARK_X`, tag: "dx-hub-reply" });
@@ -24988,6 +25012,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           const payload = JSON.parse(init.body);
           if (payload && (payload.message || payload.image || payload.action === "image")) {
             const aid = payload.assistant || detectAssistant();
+            window.__DX_LAST_AID__ = aid;
             const isImg = payload.action === "image";
 
             if (!payload.action) {
@@ -24998,6 +25023,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
               if (mem.recent.length) payload.memory = mem.recent.slice(-8).join("\n");
             }
 
+            // Strip any AbortSignal so closing/switching the chat drawer never cancels the reply
             const safeInit = { ...init, body: JSON.stringify(payload) };
             if ("signal" in safeInit) delete safeInit.signal;
 
@@ -25012,8 +25038,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
                   queueUnseen(aid, d.reply, d.image, d.videos, d.videoSearchUrl);
                   showReadyToast(aid, d.reply, Boolean(d.image));
                 } else if (hasVids || d.videoSearchUrl) {
-                  setTimeout(() => renderVideoDeck(d.videos, d.videoSearchUrl, aid), 260);
-                  setTimeout(() => renderVideoDeck(d.videos, d.videoSearchUrl, aid), 900);
+                  setTimeout(() => renderVideoDeck(d.videos, d.videoSearchUrl, aid, true), 260);
+                  setTimeout(() => renderVideoDeck(d.videos, d.videoSearchUrl, aid, true), 900);
                 }
               }).catch(() => {});
             } catch {}
@@ -25405,11 +25431,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const nodes = [];
     while (walker.nextNode()) {
       const n = walker.currentNode;
-      if (n.nodeValue && /\*\*[^*]+\*\*/.test(n.nodeValue)) nodes.push(n);
+      if (n.nodeValue && (/\*\*[^*]+\*\*/.test(n.nodeValue) || /(^|\n)\s*#{1,4}\s+/.test(n.nodeValue))) nodes.push(n);
     }
     nodes.forEach((n) => {
+      const cleaned = n.nodeValue.replace(/(^|\n)\s*#{1,4}\s+([^\n]+)/g, "$1**$2**");
       const frag = document.createDocumentFragment();
-      n.nodeValue.split(/(\*\*[^*]+\*\*)/g).forEach((p) => {
+      cleaned.split(/(\*\*[^*]+\*\*)/g).forEach((p) => {
         if (p.startsWith("**") && p.endsWith("**") && p.length > 4) {
           const s = document.createElement("strong");
           s.textContent = p.slice(2, -2);
@@ -25425,7 +25452,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const cls = String(el.className || "").toLowerCase();
     const role = String(el.getAttribute("data-role") || "").toLowerCase();
     if (/\buser\b|\bme\b|\bself\b/.test(cls) || role === "user") return false;
-    if (/\bdx-vid-deck\b/.test(cls)) return false;
     if (/\bbot\b|\bassistant\b|\bai\b/.test(cls) || role === "bot" || role === "assistant") return true;
     const st = window.getComputedStyle(el);
     if (st.alignSelf === "flex-start" || (st.marginInlineStart === "0px" && el.offsetWidth > 180)) return true;
@@ -25436,7 +25462,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function hideOldListenButtons(bubble) {
     bubble.querySelectorAll("button").forEach((el) => {
       if (el.classList.contains("dx-vn-bar") || el.classList.contains("dx-img-dl-btn")) return;
-      const t = (el.textContent || "").trim();
+      const t = (el.textContent || "").replace(/[\u200B-\u200F\uFEFF🔊🔈🔉🔇▶️⏸️]/g, "").trim();
       if (/^(استماع|إيقاف|Listen|Écouter|Слушать|Anhören|Dinle)$/i.test(t)) el.classList.add("dx-old-tts-hidden");
     });
   }
