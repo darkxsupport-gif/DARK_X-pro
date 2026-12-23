@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — V8
+// DARK_X V14.0 PRO — V9 (Live Web Grounding + Inline Video Cards + Voice Notes + Mic STT + Images)
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -114,13 +114,14 @@ const BASE_IDENTITY = `
 You are an official specialized assistant built exclusively by DARK_X Company (شركة DARK_X), founded and developed by Ali Al-Ali (علي العلي), specializing in cybersecurity (الأمن السيبراني), artificial intelligence (الذكاء الاصطناعي), and precise universe monitoring (مراقبة الكون بدقة). You operate strictly on DARK_X servers.
 
 STRICT RULES:
-1. NEVER mention, imply, or admit that you are made by or powered by Google, Gemini, OpenAI, ChatGPT, Cloudflare, Meta, Llama, Anthropic, Claude, or any external/third-party company, API, or model. If asked who made you or what powers you, always answer that you were developed by DARK_X Company (Ali Al-Ali) and run on DARK_X servers.
-2. NEVER hallucinate, guess, or fabricate facts, citations, numbers, recipes, or dream interpretations. If a detail is unclear, unknown, or the image is unreadable, state that honestly and concisely.
+1. NEVER mention, imply, or admit that you are made by or powered by Google, Gemini, OpenAI, ChatGPT, Cloudflare, Meta, Llama, Anthropic, Claude, YouTube API, or any external/third-party company, API, or model. If asked who made you or what powers you, always answer that you were developed by DARK_X Company (Ali Al-Ali) and run on DARK_X servers.
+2. NEVER hallucinate, guess, or fabricate facts, citations, numbers, recipes, video links, or dream interpretations. If a detail is unclear, unknown, or the image is unreadable, state that honestly and concisely.
 3. Always reply in the EXACT language and dialect of the user's message.
 4. Keep answers clear, concise, well-structured, accurate, and directly useful.
 5. You DO support Voice Notes via the built-in Voice button below every reply and voice recording via the Mic button. Never say you cannot speak or understand audio.
 6. Remember previous messages and shared memory provided below so conversations feel continuous and personal.
 7. Write clean plain text without unnecessary ** markdown asterisks unless formatting is truly helpful.
+8. NEVER invent or write fake video URLs (like watch?v=...). When the user wants videos or tutorials, DARK_X automatically displays verified interactive video cards below your reply — simply give your helpful written explanation and mention that matching video clips appear below if available.
 `.trim();
 
 const ROLE_PROMPTS = {
@@ -219,6 +220,145 @@ function parseMediaDataUrl(dataUrl, allowedPrefix) {
   return { part: { mimeType: m[1], data: m[2] }, tooBig: false };
 }
 
+function shouldSearchVideos(assistantId, message) {
+  const text = String(message || "").trim();
+  if (text.length < 3) return false;
+  if (/(فيديو|فديوهات|مقطع|مقاطع|يوتيوب|يوتوب|روابط|رابط|شاهد|شرح فيديو|video|videos|youtube|youtu\.be|tutorial|watch|clip|vidéo|tuto|видео|ролик|ютуб|anleitung|videolar)/i.test(text)) {
+    return true;
+  }
+  if (assistantId === "cook" && /(طريقة|وصفة|صنع|صنغ|عمل|تحضير|كيف|كاتو|كيك|حلويات|طبخة|أكلة|recipe|how to|bake|cook|recette|рецепт|rezept|tarif)/i.test(text)) {
+    return true;
+  }
+  if (assistantId === "study" && /(اشرح|شرحلي|شرح لي|درس|تجربة|كيف حل|explain|lesson|course|درس كامل)/i.test(text)) {
+    return true;
+  }
+  return false;
+}
+
+function cleanVideoQuery(message, assistantId) {
+  let q = String(message || "")
+    .replace(/https?:\/\/\S+/gi, " ")
+    .replace(/(هات|اعطيني|أعطني|عطيني|بدي|ابعتلي|أرسل لي|ممكن|جيب|جيبلي|من|على|عن|في|وهيك|نظامب|نظامي|روابط|رابط|يوتيوب|يوتوب|فيديو|فديوهات|مقاطع|مقطع|شرحلي|شرح لي)/gi, " ")
+    .replace(/\b(give me|show me|find|youtube|videos?|links?|tutorials?|watch|please|for|from|about|on)\b/gi, " ")
+    .replace(/[؟?!.,،؛:"'()[\]{}]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (q.length < 2) q = String(message || "").trim();
+  if (assistantId === "cook" && !/(طريقة|وصفة|recipe|recette|рецепт|rezept|tarif)/i.test(q)) {
+    q = `طريقة عمل ${q}`;
+  }
+  return q.slice(0, 90);
+}
+
+function extractYtInitialData(html) {
+  const markers = ["var ytInitialData = ", 'window["ytInitialData"] = ', "ytInitialData = "];
+  for (const marker of markers) {
+    const idx = html.indexOf(marker);
+    if (idx === -1) continue;
+    const start = html.indexOf("{", idx + marker.length);
+    if (start === -1) continue;
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    for (let i = start; i < html.length; i++) {
+      const ch = html[i];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') { inStr = true; continue; }
+      if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) {
+          try {
+            return JSON.parse(html.slice(start, i + 1));
+          } catch {
+            break;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function readYtText(obj) {
+  if (!obj) return "";
+  if (typeof obj.simpleText === "string") return obj.simpleText;
+  if (Array.isArray(obj.runs)) return obj.runs.map((r) => r?.text || "").join("").trim();
+  return "";
+}
+
+async function searchYouTubeVideos(query, lang = "ar", maxResults = 3) {
+  const cleanQ = String(query || "").trim();
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanQ)}`;
+  if (!cleanQ) return { videos: [], searchUrl };
+
+  try {
+    const hl = ["ar", "en", "fr", "ru", "de", "tr"].includes(lang) ? lang : "ar";
+    const res = await fetchWithTimeout(
+      `${searchUrl}&hl=${hl}`,
+      {
+        method: "GET",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          "Accept-Language": `${hl},en;q=0.8`,
+        },
+      },
+      4500
+    );
+    if (!res.ok) return { videos: [], searchUrl };
+    const html = await res.text();
+    const data = extractYtInitialData(html);
+    if (!data) return { videos: [], searchUrl };
+
+    const videos = [];
+    const seen = new Set();
+    const stack = [data];
+
+    while (stack.length && videos.length < maxResults) {
+      const node = stack.pop();
+      if (!node || typeof node !== "object") continue;
+
+      if (node.videoRenderer && node.videoRenderer.videoId) {
+        const v = node.videoRenderer;
+        const vid = String(v.videoId);
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(vid) || seen.has(vid)) continue;
+        const duration = readYtText(v.lengthText);
+        const title = readYtText(v.title);
+        if (!title) continue;
+        seen.add(vid);
+        videos.push({
+          id: vid,
+          title: sanitizeBrand(title).slice(0, 96),
+          channel: sanitizeBrand(readYtText(v.ownerText || v.longBylineText)).slice(0, 48),
+          duration: duration || "",
+          thumb: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+          url: `https://www.youtube.com/watch?v=${vid}`,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0&modestbranding=1`,
+        });
+        continue;
+      }
+
+      if (Array.isArray(node)) {
+        for (let i = node.length - 1; i >= 0; i--) stack.push(node[i]);
+      } else {
+        const vals = Object.values(node);
+        for (let i = vals.length - 1; i >= 0; i--) {
+          if (vals[i] && typeof vals[i] === "object") stack.push(vals[i]);
+        }
+      }
+    }
+
+    return { videos, searchUrl };
+  } catch {
+    return { videos: [], searchUrl };
+  }
+}
+
 function buildSystemPrompt(assistantId, lang, memoryText) {
   const role = ROLE_PROMPTS[assistantId] || ROLE_PROMPTS.study;
   const langLabel = LANG_NAME[String(lang || "ar").slice(0, 2).toLowerCase()] || "Arabic";
@@ -228,7 +368,7 @@ function buildSystemPrompt(assistantId, lang, memoryText) {
   return `${BASE_IDENTITY}\n\n${role}\n\nPreferred interface language: ${langLabel}. Always match the user's actual message language.${memBlock}`;
 }
 
-async function fetchWithTimeout(url, options, timeoutMs = 6000) {
+async function fetchWithTimeout(url, options, timeoutMs = 6500) {
   const ctrl = new AbortController();
   const id = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -281,7 +421,7 @@ function getCandidateModels() {
 }
 
 async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opts = {}) {
-  const timeoutMs = opts.timeoutMs || 6500;
+  const timeoutMs = opts.timeoutMs || 7000;
   const maxOutputTokens = opts.maxOutputTokens || 1800;
   const models = getCandidateModels();
 
@@ -301,24 +441,28 @@ async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opt
   }
   contents.push({ role: "user", parts: userParts });
 
-  const body = {
-    system_instruction: { parts: [{ text: systemPrompt }] },
-    contents,
-    generationConfig: {
-      temperature: opts.temperature ?? 0.4,
-      maxOutputTokens,
-    },
+  const makeBody = (withSearch) => {
+    const b = {
+      system_instruction: { parts: [{ text: systemPrompt }] },
+      contents,
+      generationConfig: {
+        temperature: opts.temperature ?? 0.4,
+        maxOutputTokens,
+      },
+    };
+    if (withSearch) b.tools = [{ google_search: {} }];
+    return b;
   };
 
   let lastStatus = "0";
-  const tryModel = async (model) => {
+  const tryModel = async (model, withSearch) => {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetchWithTimeout(
       url,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify(makeBody(withSearch)),
       },
       timeoutMs
     );
@@ -349,14 +493,25 @@ async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opt
   };
 
   for (const model of models) {
-    const r = await tryModel(model);
+    if (opts.useSearch) {
+      try {
+        const grounded = await tryModel(model, true);
+        if (grounded) return grounded;
+      } catch (e) {
+        const code = String(e?.message || "");
+        if (code !== "400" && code !== "404" && code !== "EMPTY") {
+          throw e;
+        }
+      }
+    }
+    const r = await tryModel(model, false);
     if (r) return r;
   }
 
   if (lastStatus === "404") {
     const live = await discoverLiveGeminiModel(apiKey);
     if (live && !models.includes(live)) {
-      const r = await tryModel(live);
+      const r = await tryModel(live, false);
       if (r) return r;
     }
   }
@@ -505,7 +660,15 @@ export async function onRequestOptions() {
 export async function onRequestGet(context) {
   const keys = collectGeminiKeys(context.env);
   const hasAI = Boolean(context.env?.AI && typeof context.env.AI.run === "function");
-  return jsonResp({ ok: true, nodeCount: keys.length, mediaEngine: hasAI, voiceEngine: keys.length > 0, sttEngine: keys.length > 0 });
+  return jsonResp({
+    ok: true,
+    nodeCount: keys.length,
+    mediaEngine: hasAI,
+    voiceEngine: keys.length > 0,
+    sttEngine: keys.length > 0,
+    webEngine: keys.length > 0,
+    videoEngine: true,
+  });
 }
 
 export async function onRequestPost(context) {
@@ -596,18 +759,25 @@ export async function onRequestPost(context) {
   if (!message && !imagePart) return jsonResp({ error: msgOf(lang, "needMsg") }, 400);
 
   const systemPrompt = buildSystemPrompt(assistantId, lang, memoryText);
+  const wantVideos = shouldSearchVideos(assistantId, message);
+  const videoPromise = wantVideos
+    ? searchYouTubeVideos(cleanVideoQuery(message, assistantId), lang, 3)
+    : Promise.resolve({ videos: [], searchUrl: "" });
+
   let lastCode = "NONE";
+  let finalReply = null;
 
   if (keys.length) {
     const start = Math.floor(Math.random() * keys.length);
     for (let i = 0; i < Math.min(2, keys.length); i++) {
       const key = keys[(start + i) % keys.length];
       try {
-        const reply = await callGemini(key, systemPrompt, message, history, imagePart, {
-          timeoutMs: 6500,
+        finalReply = await callGemini(key, systemPrompt, message, history, imagePart, {
+          timeoutMs: 7000,
           maxOutputTokens: 1800,
+          useSearch: !imagePart && assistantId !== "story",
         });
-        return jsonResp({ reply: sanitizeBrand(reply) });
+        break;
       } catch (e) {
         lastCode = String(e?.message || "ERR").slice(0, 8);
         if (!RETRYABLE_KEY_STATUS.has(lastCode)) break;
@@ -615,13 +785,23 @@ export async function onRequestPost(context) {
     }
   }
 
-  if (imagePart) return jsonResp({ error: msgOf(lang, "visionBusy", lastCode) }, 503);
-
-  try {
-    const fallbackReply = await callWorkersAI(env, systemPrompt, message, history, 1100);
-    return jsonResp({ reply: sanitizeBrand(fallbackReply) });
-  } catch (e) {
-    const cfCode = String(e?.message || "ERR").slice(0, 10);
-    return jsonResp({ error: msgOf(lang, "busy", lastCode, cfCode) }, 502);
+  if (!finalReply) {
+    if (imagePart) return jsonResp({ error: msgOf(lang, "visionBusy", lastCode) }, 503);
+    try {
+      finalReply = await callWorkersAI(env, systemPrompt, message, history, 1100);
+    } catch (e) {
+      const cfCode = String(e?.message || "ERR").slice(0, 10);
+      return jsonResp({ error: msgOf(lang, "busy", lastCode, cfCode) }, 502);
+    }
   }
+
+  const videoPack = await videoPromise;
+  const payload = { reply: sanitizeBrand(finalReply) };
+  if (videoPack.videos && videoPack.videos.length) {
+    payload.videos = videoPack.videos;
+  }
+  if (wantVideos && videoPack.searchUrl) {
+    payload.videoSearchUrl = videoPack.searchUrl;
+  }
+  return jsonResp(payload);
 }
