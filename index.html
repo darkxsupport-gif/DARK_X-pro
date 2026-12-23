@@ -24569,11 +24569,18 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 })();
 </script>
   <script id="darkx-hub-pro-media-addon">
+// DARK_X Hub Pro Media, Memory, Background Finish & Smart Notification Addon V10
 (() => {
-  if (window.DX_HUB_PRO_MEDIA_V7) return;
-  window.DX_HUB_PRO_MEDIA_V7 = true;
+  if (window.DX_HUB_PRO_MEDIA_V10) return;
+  window.DX_HUB_PRO_MEDIA_V10 = true;
 
   const LOCALE = { ar: "ar-SA", en: "en-US", fr: "fr-FR", ru: "ru-RU", de: "de-DE", tr: "tr-TR" };
+  const ASSIST_NAME = {
+    dreams: { ar: "مفسّر الأحلام", en: "Dream Interpreter", fr: "Interprète de rêves", ru: "Толкователь снов", de: "Traumdeuter", tr: "Rüya Tabircisi" },
+    study: { ar: "المساعد الدراسي", en: "Study Tutor", fr: "Tuteur d'étude", ru: "Учебный помощник", de: "Lernassistent", tr: "Çalışma Asistanı" },
+    story: { ar: "الراوي", en: "Storyteller", fr: "Conteur", ru: "Рассказчик", de: "Erzähler", tr: "Hikayeci" },
+    cook: { ar: "مساعد الطبخ", en: "Cooking Assistant", fr: "Assistant cuisine", ru: "Кулинарный помощник", de: "Kochassistent", tr: "Mutfak Asistanı" },
+  };
   const T = {
     dl: { ar: "تحميل الصورة", en: "Download", fr: "Télécharger", ru: "Скачать", de: "Speichern", tr: "İndir" },
     saved: { ar: "تم الحفظ", en: "Saved", fr: "Enregistré", ru: "Сохранено", de: "Gespeichert", tr: "Kaydedildi" },
@@ -24585,8 +24592,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     recording: { ar: "جاري التسجيل...", en: "Recording...", fr: "Enregistrement...", ru: "Запись...", de: "Aufnahme...", tr: "Kaydediliyor..." },
     listening: { ar: "جاري فهم كلامك...", en: "Understanding...", fr: "Analyse vocale...", ru: "Распознавание...", de: "Verarbeite...", tr: "Anlaşılıyor..." },
     micErr: { ar: "اسمح بالمايك من المتصفح", en: "Allow mic access", fr: "Autoriser le micro", ru: "Разрешите микрофон", de: "Mikrofon erlauben", tr: "Mikrofona izin ver" },
+    doneTitle: { ar: "جاهز الرد من", en: "Reply ready from", fr: "Réponse prête de", ru: "Ответ готов от", de: "Antwort bereit von", tr: "Yanıt hazır:" },
+    imgReady: { ar: "تم تجهيز الصورة المطلوبة", en: "Your image is ready", fr: "Votre image est prête", ru: "Ваше изображение готово", de: "Dein Bild ist fertig", tr: "Görseliniz hazır" },
+    savedNote: { ar: "محفوظ في المحادثة", en: "Saved in chat", fr: "Enregistré dans le chat", ru: "Сохранено в чате", de: "Im Chat gespeichert", tr: "Sohbette kaydedildi" },
+    restoredBadge: { ar: "اكتمل بالخلفية", en: "Completed in background", fr: "Terminé en arrière-plan", ru: "Завершено в фоне", de: "Im Hintergrund fertiggestellt", tr: "Arka planda tamamlandı" },
   };
   const MEM_KEY = "dx_hub_shared_memory_v1";
+  const UNSEEN_KEY = "dx_hub_unseen_replies_v1";
 
   function normLang(raw) {
     const k = String(raw || "").trim().slice(0, 2).toLowerCase();
@@ -24616,6 +24628,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   const tr = (k) => (T[k] && T[k][getLang()]) || (T[k] && T[k].ar) || k;
   const dirOf = () => (getLang() === "ar" ? "rtl" : "ltr");
+  const assistName = (id) => (ASSIST_NAME[id] && ASSIST_NAME[id][getLang()]) || (ASSIST_NAME.study[getLang()]);
 
   function detectAssistant() {
     try {
@@ -24627,6 +24640,157 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (/طبخ|cook|recipe|cuisine|готов|kochen|yemek/i.test(hdr)) return "cook";
     if (/راوي|story|novel|conte|истор|geschicht|hikay/i.test(hdr)) return "story";
     return "study";
+  }
+
+  function isChatOpenFor(assistantId) {
+    const msgs = document.getElementById("dxHubMsgs");
+    if (!msgs) return false;
+    const st = window.getComputedStyle(msgs);
+    if (st.display === "none" || st.visibility === "hidden" || msgs.offsetParent === null) return false;
+    return detectAssistant() === assistantId;
+  }
+
+  function loadUnseen() {
+    try {
+      const raw = localStorage.getItem(UNSEEN_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch {}
+    return {};
+  }
+
+  function saveUnseen(map) {
+    try { localStorage.setItem(UNSEEN_KEY, JSON.stringify(map)); } catch {}
+  }
+
+  function queueUnseen(assistantId, reply, image) {
+    const aid = assistantId || "study";
+    const map = loadUnseen();
+    if (!Array.isArray(map[aid])) map[aid] = [];
+    map[aid].push({
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      reply: reply ? String(reply) : "",
+      image: image ? String(image) : "",
+      ts: Date.now(),
+    });
+    map[aid] = map[aid].slice(-5);
+    saveUnseen(map);
+  }
+
+  function flushUnseenForCurrentChat() {
+    const msgs = document.getElementById("dxHubMsgs");
+    if (!msgs || msgs.offsetParent === null) return;
+    const aid = detectAssistant();
+    const map = loadUnseen();
+    const list = map[aid];
+    if (!Array.isArray(list) || !list.length) return;
+
+    const existingText = msgs.innerText || "";
+    let appended = false;
+
+    list.forEach((item) => {
+      if (Date.now() - (item.ts || 0) > 2 * 60 * 60 * 1000) return;
+
+      const replySnippet = String(item.reply || "").replace(/\s+/g, " ").trim().slice(0, 32);
+      if (replySnippet && existingText.includes(replySnippet)) return;
+
+      if (item.image) {
+        const hasSameImg = Array.from(msgs.querySelectorAll("img")).some((im) => im.src && im.src.slice(0, 120) === item.image.slice(0, 120));
+        if (hasSameImg) return;
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = "dx-restored-bubble bot assistant";
+      bubble.setAttribute("data-role", "assistant");
+      bubble.dir = dirOf();
+
+      const badge = document.createElement("div");
+      badge.className = "dx-restored-tag";
+      badge.innerHTML = `${TAG_BADGE_SVG}<span></span>`;
+      badge.querySelector("span").textContent = tr("restoredBadge");
+      bubble.appendChild(badge);
+
+      if (item.reply) {
+        const txt = document.createElement("div");
+        txt.className = "dx-restored-txt";
+        txt.textContent = item.reply;
+        bubble.appendChild(txt);
+      }
+
+      if (item.image) {
+        const im = document.createElement("img");
+        im.src = item.image;
+        im.alt = "DARK_X";
+        im.style.cssText = "width:100%;border-radius:12px;margin-top:6px;display:block;";
+        bubble.appendChild(im);
+      }
+
+      msgs.appendChild(bubble);
+      appended = true;
+    });
+
+    delete map[aid];
+    saveUnseen(map);
+
+    if (appended) {
+      try { msgs.scrollTop = msgs.scrollHeight; } catch {}
+    }
+  }
+
+  function showReadyToast(assistantId, previewText, isImage) {
+    injectStyles();
+    let wrap = document.getElementById("dxHubToastWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "dxHubToastWrap";
+      document.body.appendChild(wrap);
+    }
+    const toast = document.createElement("div");
+    toast.className = "dx-toast";
+    toast.dir = dirOf();
+    const title = `${tr("doneTitle")} ${assistName(assistantId)}`;
+    const body = isImage
+      ? tr("imgReady")
+      : String(previewText || tr("savedNote")).replace(/\s+/g, " ").trim().slice(0, 72);
+
+    toast.innerHTML = `
+      <span class="dx-toast-ico">${DONE_BADGE_SVG}</span>
+      <span class="dx-toast-txt">
+        <strong></strong>
+        <small></small>
+      </span>
+      <button type="button" class="dx-toast-x" aria-label="Close">&times;</button>
+    `;
+    toast.querySelector("strong").textContent = title;
+    toast.querySelector("small").textContent = body;
+    toast.querySelector(".dx-toast-x").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toast.classList.remove("show");
+      setTimeout(() => toast.remove(), 260);
+    });
+    toast.addEventListener("click", () => {
+      toast.classList.remove("show");
+      setTimeout(() => toast.remove(), 260);
+      try { localStorage.setItem("dx_hub_active", assistantId); } catch {}
+      const hubCard = document.querySelector('[data-dx-hub-card="drawer"]');
+      if (hubCard && !document.getElementById("dxHubMsgs")?.offsetParent) hubCard.click();
+      setTimeout(() => flushUnseenForCurrentChat(), 220);
+    });
+
+    wrap.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add("show"));
+    setTimeout(() => {
+      toast.classList.remove("show");
+      setTimeout(() => toast.remove(), 280);
+    }, 6200);
+
+    if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+      try {
+        new Notification(title, { body: `${body} — DARK_X`, tag: "dx-hub-reply" });
+      } catch {}
+    }
   }
 
   function loadMem() {
@@ -24669,17 +24833,31 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (url.includes("/api/assistant") && init && typeof init.body === "string") {
         try {
           const payload = JSON.parse(init.body);
-          if (payload && !payload.action && (payload.message || payload.image)) {
+          if (payload && (payload.message || payload.image || payload.action === "image")) {
             const aid = payload.assistant || detectAssistant();
-            const mem = loadMem();
-            const savedHist = Array.isArray(mem.chats[aid]) ? mem.chats[aid] : [];
-            const incoming = Array.isArray(payload.history) ? payload.history : [];
-            payload.history = (savedHist.length >= incoming.length ? savedHist : incoming).slice(-20);
-            if (mem.recent.length) payload.memory = mem.recent.slice(-8).join("\n");
-            const resp = await origFetch(input, { ...init, body: JSON.stringify(payload) });
+            const isImg = payload.action === "image";
+
+            if (!payload.action) {
+              const mem = loadMem();
+              const savedHist = Array.isArray(mem.chats[aid]) ? mem.chats[aid] : [];
+              const incoming = Array.isArray(payload.history) ? payload.history : [];
+              payload.history = (savedHist.length >= incoming.length ? savedHist : incoming).slice(-20);
+              if (mem.recent.length) payload.memory = mem.recent.slice(-8).join("\n");
+            }
+
+            const safeInit = { ...init, body: JSON.stringify(payload) };
+            if ("signal" in safeInit) delete safeInit.signal;
+
+            const resp = await origFetch(input, safeInit);
             try {
               resp.clone().json().then((d) => {
-                if (d && d.reply) recordTurn(aid, payload.message || "[image]", d.reply);
+                if (!d) return;
+                if (!isImg && d.reply) recordTurn(aid, payload.message || "[image]", d.reply);
+                const away = document.hidden || !isChatOpenFor(aid);
+                if (away && (d.reply || d.image)) {
+                  queueUnseen(aid, d.reply, d.image);
+                  showReadyToast(aid, d.reply, Boolean(d.image));
+                }
               }).catch(() => {});
             } catch {}
             return resp;
@@ -24695,6 +24873,64 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const st = document.createElement("style");
     st.id = "dxHubProMediaCss";
     st.textContent = `
+      #dxHubToastWrap {
+        position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+        z-index: 99999; display: flex; flex-direction: column; gap: 8px;
+        width: min(92vw, 370px); pointer-events: none;
+      }
+      .dx-toast {
+        pointer-events: auto; display: flex; align-items: center; gap: 11px;
+        padding: 11px 13px; border-radius: 16px;
+        border: 1px solid rgba(52, 211, 153, 0.55);
+        background: linear-gradient(145deg, rgba(8, 15, 28, 0.94), rgba(10, 24, 30, 0.92));
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(52, 211, 153, 0.14) inset, 0 0 18px rgba(16, 185, 129, 0.18);
+        color: #ecfdf5; cursor: pointer;
+        opacity: 0; transform: translateY(-16px) scale(0.96);
+        transition: opacity .24s ease, transform .26s cubic-bezier(.22,1,.36,1);
+      }
+      .dx-toast.show { opacity: 1; transform: translateY(0) scale(1); }
+      .dx-toast-ico {
+        width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+        background: linear-gradient(145deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.18));
+        border: 1px solid rgba(52, 211, 153, 0.65); color: #6ee7b7;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .dx-toast-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .dx-toast-txt strong { font-size: 12.5px; font-weight: 800; color: #a7f3d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .dx-toast-txt small { font-size: 11.5px; color: rgba(236, 253, 245, 0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .dx-toast-x {
+        border: 0; background: rgba(255,255,255,0.06); color: #94a3b8; width: 24px; height: 24px;
+        border-radius: 50%; font-size: 15px; line-height: 1; cursor: pointer; flex-shrink: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .dx-toast-x:hover { color: #f8fafc; background: rgba(255,255,255,0.12); }
+
+      .dx-restored-bubble {
+        align-self: flex-start; max-width: 88%; margin: 6px 0; padding: 10px 12px;
+        border-radius: 14px; border: 1px solid rgba(52, 211, 153, 0.35);
+        background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(10, 26, 30, 0.88));
+        color: #f1f5f9; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      }
+      .dx-restored-tag {
+        display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800;
+        letter-spacing: 0.1px; color: #a7f3d0;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.14));
+        border: 1px solid rgba(52, 211, 153, 0.52);
+        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        padding: 2.5px 9px 2.5px 8px; border-radius: 999px; margin-bottom: 6px;
+      }
+      .dx-restored-tag .dx-tag-ico {
+        flex-shrink: 0; display: block;
+        filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.65));
+        animation: dxTagPulse 2.4s ease-in-out infinite;
+      }
+      @keyframes dxTagPulse {
+        0%, 100% { transform: scale(1); opacity: 0.92; }
+        50% { transform: scale(1.12); opacity: 1; }
+      }
+
       .dx-img-dl-wrap { position: relative; display: block; width: 100%; border-radius: 14px; overflow: hidden; }
       .dx-img-dl-wrap > img { display: block; width: 100%; }
       .dx-img-dl-btn {
@@ -24789,6 +25025,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     document.head.appendChild(st);
   }
 
+  const TAG_BADGE_SVG = '<svg class="dx-tag-ico" width="12" height="12" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="dxTagGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="55%" stop-color="#34d399"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs><path d="M12 2.2l2.15 5.15L19.3 9.5l-5.15 2.15L12 16.8l-2.15-5.15L4.7 9.5l5.15-2.15L12 2.2Z" stroke="url(#dxTagGrad)" stroke-width="1.9" stroke-linejoin="round" fill="rgba(52,211,153,0.18)"/><path d="M18.6 15.2l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9Z" fill="url(#dxTagGrad)"/><path d="M5.2 16.2l.55 1.25 1.25.55-1.25.55-.55 1.25-.55-1.25-1.25-.55 1.25-.55.55-1.25Z" fill="#6ee7b7"/></svg>';
+  const DONE_BADGE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9Z"/><path d="M19 16l.8 2 .8.8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>';
   const DL_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11.5"/><path d="m7.25 10.5 4.75 4.75 4.75-4.75"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg>';
   const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   const MIC_SVG = '<svg class="dx-mic-idle" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"/><path d="M12 17v4"/><path d="M8.5 21h7"/></svg>';
@@ -24970,7 +25208,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function extractBubbleText(bubble) {
     const clone = bubble.cloneNode(true);
-    clone.querySelectorAll(".dx-vn-bar, .dx-img-dl-btn, button, svg").forEach((el) => el.remove());
+    clone.querySelectorAll(".dx-vn-bar, .dx-img-dl-btn, .dx-restored-tag, button, svg").forEach((el) => el.remove());
     return (clone.innerText || clone.textContent || "").trim();
   }
 
@@ -25142,6 +25380,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function scan() {
     injectStyles();
+    flushUnseenForCurrentChat();
     decorateImages();
     decorateVoiceNotes();
     mountComposerButtons();
@@ -25154,7 +25393,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const attrObs = new MutationObserver(() => scan());
     attrObs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir", "data-lang"] });
     window.addEventListener("storage", scan);
-    document.addEventListener("click", () => setTimeout(scan, 80), true);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) scan(); });
+    document.addEventListener("click", () => setTimeout(scan, 120), true);
     setInterval(() => { if (getLang() !== lastLang) scan(); }, 600);
     scan();
   }
