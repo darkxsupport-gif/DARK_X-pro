@@ -24569,7 +24569,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 })();
 </script>
   <script id="darkx-hub-pro-media-addon">
-// DARK_X Hub Pro Media, Memory, Inline Videos & Smart Notification Addon V14
+// DARK_X Hub Pro Media, Memory, Inline Videos & Smart Notification Addon V15
 // - Prevents chat/drawer switches from aborting active /api/assistant requests
 // - Tracks finished replies/images that arrive while away & auto-injects them when you return to the chat
 // - Sleek frosted-glass emerald toast notification with crisp icon (+ optional Browser Notification when tab is hidden)
@@ -24578,8 +24578,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 // - Persistent Cross-Assistant Memory across all 4 assistants in localStorage
 
 (() => {
-  if (window.DX_HUB_PRO_MEDIA_V14) return;
-  window.DX_HUB_PRO_MEDIA_V14 = true;
+  if (window.DX_HUB_PRO_MEDIA_V15) return;
+  window.DX_HUB_PRO_MEDIA_V15 = true;
 
   const LOCALE = { ar: "ar-SA", en: "en-US", fr: "fr-FR", ru: "ru-RU", de: "de-DE", tr: "tr-TR" };
   const ASSIST_NAME = {
@@ -24668,11 +24668,20 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return "study";
   }
 
-  function isChatOpenFor(assistantId) {
+  function isInsideActiveChat() {
     const msgs = document.getElementById("dxHubStage");
-    if (!msgs) return false;
+    const inp = document.getElementById("dxHubInp");
+    if (!msgs || !inp) return false;
+    if (msgs.offsetParent === null || inp.offsetParent === null) return false;
     const st = window.getComputedStyle(msgs);
-    if (st.display === "none" || st.visibility === "hidden" || msgs.offsetParent === null) return false;
+    if (st.display === "none" || st.visibility === "hidden") return false;
+    // Also skip if the 4-card picker grid is currently visible inside #dxHubStage
+    if (msgs.querySelector(".dx-hub-grid, [data-dx-hub-card]")) return false;
+    return true;
+  }
+
+  function isChatOpenFor(assistantId) {
+    if (!isInsideActiveChat()) return false;
     return detectAssistant() === assistantId;
   }
 
@@ -24708,8 +24717,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function flushUnseenForCurrentChat() {
+    if (!isInsideActiveChat()) return;
     const msgs = document.getElementById("dxHubStage");
-    if (!msgs || msgs.offsetParent === null) return;
+    if (!msgs) return;
     const aid = detectAssistant();
     const map = loadUnseen();
     const list = map[aid];
@@ -25453,11 +25463,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!el || el.nodeType !== 1) return false;
     const cls = String(el.className || "").toLowerCase();
     const role = String(el.getAttribute("data-role") || "").toLowerCase();
-    if (/\buser\b|\bme\b|\bself\b|\bdx-hub-wm\b|\bdx-vid-deck\b/.test(cls) || role === "user") return false;
-    if (/\bbot\b|\bassistant\b|\bai\b/.test(cls) || role === "bot" || role === "assistant") return true;
-    const st = window.getComputedStyle(el);
-    if (st.alignSelf === "flex-start" || (st.marginInlineStart === "0px" && el.offsetWidth > 180)) return true;
-    if (el.querySelector("button") && /استماع|Listen|Écouter|Слушать|Anhören|Dinle/i.test(el.innerText || "")) return true;
+    if (/\buser\b|\bme\b|\bself\b|\bdx-hub-wm\b|\bdx-vid-deck\b|\bdx-hub-grid\b|\bdx-hub-card\b|\bdx-hub-cards\b/.test(cls) || role === "user") return false;
+    if (/\bdx-restored-bubble\b/.test(cls)) return true;
+    if (/\bdx-hub-msg\b/.test(cls) && (/\bbot\b|\bassistant\b|\bai\b/.test(cls) || role === "bot" || role === "assistant")) return true;
     return false;
   }
 
@@ -25481,6 +25489,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const BUSY_RE = /^(خوادم DARK_X مشغولة|DARK_X servers are busy|Serveurs DARK_X occupés|Серверы DARK_X заняты|DARK_X-Server ausgelastet|DARK_X sunucuları meşgul)/i;
 
   function decorateVoiceNotes() {
+    if (!isInsideActiveChat()) return;
     const msgs = document.getElementById("dxHubStage");
     if (!msgs) return;
     const dir = dirOf();
@@ -25644,24 +25653,41 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     mic.setAttribute("aria-label", tip);
   }
 
+  let scanning = false;
+  let scanTimer = null;
+
+  function scheduleScan(delay = 90) {
+    if (scanning || scanTimer) return;
+    scanTimer = setTimeout(() => {
+      scanTimer = null;
+      scan();
+    }, delay);
+  }
+
   function scan() {
-    injectStyles();
-    flushUnseenForCurrentChat();
-    decorateImages();
-    decorateVoiceNotes();
-    mountComposerButtons();
-    lastLang = getLang();
+    if (scanning) return;
+    scanning = true;
+    try {
+      injectStyles();
+      flushUnseenForCurrentChat();
+      decorateImages();
+      decorateVoiceNotes();
+      mountComposerButtons();
+      lastLang = getLang();
+    } finally {
+      scanning = false;
+    }
   }
 
   function start() {
-    const obs = new MutationObserver(() => scan());
+    const obs = new MutationObserver(() => scheduleScan(90));
     obs.observe(document.body, { childList: true, subtree: true });
-    const attrObs = new MutationObserver(() => scan());
+    const attrObs = new MutationObserver(() => scheduleScan(90));
     attrObs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir", "data-lang"] });
-    window.addEventListener("storage", scan);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) scan(); });
-    document.addEventListener("click", () => setTimeout(scan, 120), true);
-    setInterval(() => { if (getLang() !== lastLang) scan(); }, 600);
+    window.addEventListener("storage", () => scheduleScan(90));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleScan(90); });
+    document.addEventListener("click", () => scheduleScan(160), true);
+    setInterval(() => { if (getLang() !== lastLang) scheduleScan(50); }, 700);
     scan();
   }
 
