@@ -24569,7 +24569,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 })();
 </script>
   <script id="darkx-hub-pro-media-addon">
-// DARK_X Hub Pro Media, Memory, Inline Videos & Smart Notification Addon V13
+// DARK_X Hub Pro Media, Memory, Inline Videos & Smart Notification Addon V14
 // - Prevents chat/drawer switches from aborting active /api/assistant requests
 // - Tracks finished replies/images that arrive while away & auto-injects them when you return to the chat
 // - Sleek frosted-glass emerald toast notification with crisp icon (+ optional Browser Notification when tab is hidden)
@@ -24578,8 +24578,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 // - Persistent Cross-Assistant Memory across all 4 assistants in localStorage
 
 (() => {
-  if (window.DX_HUB_PRO_MEDIA_V13) return;
-  window.DX_HUB_PRO_MEDIA_V13 = true;
+  if (window.DX_HUB_PRO_MEDIA_V14) return;
+  window.DX_HUB_PRO_MEDIA_V14 = true;
 
   const LOCALE = { ar: "ar-SA", en: "en-US", fr: "fr-FR", ru: "ru-RU", de: "de-DE", tr: "tr-TR" };
   const ASSIST_NAME = {
@@ -24644,12 +24644,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const assistName = (id) => (ASSIST_NAME[id] && ASSIST_NAME[id][getLang()]) || (ASSIST_NAME.study[getLang()]);
 
   function detectAssistant() {
-    const msgs = document.getElementById("dxHubMsgs");
+    const msgs = document.getElementById("dxHubStage");
     if (msgs && msgs.offsetParent !== null) {
       let node = msgs.parentElement;
       for (let i = 0; i < 3 && node; i++) {
         const clone = node.cloneNode(true);
-        clone.querySelectorAll("#dxHubMsgs, .dx-vid-deck, input, textarea, button").forEach((el) => el.remove());
+        clone.querySelectorAll("#dxHubStage, .dx-vid-deck, input, textarea, button").forEach((el) => el.remove());
         const ht = String(clone.innerText || clone.textContent || "").trim().slice(0, 180);
         if (ht) {
           if (/مفسّر الأحلام|مفسر الأحلام|dream interpreter|interprète de rêves|толкователь снов|traumdeuter|rüya tabircisi/i.test(ht)) return "dreams";
@@ -24669,7 +24669,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function isChatOpenFor(assistantId) {
-    const msgs = document.getElementById("dxHubMsgs");
+    const msgs = document.getElementById("dxHubStage");
     if (!msgs) return false;
     const st = window.getComputedStyle(msgs);
     if (st.display === "none" || st.visibility === "hidden" || msgs.offsetParent === null) return false;
@@ -24708,7 +24708,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function flushUnseenForCurrentChat() {
-    const msgs = document.getElementById("dxHubMsgs");
+    const msgs = document.getElementById("dxHubStage");
     if (!msgs || msgs.offsetParent === null) return;
     const aid = detectAssistant();
     const map = loadUnseen();
@@ -24774,7 +24774,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function renderVideoDeck(videos, searchUrl, assistantId, force = false) {
-    const msgs = document.getElementById("dxHubMsgs");
+    const msgs = document.getElementById("dxHubStage");
     if (!msgs) return;
     if (!force && assistantId && detectAssistant() !== assistantId) return;
 
@@ -24951,7 +24951,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       setTimeout(() => toast.remove(), 260);
       try { localStorage.setItem("dx_hub_active", assistantId); } catch {}
       const hubCard = document.querySelector('[data-dx-hub-card="drawer"]');
-      if (hubCard && !document.getElementById("dxHubMsgs")?.offsetParent) hubCard.click();
+      if (hubCard && !document.getElementById("dxHubStage")?.offsetParent) hubCard.click();
       setTimeout(() => flushUnseenForCurrentChat(), 220);
     });
 
@@ -25090,7 +25090,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .dx-toast-x:hover { color: #f8fafc; background: rgba(255,255,255,0.12); }
 
       .dx-restored-bubble {
-        align-self: flex-start; max-width: 88%; margin: 6px 0; padding: 10px 12px;
+        position: relative; z-index: 1; align-self: flex-start; max-width: 88%; margin: 6px 0; padding: 10px 12px;
         border-radius: 14px; border: 1px solid rgba(52, 211, 153, 0.35);
         background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(10, 26, 30, 0.88));
         color: #f1f5f9; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
@@ -25115,7 +25115,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
 
       .dx-vid-deck {
-        align-self: flex-start; width: min(94%, 360px); margin: 8px 0 6px;
+        position: relative; z-index: 1; align-self: flex-start; width: min(94%, 360px); margin: 8px 0 6px;
         padding: 10px; border-radius: 16px;
         border: 1px solid rgba(52, 211, 153, 0.36);
         background: linear-gradient(145deg, rgba(8, 15, 28, 0.92), rgba(10, 26, 30, 0.88));
@@ -25384,7 +25384,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function decorateImages() {
     const dir = dirOf();
-    document.querySelectorAll('#dxHubMsgs img[src^="data:image/"]').forEach((img) => {
+    document.querySelectorAll('#dxHubStage img[src^="data:image/"]').forEach((img) => {
       if (img.dataset.dxDlReady === "1") {
         const btn = img.parentElement && img.parentElement.querySelector(".dx-img-dl-btn");
         if (btn) {
@@ -25431,10 +25431,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     const nodes = [];
     while (walker.nextNode()) {
       const n = walker.currentNode;
-      if (n.nodeValue && (/\*\*[^*]+\*\*/.test(n.nodeValue) || /(^|\n)\s*#{1,4}\s+/.test(n.nodeValue))) nodes.push(n);
+      if (n.nodeValue && (/\*\*[^*]+\*\*/.test(n.nodeValue) || /(^|\n)\s*#{1,4}\s+/.test(n.nodeValue) || /(^|[\s(])\*[^\s*][^*\n]{0,48}?\*/.test(n.nodeValue))) nodes.push(n);
     }
     nodes.forEach((n) => {
-      const cleaned = n.nodeValue.replace(/(^|\n)\s*#{1,4}\s+([^\n]+)/g, "$1**$2**");
+      const cleaned = n.nodeValue
+        .replace(/(^|\n)\s*#{1,4}\s+([^\n]+)/g, "$1**$2**")
+        .replace(/(^|[\s(])\*([^\s*][^*\n]{0,48}?)\*([\s.,!?:؛،)]|$)/g, "$1**$2**$3");
       const frag = document.createDocumentFragment();
       cleaned.split(/(\*\*[^*]+\*\*)/g).forEach((p) => {
         if (p.startsWith("**") && p.endsWith("**") && p.length > 4) {
@@ -25451,7 +25453,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!el || el.nodeType !== 1) return false;
     const cls = String(el.className || "").toLowerCase();
     const role = String(el.getAttribute("data-role") || "").toLowerCase();
-    if (/\buser\b|\bme\b|\bself\b/.test(cls) || role === "user") return false;
+    if (/\buser\b|\bme\b|\bself\b|\bdx-hub-wm\b|\bdx-vid-deck\b/.test(cls) || role === "user") return false;
     if (/\bbot\b|\bassistant\b|\bai\b/.test(cls) || role === "bot" || role === "assistant") return true;
     const st = window.getComputedStyle(el);
     if (st.alignSelf === "flex-start" || (st.marginInlineStart === "0px" && el.offsetWidth > 180)) return true;
@@ -25460,6 +25462,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function hideOldListenButtons(bubble) {
+    bubble.querySelectorAll(".dx-msg-actions").forEach((el) => {
+      el.classList.add("dx-old-tts-hidden");
+    });
     bubble.querySelectorAll("button").forEach((el) => {
       if (el.classList.contains("dx-vn-bar") || el.classList.contains("dx-img-dl-btn")) return;
       const t = (el.textContent || "").replace(/[\u200B-\u200F\uFEFF🔊🔈🔉🔇▶️⏸️]/g, "").trim();
@@ -25476,7 +25481,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const BUSY_RE = /^(خوادم DARK_X مشغولة|DARK_X servers are busy|Serveurs DARK_X occupés|Серверы DARK_X заняты|DARK_X-Server ausgelastet|DARK_X sunucuları meşgul)/i;
 
   function decorateVoiceNotes() {
-    const msgs = document.getElementById("dxHubMsgs");
+    const msgs = document.getElementById("dxHubStage");
     if (!msgs) return;
     const dir = dirOf();
     Array.from(msgs.children).filter(isBotBubble).forEach((b) => {
