@@ -24569,7 +24569,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 })();
 </script>
   <script id="darkx-hub-pro-media-addon">
-// DARK_X Hub Pro Media, Memory, Inline Videos & Smart Notification Addon V15
+// DARK_X Hub Pro Media, Memory, Inline Videos & Smart Notification Addon V18 — Cookie-Only Auth + Luxury SVG Icons + D1 Cloud Sync
 // - Prevents chat/drawer switches from aborting active /api/assistant requests
 // - Tracks finished replies/images that arrive while away & auto-injects them when you return to the chat
 // - Sleek frosted-glass emerald toast notification with crisp icon (+ optional Browser Notification when tab is hidden)
@@ -24578,8 +24578,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 // - Persistent Cross-Assistant Memory across all 4 assistants in localStorage
 
 (() => {
-  if (window.DX_HUB_PRO_MEDIA_V15) return;
-  window.DX_HUB_PRO_MEDIA_V15 = true;
+  if (window.DX_HUB_PRO_MEDIA_V18) return;
+  window.DX_HUB_PRO_MEDIA_V18 = true;
 
   const LOCALE = { ar: "ar-SA", en: "en-US", fr: "fr-FR", ru: "ru-RU", de: "de-DE", tr: "tr-TR" };
   const ASSIST_NAME = {
@@ -24609,9 +24609,34 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     vidCopy: { ar: "نسخ الرابط", en: "Copy link", fr: "Copier", ru: "Копировать", de: "Link kopieren", tr: "Bağlantıyı kopyala" },
     vidCopied: { ar: "تم النسخ", en: "Copied", fr: "Copié", ru: "Скопировано", de: "Kopiert", tr: "Kopyalandı" },
     vidMore: { ar: "عرض المزيد من المقاطع", en: "Browse more clips", fr: "Voir plus de vidéos", ru: "Ещё видео", de: "Mehr Videos ansehen", tr: "Daha fazla video" },
+    syncBtn: { ar: "حساب / مزامنة", en: "Account / Sync", fr: "Compte / Sync", ru: "Аккаунт / Синхр.", de: "Konto / Sync", tr: "Hesap / Eşitle" },
+    syncActive: { ar: "مزامنة مفعّلة", en: "Cloud sync active", fr: "Sync cloud active", ru: "Синхронизация активна", de: "Cloud-Sync aktiv", tr: "Bulut eşitleme aktif" },
+    authTitle: { ar: "حساب DARK_X السحابي", en: "DARK_X Cloud Account", fr: "Compte Cloud DARK_X", ru: "Облако DARK_X", de: "DARK_X Cloud-Konto", tr: "DARK_X Bulut Hesabı" },
+    authSub: { ar: "احفظ محادثاتك وذاكرتك بأمان عبر كل أجهزتك", en: "Keep chats & memory synced across all devices", fr: "Gardez vos chats synchronisés partout", ru: "Синхронизация чатов на всех устройствах", de: "Chats sicher auf allen Geräten synchronisieren", tr: "Sohbetlerinizi tüm cihazlarda eşit tutun" },
+    tabLogin: { ar: "دخول", en: "Sign in", fr: "Connexion", ru: "Вход", de: "Anmelden", tr: "Giriş" },
+    tabReg: { ar: "حساب جديد", en: "Create account", fr: "Créer un compte", ru: "Регистрация", de: "Registrieren", tr: "Kayıt ol" },
+    userPh: { ar: "اسم المستخدم (إنجليزي/أرقام)", en: "Username (letters/numbers)", fr: "Nom d'utilisateur", ru: "Имя пользователя", de: "Benutzername", tr: "Kullanıcı adı" },
+    passPh: { ar: "كلمة المرور (6 أحرف+)", en: "Password (6+ chars)", fr: "Mot de passe (6+)", ru: "Пароль (6+ симв.)", de: "Passwort (6+ Zeichen)", tr: "Şifre (6+ karakter)" },
+    syncNow: { ar: "مزامنة الآن", en: "Sync now", fr: "Synchroniser", ru: "Синхронизировать", de: "Jetzt syncen", tr: "Şimdi eşitle" },
+    logout: { ar: "تسجيل خروج", en: "Sign out", fr: "Déconnexion", ru: "Выйти", de: "Abmelden", tr: "Çıkış yap" },
+    syncDone: { ar: "تمت المزامنة بنجاح", en: "Synced successfully", fr: "Synchronisé", ru: "Синхронизировано", de: "Erfolgreich synchronisiert", tr: "Başarıyla eşitlendi" },
+    working: { ar: "جاري التنفيذ...", en: "Please wait...", fr: "Chargement...", ru: "Подождите...", de: "Bitte warten...", tr: "Lütfen bekleyin..." },
+    connErr: { ar: "تعذّر الاتصال بالخادم", en: "Connection failed", fr: "Échec de connexion", ru: "Ошибка соединения", de: "Verbindungsfehler", tr: "Bağlantı hatası" },
   };
   const MEM_KEY = "dx_hub_shared_memory_v1";
+  const PROFILE_KEY = "dx_user_profile_v1";
   const UNSEEN_KEY = "dx_hub_unseen_replies_v1";
+  const AUTH_USER_KEY = "dx_cloud_user_v1";
+
+  function getAuthUser() { try { return localStorage.getItem(AUTH_USER_KEY) || ""; } catch { return ""; } }
+  function setAuthUser(username) {
+    try {
+      localStorage.removeItem("dx_cloud_token_v1");
+      if (username) localStorage.setItem(AUTH_USER_KEY, username);
+      else localStorage.removeItem(AUTH_USER_KEY);
+    } catch {}
+    updateSyncChipUI();
+  }
 
   function normLang(raw) {
     const k = String(raw || "").trim().slice(0, 2).toLowerCase();
@@ -24726,7 +24751,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (!Array.isArray(list) || !list.length) return;
 
     const existingText = msgs.innerText || "";
-    const remaining = [];
     let appended = false;
 
     list.forEach((item) => {
@@ -24780,7 +24804,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (appended) {
       try { msgs.scrollTop = msgs.scrollHeight; } catch {}
     }
-    void remaining;
   }
 
   function renderVideoDeck(videos, searchUrl, assistantId, force = false) {
@@ -24947,7 +24970,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         <strong></strong>
         <small></small>
       </span>
-      <button type="button" class="dx-toast-x" aria-label="Close">&times;</button>
+      <button type="button" class="dx-toast-x" aria-label="Close">${CLOSE_SVG}</button>
     `;
     toast.querySelector("strong").textContent = title;
     toast.querySelector("small").textContent = body;
@@ -24995,21 +25018,100 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     try { localStorage.setItem(MEM_KEY, JSON.stringify(mem)); } catch {}
   }
 
+  function loadProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch {}
+    return { name: "", likes: [], notes: [], counts: { dreams: 0, study: 0, story: 0, cook: 0 }, totalMsgs: 0 };
+  }
+
+  function saveProfile(p) {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch {}
+  }
+
+  function updateUserProfile(userMsg, assistantId) {
+    const u = String(userMsg || "").trim();
+    if (!u || u === "[image]") return;
+    const p = loadProfile();
+    if (!p.counts || typeof p.counts !== "object") p.counts = { dreams: 0, study: 0, story: 0, cook: 0 };
+    if (assistantId in p.counts) p.counts[assistantId] = (p.counts[assistantId] || 0) + 1;
+    p.totalMsgs = (p.totalMsgs || 0) + 1;
+
+    const nameM = u.match(/(?:اسمي|أنا اسمي|ناديني|call me|my name is)\s+([\u0600-\u06FFa-zA-Z]{2,20})/i);
+    if (nameM && nameM[1]) p.name = nameM[1].trim();
+
+    const likeM = u.match(/(?:بحب|أحب|أفضل|بفضل|هوايتي|اهتمامي|i love|i like|my hobby is)\s+([^.,!؟\n]{2,36})/i);
+    if (likeM && likeM[1]) {
+      const item = likeM[1].trim();
+      if (!Array.isArray(p.likes)) p.likes = [];
+      if (!p.likes.includes(item)) p.likes.push(item);
+      p.likes = p.likes.slice(-10);
+    }
+
+    if (u.length >= 16 && !/(كيفك|مرحبا|هلا|سلام|شكرا|شكراً)/.test(u)) {
+      if (!Array.isArray(p.notes)) p.notes = [];
+      const tag = `[${assistantId}] ${u.slice(0, 72)}`;
+      if (!p.notes.includes(tag)) p.notes.push(tag);
+      p.notes = p.notes.slice(-14);
+    }
+    saveProfile(p);
+  }
+
+  function formatProfileText() {
+    const p = loadProfile();
+    const parts = [];
+    if (p.name) parts.push(`User name: ${p.name}`);
+    if (Array.isArray(p.likes) && p.likes.length) parts.push(`Interests/likes: ${p.likes.join(", ")}`);
+    const c = p.counts || {};
+    parts.push(`Usage counts: dreams=${c.dreams || 0}, study=${c.study || 0}, story=${c.story || 0}, cook=${c.cook || 0} (total=${p.totalMsgs || 0})`);
+    if (Array.isArray(p.notes) && p.notes.length) parts.push(`Recent user cues:\n${p.notes.slice(-10).join("\n")}`);
+    return parts.join("\n");
+  }
+
   function recordTurn(assistantId, userMsg, botReply) {
     const a = assistantId || "study";
-    const u = String(userMsg || "").trim().slice(0, 600);
-    const b = String(botReply || "").trim().slice(0, 800);
+    const u = String(userMsg || "").trim().slice(0, 700);
+    const b = String(botReply || "").trim().slice(0, 900);
     if (!u && !b) return;
+    if (u) updateUserProfile(u, a);
     const mem = loadMem();
     if (!Array.isArray(mem.chats[a])) mem.chats[a] = [];
     if (u) mem.chats[a].push({ role: "user", text: u });
     if (b) mem.chats[a].push({ role: "model", text: b });
-    mem.chats[a] = mem.chats[a].slice(-24);
+    mem.chats[a] = mem.chats[a].slice(-60);
     if (u) {
-      mem.recent.push(`[${a}] U: ${u.slice(0, 120)}${b ? " | A: " + b.slice(0, 120) : ""}`);
-      mem.recent = mem.recent.slice(-12);
+      mem.recent.push(`[${a}] U: ${u.slice(0, 140)}${b ? " | A: " + b.slice(0, 140) : ""}`);
+      mem.recent = mem.recent.slice(-28);
     }
     saveMem(mem);
+  }
+
+  function renderInlineImage(imgSrc, assistantId) {
+    if (!imgSrc || !String(imgSrc).startsWith("data:image/")) return;
+    if (!isInsideActiveChat()) return;
+    if (assistantId && detectAssistant() !== assistantId) return;
+    const msgs = document.getElementById("dxHubStage");
+    if (!msgs) return;
+    const sig = String(imgSrc).slice(0, 120);
+    const exists = Array.from(msgs.querySelectorAll("img")).some((im) => im.src && im.src.slice(0, 120) === sig);
+    if (exists) return;
+
+    const bubble = document.createElement("div");
+    bubble.className = "dx-restored-bubble bot assistant";
+    bubble.setAttribute("data-role", "assistant");
+    bubble.dir = dirOf();
+    const im = document.createElement("img");
+    im.src = imgSrc;
+    im.alt = "DARK_X";
+    im.style.cssText = "width:100%;border-radius:12px;display:block;";
+    bubble.appendChild(im);
+    msgs.appendChild(bubble);
+    decorateImages();
+    try { msgs.scrollTop = msgs.scrollHeight; } catch {}
   }
 
   if (!window.__DX_FETCH_MEM_HOOKED__ && typeof window.fetch === "function") {
@@ -25029,12 +25131,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
               const mem = loadMem();
               const savedHist = Array.isArray(mem.chats[aid]) ? mem.chats[aid] : [];
               const incoming = Array.isArray(payload.history) ? payload.history : [];
-              payload.history = (savedHist.length >= incoming.length ? savedHist : incoming).slice(-20);
-              if (mem.recent.length) payload.memory = mem.recent.slice(-8).join("\n");
+              payload.history = (savedHist.length >= incoming.length ? savedHist : incoming).slice(-36);
+              if (mem.recent.length) payload.memory = mem.recent.slice(-16).join("\n");
+              const profTxt = formatProfileText();
+              if (profTxt) payload.profile = profTxt;
             }
 
             // Strip any AbortSignal so closing/switching the chat drawer never cancels the reply
-            const safeInit = { ...init, body: JSON.stringify(payload) };
+            const reqHeaders = new Headers((init && init.headers) || {});
+            if (!reqHeaders.has("Content-Type")) reqHeaders.set("Content-Type", "application/json");
+
+            const safeInit = { ...init, headers: reqHeaders, credentials: "same-origin", body: JSON.stringify(payload) };
             if ("signal" in safeInit) delete safeInit.signal;
 
             const resp = await origFetch(input, safeInit);
@@ -25047,9 +25154,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
                 if (away && (d.reply || d.image)) {
                   queueUnseen(aid, d.reply, d.image, d.videos, d.videoSearchUrl);
                   showReadyToast(aid, d.reply, Boolean(d.image));
-                } else if (hasVids || d.videoSearchUrl) {
-                  setTimeout(() => renderVideoDeck(d.videos, d.videoSearchUrl, aid, true), 260);
-                  setTimeout(() => renderVideoDeck(d.videos, d.videoSearchUrl, aid, true), 900);
+                } else {
+                  if (!isImg && d.image) {
+                    setTimeout(() => renderInlineImage(d.image, aid), 240);
+                    setTimeout(() => renderInlineImage(d.image, aid), 820);
+                  }
+                  if (hasVids || d.videoSearchUrl) {
+                    setTimeout(() => renderVideoDeck(d.videos, d.videoSearchUrl, aid, true), 280);
+                    setTimeout(() => renderVideoDeck(d.videos, d.videoSearchUrl, aid, true), 920);
+                  }
                 }
               }).catch(() => {});
             } catch {}
@@ -25287,6 +25400,123 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       #dxHubMicBtn.recording .dx-mic-wave { display: inline-flex; }
       #dxHubMicBtn.busy .dx-mic-spin { display: block; }
       @keyframes dxWaveBar { from { transform: scaleY(0.45); opacity: 0.7; } to { transform: scaleY(1.25); opacity: 1; } }
+
+      #dxHubSyncBar {
+        display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+        width: 100%; padding: 0 2px 5px; box-sizing: border-box; flex-shrink: 0;
+        position: relative; z-index: 3; pointer-events: none;
+      }
+      #dxHubSyncBtn {
+        pointer-events: auto; display: inline-flex; align-items: center; gap: 6px;
+        height: 26px; padding: 0 10px; border-radius: 999px;
+        border: 1px solid rgba(52, 211, 153, 0.34);
+        background: linear-gradient(145deg, rgba(8, 15, 28, 0.88), rgba(10, 26, 30, 0.82));
+        color: #a7f3d0; font-size: 11px; font-weight: 700; cursor: pointer;
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        transition: border-color .16s ease, background .16s ease, transform .14s ease, color .16s ease;
+      }
+      #dxHubSyncBtn:hover { border-color: #34d399; background: rgba(16, 185, 129, 0.18); color: #ecfdf5; transform: translateY(-1px); }
+      #dxHubSyncBtn:active { transform: scale(0.96); }
+      #dxHubSyncBtn.online { border-color: rgba(52, 211, 153, 0.68); color: #6ee7b7; }
+      #dxHubSyncBtn .dx-sync-dot {
+        width: 6px; height: 6px; border-radius: 50%; background: #64748b; flex-shrink: 0;
+      }
+      #dxHubSyncBtn.online .dx-sync-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+      #dxHubSyncBtn svg { display: block; flex-shrink: 0; }
+
+      #dxAuthBackdrop {
+        position: fixed; inset: 0; z-index: 100000;
+        background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        display: flex; align-items: center; justify-content: center; padding: 16px;
+        opacity: 0; transition: opacity .2s ease;
+      }
+      #dxAuthBackdrop.open { opacity: 1; }
+      .dx-auth-card {
+        width: min(94vw, 370px); border-radius: 20px; padding: 18px 18px 16px;
+        border: 1px solid rgba(52, 211, 153, 0.42);
+        background: linear-gradient(155deg, rgba(10, 18, 34, 0.97), rgba(8, 26, 30, 0.95));
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        color: #f1f5f9; position: relative; display: flex; flex-direction: column; gap: 12px;
+        transform: translateY(10px) scale(0.97); transition: transform .22s cubic-bezier(.22,1,.36,1);
+      }
+      #dxAuthBackdrop.open .dx-auth-card { transform: translateY(0) scale(1); }
+      .dx-auth-hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .dx-auth-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .dx-auth-ico {
+        width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+        background: linear-gradient(145deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.16));
+        border: 1px solid rgba(52, 211, 153, 0.58); color: #6ee7b7;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .dx-auth-title-wrap h4 { margin: 0; font-size: 14.5px; font-weight: 800; color: #ecfdf5; }
+      .dx-auth-title-wrap p { margin: 2px 0 0; font-size: 11px; color: rgba(203, 213, 225, 0.78); }
+      .dx-auth-close {
+        width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(148, 163, 184, 0.24);
+        background: rgba(255, 255, 255, 0.05); color: #cbd5e1; cursor: pointer; flex-shrink: 0;
+        display: inline-flex; align-items: center; justify-content: center; transition: background .15s ease;
+      }
+      .dx-auth-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+      .dx-auth-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+        border-radius: 12px; background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(148, 163, 184, 0.14);
+      }
+      .dx-auth-tab {
+        height: 32px; border: 0; border-radius: 9px; background: transparent; color: #94a3b8;
+        font-size: 12px; font-weight: 700; cursor: pointer; transition: all .16s ease;
+      }
+      .dx-auth-tab.active {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(6, 182, 212, 0.18));
+        color: #ecfdf5; border: 1px solid rgba(52, 211, 153, 0.45);
+      }
+      .dx-auth-field {
+        display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 11px;
+        border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.24);
+        background: rgba(2, 6, 23, 0.55); color: #6ee7b7;
+        transition: border-color .16s ease, box-shadow .16s ease;
+      }
+      .dx-auth-field:focus-within { border-color: #34d399; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); }
+      .dx-auth-field input {
+        flex: 1; min-width: 0; border: 0; background: transparent; color: #f8fafc;
+        font-size: 13px; outline: none; font-family: inherit;
+      }
+      .dx-auth-field input::placeholder { color: rgba(148, 163, 184, 0.7); }
+      .dx-auth-eye {
+        border: 0; background: transparent; color: #94a3b8; cursor: pointer; padding: 4px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .dx-auth-eye:hover { color: #e2e8f0; }
+      .dx-auth-msg {
+        display: none; align-items: center; gap: 7px; font-size: 11.8px; font-weight: 700;
+        padding: 8px 10px; border-radius: 10px;
+      }
+      .dx-auth-msg.err { display: flex; background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(251, 113, 133, 0.45); color: #fda4af; }
+      .dx-auth-msg.ok { display: flex; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+      .dx-auth-btn {
+        height: 40px; border-radius: 12px; border: 1px solid rgba(52, 211, 153, 0.6);
+        background: linear-gradient(135deg, #10b981, #06b6d4); color: #052e16;
+        font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex;
+        align-items: center; justify-content: center; gap: 7px;
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28); transition: transform .14s ease, opacity .16s ease;
+      }
+      .dx-auth-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+      .dx-auth-btn:active { transform: scale(0.98); }
+      .dx-auth-btn.ghost {
+        background: rgba(255, 255, 255, 0.05); border-color: rgba(148, 163, 184, 0.28); color: #e2e8f0;
+        box-shadow: none;
+      }
+      .dx-auth-btn.danger {
+        background: rgba(244, 63, 94, 0.14); border-color: rgba(251, 113, 133, 0.42); color: #fda4af;
+        box-shadow: none;
+      }
+      .dx-auth-userbox {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 11px 12px; border-radius: 14px;
+        border: 1px solid rgba(52, 211, 153, 0.38); background: rgba(16, 185, 129, 0.1);
+      }
+      .dx-auth-userbox strong { font-size: 13.5px; color: #ecfdf5; display: block; }
+      .dx-auth-userbox small { font-size: 11px; color: #6ee7b7; display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+      .dx-auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     `;
     document.head.appendChild(st);
   }
@@ -25304,6 +25534,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const EXT_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>';
   const COPY_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   const PAUSE_SVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.5" height="16" rx="1.4"/><rect x="14" y="4" width="4.5" height="16" rx="1.4"/></svg>';
+  const CLOSE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  const CLOUD_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+  const CLOUD_OK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9 14 2 2 4-4"/></svg>';
+  const SHIELD_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>';
+  const USER_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';
+  const LOCK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  const EYE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A9.77 9.77 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.16 3.19"/><path d="M6.61 6.61A17.6 17.6 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></svg>';
+  const REFRESH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/></svg>';
+  const LOGOUT_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>';
 
   const audioCache = new Map();
   let activeAudio = null;
@@ -25392,9 +25632,35 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
+  function isRealMessageImage(img) {
+    if (!img || img.nodeType !== 1) return false;
+    if (img.classList.contains("dx-hub-wm-img")) return false;
+    if (img.closest(".dx-hub-wm, .dx-vid-deck, .dx-vid-card, .dx-hub-card, .dx-hub-grid")) return false;
+    const msgHost = img.closest(".dx-hub-msg, .dx-restored-bubble");
+    if (!msgHost) return false;
+    const w = img.naturalWidth || img.width || 0;
+    const h = img.naturalHeight || img.height || 0;
+    if ((w > 0 && w < 90) || (h > 0 && h < 90)) return false;
+    return true;
+  }
+
   function decorateImages() {
+    // Clean up any download button accidentally attached to the watermark or outside message bubbles
+    document.querySelectorAll(".dx-img-dl-wrap").forEach((wrap) => {
+      const innerImg = wrap.querySelector("img");
+      if (!innerImg || !isRealMessageImage(innerImg)) {
+        wrap.querySelectorAll(".dx-img-dl-btn").forEach((b) => b.remove());
+        if (innerImg && wrap.parentNode) {
+          delete innerImg.dataset.dxDlReady;
+          wrap.parentNode.insertBefore(innerImg, wrap);
+        }
+        wrap.remove();
+      }
+    });
+
     const dir = dirOf();
-    document.querySelectorAll('#dxHubStage img[src^="data:image/"]').forEach((img) => {
+    document.querySelectorAll('#dxHubStage .dx-hub-msg img[src^="data:image/"], #dxHubStage .dx-restored-bubble img[src^="data:image/"]').forEach((img) => {
+      if (!isRealMessageImage(img)) return;
       if (img.dataset.dxDlReady === "1") {
         const btn = img.parentElement && img.parentElement.querySelector(".dx-img-dl-btn");
         if (btn) {
@@ -25653,6 +25919,201 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     mic.setAttribute("aria-label", tip);
   }
 
+  function updateSyncChipUI() {
+    const btn = document.getElementById("dxHubSyncBtn");
+    if (!btn) return;
+    const u = getAuthUser();
+    btn.dir = dirOf();
+    btn.classList.toggle("online", Boolean(u));
+    btn.innerHTML = `<span class="dx-sync-dot"></span>${u ? CLOUD_OK_SVG : CLOUD_SVG}<span></span>`;
+    btn.querySelector("span:last-child").textContent = u ? `@${u}` : tr("syncBtn");
+  }
+
+  function mountSyncChip() {
+    const inp = document.getElementById("dxHubInp");
+    if (!inp || !inp.parentElement || !inp.parentElement.parentElement) return;
+    const composerRow = inp.parentElement;
+    const host = composerRow.parentElement;
+    let bar = document.getElementById("dxHubSyncBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "dxHubSyncBar";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "dxHubSyncBtn";
+      btn.addEventListener("click", openAuthModal);
+      bar.appendChild(btn);
+      host.insertBefore(bar, composerRow);
+    }
+    bar.dir = dirOf();
+    updateSyncChipUI();
+  }
+
+  async function pullCloudSync(statusEl) {
+    if (!getAuthUser()) return;
+    try {
+      const res = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ action: "sync_get", lang: getLang() }),
+      });
+      const d = await res.json();
+      if (!res.ok || !d || !d.ok) {
+        if (res.status === 401) setAuthUser("");
+        if (statusEl) { statusEl.className = "dx-auth-msg err"; statusEl.textContent = (d && d.error) || tr("connErr"); }
+        return;
+      }
+      if (d.chats && typeof d.chats === "object") {
+        const mem = loadMem();
+        ["dreams", "study", "story", "cook"].forEach((k) => {
+          if (Array.isArray(d.chats[k]) && d.chats[k].length) mem.chats[k] = d.chats[k].slice(-60);
+        });
+        if (d.memory && typeof d.memory === "string" && (!Array.isArray(mem.recent) || !mem.recent.length)) {
+          mem.recent = d.memory.split("\n").filter(Boolean).slice(-28);
+        }
+        saveMem(mem);
+      }
+      if (d.user && d.user.username) setAuthUser(d.user.username);
+      if (statusEl) {
+        statusEl.className = "dx-auth-msg ok";
+        statusEl.innerHTML = `${CHECK_SVG}<span></span>`;
+        statusEl.querySelector("span").textContent = tr("syncDone");
+      }
+    } catch {
+      if (statusEl) { statusEl.className = "dx-auth-msg err"; statusEl.textContent = tr("connErr"); }
+    }
+  }
+
+  function closeAuthModal() {
+    const bd = document.getElementById("dxAuthBackdrop");
+    if (!bd) return;
+    bd.classList.remove("open");
+    setTimeout(() => bd.remove(), 220);
+  }
+
+  function openAuthModal() {
+    injectStyles();
+    if (document.getElementById("dxAuthBackdrop")) return;
+    const bd = document.createElement("div");
+    bd.id = "dxAuthBackdrop";
+    bd.dir = dirOf();
+    bd.addEventListener("click", (e) => { if (e.target === bd) closeAuthModal(); });
+
+    const card = document.createElement("div");
+    card.className = "dx-auth-card";
+    bd.appendChild(card);
+
+    function renderCard(mode = "login") {
+      const user = getAuthUser();
+      const hdr = `
+        <div class="dx-auth-hdr">
+          <div class="dx-auth-title-wrap">
+            <span class="dx-auth-ico">${SHIELD_SVG}</span>
+            <div>
+              <h4>${tr("authTitle")}</h4>
+              <p>${tr("authSub")}</p>
+            </div>
+          </div>
+          <button type="button" class="dx-auth-close" aria-label="Close">${CLOSE_SVG}</button>
+        </div>
+      `;
+
+      if (user) {
+        card.innerHTML = `${hdr}
+          <div class="dx-auth-userbox">
+            <div>
+              <strong>@${user}</strong>
+              <small>${CLOUD_OK_SVG}<span>${tr("syncActive")}</span></small>
+            </div>
+          </div>
+          <div class="dx-auth-msg" id="dxAuthMsg"></div>
+          <div class="dx-auth-row">
+            <button type="button" class="dx-auth-btn ghost" id="dxSyncNowBtn">${REFRESH_SVG}<span>${tr("syncNow")}</span></button>
+            <button type="button" class="dx-auth-btn danger" id="dxLogoutBtn">${LOGOUT_SVG}<span>${tr("logout")}</span></button>
+          </div>
+        `;
+        card.querySelector(".dx-auth-close").addEventListener("click", closeAuthModal);
+        const msgEl = card.querySelector("#dxAuthMsg");
+        card.querySelector("#dxSyncNowBtn").addEventListener("click", () => pullCloudSync(msgEl));
+        card.querySelector("#dxLogoutBtn").addEventListener("click", async () => {
+          try {
+            await fetch("/api/assistant", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "same-origin",
+              body: JSON.stringify({ action: "logout", lang: getLang() }),
+            });
+          } catch {}
+          setAuthUser("");
+          renderCard("login");
+        });
+        return;
+      }
+
+      card.innerHTML = `${hdr}
+        <div class="dx-auth-tabs">
+          <button type="button" class="dx-auth-tab ${mode === "login" ? "active" : ""}" data-m="login">${tr("tabLogin")}</button>
+          <button type="button" class="dx-auth-tab ${mode === "register" ? "active" : ""}" data-m="register">${tr("tabReg")}</button>
+        </div>
+        <div class="dx-auth-field">${USER_SVG}<input id="dxAuthUser" type="text" autocomplete="username" placeholder="${tr("userPh")}" /></div>
+        <div class="dx-auth-field">${LOCK_SVG}<input id="dxAuthPass" type="password" autocomplete="${mode === "login" ? "current-password" : "new-password"}" placeholder="${tr("passPh")}" /><button type="button" class="dx-auth-eye" id="dxAuthEye" aria-label="Toggle">${EYE_SVG}</button></div>
+        <div class="dx-auth-msg" id="dxAuthMsg"></div>
+        <button type="button" class="dx-auth-btn" id="dxAuthSubmit">${mode === "login" ? CLOUD_OK_SVG : SHIELD_SVG}<span>${mode === "login" ? tr("tabLogin") : tr("tabReg")}</span></button>
+      `;
+
+      card.querySelector(".dx-auth-close").addEventListener("click", closeAuthModal);
+      card.querySelectorAll(".dx-auth-tab").forEach((t) => {
+        t.addEventListener("click", () => renderCard(t.getAttribute("data-m")));
+      });
+      const passInp = card.querySelector("#dxAuthPass");
+      const eyeBtn = card.querySelector("#dxAuthEye");
+      eyeBtn.addEventListener("click", () => {
+        const show = passInp.type === "password";
+        passInp.type = show ? "text" : "password";
+        eyeBtn.innerHTML = show ? EYE_OFF_SVG : EYE_SVG;
+      });
+      const msgEl = card.querySelector("#dxAuthMsg");
+      const submitBtn = card.querySelector("#dxAuthSubmit");
+      submitBtn.addEventListener("click", async () => {
+        const username = (card.querySelector("#dxAuthUser").value || "").trim();
+        const password = passInp.value || "";
+        msgEl.className = "dx-auth-msg";
+        submitBtn.disabled = true;
+        submitBtn.querySelector("span").textContent = tr("working");
+        try {
+          const res = await fetch("/api/assistant", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ action: mode, username, password, lang: getLang() }),
+          });
+          const d = await res.json();
+          if (!res.ok || !d || !d.ok) {
+            msgEl.className = "dx-auth-msg err";
+            msgEl.textContent = (d && d.error) || tr("connErr");
+            return;
+          }
+          setAuthUser((d.user && d.user.username) || username);
+          await pullCloudSync(null);
+          renderCard("login");
+        } catch {
+          msgEl.className = "dx-auth-msg err";
+          msgEl.textContent = tr("connErr");
+        } finally {
+          if (submitBtn.isConnected) {
+            submitBtn.disabled = false;
+            submitBtn.querySelector("span").textContent = mode === "login" ? tr("tabLogin") : tr("tabReg");
+          }
+        }
+      });
+    }
+
+    renderCard("login");
+    document.body.appendChild(bd);
+    requestAnimationFrame(() => bd.classList.add("open"));
+  }
+
   let scanning = false;
   let scanTimer = null;
 
@@ -25673,6 +26134,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       decorateImages();
       decorateVoiceNotes();
       mountComposerButtons();
+      mountSyncChip();
       lastLang = getLang();
     } finally {
       scanning = false;
