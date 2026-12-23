@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — V9 (Live Web Grounding + Inline Video Cards + Voice Notes + Mic STT + Images)
+// DARK_X V14.0 PRO — V10 (Smart Follow-Up Video Context + Live Web Grounding + Inline Video Cards + Voice Notes + Mic STT + Images)
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -220,13 +220,27 @@ function parseMediaDataUrl(dataUrl, allowedPrefix) {
   return { part: { mimeType: m[1], data: m[2] }, tooBig: false };
 }
 
-function shouldSearchVideos(assistantId, message) {
+const FOLLOWUP_VIDEO_RE = /^(هاتو|هاته|هاتلي|هات|جيبو|جيبه|حطو|حطه|ابعتو|ابعته|أرسله|ورجيني|فرجيني|اعملي|يلا|اي|إي|نعم|اوكي|تمام|ممكن|هون|هنا|ايه|آه|bring it|send it|show it|post it|put it|here|yes|yeah|ok|sure)(\s+(هون|هنا|فيديو|المقطع|الرابط|بالشات|بالشّات|here|now|please|video))?\s*[!?.؟]*$/i;
+
+function isFollowUpVideoReq(message) {
+  const t = String(message || "").trim();
+  if (!t || t.length > 42) return false;
+  return FOLLOWUP_VIDEO_RE.test(t) || /(هاتو\s*هون|هاته\s*هنا|جيبو\s*هون|حطو\s*هون|ابعتو\s*هون|هون\s*بالش|here\s*please)/i.test(t);
+}
+
+function shouldSearchVideos(assistantId, message, history = []) {
   const text = String(message || "").trim();
-  if (text.length < 3) return false;
-  if (/(فيديو|فديوهات|مقطع|مقاطع|يوتيوب|يوتوب|روابط|رابط|شاهد|شرح فيديو|video|videos|youtube|youtu\.be|tutorial|watch|clip|vidéo|tuto|видео|ролик|ютуб|anleitung|videolar)/i.test(text)) {
+  if (text.length < 2) return false;
+  if (/(فيديو|فديوهات|فيديز|مقطع|مقاطع|يوتيوب|يوتوب|روابط|رابط|شاهد|شرح فيديو|video|videos|youtube|youtu\.be|tutorial|watch|clip|vidéo|tuto|видео|ролик|ютуб|anleitung|videolar)/i.test(text)) {
     return true;
   }
-  if (assistantId === "cook" && /(طريقة|وصفة|صنع|صنغ|عمل|تحضير|كيف|كاتو|كيك|حلويات|طبخة|أكلة|recipe|how to|bake|cook|recette|рецепт|rezept|tarif)/i.test(text)) {
+  if (isFollowUpVideoReq(text)) {
+    const recent = (Array.isArray(history) ? history.slice(-6) : []).map((h) => String(h?.text || "")).join(" ");
+    if (/(فيديو|مقطع|يوتيوب|وصفة|طريقة|تحضير|video|youtube|recipe|درس|شرح)/i.test(recent)) {
+      return true;
+    }
+  }
+  if (assistantId === "cook" && /(طريقة|وصفة|صنع|صنغ|عمل|تحضير|كيف|كاتو|كيك|تشيز كيك|حلويات|طبخة|أكلة|recipe|how to|bake|cook|recette|рецепт|rezept|tarif)/i.test(text)) {
     return true;
   }
   if (assistantId === "study" && /(اشرح|شرحلي|شرح لي|درس|تجربة|كيف حل|explain|lesson|course|درس كامل)/i.test(text)) {
@@ -235,15 +249,37 @@ function shouldSearchVideos(assistantId, message) {
   return false;
 }
 
-function cleanVideoQuery(message, assistantId) {
-  let q = String(message || "")
+function extractTopicFromHistory(history = []) {
+  const list = Array.isArray(history) ? history.slice(-6) : [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const raw = String(list[i]?.text || "").trim();
+    if (!raw || raw.length < 4) continue;
+    const hMatch = raw.match(/#{1,4}\s*([^\n]{4,70})/);
+    if (hMatch) return hMatch[1].replace(/[*_]+/g, "").trim();
+    if (list[i]?.role === "user" && !isFollowUpVideoReq(raw)) {
+      return raw.slice(0, 70);
+    }
+  }
+  return "";
+}
+
+function cleanVideoQuery(message, assistantId, history = []) {
+  let base = String(message || "");
+  if (isFollowUpVideoReq(base)) {
+    const topic = extractTopicFromHistory(history);
+    if (topic) base = topic;
+  }
+  let q = base
     .replace(/https?:\/\/\S+/gi, " ")
-    .replace(/(هات|اعطيني|أعطني|عطيني|بدي|ابعتلي|أرسل لي|ممكن|جيب|جيبلي|من|على|عن|في|وهيك|نظامب|نظامي|روابط|رابط|يوتيوب|يوتوب|فيديو|فديوهات|مقاطع|مقطع|شرحلي|شرح لي)/gi, " ")
-    .replace(/\b(give me|show me|find|youtube|videos?|links?|tutorials?|watch|please|for|from|about|on)\b/gi, " ")
-    .replace(/[؟?!.,،؛:"'()[\]{}]+/g, " ")
+    .replace(/(هات|هاتو|هاته|هاتلي|اعطيني|أعطني|عطيني|بدي|ابعتلي|أرسل لي|ممكن|جيب|جيبلي|من|على|عن|في|وهيك|نظامب|نظامي|هون|هنا|روابط|رابط|يوتيوب|يوتوب|فيديو|فديوهات|فيديز|مقاطع|مقطع|شرحلي|شرح لي)/gi, " ")
+    .replace(/\b(give me|show me|find|youtube|videos?|links?|tutorials?|watch|please|for|from|about|on|here|bring it|send it)\b/gi, " ")
+    .replace(/[؟?!.,،؛:"'()[\]{}#*]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  if (q.length < 2) q = String(message || "").trim();
+  if (q.length < 2) {
+    const topic = extractTopicFromHistory(history);
+    q = topic || String(message || "").trim();
+  }
   if (assistantId === "cook" && !/(طريقة|وصفة|recipe|recette|рецепт|rezept|tarif)/i.test(q)) {
     q = `طريقة عمل ${q}`;
   }
@@ -759,9 +795,9 @@ export async function onRequestPost(context) {
   if (!message && !imagePart) return jsonResp({ error: msgOf(lang, "needMsg") }, 400);
 
   const systemPrompt = buildSystemPrompt(assistantId, lang, memoryText);
-  const wantVideos = shouldSearchVideos(assistantId, message);
+  const wantVideos = shouldSearchVideos(assistantId, message, history);
   const videoPromise = wantVideos
-    ? searchYouTubeVideos(cleanVideoQuery(message, assistantId), lang, 3)
+    ? searchYouTubeVideos(cleanVideoQuery(message, assistantId, history), lang, 3)
     : Promise.resolve({ videos: [], searchUrl: "" });
 
   let lastCode = "NONE";
