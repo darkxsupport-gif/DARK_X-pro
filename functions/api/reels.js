@@ -1,8 +1,7 @@
 // Standalone Cloudflare Pages Function: functions/api/reels.js
 // DARK_X Reels V5 — Precise Search (?q=...) + Diverse Luxury Topics + Fresh Refresh (&r=...) + Hardened Cache
 
-const ALLOWED_ORIGIN_RE = /^(https:\/\/([a-z0-9-]+\.)?dark-x-pro\.pages\.dev|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i;
-const CACHE_TTL_SEC = 21600; // 6 hours edge cache (s-maxage)
+const ALLOWED_ORIGIN_RE = /^(https:\/\/([a-z0-9-]+\.)?dark-x-pro\.pages\.dev|https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i;
 const BROWSER_TTL_SEC = 3600; // 1 hour browser cache
 const MAX_SERVER_PAGES = 3; // page 0, 1, 2
 
