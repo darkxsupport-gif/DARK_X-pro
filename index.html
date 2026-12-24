@@ -8,7 +8,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Cinzel:wght@700;800;900&family=Orbitron:wght@800;900&family=JetBrains+Mono:wght@500;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
-
+<script>
+(function () {
+  if (location.hostname !== "localhost" && location.protocol !== "capacitor:") return;
+  const API = "https://dark-x-pro.pages.dev";
+  const origFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    if (typeof input === "string" && input.startsWith("/api/")) {
+      input = API + input;
+      init = Object.assign({}, init || {}, { credentials: "include" });
+    }
+    return origFetch(input, init);
+  };
+})();
+</script>
   <!-- المحركات الحقيقية: Excel + PDF + Charts + QR/Barcode + OCR -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
