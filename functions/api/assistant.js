@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — V18 (Strict Gemini Role Alternation + Rotation Wall-Clock Budget + Login Password Length Guard + Strict Media MIME Allowlist)
+// DARK_X V14.0 PRO — V19 (Fast Smart Search + Background D1 Save + Snappy Key Rotation + 100% V18 Safety)
 
 const ALLOWED_ORIGIN_RE = /^(https:\/\/([a-z0-9-]+\.)?dark-x-pro\.pages\.dev|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i;
 const RATE_WINDOW_MS = 60_000;
@@ -347,6 +347,19 @@ function jsonResp(obj, status = 200, request = null, extraHeaders = {}) {
   });
 }
 
+// Smart web-search gate: skips slow live search on casual chat, greetings, dreams, and stories
+const LIVE_SEARCH_RE = /(ابحث|دور|بحث|أخبار|اخبار|اليوم|هلق|حاليا|حالياً|جديد|آخر|اخر|أحدث|احدث|سعر|أسعار|اسعار|عملة|دولار|طقس|حرارة|مباراة|نتيجة|موعد|إصدار|اصدار|تحديث|تاريخ|من هو|من هي|وين صار|شو صار|2024|2025|2026|2027|search|latest|news|today|current|price|weather|score|release|update|who is|when is|how much|actualité|prix|météo|новости|цена|погода|aktuell|preis|wetter|haber|fiyat|hava)/i;
+const CASUAL_CHAT_RE = /^(مرحبا|اهلا|أهلا|هلا|هاي|سلام|السلام عليكم|صباح الخير|مساء الخير|كيفك|شلونك|شو أخبارك|شكرا|شكراً|يسلمو|تمام|اوكي|ممتاز|حلو|باي|تصبح على خير|hi|hello|hey|thanks|thank you|ok|okay|bye|good morning|good night)\s*[!?.؟]*$/i;
+
+function shouldUseWebSearch(assistantId, message, hasImage) {
+  if (hasImage || assistantId === "story" || assistantId === "dreams") return false;
+  const t = String(message || "").trim();
+  if (t.length < 10 || CASUAL_CHAT_RE.test(t)) return false;
+  if (LIVE_SEARCH_RE.test(t)) return true;
+  if (assistantId === "study" && t.length >= 28 && /[؟?]/.test(t)) return true;
+  return false;
+}
+
 // ============================================================
 // D1 Auth & Cloud Sync Helpers (PBKDF2-SHA-256 + Hashed Sessions)
 // ============================================================
@@ -612,11 +625,9 @@ function shouldSearchVideos(assistantId, message, history = []) {
 function shouldGenerateInlineImage(message) {
   const t = String(message || "").trim();
   if (t.length < 4) return false;
-  // Never trigger generation when user is referring to analyzing/reading an existing photo
   if (/(حلل|تحليل|اقرأ|فسر|شو\s*(?:في|موجود)|ما\s*في|من\s*خلال)\s*(?:ال|هال|هذه|هاد)?\s*(?:صورة|صوره|صورتي|photo|image|picture)|(?:analyze|read|explain|describe)\s+(?:this|my|the)\s+(?:photo|image|picture)/i.test(t)) {
     return false;
   }
-  // Explicit creation/illustration intent only
   return /(ارسملي|ارسم|رسمة|صمملي|صمم|ولّد\s*صورة|توليد\s*صورة|هات\s*(?:لي\s*)?(?:صورة|صوره)|اعطيني\s*(?:صورة|صوره)|أعطني\s*(?:صورة|صوره)|بدي\s*(?:صورة|صوره)|وريني\s*(?:صورة|صوره)|فرجيني\s*(?:صورة|صوره)|صورة\s*توضيحية|صورة\s*مع\s*شرح|مع\s*صورة|اشرح\s*بالصورة|اشرح\s*بصورة|مخطط\s*توضيحي|توضيح\s*بصري|مشهد\s*مصور|generate\s+an?\s+image|draw\s+me|create\s+an?\s+image|show\s+me\s+(?:a\s+)?(?:picture|photo|image|diagram)|illustration\s+of|diagram\s+of)/i.test(t);
 }
 
@@ -633,7 +644,6 @@ function extractTopicFromHistory(history = []) {
   for (let i = list.length - 1; i >= 0; i--) {
     const raw = String(list[i]?.text || "").trim();
     if (!raw || raw.length < 4) continue;
-    // Prefer markdown heading if present (e.g. "### وصفة تشيز كيك الفستق الحلبي البارد")
     const hMatch = raw.match(/#{1,4}\s*([^\n]{4,70})/);
     if (hMatch) return hMatch[1].replace(/[*_]+/g, "").trim();
     if (list[i]?.role === "user" && !isFollowUpVideoReq(raw)) {
@@ -668,20 +678,17 @@ function cleanVideoQuery(message, assistantId, history = [], targetLang = "ar") 
   }
   const qLang = detectMessageLang(base, targetLang);
 
-  // Clean URLs & punctuation first
   let q = base
     .replace(/https?:\/\/\S+/gi, " ")
     .replace(/[؟?!.,،؛:"'()[\]{}#*]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
-  // Remove exact whole-word Arabic stopwords (never strip inside words like فيزياء or منسف!)
   q = q
     .split(/\s+/)
     .filter((w) => w && !AR_VIDEO_STOPWORDS.has(w.toLowerCase()))
     .join(" ");
 
-  // Remove common foreign video request filler words (Unicode-safe whole words only)
   const stripWordList = (text, words) =>
     text.replace(new RegExp(`(^|[^\\p{L}\\p{N}])(?:${words})(?=$|[^\\p{L}\\p{N}])`, "giu"), "$1 ");
 
@@ -753,7 +760,6 @@ async function searchYouTubeVideos(query, lang = "ar", maxResults = 3, ytApiKey 
 
   const hl = ["ar", "en", "fr", "ru", "de", "tr"].includes(lang) ? lang : "ar";
 
-  // Optional official API path when YOUTUBE_API_KEY is configured in Cloudflare env
   if (ytApiKey && String(ytApiKey).trim().length > 10) {
     try {
       const apiUrl =
@@ -814,7 +820,6 @@ async function searchYouTubeVideos(query, lang = "ar", maxResults = 3, ytApiKey 
         const vid = String(v.videoId);
         if (!/^[a-zA-Z0-9_-]{11}$/.test(vid) || seen.has(vid)) continue;
         const duration = readYtText(v.lengthText);
-        // Skip live streams or empty cards
         const title = readYtText(v.title);
         if (!title) continue;
         seen.add(vid);
@@ -858,7 +863,7 @@ function buildSystemPrompt(assistantId, lang, memoryText, profileText) {
   return `${BASE_IDENTITY}\n\n${role}\n\nPreferred interface language: ${langLabel}. Always match the user's actual message language.${profBlock}${memBlock}`;
 }
 
-async function fetchWithTimeout(url, options, timeoutMs = 6500) {
+async function fetchWithTimeout(url, options, timeoutMs = 5800) {
   const ctrl = new AbortController();
   const id = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -873,7 +878,7 @@ async function fetchWithTimeout(url, options, timeoutMs = 6500) {
 
 async function discoverLiveGeminiModel(apiKey) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetchWithTimeout(url, { method: "GET" }, 4000);
+  const res = await fetchWithTimeout(url, { method: "GET" }, 3500);
   if (!res.ok) return null;
   const data = await res.json();
   const list = Array.isArray(data?.models) ? data.models : [];
@@ -911,19 +916,20 @@ function getCandidateModels() {
 }
 
 async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opts = {}) {
-  const timeoutMs = opts.timeoutMs || 7000;
+  const timeoutMs = opts.timeoutMs || 5800;
   const maxOutputTokens = opts.maxOutputTokens || 1800;
   const models = getCandidateModels();
 
   const contents = [];
-  for (const h of Array.isArray(history) ? history.slice(-36) : []) {
-    const text = String(h?.text || "").trim().slice(0, 1400);
+  // Keep last 14 turns for strong accuracy + fast response latency
+  for (const h of Array.isArray(history) ? history.slice(-14) : []) {
+    const text = String(h?.text || "").trim().slice(0, 1200);
     if (!text) continue;
     const role = h.role === "user" ? "user" : "model";
-    if (!contents.length && role !== "user") continue; // Gemini requires starting with user
+    if (!contents.length && role !== "user") continue;
     const prev = contents[contents.length - 1];
     if (prev && prev.role === role) {
-      prev.parts[0].text = `${prev.parts[0].text}\n\n${text}`.slice(0, 2800);
+      prev.parts[0].text = `${prev.parts[0].text}\n\n${text}`.slice(0, 2400);
     } else {
       contents.push({ role, parts: [{ text }] });
     }
@@ -932,7 +938,7 @@ async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opt
   let currentText = String(message || "").trim() || "Analyze carefully.";
   if (contents.length && contents[contents.length - 1].role === "user") {
     const lastUser = contents.pop();
-    currentText = `${lastUser.parts[0].text}\n\n${currentText}`.slice(0, 4800);
+    currentText = `${lastUser.parts[0].text}\n\n${currentText}`.slice(0, 4400);
   }
   const userParts = [{ text: currentText }];
   if (mediaPart) {
@@ -992,7 +998,6 @@ async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opt
   };
 
   for (const model of models) {
-    // First attempt with live web search grounding if requested
     if (opts.useSearch) {
       try {
         const grounded = await tryModel(model, true);
@@ -1000,12 +1005,10 @@ async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opt
       } catch (e) {
         const code = String(e?.message || "");
         if (code !== "400" && code !== "404" && code !== "EMPTY") {
-          // If rate-limited/auth/timeout, bubble up so key rotation works immediately
           throw e;
         }
       }
     }
-    // Safe fallback without tools
     const r = await tryModel(model, false);
     if (r) return r;
   }
@@ -1021,7 +1024,7 @@ async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opt
   throw new Error(lastStatus);
 }
 
-async function callGeminiTTS(apiKey, rawText, assistantId, timeoutMs = 12000) {
+async function callGeminiTTS(apiKey, rawText, assistantId, timeoutMs = 10000) {
   const cleanText = stripForSpeech(rawText);
   if (!cleanText) throw new Error("EMPTY");
 
@@ -1096,7 +1099,7 @@ async function callGeminiTTS(apiKey, rawText, assistantId, timeoutMs = 12000) {
 async function callWorkersAI(env, systemPrompt, message, history, maxTokens = 1100) {
   if (!env.AI || typeof env.AI.run !== "function") throw new Error("NO_AI");
   const messages = [{ role: "system", content: systemPrompt }];
-  for (const h of Array.isArray(history) ? history.slice(-22) : []) {
+  for (const h of Array.isArray(history) ? history.slice(-14) : []) {
     const content = String(h?.text || "").trim();
     if (!content) continue;
     messages.push({ role: h.role === "user" ? "user" : "assistant", content: content.slice(0, 1000) });
@@ -1131,13 +1134,13 @@ async function translatePromptToEnglish(env, keys, rawPrompt, assistantId) {
 
   if (keys.length) {
     const start = Math.floor(Math.random() * keys.length);
-    const deadline = Date.now() + 7000;
+    const deadline = Date.now() + 6000;
     for (let i = 0; i < Math.min(6, keys.length); i++) {
       const remaining = deadline - Date.now();
       if (remaining < 1500) break;
       try {
         const en = await callGemini(keys[(start + i) % keys.length], translatorSys, rawPrompt, [], null, {
-          timeoutMs: Math.min(3500, remaining),
+          timeoutMs: Math.min(3200, remaining),
           maxOutputTokens: 120,
           temperature: 0.2,
         });
@@ -1452,21 +1455,22 @@ export async function onRequestPost(context) {
       })()
     : Promise.resolve(null);
 
+  const wantWebSearch = shouldUseWebSearch(assistantId, message, Boolean(imagePart));
   let lastCode = "NONE";
   let finalReply = null;
 
   if (keys.length) {
     const start = Math.floor(Math.random() * keys.length);
-    const deadline = Date.now() + 20000;
+    const deadline = Date.now() + 13000;
     for (let i = 0; i < Math.min(6, keys.length); i++) {
       const remaining = deadline - Date.now();
-      if (remaining < 2000) break;
+      if (remaining < 1800) break;
       const key = keys[(start + i) % keys.length];
       try {
         finalReply = await callGemini(key, systemPrompt, message, history, imagePart, {
-          timeoutMs: Math.min(imagePart ? 12000 : 9500, remaining),
+          timeoutMs: Math.min(imagePart ? 10500 : 5800, remaining),
           maxOutputTokens: 1800,
-          useSearch: !imagePart && assistantId !== "story",
+          useSearch: wantWebSearch,
         });
         break;
       } catch (e) {
@@ -1500,7 +1504,7 @@ export async function onRequestPost(context) {
     payload.videoSearchUrl = videoPack.searchUrl;
   }
   if (authUser && env?.DB) {
-    await saveTurnToDb(
+    const savePromise = saveTurnToDb(
       env,
       authUser.id,
       assistantId,
@@ -1509,6 +1513,8 @@ export async function onRequestPost(context) {
       shouldSaveMem ? effectiveProf : "",
       shouldSaveMem ? effectiveMem : ""
     );
+    if (context.waitUntil) context.waitUntil(savePromise);
+    else await savePromise;
   }
   return jsonResp(payload, 200, request);
 }
