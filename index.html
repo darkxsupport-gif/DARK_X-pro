@@ -26159,28 +26159,21 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <style id="dx-reels-style">
   .dxv-horror-card {
-    border-color: rgba(225, 29, 72, 0.42) !important;
-    box-shadow: 0 0 0 1px rgba(225, 29, 72, 0.14), 0 10px 28px rgba(0, 0, 0, 0.45) !important;
-    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
-  }
-  .dxv-horror-card:hover {
-    border-color: rgba(255, 46, 88, 0.72) !important;
-    box-shadow: 0 0 18px rgba(225, 29, 72, 0.24), 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+    border-color: rgba(244, 63, 94, 0.5) !important;
+    box-shadow: 0 0 18px rgba(225, 29, 72, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   }
   .dxv-horror-badge {
-    background: linear-gradient(145deg, #240610, #120208) !important;
+    background: radial-gradient(circle at 30% 25%, rgba(244, 63, 94, 0.24), rgba(24, 4, 10, 0.94)) !important;
     border: 1px solid rgba(255, 46, 88, 0.55) !important;
-    box-shadow: inset 0 0 14px rgba(255, 30, 77, 0.22), 0 0 14px rgba(225, 29, 72, 0.28) !important;
+    box-shadow: 0 0 14px rgba(225, 29, 72, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+  .dxv-horror-drawer-item svg:first-of-type {
+    filter: drop-shadow(0 0 6px rgba(255, 46, 88, 0.55));
   }
   .dxv-open-pill {
     border-color: rgba(255, 46, 88, 0.55) !important;
     color: #fecdd3 !important;
-    background: rgba(225, 29, 72, 0.16) !important;
   }
-  .dxv-horror-drawer-item:hover {
-    background: rgba(225, 29, 72, 0.12) !important;
-  }
-
   #dx-reels-viewer {
     position: fixed;
     inset: 0;
@@ -26188,30 +26181,40 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(4, 3, 8, 0.92);
+    background: rgba(2, 4, 10, 0.92);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
-  #dx-reels-viewer.open {
-    display: flex;
-  }
+  #dx-reels-viewer.open { display: flex; }
   #dx-reels-frame {
     position: relative;
     width: min(100vw, 430px);
     height: min(100dvh, 840px);
-    background: #06060b;
-    overflow: hidden;
+    background: #05070d;
+    border: 1px solid rgba(244, 63, 94, 0.35);
     border-radius: 18px;
-    border: 1px solid rgba(255, 46, 88, 0.35);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(225, 29, 72, 0.18);
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
   }
-  @media (max-width: 520px) {
-    #dx-reels-frame {
-      width: 100vw;
-      height: 100dvh;
-      border-radius: 0;
-      border: none;
-    }
+  @media (max-width: 480px) {
+    #dx-reels-frame { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+  }
+  #dx-reels-close {
+    position: absolute;
+    top: 14px;
+    inset-inline-start: 14px;
+    z-index: 20;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(8, 10, 18, 0.72);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
   }
   #dx-reels-feed {
     width: 100%;
@@ -26219,7 +26222,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     overflow-y: auto;
     scroll-snap-type: y mandatory;
     scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
   #dx-reels-feed::-webkit-scrollbar { display: none; }
   .dx-reel-item {
@@ -26227,139 +26229,100 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     width: 100%;
     height: 100%;
     scroll-snap-align: start;
-    scroll-snap-stop: always;
-    background: #050509;
+    background: #05070d;
     overflow: hidden;
   }
-  .dx-reel-media,
-  .dx-reel-media iframe,
-  .dx-reel-poster {
-    position: absolute;
-    inset: 0;
+  .dx-reel-media, .dx-reel-poster, .dx-reel-media iframe {
     width: 100%;
     height: 100%;
-    border: 0;
     object-fit: cover;
+    border: 0;
     display: block;
-    background: #050509;
   }
   .dx-reel-play {
     position: absolute;
     inset: 0;
-    z-index: 3;
+    z-index: 6;
+    border: 0;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    border: 0;
     cursor: pointer;
-    color: #fff;
   }
   .dx-reel-play span {
     width: 68px;
     height: 68px;
-    border-radius: 999px;
-    display: flex;
+    border-radius: 50%;
+    background: rgba(24, 4, 10, 0.78);
+    border: 1.8px solid rgba(255, 46, 88, 0.85);
+    color: #fff;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(16, 4, 10, 0.72);
-    border: 1.5px solid rgba(255, 46, 88, 0.78);
-    box-shadow: 0 0 28px rgba(255, 46, 88, 0.42);
-    backdrop-filter: blur(6px);
+    box-shadow: 0 0 28px rgba(255, 46, 88, 0.45);
   }
   .dx-reel-grad {
     position: absolute;
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     bottom: 0;
     height: 36%;
-    z-index: 2;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.88), transparent);
     pointer-events: none;
-    background: linear-gradient(to top, rgba(4, 3, 8, 0.92), rgba(4, 3, 8, 0.35) 55%, transparent);
+    z-index: 5;
   }
   .dx-reel-title {
     position: absolute;
-    left: 16px;
-    right: 76px;
-    bottom: 22px;
-    z-index: 4;
+    inset-inline: 16px 76px;
+    bottom: 24px;
+    z-index: 8;
     color: #f8fafc;
     font-size: 14px;
     font-weight: 700;
     line-height: 1.45;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
     pointer-events: none;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  #dx-reels-close {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    z-index: 12;
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(10, 10, 18, 0.68);
-    color: #fff;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
   }
   #dx-reels-side {
     position: absolute;
-    right: 12px;
-    bottom: 24px;
-    z-index: 12;
+    inset-inline-end: 12px;
+    bottom: 28px;
+    z-index: 18;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
   }
-  .dx-rs-heart,
-  .dx-rs-arrow,
-  .dx-rs-ext {
+  .dx-rs-heart, .dx-rs-arrow, .dx-rs-ext {
     width: 46px;
     height: 46px;
-    border-radius: 999px;
-    display: flex;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(10, 12, 22, 0.74);
+    color: #f8fafc;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(10, 10, 18, 0.68);
-    color: #f8fafc;
     cursor: pointer;
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     text-decoration: none;
-    transition: transform .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+    transition: transform .15s ease, border-color .16s ease, color .16s ease;
   }
-  .dx-rs-heart:active,
-  .dx-rs-arrow:active,
-  .dx-rs-ext:active {
-    transform: scale(0.9);
-  }
+  .dx-rs-heart:active, .dx-rs-arrow:active { transform: scale(0.9); }
   .dx-rs-heart.liked {
     color: #ff2e58;
-    border-color: rgba(255, 46, 88, 0.72);
-    background: rgba(255, 46, 88, 0.18);
-    box-shadow: 0 0 18px rgba(255, 46, 88, 0.42);
+    border-color: rgba(255, 46, 88, 0.8);
+    background: rgba(24, 4, 10, 0.88);
+    box-shadow: 0 0 18px rgba(255, 46, 88, 0.45);
   }
-  .dx-rs-heart.liked svg path {
-    fill: #ff2e58;
-    stroke: #ff2e58;
-  }
+  .dx-rs-heart.liked svg path { fill: currentColor; }
   .dx-rs-arrows {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
   .dx-reels-msg {
-    width: 100%;
     height: 100%;
     display: flex;
     align-items: center;
@@ -26367,29 +26330,27 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     color: #e2e8f0;
     font-size: 14px;
     font-weight: 700;
+    padding: 20px;
     text-align: center;
-    padding: 24px;
   }
   .dx-float-heart {
     position: absolute;
-    z-index: 20;
+    z-index: 30;
     color: #ff2e58;
     pointer-events: none;
-    transform: translate(-50%, -50%) scale(0.55);
-    filter: drop-shadow(0 0 16px rgba(255, 46, 88, 0.75));
-    animation: dxHeartPop 0.9s cubic-bezier(.16, .84, .32, 1) forwards;
+    transform: translate(-50%, -50%);
+    animation: dxFloatHeart 0.9s ease-out forwards;
   }
-  @keyframes dxHeartPop {
-    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
-    20%  { opacity: 1; transform: translate(-50%, -58%) scale(1.16); }
-    100% { opacity: 0; transform: translate(-50%, -140%) scale(0.92); }
+  @keyframes dxFloatHeart {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+    40% { opacity: 1; transform: translate(-50%, -85%) scale(1.25); }
+    100% { opacity: 0; transform: translate(-50%, -150%) scale(1.05); }
   }
 </style>
-
 <script id="dx-reels-script">
 (() => {
-  if (window.__DX_REELS_V5__) return;
-  window.__DX_REELS_V5__ = true;
+  if (window.__DX_REELS_V6__) return;
+  window.__DX_REELS_V6__ = true;
 
   const LIKES_KEY = "dx_reels_liked_ids_v1";
   let liked = new Set();
@@ -26401,7 +26362,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     try { localStorage.setItem(LIKES_KEY, JSON.stringify([...liked].slice(-500))); } catch {}
   }
 
-  // Dramatic, detailed horror-cinema crimson emblem (zero duplicate gradient IDs)
   const HORROR_VIDEO_ICON = `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path d="M5 11.5V6.8C5 5.5 6 4.5 7.3 4.5H12M24 4.5H28.7C30 4.5 31 5.5 31 6.8V11.5M31 24.5V29.2C31 30.5 30 31.5 28.7 31.5H24M12 31.5H7.3C6 31.5 5 30.5 5 29.2V24.5" stroke="#ff2e58" stroke-width="2" stroke-linecap="round"/>
     <rect x="8.5" y="6.2" width="19" height="23.6" rx="4" fill="#18040a" stroke="#e11d48" stroke-width="2.1"/>
@@ -26502,236 +26462,239 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } catch {}
   }
 
-  // ---------- Pure Vertical Reels Player ----------
-  const viewer = document.createElement("div");
-  viewer.id = "dx-reels-viewer";
-  viewer.setAttribute("aria-hidden", "true");
-  viewer.innerHTML = `<div id="dx-reels-frame" role="dialog" aria-modal="true" aria-label="مشاهدة فيديو">
-    <button id="dx-reels-close" type="button" aria-label="إغلاق">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    </button>
-    <div id="dx-reels-feed"></div>
-    <div id="dx-reels-side">
-      <button class="dx-rs-heart" id="dx-rs-heart" type="button" aria-label="إعجاب">
-        <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
-          <path d="M12 20.8l-1.35-1.23C5.4 14.8 2 11.72 2 7.95 2 4.86 4.42 2.5 7.5 2.5c1.74 0 3.41.81 4.5 2.09C13.09 3.31 14.76 2.5 16.5 2.5 19.58 2.5 22 4.86 22 7.95c0 3.77-3.4 6.85-8.65 11.63L12 20.8z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
-        </svg>
+  function initPlayer() {
+    if (document.getElementById("dx-reels-viewer")) return;
+    if (!document.body) return;
+
+    const viewer = document.createElement("div");
+    viewer.id = "dx-reels-viewer";
+    viewer.setAttribute("aria-hidden", "true");
+    viewer.innerHTML = `<div id="dx-reels-frame" role="dialog" aria-modal="true" aria-label="مشاهدة فيديو">
+      <button id="dx-reels-close" type="button" aria-label="إغلاق">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
-      <div class="dx-rs-arrows">
-        <button class="dx-rs-arrow" id="dx-rs-prev" type="button" aria-label="السابق">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+      <div id="dx-reels-feed"></div>
+      <div id="dx-reels-side">
+        <button class="dx-rs-heart" id="dx-rs-heart" type="button" aria-label="إعجاب">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.8l-1.35-1.23C5.4 14.8 2 11.72 2 7.95 2 4.86 4.42 2.5 7.5 2.5c1.74 0 3.41.81 4.5 2.09C13.09 3.31 14.76 2.5 16.5 2.5 19.58 2.5 22 4.86 22 7.95c0 3.77-3.4 6.85-8.65 11.63L12 20.8z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+          </svg>
         </button>
-        <button class="dx-rs-arrow" id="dx-rs-next" type="button" aria-label="التالي">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
+        <div class="dx-rs-arrows">
+          <button class="dx-rs-arrow" id="dx-rs-prev" type="button" aria-label="السابق">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+          </button>
+          <button class="dx-rs-arrow" id="dx-rs-next" type="button" aria-label="التالي">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <a class="dx-rs-ext" id="dx-rs-ext" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" aria-label="فتح على يوتيوب">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </a>
       </div>
-      <a class="dx-rs-ext" id="dx-rs-ext" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" aria-label="فتح على يوتيوب">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-      </a>
-    </div>
-  </div>`;
-  document.body.appendChild(viewer);
+    </div>`;
+    document.body.appendChild(viewer);
 
-  const frame = document.getElementById("dx-reels-frame");
-  const feed = document.getElementById("dx-reels-feed");
-  const heartBtn = document.getElementById("dx-rs-heart");
-  const ext = document.getElementById("dx-rs-ext");
+    const frame = document.getElementById("dx-reels-frame");
+    const feed = document.getElementById("dx-reels-feed");
+    const heartBtn = document.getElementById("dx-rs-heart");
+    const ext = document.getElementById("dx-rs-ext");
 
-  let reels = [];
-  let seen = new Set();
-  let topic = Math.floor(Math.random() * 12);
-  let page = 0;
-  let loading = false;
-  let idx = 0;
-  let lastTap = 0;
+    let reels = [];
+    let seen = new Set();
+    let topic = Math.floor(Math.random() * 12);
+    let page = 0;
+    let loading = false;
+    let idx = 0;
+    let lastTap = 0;
 
-  function burstHeart(x, y, big = false) {
-    const el = document.createElement("div");
-    el.className = "dx-float-heart";
-    const s = big ? 76 : 26;
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
-    el.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.8l-1.35-1.23C5.4 14.8 2 11.72 2 7.95 2 4.86 4.42 2.5 7.5 2.5c1.74 0 3.41.81 4.5 2.09C13.09 3.31 14.76 2.5 16.5 2.5 19.58 2.5 22 4.86 22 7.95c0 3.77-3.4 6.85-8.65 11.63L12 20.8z"/></svg>`;
-    frame.appendChild(el);
-    setTimeout(() => el.remove(), 920);
-  }
-
-  function syncHeart() {
-    const cur = reels[idx];
-    heartBtn.classList.toggle("liked", Boolean(cur && liked.has(cur.id)));
-  }
-
-  function toggleLike(forceOn = false) {
-    const cur = reels[idx];
-    if (!cur) return;
-    if (forceOn || !liked.has(cur.id)) {
-      liked.add(cur.id);
-      const r = heartBtn.getBoundingClientRect();
-      const fr = frame.getBoundingClientRect();
-      burstHeart(r.left - fr.left + r.width / 2, r.top - fr.top + r.height / 2, false);
-    } else {
-      liked.delete(cur.id);
+    function burstHeart(x, y, big = false) {
+      const el = document.createElement("div");
+      el.className = "dx-float-heart";
+      const s = big ? 76 : 26;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.8l-1.35-1.23C5.4 14.8 2 11.72 2 7.95 2 4.86 4.42 2.5 7.5 2.5c1.74 0 3.41.81 4.5 2.09C13.09 3.31 14.76 2.5 16.5 2.5 19.58 2.5 22 4.86 22 7.95c0 3.77-3.4 6.85-8.65 11.63L12 20.8z"/></svg>`;
+      frame.appendChild(el);
+      setTimeout(() => el.remove(), 920);
     }
-    saveLikes();
-    syncHeart();
-  }
 
-  function makeItem(r, i) {
-    const el = document.createElement("div");
-    el.className = "dx-reel-item";
-    el.dataset.i = String(i);
-    el.innerHTML = `<div class="dx-reel-media"><img class="dx-reel-poster" src="${r.thumb}" alt="" loading="lazy"></div>
-      <button class="dx-reel-play" type="button" aria-label="تشغيل"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 20 12 8 19 8 5"/></svg></span></button>
-      <div class="dx-reel-grad"></div>
-      <div class="dx-reel-title"></div>`;
-    el.querySelector(".dx-reel-title").textContent = r.title || "";
-    el.querySelector(".dx-reel-play").addEventListener("click", (e) => {
-      const now = Date.now();
-      if (now - lastTap < 280) {
+    function syncHeart() {
+      const cur = reels[idx];
+      heartBtn.classList.toggle("liked", Boolean(cur && liked.has(cur.id)));
+    }
+
+    function toggleLike(forceOn = false) {
+      const cur = reels[idx];
+      if (!cur) return;
+      if (forceOn || !liked.has(cur.id)) {
+        liked.add(cur.id);
+        const r = heartBtn.getBoundingClientRect();
         const fr = frame.getBoundingClientRect();
-        burstHeart(e.clientX - fr.left, e.clientY - fr.top, true);
-        toggleLike(true);
+        burstHeart(r.left - fr.left + r.width / 2, r.top - fr.top + r.height / 2, false);
       } else {
-        mount(el, r);
+        liked.delete(cur.id);
       }
-      lastTap = now;
-    });
-    return el;
-  }
-
-  function mount(el, r) {
-    const slot = el.querySelector(".dx-reel-media");
-    if (!slot || slot.querySelector("iframe")) return;
-    slot.innerHTML = `<iframe src="${r.embedUrl}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
-    const p = el.querySelector(".dx-reel-play");
-    if (p) p.remove();
-  }
-
-  function unmountOthers(activeIdx) {
-    feed.querySelectorAll(".dx-reel-item").forEach((el, i) => {
-      if (i === activeIdx) return;
-      const r = reels[i];
-      if (!r) return;
-      const slot = el.querySelector(".dx-reel-media");
-      if (slot && slot.querySelector("iframe")) {
-        slot.innerHTML = `<img class="dx-reel-poster" src="${r.thumb}" alt="" loading="lazy">`;
-        const btn = document.createElement("button");
-        btn.className = "dx-reel-play";
-        btn.type = "button";
-        btn.innerHTML = `<span><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 20 12 8 19 8 5"/></svg></span>`;
-        btn.addEventListener("click", () => mount(el, r));
-        el.appendChild(btn);
-      }
-    });
-  }
-
-  function appendShuffledReplay() {
-    if (!reels.length) return;
-    const copy = reels.slice(0, Math.min(20, reels.length)).sort(() => Math.random() - 0.5);
-    copy.forEach((r) => {
-      const i = reels.length;
-      reels.push(r);
-      feed.appendChild(makeItem(r, i));
-    });
-  }
-
-  function setActive(newIdx, autoPlay) {
-    if (!reels.length) return;
-    idx = Math.max(0, Math.min(reels.length - 1, newIdx));
-    ext.href = reels[idx].url;
-    syncHeart();
-    unmountOthers(idx);
-    if (autoPlay) {
-      const el = feed.querySelector(`.dx-reel-item[data-i="${idx}"]`);
-      if (el) mount(el, reels[idx]);
+      saveLikes();
+      syncHeart();
     }
-    if (idx >= reels.length - 6 && !loading) loadMore();
-  }
 
-  async function loadMore() {
-    if (loading) return;
-    loading = true;
-    try {
-      const url = `/api/reels?lang=${getLang()}&topic=${topic}&page=${page}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      const list = Array.isArray(data?.reels) ? data.reels : [];
-      if (!reels.length) feed.innerHTML = "";
-      let added = 0;
-      list.forEach((r) => {
-        if (!r?.id || seen.has(r.id)) return;
-        seen.add(r.id);
+    function makeItem(r, i) {
+      const el = document.createElement("div");
+      el.className = "dx-reel-item";
+      el.dataset.i = String(i);
+      el.innerHTML = `<div class="dx-reel-media"><img class="dx-reel-poster" src="${r.thumb}" alt="" loading="lazy"></div>
+        <button class="dx-reel-play" type="button" aria-label="تشغيل"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 20 12 8 19 8 5"/></svg></span></button>
+        <div class="dx-reel-grad"></div>
+        <div class="dx-reel-title"></div>`;
+      el.querySelector(".dx-reel-title").textContent = r.title || "";
+      el.querySelector(".dx-reel-play").addEventListener("click", (e) => {
+        const now = Date.now();
+        if (now - lastTap < 280) {
+          const fr = frame.getBoundingClientRect();
+          burstHeart(e.clientX - fr.left, e.clientY - fr.top, true);
+          toggleLike(true);
+        } else {
+          mount(el, r);
+        }
+        lastTap = now;
+      });
+      return el;
+    }
+
+    function mount(el, r) {
+      const slot = el.querySelector(".dx-reel-media");
+      if (!slot || slot.querySelector("iframe")) return;
+      slot.innerHTML = `<iframe src="${r.embedUrl}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+      const p = el.querySelector(".dx-reel-play");
+      if (p) p.remove();
+    }
+
+    function unmountOthers(activeIdx) {
+      feed.querySelectorAll(".dx-reel-item").forEach((el, i) => {
+        if (i === activeIdx) return;
+        const r = reels[i];
+        if (!r) return;
+        const slot = el.querySelector(".dx-reel-media");
+        if (slot && slot.querySelector("iframe")) {
+          slot.innerHTML = `<img class="dx-reel-poster" src="${r.thumb}" alt="" loading="lazy">`;
+          const btn = document.createElement("button");
+          btn.className = "dx-reel-play";
+          btn.type = "button";
+          btn.innerHTML = `<span><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 20 12 8 19 8 5"/></svg></span>`;
+          btn.addEventListener("click", () => mount(el, r));
+          el.appendChild(btn);
+        }
+      });
+    }
+
+    function appendShuffledReplay() {
+      if (!reels.length) return;
+      const copy = reels.slice(0, Math.min(20, reels.length)).sort(() => Math.random() - 0.5);
+      copy.forEach((r) => {
         const i = reels.length;
         reels.push(r);
         feed.appendChild(makeItem(r, i));
-        added++;
       });
-      topic = Number.isFinite(data?.nextTopic) ? data.nextTopic : (topic + 1) % 12;
-      page = Number.isFinite(data?.nextPage) ? data.nextPage : 0;
-      if (!added && reels.length) appendShuffledReplay();
-      if (reels.length && idx === 0 && !feed.querySelector("iframe")) setActive(0, false);
-    } catch {
-      if (reels.length) appendShuffledReplay();
-      else feed.innerHTML = `<div class="dx-reels-msg">${getCopy().err}</div>`;
-    } finally {
-      loading = false;
     }
-  }
 
-  function go(nextIdx) {
-    if (!reels.length) return;
-    if (nextIdx >= reels.length) {
-      if (!loading) loadMore();
-      return;
-    }
-    const t = Math.max(0, nextIdx);
-    feed.scrollTo({ top: t * (feed.clientHeight || 1), behavior: "smooth" });
-    setActive(t, true);
-  }
-
-  function openReels() {
-    frame.setAttribute("aria-label", getCopy().title);
-    viewer.classList.add("open");
-    viewer.setAttribute("aria-hidden", "false");
-    if (!reels.length) {
-      feed.innerHTML = `<div class="dx-reels-msg">${getCopy().loading}</div>`;
-      loadMore();
-    } else {
+    function setActive(newIdx, autoPlay) {
+      if (!reels.length) return;
+      idx = Math.max(0, Math.min(reels.length - 1, newIdx));
+      ext.href = reels[idx].url;
       syncHeart();
+      unmountOthers(idx);
+      if (autoPlay) {
+        const el = feed.querySelector(`.dx-reel-item[data-i="${idx}"]`);
+        if (el) mount(el, reels[idx]);
+      }
+      if (idx >= reels.length - 6 && !loading) loadMore();
     }
+
+    async function loadMore() {
+      if (loading) return;
+      loading = true;
+      try {
+        const url = `/api/reels?lang=${getLang()}&topic=${topic}&page=${page}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const list = Array.isArray(data?.reels) ? data.reels : [];
+        if (!reels.length) feed.innerHTML = "";
+        let added = 0;
+        list.forEach((r) => {
+          if (!r?.id || seen.has(r.id)) return;
+          seen.add(r.id);
+          const i = reels.length;
+          reels.push(r);
+          feed.appendChild(makeItem(r, i));
+          added++;
+        });
+        topic = Number.isFinite(data?.nextTopic) ? data.nextTopic : (topic + 1) % 12;
+        page = Number.isFinite(data?.nextPage) ? data.nextPage : 0;
+        if (!added && reels.length) appendShuffledReplay();
+        if (reels.length && idx === 0 && !feed.querySelector("iframe")) setActive(0, false);
+      } catch {
+        if (reels.length) appendShuffledReplay();
+        else feed.innerHTML = `<div class="dx-reels-msg">${getCopy().err}</div>`;
+      } finally {
+        loading = false;
+      }
+    }
+
+    function go(nextIdx) {
+      if (!reels.length) return;
+      if (nextIdx >= reels.length) {
+        if (!loading) loadMore();
+        return;
+      }
+      const t = Math.max(0, nextIdx);
+      feed.scrollTo({ top: t * (feed.clientHeight || 1), behavior: "smooth" });
+      setActive(t, true);
+    }
+
+    function openReels() {
+      frame.setAttribute("aria-label", getCopy().title);
+      viewer.classList.add("open");
+      viewer.setAttribute("aria-hidden", "false");
+      if (!reels.length) {
+        feed.innerHTML = `<div class="dx-reels-msg">${getCopy().loading}</div>`;
+        loadMore();
+      } else {
+        syncHeart();
+      }
+    }
+
+    function closeReels() {
+      viewer.classList.remove("open");
+      viewer.setAttribute("aria-hidden", "true");
+      unmountOthers(-1);
+    }
+
+    window.DX_OPEN_REELS = openReels;
+
+    let st = null;
+    feed.addEventListener("scroll", () => {
+      clearTimeout(st);
+      st = setTimeout(() => {
+        const h = feed.clientHeight || 1;
+        const n = Math.round(feed.scrollTop / h);
+        if (n !== idx && n >= 0 && n < reels.length) setActive(n, true);
+      }, 90);
+    });
+
+    heartBtn.addEventListener("click", () => toggleLike(false));
+    document.getElementById("dx-reels-close").addEventListener("click", closeReels);
+    document.getElementById("dx-rs-prev").addEventListener("click", () => go(idx - 1));
+    document.getElementById("dx-rs-next").addEventListener("click", () => go(idx + 1));
+    viewer.addEventListener("click", (e) => { if (e.target === viewer) closeReels(); });
+    document.addEventListener("keydown", (e) => {
+      if (!viewer.classList.contains("open")) return;
+      if (e.key === "Escape") closeReels();
+      if (e.key === "ArrowDown") go(idx + 1);
+      if (e.key === "ArrowUp") go(idx - 1);
+    });
   }
 
-  function closeReels() {
-    viewer.classList.remove("open");
-    viewer.setAttribute("aria-hidden", "true");
-    unmountOthers(-1);
-  }
-
-  window.DX_OPEN_REELS = openReels;
-
-  let st = null;
-  feed.addEventListener("scroll", () => {
-    clearTimeout(st);
-    st = setTimeout(() => {
-      const h = feed.clientHeight || 1;
-      const n = Math.round(feed.scrollTop / h);
-      if (n !== idx && n >= 0 && n < reels.length) setActive(n, true);
-    }, 90);
-  });
-
-  heartBtn.addEventListener("click", () => toggleLike(false));
-  document.getElementById("dx-reels-close").addEventListener("click", closeReels);
-  document.getElementById("dx-rs-prev").addEventListener("click", () => go(idx - 1));
-  document.getElementById("dx-rs-next").addEventListener("click", () => go(idx + 1));
-  viewer.addEventListener("click", (e) => { if (e.target === viewer) closeReels(); });
-  document.addEventListener("keydown", (e) => {
-    if (!viewer.classList.contains("open")) return;
-    if (e.key === "Escape") closeReels();
-    if (e.key === "ArrowDown") go(idx + 1);
-    if (e.key === "ArrowUp") go(idx - 1);
-  });
-
-  // ---------- Exact-Selector DOM Injection (V5) ----------
   function cleanCloneAttrs(el, slotName) {
     el.removeAttribute("onclick");
     el.removeAttribute("id");
@@ -26740,12 +26703,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (a.name.startsWith("data-")) el.removeAttribute(a.name);
     });
     el.setAttribute("data-dxv-slot", slotName);
-    el.querySelectorAll("[onclick],[id],[href],[data-dx-hub-card],[data-dx-tr-card]").forEach((child) => {
+    el.querySelectorAll("[onclick],[id],[href],[data-dx-hub-card],[data-dx-tr-card],[data-dx-info-btn],[data-dx-speak-btn],[data-dx-hub-title],[data-dx-hub-sub],[data-dx-g-title],[data-dx-g-body],[data-dx-g-sub],[data-dx-g-open]").forEach((child) => {
       child.removeAttribute("onclick");
       child.removeAttribute("id");
-      child.removeAttribute("data-dx-hub-card");
-      child.removeAttribute("data-dx-tr-card");
       if (child.tagName === "A") child.removeAttribute("href");
+      Array.from(child.attributes).forEach((a) => {
+        if (a.name.startsWith("data-dx-")) child.removeAttribute(a.name);
+      });
     });
   }
 
@@ -26760,170 +26724,238 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  // 1) Guide Card #31 right after [data-dx-hub-card="guide"] (#30)
-  function injectGuideCard() {
-    const g30 = document.querySelector('[data-dx-hub-card="guide"]');
-    if (!g30 || !g30.parentElement) return;
-    const c = getCopy();
-    let g31 = g30.parentElement.querySelector('[data-dxv-slot="guide"]');
-    if (!g31) {
-      g31 = g30.cloneNode(true);
-      cleanCloneAttrs(g31, "guide");
-      g31.classList.add("dxv-horror-card");
-
-      setExactBadgeNumber(g31, "#31");
-      g31.querySelectorAll("svg").forEach((s) => {
-        const p = s.parentElement;
-        if (p && p.tagName !== "BUTTON") {
-          s.outerHTML = HORROR_VIDEO_ICON;
-          p.classList.add("dxv-horror-badge");
-        }
-      });
-
-      const spkBtn = g31.querySelector("button");
-      if (spkBtn && !spkBtn.textContent.trim()) {
-        spkBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          speakText(getCopy().speak);
-        });
+  function findByTextFallback(regex, maxLen) {
+    const nodes = document.querySelectorAll("div, a, button, li");
+    for (const el of nodes) {
+      if (el.closest("#dx-reels-viewer, [data-dxv-slot]")) continue;
+      const txt = (el.textContent || "").trim();
+      if (txt.length > 0 && txt.length <= maxLen && regex.test(txt)) {
+        const hasSib = el.parentElement && el.parentElement.children.length >= 2;
+        if (hasSib) return el;
       }
-
-      const opBtn = g31.querySelector("button:last-of-type");
-      if (opBtn && opBtn !== spkBtn) {
-        opBtn.classList.add("dxv-open-pill");
-        opBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          openReels();
-        });
-      }
-      g30.insertAdjacentElement("afterend", g31);
     }
-
-    const titleEl = Array.from(g31.querySelectorAll("div")).find((d) => d.style && d.style.fontWeight === "900");
-    if (titleEl) titleEl.textContent = c.title;
-    const bodyEl = g31.querySelector(".guide-card-body > div");
-    if (bodyEl) bodyEl.textContent = c.guideDesc;
-    const tags = g31.querySelectorAll(".guide-card-body .tag-mono");
-    if (tags.length) tags[tags.length - 1].textContent = c.guideFoot;
-    const spkBtn = g31.querySelector("button");
-    const opBtn = g31.querySelector("button:last-of-type");
-    if (opBtn && opBtn !== spkBtn) opBtn.textContent = c.open;
+    return null;
   }
 
-  // 2) Hub Home Card directly BELOW المترجم الذكي (after [data-dx-hub-card="home"] in 2-col RTL grid)
-  function injectHubCard() {
-    const trCard = document.querySelector('[data-dx-tr-card="home"]');
-    const hubCard = document.querySelector('[data-dx-hub-card="home"]');
-    const anchor = hubCard || trCard;
-    if (!anchor || !anchor.parentElement) return;
-    const c = getCopy();
+  function openReelsSafe() {
+    initPlayer();
+    if (typeof window.DX_OPEN_REELS === "function") window.DX_OPEN_REELS();
+  }
 
-    let card = anchor.parentElement.querySelector('[data-dxv-slot="hub"]');
-    if (!card) {
-      card = (trCard || hubCard).cloneNode(true);
-      cleanCloneAttrs(card, "hub");
-      card.classList.add("dxv-horror-card");
+  function injectGuideCard() {
+    try {
+      const mount = document.getElementById("privGuideCardsMount") || document;
+      let g30 = mount.querySelector('[data-dx-hub-card="guide"]') || mount.querySelector('[data-dx-tr-card="guide"]');
+      if (!g30 && mount !== document) {
+        const cards = Array.from(mount.children).filter((c) => /#30/.test(c.textContent || ""));
+        if (cards.length) g30 = cards[0];
+      }
+      if (!g30 || !g30.parentElement) return false;
 
-      card.querySelectorAll("svg").forEach((s) => {
-        const p = s.parentElement;
-        if (p && p.tagName !== "BUTTON") {
-          s.outerHTML = HORROR_VIDEO_ICON;
-          p.classList.add("dxv-horror-badge");
-        }
-      });
+      const c = getCopy();
+      let g31 = g30.parentElement.querySelector('[data-dxv-slot="guide"]');
+      if (!g31) {
+        g31 = g30.cloneNode(true);
+        cleanCloneAttrs(g31, "guide");
+        g31.classList.add("dxv-horror-card");
 
-      card.querySelectorAll("button").forEach((btn) => {
-        const txt = (btn.textContent || "").trim();
-        if (txt === "+") {
-          btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openReels();
-          });
-        } else if (btn.querySelector("svg") && !txt) {
-          btn.addEventListener("click", (e) => {
+        setExactBadgeNumber(g31, "#31");
+        g31.querySelectorAll("svg").forEach((s) => {
+          const p = s.parentElement;
+          if (p && p.tagName !== "BUTTON") {
+            s.outerHTML = HORROR_VIDEO_ICON;
+            p.classList.add("dxv-horror-badge");
+          }
+        });
+
+        const spkBtn = g31.querySelector("button");
+        if (spkBtn && !spkBtn.textContent.trim()) {
+          spkBtn.addEventListener("click", (e) => {
             e.preventDefault();
             e.stopPropagation();
             speakText(getCopy().speak);
           });
         }
-      });
 
-      card.style.cursor = "pointer";
-      card.addEventListener("click", (e) => {
-        if (e.target.closest("button")) return;
-        e.preventDefault();
-        e.stopPropagation();
-        openReels();
-      });
+        const opBtn = g31.querySelector("button:last-of-type");
+        if (opBtn && opBtn !== spkBtn) {
+          opBtn.classList.add("dxv-open-pill");
+          opBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openReelsSafe();
+          });
+        }
+        g30.insertAdjacentElement("afterend", g31);
+      }
 
-      anchor.insertAdjacentElement("afterend", card);
+      const titleEl = Array.from(g31.querySelectorAll("div")).find((d) => d.style && d.style.fontWeight === "900");
+      if (titleEl) titleEl.textContent = c.title;
+      const bodyEl = g31.querySelector(".guide-card-body > div");
+      if (bodyEl) bodyEl.textContent = c.guideDesc;
+      const tags = g31.querySelectorAll(".guide-card-body .tag-mono");
+      if (tags.length) tags[tags.length - 1].textContent = c.guideFoot;
+      const spkBtn = g31.querySelector("button");
+      const opBtn = g31.querySelector("button:last-of-type");
+      if (opBtn && opBtn !== spkBtn) opBtn.textContent = c.open;
+
+      const tab = document.getElementById("tabPrivGuide");
+      if (tab && /\(30\)/.test(tab.textContent || "")) {
+        tab.textContent = tab.textContent.replace("(30)", "(31)");
+      }
+      return true;
+    } catch (err) {
+      console.warn("[DX_REELS_V6] guide inject error:", err);
+      return false;
     }
-
-    const leafs = Array.from(card.querySelectorAll("*")).filter(
-      (el) => el.children.length === 0 && (el.textContent || "").trim().length > 0 && !el.closest("button")
-    );
-    if (leafs[0]) leafs[0].textContent = c.title;
-    if (leafs[1]) leafs[1].textContent = c.hubSub;
   }
 
-  // 3) Side Drawer Row directly BELOW [data-dx-hub-card="drawer"]
+  function injectHubCard() {
+    try {
+      const trCard = document.querySelector('[data-dx-tr-card="home"]');
+      const hubCard = document.querySelector('[data-dx-hub-card="home"]');
+      let anchor = hubCard || trCard;
+
+      if (!anchor) {
+        const hit = findByTextFallback(/مساعد\s*DARK_X|DARK_X\s*Assistant/i, 90);
+        if (hit && hit.parentElement) anchor = hit;
+      }
+      if (!anchor || !anchor.parentElement) return false;
+
+      const c = getCopy();
+      let card = anchor.parentElement.querySelector('[data-dxv-slot="hub"]');
+      if (!card) {
+        card = (trCard || hubCard || anchor).cloneNode(true);
+        cleanCloneAttrs(card, "hub");
+        card.classList.add("dxv-horror-card");
+
+        card.querySelectorAll("svg").forEach((s) => {
+          const p = s.parentElement;
+          if (p && p.tagName !== "BUTTON") {
+            s.outerHTML = HORROR_VIDEO_ICON;
+            p.classList.add("dxv-horror-badge");
+          }
+        });
+
+        card.querySelectorAll("button").forEach((btn) => {
+          const txt = (btn.textContent || "").trim();
+          if (txt === "+" || txt === "＋") {
+            btn.addEventListener("click", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              openReelsSafe();
+            });
+          } else if (btn.querySelector("svg") && !txt) {
+            btn.addEventListener("click", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              speakText(getCopy().speak);
+            });
+          }
+        });
+
+        card.style.cursor = "pointer";
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          e.preventDefault();
+          e.stopPropagation();
+          openReelsSafe();
+        });
+
+        anchor.insertAdjacentElement("afterend", card);
+      }
+
+      const leafs = Array.from(card.querySelectorAll("*")).filter(
+        (el) => el.children.length === 0 && (el.textContent || "").trim().length > 0 && !el.closest("button")
+      );
+      if (leafs[0]) leafs[0].textContent = c.title;
+      if (leafs[1]) leafs[1].textContent = c.hubSub;
+      return true;
+    } catch (err) {
+      console.warn("[DX_REELS_V6] hub inject error:", err);
+      return false;
+    }
+  }
+
   function injectDrawerItem() {
-    const hubRow = document.querySelector('[data-dx-hub-card="drawer"]');
-    if (!hubRow || !hubRow.parentElement) return;
-    const c = getCopy();
+    try {
+      const hubRow = document.querySelector('[data-dx-hub-card="drawer"]') || document.querySelector('[data-dx-tr-card="drawer"]');
+      if (!hubRow || !hubRow.parentElement) return false;
 
-    let row = hubRow.parentElement.querySelector('[data-dxv-slot="drawer"]');
-    if (!row) {
-      row = hubRow.cloneNode(true);
-      cleanCloneAttrs(row, "drawer");
-      row.classList.add("dxv-horror-drawer-item");
+      const c = getCopy();
+      let row = hubRow.parentElement.querySelector('[data-dxv-slot="drawer"]');
+      if (!row) {
+        row = hubRow.cloneNode(true);
+        cleanCloneAttrs(row, "drawer");
+        row.classList.add("dxv-horror-drawer-item");
 
-      const svgs = Array.from(row.querySelectorAll("svg"));
-      if (svgs.length) {
-        const icon = svgs.find((s) => !/chevron|arrow|left|right/i.test(s.getAttribute("class") || "")) || svgs[0];
-        icon.outerHTML = HORROR_VIDEO_ICON_SM;
+        const svgs = Array.from(row.querySelectorAll("svg"));
+        if (svgs.length) {
+          const icon = svgs.find((s) => !/chevron|arrow|left|right/i.test(s.getAttribute("class") || "")) || svgs[0];
+          icon.outerHTML = HORROR_VIDEO_ICON_SM;
+        }
+
+        row.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const menu = row.closest(".open, .show");
+          if (menu) menu.classList.remove("open", "show");
+          openReelsSafe();
+        });
+
+        hubRow.insertAdjacentElement("afterend", row);
+      } else if (row.previousElementSibling !== hubRow) {
+        hubRow.insertAdjacentElement("afterend", row);
       }
 
-      row.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const menu = row.closest(".open, .show");
-        if (menu) menu.classList.remove("open", "show");
-        openReels();
-      });
-
-      hubRow.insertAdjacentElement("afterend", row);
-    } else if (row.previousElementSibling !== hubRow) {
-      hubRow.insertAdjacentElement("afterend", row);
-    }
-
-    const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = tw.nextNode())) {
-      const v = (n.nodeValue || "").trim();
-      if (v.length >= 2 && v !== "<" && v !== ">") {
-        if (n.nodeValue !== c.title) n.nodeValue = c.title;
-        break;
+      const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = tw.nextNode())) {
+        const v = (n.nodeValue || "").trim();
+        if (v.length >= 2 && v !== "<" && v !== ">") {
+          if (n.nodeValue !== c.title) n.nodeValue = c.title;
+          break;
+        }
       }
+      return true;
+    } catch (err) {
+      console.warn("[DX_REELS_V6] drawer inject error:", err);
+      return false;
     }
   }
 
-  function runInjections() {
-    injectHubCard();
-    injectGuideCard();
-    injectDrawerItem();
+  function runAll() {
+    initPlayer();
+    const a = injectHubCard();
+    const b = injectGuideCard();
+    const c = injectDrawerItem();
+    return a || b || c;
   }
 
-  runInjections();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runAll, { once: true });
+  } else {
+    runAll();
+  }
+
   let obsTimer = null;
-  const obs = new MutationObserver(() => {
-    clearTimeout(obsTimer);
-    obsTimer = setTimeout(runInjections, 180);
-  });
-  obs.observe(document.body, { childList: true, subtree: true });
+  function startObserver() {
+    if (!document.body) return;
+    const obs = new MutationObserver(() => {
+      clearTimeout(obsTimer);
+      obsTimer = setTimeout(runAll, 160);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.body) startObserver();
+  else document.addEventListener("DOMContentLoaded", startObserver, { once: true });
+
+  let tries = 0;
+  const retry = setInterval(() => {
+    tries++;
+    runAll();
+    if (tries >= 40) clearInterval(retry);
+  }, 600);
 })();
 </script>
 </body>
