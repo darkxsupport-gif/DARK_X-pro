@@ -1,81 +1,78 @@
 // Standalone Cloudflare Pages Function: functions/api/reels.js
-// DARK_X Reels V3 — Hardened Cache (no Vary:Origin bug) + Zero Fake-pageToken Quota Drain + Strict Key Isolation + Modern Shorts Scraper + 12-Topic Endless Diversity
+// DARK_X Reels V5 — Precise Search (?q=...) + Diverse Luxury Topics + Fresh Refresh (&r=...) + Hardened Cache
 
 const ALLOWED_ORIGIN_RE = /^(https:\/\/([a-z0-9-]+\.)?dark-x-pro\.pages\.dev|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i;
 const CACHE_TTL_SEC = 21600; // 6 hours edge cache (s-maxage)
 const BROWSER_TTL_SEC = 3600; // 1 hour browser cache
-const MAX_SERVER_PAGES = 3; // page 0, 1, 2 per topic (resolved server-side only; zero client pageToken input)
+const MAX_SERVER_PAGES = 3; // page 0, 1, 2
 
 const TOPIC_POOLS = {
   ar: [
-    "قصص رعب مخيفة shorts",
-    "ألغاز وغموض shorts",
-    "تقنية وأمن سيبراني shorts",
-    "حقائق غريبة ومدهشة shorts",
-    "الفضاء والكون shorts",
-    "وصفات طبخ سريعة shorts",
-    "معلومات نفسية مثيرة shorts",
-    "أسرار التاريخ shorts",
-    "حيل ذكية ومفيدة shorts",
-    "طبيعة ومغامرات shorts",
-    "لحظات سينمائية shorts",
     "مقاطع منوعة ترند shorts",
+    "تقنية وهواتف حديثة shorts",
+    "سيارات فخمة وخارقة shorts",
+    "الطبيعة والسفر حول العالم shorts",
+    "حقائق مدهشة وعجيبة shorts",
+    "طبخ ووصفات شهية سريعة shorts",
+    "الفضاء والعلوم الحديثة shorts",
+    "رياضة وأهداف خرافية shorts",
+    "لقطات سينمائية مذهلة shorts",
+    "حيل ذكية وأفكار إبداعية shorts",
+    "مواقف مضحكة ولطيفة shorts",
+    "قصص نجاح وتحفيز shorts",
   ],
   en: [
-    "scary horror story #shorts",
-    "dark mystery facts #shorts",
-    "cybersecurity tech tips #shorts",
+    "viral trending #shorts",
+    "amazing tech gadgets #shorts",
+    "luxury supercars #shorts",
+    "breathtaking nature travel #shorts",
     "mind blowing facts #shorts",
-    "space universe #shorts",
-    "quick recipe #shorts",
-    "psychology facts #shorts",
-    "history secrets #shorts",
+    "satisfying cooking recipe #shorts",
+    "space science discovery #shorts",
+    "insane sports moments #shorts",
+    "cinematic visual shots #shorts",
     "clever life hacks #shorts",
-    "nature adventure #shorts",
-    "cinema moments #shorts",
-    "viral clips #shorts",
+    "funny viral clips #shorts",
+    "luxury architecture homes #shorts",
   ],
   fr: [
-    "histoire horreur #shorts",
-    "mystere faits #shorts",
-    "tech astuces #shorts",
-    "science espace #shorts",
-    "recette rapide #shorts",
-    "secrets histoire #shorts",
+    "tendances virales #shorts",
+    "technologie innovations #shorts",
+    "voitures de luxe #shorts",
+    "voyage nature incroyable #shorts",
+    "recette rapide délicieuse #shorts",
+    "faits incroyables science #shorts",
   ],
   ru: [
-    "страшные истории #shorts",
-    "мистика и тайны #shorts",
-    "технологии лайфхаки #shorts",
-    "факты космос #shorts",
-    "быстрые рецепты #shorts",
-    "интересные факты #shorts",
+    "популярные тренды #shorts",
+    "технологии и гаджеты #shorts",
+    "роскошные авто #shorts",
+    "путешествия и природа #shorts",
+    "вкусные быстрые рецепты #shorts",
+    "удивительные факты космос #shorts",
   ],
   de: [
-    "horror geschichte #shorts",
-    "mysteriöse fakten #shorts",
-    "technik tipps #shorts",
-    "weltall wissenschaft #shorts",
-    "schnelle rezepte #shorts",
-    "unglaubliche fakten #shorts",
+    "virale trends #shorts",
+    "technik gadgets #shorts",
+    "luxus autos #shorts",
+    "natur und reisen #shorts",
+    "schnelle leckere rezepte #shorts",
+    "faszinierende fakten #shorts",
   ],
   tr: [
-    "korku hikayesi #shorts",
-    "gizemli bilgiler #shorts",
-    "teknoloji ipuçları #shorts",
-    "uzay bilim #shorts",
-    "pratik tarifler #shorts",
-    "ilginç bilgiler #shorts",
+    "viral trend videolar #shorts",
+    "teknoloji inceleme #shorts",
+    "lüks arabalar #shorts",
+    "doğa ve seyahat #shorts",
+    "pratik yemek tarifleri #shorts",
+    "şaşırtıcı bilim gerçekleri #shorts",
   ],
 };
 
-// Always-available verified seed shorts if both API & scrape are unreachable
 const SEED_IDS = [
-  { id: "b-afPzqPESM", title: "The Whispering Room — Short Horror Story" },
-  { id: "ObYY7yF4gT8", title: "Lighthouse Keeper — Scary Short Story" },
-  { id: "N3Pd8J0vJJ4", title: "Cyber Security Tips" },
-  { id: "aVnjqrUmXZs", title: "Identity Security — Quick Tip" },
   { id: "61kS8X5MOA0", title: "5 Incredible Space Facts" },
+  { id: "N3Pd8J0vJJ4", title: "Smart Tech & Cyber Security Tips" },
+  { id: "aVnjqrUmXZs", title: "Digital Identity — Quick Tip" },
 ];
 
 function corsHeaders(request) {
@@ -127,6 +124,23 @@ function dedupeReels(list) {
     out.push(item);
   }
   return out;
+}
+
+function shuffleArray(list) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function sanitizeQuery(raw) {
+  return String(raw || "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
 }
 
 function jsonResp(data, status, request, extra = {}) {
@@ -192,7 +206,6 @@ function extractShortsFromData(data, limit = 30) {
     const node = stack.pop();
     if (!node || typeof node !== "object") continue;
 
-    // 1) Modern Shorts shelf / lockup view model
     if (node.shortsLockupViewModel) {
       const s = node.shortsLockupViewModel;
       const vid =
@@ -205,7 +218,6 @@ function extractShortsFromData(data, limit = 30) {
       }
     }
 
-    // 2) Legacy reel item renderer
     if (node.reelItemRenderer?.videoId) {
       const r = node.reelItemRenderer;
       const title = readYtText(r.headline) || readYtText(r.title) || "";
@@ -215,7 +227,6 @@ function extractShortsFromData(data, limit = 30) {
       }
     }
 
-    // 3) Standard video renderer (filtered via sp=EgIYAQ%3D%3D short duration)
     if (node.videoRenderer?.videoId) {
       const v = node.videoRenderer;
       const title = readYtText(v.title);
@@ -249,7 +260,6 @@ async function fetchWithTimeout(url, opts, ms = 6500) {
 
 async function scrapeShortVideos(query, lang, limit = 30) {
   try {
-    // Fixed single-encoded sp=EgIYAQ%3D%3D (Short < 4 min filter)
     const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&sp=EgIYAQ%3D%3D&hl=${lang}`;
     const res = await fetchWithTimeout(url, {
       method: "GET",
@@ -268,9 +278,13 @@ async function scrapeShortVideos(query, lang, limit = 30) {
   }
 }
 
-function makeCacheKey(reqUrl, lang, topicIdx, page) {
+function makeCacheKey(reqUrl, lang, topicIdx, page, cleanQ) {
   const u = new URL(reqUrl);
-  u.search = `?v=3&lang=${lang}&topic=${topicIdx}&page=${page}`;
+  if (cleanQ) {
+    u.search = `?v=5&lang=${lang}&q=${encodeURIComponent(cleanQ.toLowerCase())}&page=${page}`;
+  } else {
+    u.search = `?v=5&lang=${lang}&topic=${topicIdx}&page=${page}`;
+  }
   return new Request(u.toString(), { method: "GET" });
 }
 
@@ -290,35 +304,38 @@ export async function onRequestGet(context) {
   const lang = TOPIC_POOLS[rawLang] ? rawLang : "ar";
   const pool = TOPIC_POOLS[lang];
 
+  const cleanQ = sanitizeQuery(reqUrl.searchParams.get("q") || "");
+  const isSearch = Boolean(cleanQ);
+  const forceFresh = reqUrl.searchParams.get("fresh") === "1";
+
   const rawTopic = parseInt(reqUrl.searchParams.get("topic") || "0", 10);
   const topicIdx = Number.isFinite(rawTopic) && rawTopic >= 0 ? rawTopic % pool.length : 0;
 
-  // Bounded page index ONLY (0..MAX_SERVER_PAGES-1); arbitrary client pageToken is NEVER accepted
   const rawPage = parseInt(reqUrl.searchParams.get("page") || "0", 10);
   const page = Number.isFinite(rawPage) && rawPage >= 0 ? Math.min(rawPage, MAX_SERVER_PAGES - 1) : 0;
 
   const cache = caches.default;
-  const cacheKey = makeCacheKey(request.url, lang, topicIdx, page);
+  const cacheKey = makeCacheKey(request.url, lang, topicIdx, page, cleanQ);
 
-  // Return cached clean entry (CORS added ONLY on outbound response, never stored with Vary: Origin)
-  try {
-    const cached = await cache.match(cacheKey);
-    if (cached) {
-      const data = await cached.json();
-      // Strip internal server-only token before returning to client
-      const { _nextToken, ...publicData } = data || {};
-      return jsonResp(publicData, 200, request, {
-        "Cache-Control": `public, max-age=${BROWSER_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}, stale-while-revalidate=86400`,
-        "X-DX-Cache": "HIT",
-      });
-    }
-  } catch {}
+  if (!forceFresh) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const data = await cached.json();
+        const { _nextToken, ...publicData } = data || {};
+        if (!isSearch && Array.isArray(publicData.reels)) publicData.reels = shuffleArray(publicData.reels);
+        return jsonResp(publicData, 200, request, {
+          "Cache-Control": `public, max-age=${BROWSER_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}, stale-while-revalidate=86400`,
+          "X-DX-Cache": "HIT",
+        });
+      }
+    } catch {}
+  }
 
-  // For page > 0, look up the server-cached previous page to get its legitimate YouTube pageToken
   let serverPageToken = "";
   if (page > 0) {
     try {
-      const prevCached = await cache.match(makeCacheKey(request.url, lang, topicIdx, page - 1));
+      const prevCached = await cache.match(makeCacheKey(request.url, lang, topicIdx, page - 1, cleanQ));
       if (prevCached) {
         const prevData = await prevCached.json();
         if (typeof prevData?._nextToken === "string" && /^[a-zA-Z0-9_-]{4,80}$/.test(prevData._nextToken)) {
@@ -328,27 +345,28 @@ export async function onRequestGet(context) {
     } catch {}
   }
 
-  const query = pool[topicIdx];
-  // Strictly isolated Reels key — NEVER shares or drains the AI assistant key
+  const query = isSearch
+    ? (/shorts|#shorts/i.test(cleanQ) ? cleanQ : `${cleanQ} shorts`)
+    : pool[topicIdx];
   const apiKey = String(env?.YOUTUBE_REELS_KEY || "").trim();
 
   let reels = [];
   let internalNextToken = "";
   let source = "api";
 
-  // 1) Official YouTube Data API v3 (50 results per 100-unit call)
   if (apiKey && apiKey.length > 10 && (page === 0 || serverPageToken)) {
     try {
       const apiUrl =
         `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true` +
         `&safeSearch=moderate&maxResults=50&relevanceLanguage=${lang}&q=${encodeURIComponent(query)}` +
+        (isSearch ? "&order=relevance" : "") +
         (serverPageToken ? `&pageToken=${encodeURIComponent(serverPageToken)}` : "") +
         `&key=${encodeURIComponent(apiKey)}`;
       const res = await fetchWithTimeout(apiUrl, { method: "GET" }, 6500);
       if (res.ok) {
         const data = await res.json();
         const items = Array.isArray(data?.items) ? data.items : [];
-        reels = dedupeReels(
+        const mapped = dedupeReels(
           items
             .map((it) => {
               const id = String(it?.id?.videoId || "");
@@ -356,42 +374,44 @@ export async function onRequestGet(context) {
             })
             .filter(Boolean)
         );
+        reels = isSearch ? mapped : shuffleArray(mapped);
         internalNextToken = typeof data?.nextPageToken === "string" ? data.nextPageToken : "";
       }
     } catch {}
   }
 
-  // 2) Automatic fallback to modern Shorts scraper if quota hits or key is unavailable
   if (!reels.length) {
     source = "scrape";
-    reels = dedupeReels(await scrapeShortVideos(query, lang, 30));
+    const scraped = dedupeReels(await scrapeShortVideos(query, lang, 30));
+    reels = isSearch ? scraped : shuffleArray(scraped);
     internalNextToken = "";
   }
 
-  // 3) Final safety net so the viewer never shows a dead screen
-  if (!reels.length) {
+  if (!reels.length && !isSearch) {
     source = "seed";
-    reels = SEED_IDS.map((s) => mapVideo(s.id, s.title));
+    reels = shuffleArray(SEED_IDS.map((s) => mapVideo(s.id, s.title)));
     internalNextToken = "";
   }
 
   const canAdvancePage = Boolean(internalNextToken && page + 1 < MAX_SERVER_PAGES);
-  const nextTopic = canAdvancePage ? topicIdx : (topicIdx + 1) % pool.length;
+  const nextTopic = isSearch ? topicIdx : (canAdvancePage ? topicIdx : (topicIdx + 1) % pool.length);
   const nextPage = canAdvancePage ? page + 1 : 0;
 
   const publicPayload = {
     ok: true,
     source,
+    isSearch,
+    query: cleanQ,
     topic: topicIdx,
     page,
     nextTopic,
     nextPage,
+    hasMore: isSearch ? canAdvancePage : true,
     reels,
   };
 
-  // Store internal _nextToken ONLY inside server edge cache (never sent to client)
   const cachePayload = { ...publicPayload, _nextToken: internalNextToken };
-  const ttl = source === "seed" ? 300 : CACHE_TTL_SEC;
+  const ttl = source === "seed" ? 300 : (isSearch ? 1800 : CACHE_TTL_SEC);
 
   try {
     if (reels.length && context.waitUntil) {
@@ -407,7 +427,9 @@ export async function onRequestGet(context) {
   } catch {}
 
   return jsonResp(publicPayload, 200, request, {
-    "Cache-Control": `public, max-age=${Math.min(BROWSER_TTL_SEC, ttl)}, s-maxage=${ttl}, stale-while-revalidate=86400`,
-    "X-DX-Cache": "MISS",
+    "Cache-Control": forceFresh
+      ? "no-store"
+      : `public, max-age=${BROWSER_TTL_SEC}, s-maxage=${CACHE_TTL_SEC}, stale-while-revalidate=86400`,
+    "X-DX-Cache": forceFresh ? "BYPASS" : "MISS",
   });
 }
