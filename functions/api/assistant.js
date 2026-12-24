@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: functions/api/assistant.js
-// DARK_X V14.0 PRO — V15 (Per-Assistant Sync + Dual Brute-Force Lockout + Timing-Safe Login + Pre-Parse Size Guard + Fast Hybrid Rate Limit + Longer D1 Saves)
+// DARK_X V14.0 PRO — V18 (Strict Gemini Role Alternation + Rotation Wall-Clock Budget + Login Password Length Guard + Strict Media MIME Allowlist)
 
 const ALLOWED_ORIGIN_RE = /^(https:\/\/([a-z0-9-]+\.)?dark-x-pro\.pages\.dev|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i;
 const RATE_WINDOW_MS = 60_000;
@@ -285,6 +285,23 @@ function sanitizeBrand(text) {
   return out.replace(/\bDARK_X(\s+DARK_X)+\b/gi, "DARK_X").trim();
 }
 
+function decodeHtmlEntities(str) {
+  return String(str || "")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+      const cp = parseInt(hex, 16);
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+    })
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const cp = parseInt(dec, 10);
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+    })
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 const VIDEO_REFUSAL_RE = /([^.!؟\n]*(?:لا أستطيع|لا يمكنني|ما بقدر|ما فيني|مش قادر|بصفتي (?:نموذج|ذكاء|مساعد) نصي|cannot|can't|unable to)[^.!؟\n]*(?:فيديو|فديوهات|فيديد|مقطع|مقاطع|يوتيوب|video|videos|clip|youtube)[^.!؟\n]*[.!؟]?)/gi;
 
 function stripVideoRefusal(text, hasVideos, lang = "ar") {
@@ -395,9 +412,12 @@ function readToken(request) {
   return m ? decodeURIComponent(m[1]).trim() : "";
 }
 
-function sessionCookieHeader(token, maxAgeSec = 2592000) {
+function sessionCookieHeader(token, maxAgeSec = 2592000, request = null) {
+  const isLocalHttp =
+    request && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(String(request.headers.get("Origin") || "").trim());
+  const secureFlag = isLocalHttp ? "" : " Secure;";
   return {
-    "Set-Cookie": `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSec}`,
+    "Set-Cookie": `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly;${secureFlag} SameSite=Lax; Max-Age=${maxAgeSec}`,
   };
 }
 
@@ -424,18 +444,17 @@ async function checkDbRateLimit(request, env, scope, maxReq, windowMs, extraKey 
   const key = `${scope}:${ip}${extraKey ? ":" + extraKey : ""}`.slice(0, 120);
   const now = Date.now();
   try {
-    const row = await env.DB.prepare("SELECT count, reset_at FROM auth_limits WHERE k = ? LIMIT 1").bind(key).first();
-    if (!row || Number(row.reset_at) < now) {
-      await env.DB
-        .prepare("INSERT INTO auth_limits (k, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET count = 1, reset_at = excluded.reset_at")
-        .bind(key, now + windowMs)
-        .run();
-      return true;
-    }
-    const nextCount = Number(row.count) + 1;
-    if (nextCount > maxReq) return false;
-    await env.DB.prepare("UPDATE auth_limits SET count = ? WHERE k = ?").bind(nextCount, key).run();
-    return true;
+    const row = await env.DB
+      .prepare(
+        "INSERT INTO auth_limits (k, count, reset_at) VALUES (?, 1, ?) " +
+        "ON CONFLICT(k) DO UPDATE SET " +
+        "count = CASE WHEN auth_limits.reset_at < ? THEN 1 ELSE auth_limits.count + 1 END, " +
+        "reset_at = CASE WHEN auth_limits.reset_at < ? THEN excluded.reset_at ELSE auth_limits.reset_at END " +
+        "RETURNING count"
+      )
+      .bind(key, now + windowMs, now, now)
+      .first();
+    return Number(row?.count || 0) <= maxReq;
   } catch {
     return scope === "api" ? checkRateLimit(request) : true;
   }
@@ -529,39 +548,62 @@ function collectGeminiKeys(env) {
   return [...new Set(found)];
 }
 
+const ALLOWED_MEDIA_MIME = {
+  image: /^image\/(jpeg|jpg|png|webp|gif)$/i,
+  audio: /^audio\/(mpeg|mp3|wav|x-wav|webm|ogg|mp4|m4a|x-m4a|aac|flac)$/i,
+};
+
 function parseMediaDataUrl(dataUrl, allowedPrefix) {
   if (!dataUrl || typeof dataUrl !== "string") return { part: null, tooBig: false };
   const re = new RegExp(`^data:(${allowedPrefix}\\/[a-zA-Z0-9.+-]+)(?:;[^;,]+)*;base64,(.+)$`);
   const m = dataUrl.match(re);
   if (!m) return { part: null, tooBig: false };
+  const mime = m[1].toLowerCase();
+  const allowRe = ALLOWED_MEDIA_MIME[allowedPrefix];
+  if (allowRe && !allowRe.test(mime)) return { part: null, tooBig: false };
   if (m[2].length > MAX_MEDIA_BASE64_LEN) return { part: null, tooBig: true };
-  return { part: { mimeType: m[1], data: m[2] }, tooBig: false };
+  return { part: { mimeType: mime, data: m[2] }, tooBig: false };
 }
 
-const FOLLOWUP_VIDEO_RE = /^(هاتو|هاته|هاتلي|هات|جيبو|جيبه|حطو|حطه|ابعتو|ابعته|أرسله|ورجيني|فرجيني|اعملي|يلا|اي|إي|نعم|اوكي|تمام|ممكن|هون|هنا|ايه|آه|bring it|send it|show it|post it|put it|here|yes|yeah|ok|sure)(\s+(هون|هنا|فيديو|المقطع|الرابط|بالشات|بالشّات|here|now|please|video))?\s*[!?.؟]*$/i;
+const FOLLOWUP_VIDEO_RE = /^(هاتو|هاته|هاتلي|هات|جيبو|جيبه|حطو|حطه|ابعتو|ابعته|أرسله|ورجيني|فرجيني|اعملي|يلا|اي|إي|نعم|اوكي|تمام|ممكن|هون|هنا|ايه|آه|bring it|send it|show it|post it|put it|here|yes|yeah|ok|sure|oui|vas-y|montre|envoie|да|давай|покажи|скинь|отправь|ja|zeig|schick|evet|hadi|göster|at|gönder)(\s+(هون|هنا|فيديو|المقطع|الرابط|بالشات|بالشّات|here|now|please|video|vidéo|видео|clip|link))?\s*[!?.؟]*$/i;
+
+function detectMessageLang(message, fallbackLang = "ar") {
+  const t = String(message || "").trim();
+  if (!t) return fallbackLang || "ar";
+  if (/[\u0400-\u04FF]/.test(t)) return "ru";
+  if (/[\u0600-\u06FF]/.test(t)) return "ar";
+  const U = (words) => new RegExp(`(^|[^\\p{L}\\p{N}])(?:${words})(?=$|[^\\p{L}\\p{N}])`, "iu");
+  if (/[ğĞşŞıİ]/.test(t) || U("bana|nasıl|yapılır|tarif|tarifi|videolar|videosu|göster|izle|lütfen|istiyorum|için|hakkında|çikolata|çorba|çay|süt|börek|köfte|döner|tatlı").test(t)) return "tr";
+  if (/[ßäÄ]/.test(t) || U("wie|ein|eine|einen|mir|zeig|zeige|bitte|rezept|erklär|erklärung|über|für|ich|möchte|und|mit|der|die|das|kuchen|käse|schokolade").test(t)) return "de";
+  if (/[œàâèéêëîïôùû]/.test(t) || U("je|veux|voudrais|montre|donne|comment|faire|recette|vidéo|vidéos|tutoriel|tuto|pour|avec|merci|les|des|une").test(t)) return "fr";
+  if (/[çÇ]/.test(t)) return U("bonjour|salut|merci|français|garçon|façon|leçon|reçu").test(t) ? "fr" : "tr";
+  if (/[üÜöÖ]/.test(t)) return "de";
+  if (/[a-zA-Z]{2,}/.test(t)) return "en";
+  return ["ar", "en", "fr", "ru", "de", "tr"].includes(fallbackLang) ? fallbackLang : "ar";
+}
 
 function isFollowUpVideoReq(message) {
   const t = String(message || "").trim();
-  if (!t || t.length > 42) return false;
-  return FOLLOWUP_VIDEO_RE.test(t) || /(هاتو\s*هون|هاته\s*هنا|جيبو\s*هون|حطو\s*هون|ابعتو\s*هون|هون\s*بالش|here\s*please)/i.test(t);
+  if (!t || t.length > 48) return false;
+  return FOLLOWUP_VIDEO_RE.test(t) || /(هاتو\s*هون|هاته\s*هنا|جيبو\s*هون|حطو\s*هون|ابعتو\s*هون|هون\s*بالش|here\s*please|show\s*it\s*here)/i.test(t);
 }
+
+const VIDEO_KEYWORD_RE = /(فيديو|فيديوهات|فيديوه|فديو|فديوهات|فديهات|فيديهات|فيديد|فديه|فيديز|فيد|مقطع|مقاطع|يوتيوب|يوتوب|روابط|رابط|شاهد|كليب|شورتس|vedio|vdo|video|videos|youtube|youtu\.be|tutorial|tutorials|watch|clip|clips|shorts|vidéo|vidéos|tuto|tutoriel|regarder|видео|видеоролик|видеоурок|ролик|ролики|ютуб|смотреть|посмотреть|клип|туториал|anleitung|erklärvideo|schauen|videolar|videosu|izle|klip|eğitim|nasıl\s*yapılır)/i;
 
 function shouldSearchVideos(assistantId, message, history = []) {
   const text = String(message || "").trim();
   if (text.length < 2) return false;
-  if (/(فيديو|فيديوهات|فديو|فديوهات|فيديد|فديه|فيديز|فيد|مقطع|مقاطع|يوتيوب|يوتوب|روابط|رابط|شاهد|شرح فيديو|vedio|vdo|video|videos|youtube|youtu\.be|tutorial|watch|clip|vidéo|tuto|видео|ролик|ютуб|anleitung|videolar)/i.test(text)) {
-    return true;
-  }
+  if (VIDEO_KEYWORD_RE.test(text)) return true;
   if (isFollowUpVideoReq(text)) {
     const recent = (Array.isArray(history) ? history.slice(-6) : []).map((h) => String(h?.text || "")).join(" ");
-    if (/(فيديو|مقطع|يوتيوب|وصفة|طريقة|تحضير|video|youtube|recipe|درس|شرح)/i.test(recent)) {
+    if (/(فيديو|مقطع|يوتيوب|وصفة|طريقة|تحضير|video|vidéo|видео|recipe|recette|рецепт|rezept|tarif|درس|شرح|lesson|tuto)/i.test(recent)) {
       return true;
     }
   }
-  if (assistantId === "cook" && /(طريقة|وصفة|صنع|صنغ|عمل|تحضير|كيف|كاتو|كيك|تشيز كيك|حلويات|طبخة|أكلة|recipe|how to|bake|cook|recette|рецепт|rezept|tarif)/i.test(text)) {
+  if (assistantId === "cook" && /(طريقة\s+(?:عمل|تحضير|صنع|صنغ)|وصفة|recipe|how to (?:make|cook|bake)|recette|comment faire|рецепт|как приготовить|rezept|tarif|nasıl yapılır)/i.test(text)) {
     return true;
   }
-  if (assistantId === "study" && /(اشرح|شرحلي|شرح لي|درس|تجربة|كيف حل|explain|lesson|course|درس كامل)/i.test(text)) {
+  if (assistantId === "study" && /(فيديو\s*شرح|شرح\s*بالفيديو|video\s+tutorial|video\s+lesson|tutoriel\s+vidéo|видеоурок|erklärvideo|eğitim\s+videosu)/i.test(text)) {
     return true;
   }
   return false;
@@ -601,25 +643,63 @@ function extractTopicFromHistory(history = []) {
   return "";
 }
 
-function cleanVideoQuery(message, assistantId, history = []) {
+const COOK_PREFIX = {
+  ar: "طريقة عمل",
+  en: "how to make",
+  fr: "recette",
+  ru: "рецепт",
+  de: "Rezept",
+  tr: "tarifi",
+};
+
+const AR_VIDEO_STOPWORDS = new Set([
+  "هات", "هاتو", "هاته", "هاتلي", "اعطيني", "أعطني", "عطيني", "بدي", "ابعتلي", "أرسل", "ارسل", "لي",
+  "ممكن", "جيب", "جيبلي", "ورجيني", "فرجيني", "وريني", "شغل", "اعرض", "من", "على", "عن", "في", "الى", "إلى",
+  "وهيك", "نظامي", "هون", "هنا", "بالشات", "روابط", "رابط", "يوتيوب", "يوتوب",
+  "فيديو", "فيديوهات", "فيديوه", "فديو", "فديوهات", "فديهات", "فيديهات", "فيديد", "فديه", "فيديز", "فيد",
+  "مقاطع", "مقطع", "كليب", "شورتس", "شرحلي", "اشرحلي", "شرح", "اشرح",
+]);
+
+function cleanVideoQuery(message, assistantId, history = [], targetLang = "ar") {
   let base = String(message || "");
   if (isFollowUpVideoReq(base)) {
     const topic = extractTopicFromHistory(history);
     if (topic) base = topic;
   }
+  const qLang = detectMessageLang(base, targetLang);
+
+  // Clean URLs & punctuation first
   let q = base
     .replace(/https?:\/\/\S+/gi, " ")
-    .replace(/(هات|هاتو|هاته|هاتلي|اعطيني|أعطني|عطيني|بدي|ابعتلي|أرسل لي|ممكن|جيب|جيبلي|من|على|عن|في|وهيك|نظامب|نظامي|هون|هنا|روابط|رابط|يوتيوب|يوتوب|فيديو|فيديوهات|فديو|فديوهات|فيديد|فديه|فيديز|مقاطع|مقطع|شرحلي|شرح لي)/gi, " ")
-    .replace(/\b(give me|show me|find|youtube|videos?|links?|tutorials?|watch|please|for|from|about|on|here|bring it|send it)\b/gi, " ")
     .replace(/[؟?!.,،؛:"'()[\]{}#*]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+
+  // Remove exact whole-word Arabic stopwords (never strip inside words like فيزياء or منسف!)
+  q = q
+    .split(/\s+/)
+    .filter((w) => w && !AR_VIDEO_STOPWORDS.has(w.toLowerCase()))
+    .join(" ");
+
+  // Remove common foreign video request filler words (Unicode-safe whole words only)
+  const stripWordList = (text, words) =>
+    text.replace(new RegExp(`(^|[^\\p{L}\\p{N}])(?:${words})(?=$|[^\\p{L}\\p{N}])`, "giu"), "$1 ");
+
+  q = stripWordList(q, "give|me|show|find|send|bring|watch|youtube|videos?|links?|tutorials?|clips?|shorts?|please|for|from|about|on|here|a|an|the|of|to|can|you|i|want|need");
+  q = stripWordList(q, "je|veux|voudrais|peux|tu|montre|moi|donne|un|une|des|de|du|la|le|les|sur|pour|vidéo|vidéos|tuto|tutoriel|lien|liens|regarder|merci|s'il|te|plaît");
+  q = stripWordList(q, "zeige?|mir|bitte|ein|eine|einen|der|die|das|für|über|zum|zur|link|links|clips?|schauen|ich|möchte|will");
+  q = stripWordList(q, "bana|bir|göster|ver|bul|at|gönder|lütfen|istiyorum|video|videosu|videolar|klip|link|bağlantı|izle|hakkında|için");
+  q = stripWordList(q, "покажи|дай|скинь|найди|отправь|мне|нужно|хочу|видео|видеоролик|видеоурок|ролик|ролики|ютуб|смотреть|посмотреть|ссылка|ссылки|клип|пожалуйста|про|о|об|на|для");
+  q = q.replace(/\s+/g, " ").trim();
+
   if (q.length < 2) {
     const topic = extractTopicFromHistory(history);
     q = topic || String(message || "").trim();
   }
-  if (assistantId === "cook" && !/(طريقة|وصفة|recipe|recette|рецепт|rezept|tarif)/i.test(q)) {
-    q = `طريقة عمل ${q}`;
+
+  if (assistantId === "cook" && !/(طريقة|وصفة|recipe|how to make|recette|рецепт|приготовить|rezept|tarif|tarifi)/i.test(q)) {
+    const pfx = COOK_PREFIX[qLang] || COOK_PREFIX.en;
+    q = qLang === "tr" ? `${q} ${pfx}` : `${pfx} ${q}`;
   }
   return q.slice(0, 90);
 }
@@ -690,8 +770,8 @@ async function searchYouTubeVideos(query, lang = "ar", maxResults = 3, ytApiKey 
             const sn = it?.snippet || {};
             return {
               id: vid,
-              title: sanitizeBrand(sn.title || "").slice(0, 96),
-              channel: sanitizeBrand(sn.channelTitle || "").slice(0, 48),
+              title: sanitizeBrand(decodeHtmlEntities(sn.title || "")).slice(0, 96),
+              channel: sanitizeBrand(decodeHtmlEntities(sn.channelTitle || "")).slice(0, 48),
               duration: "",
               thumb: sn?.thumbnails?.high?.url || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
               url: `https://www.youtube.com/watch?v=${vid}`,
@@ -837,15 +917,24 @@ async function callGemini(apiKey, systemPrompt, message, history, mediaPart, opt
 
   const contents = [];
   for (const h of Array.isArray(history) ? history.slice(-36) : []) {
-    const text = String(h?.text || "").trim();
+    const text = String(h?.text || "").trim().slice(0, 1400);
     if (!text) continue;
-    contents.push({
-      role: h.role === "user" ? "user" : "model",
-      parts: [{ text: text.slice(0, 1400) }],
-    });
+    const role = h.role === "user" ? "user" : "model";
+    if (!contents.length && role !== "user") continue; // Gemini requires starting with user
+    const prev = contents[contents.length - 1];
+    if (prev && prev.role === role) {
+      prev.parts[0].text = `${prev.parts[0].text}\n\n${text}`.slice(0, 2800);
+    } else {
+      contents.push({ role, parts: [{ text }] });
+    }
   }
 
-  const userParts = [{ text: String(message || "").trim() || "Analyze carefully." }];
+  let currentText = String(message || "").trim() || "Analyze carefully.";
+  if (contents.length && contents[contents.length - 1].role === "user") {
+    const lastUser = contents.pop();
+    currentText = `${lastUser.parts[0].text}\n\n${currentText}`.slice(0, 4800);
+  }
+  const userParts = [{ text: currentText }];
   if (mediaPart) {
     userParts.push({ inline_data: { mime_type: mediaPart.mimeType, data: mediaPart.data } });
   }
@@ -1042,10 +1131,13 @@ async function translatePromptToEnglish(env, keys, rawPrompt, assistantId) {
 
   if (keys.length) {
     const start = Math.floor(Math.random() * keys.length);
-    for (let i = 0; i < Math.min(2, keys.length); i++) {
+    const deadline = Date.now() + 7000;
+    for (let i = 0; i < Math.min(6, keys.length); i++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 1500) break;
       try {
         const en = await callGemini(keys[(start + i) % keys.length], translatorSys, rawPrompt, [], null, {
-          timeoutMs: 3500,
+          timeoutMs: Math.min(3500, remaining),
           maxOutputTokens: 120,
           temperature: 0.2,
         });
@@ -1143,7 +1235,7 @@ export async function onRequestPost(context) {
         env.DB.prepare("INSERT INTO memory (user_id, profile_text, memory_text, updated_at) VALUES (?, '', '', ?)").bind(userId, now),
       ]);
       const token = await createSession(env.DB, userId);
-      return jsonResp({ ok: true, user: { username } }, 200, request, sessionCookieHeader(token));
+      return jsonResp({ ok: true, user: { username } }, 200, request, sessionCookieHeader(token, 2592000, request));
     } catch {
       return jsonResp({ error: msgOf(lang, "userExists") }, 409, request);
     }
@@ -1153,9 +1245,9 @@ export async function onRequestPost(context) {
     if (!env?.DB) return jsonResp({ error: msgOf(lang, "dbOff") }, 503, request);
     const username = String(body?.username || "").trim().toLowerCase();
     const password = String(body?.password || "");
-    if (!USERNAME_RE.test(username) || !password) return jsonResp({ error: msgOf(lang, "badCreds") }, 401, request);
+    if (!USERNAME_RE.test(username) || !password || password.length > 200) return jsonResp({ error: msgOf(lang, "badCreds") }, 401, request);
     const okIpUser = await checkDbRateLimit(request, env, "login", 5, 10 * 60_000, username);
-    const okGlobalUser = await checkDbRateLimit({ headers: new Headers() }, env, "login_u", 15, 10 * 60_000, username);
+    const okGlobalUser = await checkDbRateLimit({ headers: new Headers() }, env, "login_u", 25, 10 * 60_000, username);
     if (!okIpUser || !okGlobalUser) {
       return jsonResp({ error: msgOf(lang, "loginLocked") }, 429, request);
     }
@@ -1166,8 +1258,9 @@ export async function onRequestPost(context) {
         return jsonResp({ error: msgOf(lang, "badCreds") }, 401, request);
       }
       await clearDbLimit(env, "login", request, username);
+      await clearDbLimit(env, "login_u", { headers: new Headers() }, username);
       const token = await createSession(env.DB, user.id);
-      return jsonResp({ ok: true, user: { username: user.username } }, 200, request, sessionCookieHeader(token));
+      return jsonResp({ ok: true, user: { username: user.username } }, 200, request, sessionCookieHeader(token, 2592000, request));
     } catch {
       return jsonResp({ error: msgOf(lang, "badCreds") }, 401, request);
     }
@@ -1180,7 +1273,7 @@ export async function onRequestPost(context) {
         await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
       } catch {}
     }
-    return jsonResp({ ok: true }, 200, request, sessionCookieHeader("", 0));
+    return jsonResp({ ok: true }, 200, request, sessionCookieHeader("", 0, request));
   }
 
   if (body?.action === "sync_get") {
@@ -1243,10 +1336,13 @@ export async function onRequestPost(context) {
       "Transcribe the user's spoken audio EXACTLY in the language and dialect spoken (including Levantine/Syrian Arabic, English, French, Russian, German, Turkish). Output ONLY the transcribed text with no quotes, no labels, and no commentary.";
     let lastCode = "NONE";
     const start = Math.floor(Math.random() * keys.length);
-    for (let i = 0; i < Math.min(2, keys.length); i++) {
+    const deadline = Date.now() + 18000;
+    for (let i = 0; i < Math.min(6, keys.length); i++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 2000) break;
       try {
         const text = await callGemini(keys[(start + i) % keys.length], sttPrompt, "Transcribe this audio accurately.", [], audioPart, {
-          timeoutMs: 12000,
+          timeoutMs: Math.min(10000, remaining),
           maxOutputTokens: 600,
           temperature: 0.1,
         });
@@ -1265,9 +1361,12 @@ export async function onRequestPost(context) {
     if (!keys.length) return jsonResp({ error: msgOf(lang, "ttsBusy", "NO_KEY") }, 503, request);
     let lastCode = "NONE";
     const start = Math.floor(Math.random() * keys.length);
-    for (let i = 0; i < Math.min(2, keys.length); i++) {
+    const deadline = Date.now() + 18000;
+    for (let i = 0; i < Math.min(6, keys.length); i++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 2000) break;
       try {
-        const audio = await callGeminiTTS(keys[(start + i) % keys.length], rawText, assistantId, 12000);
+        const audio = await callGeminiTTS(keys[(start + i) % keys.length], rawText, assistantId, Math.min(10000, remaining));
         return jsonResp({ audio }, 200, request);
       } catch (e) {
         lastCode = String(e?.message || "ERR").slice(0, 8);
@@ -1310,20 +1409,34 @@ export async function onRequestPost(context) {
   const authUser = await getAuthUser(request, env);
   let effectiveMem = memoryText;
   let effectiveProf = profileText;
+  let shouldSaveMem = false;
   if (authUser && env?.DB) {
     try {
       const mRow = await env.DB.prepare("SELECT profile_text, memory_text FROM memory WHERE user_id = ? LIMIT 1").bind(authUser.id).first();
       if (mRow) {
-        if (!effectiveMem && mRow.memory_text) effectiveMem = mRow.memory_text;
-        if (!effectiveProf && mRow.profile_text) effectiveProf = mRow.profile_text;
+        if (mRow.memory_text) {
+          effectiveMem = body?.saveMemory === true && memoryText ? memoryText : mRow.memory_text;
+          if (body?.saveMemory === true && memoryText) shouldSaveMem = true;
+        } else if (memoryText) {
+          shouldSaveMem = true;
+        }
+        if (mRow.profile_text) {
+          effectiveProf = body?.saveMemory === true && profileText ? profileText : mRow.profile_text;
+          if (body?.saveMemory === true && profileText) shouldSaveMem = true;
+        } else if (profileText) {
+          shouldSaveMem = true;
+        }
+      } else if (memoryText || profileText) {
+        shouldSaveMem = true;
       }
     } catch {}
   }
 
   const systemPrompt = buildSystemPrompt(assistantId, lang, effectiveMem, effectiveProf);
+  const msgLang = detectMessageLang(message, lang);
   const wantVideos = shouldSearchVideos(assistantId, message, history);
   const videoPromise = wantVideos
-    ? searchYouTubeVideos(cleanVideoQuery(message, assistantId, history), lang, 3, env?.YOUTUBE_API_KEY || "")
+    ? searchYouTubeVideos(cleanVideoQuery(message, assistantId, history, msgLang), msgLang, 3, env?.YOUTUBE_API_KEY || "")
     : Promise.resolve({ videos: [], searchUrl: "" });
 
   const wantInlineImage = !imagePart && shouldGenerateInlineImage(message) && Boolean(env.AI && typeof env.AI.run === "function");
@@ -1344,11 +1457,14 @@ export async function onRequestPost(context) {
 
   if (keys.length) {
     const start = Math.floor(Math.random() * keys.length);
-    for (let i = 0; i < Math.min(2, keys.length); i++) {
+    const deadline = Date.now() + 20000;
+    for (let i = 0; i < Math.min(6, keys.length); i++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 2000) break;
       const key = keys[(start + i) % keys.length];
       try {
         finalReply = await callGemini(key, systemPrompt, message, history, imagePart, {
-          timeoutMs: imagePart ? 14000 : 12000,
+          timeoutMs: Math.min(imagePart ? 12000 : 9500, remaining),
           maxOutputTokens: 1800,
           useSearch: !imagePart && assistantId !== "story",
         });
@@ -1384,7 +1500,15 @@ export async function onRequestPost(context) {
     payload.videoSearchUrl = videoPack.searchUrl;
   }
   if (authUser && env?.DB) {
-    await saveTurnToDb(env, authUser.id, assistantId, message || "[image]", cleanReply, effectiveProf, effectiveMem);
+    await saveTurnToDb(
+      env,
+      authUser.id,
+      assistantId,
+      message || "[image]",
+      cleanReply,
+      shouldSaveMem ? effectiveProf : "",
+      shouldSaveMem ? effectiveMem : ""
+    );
   }
   return jsonResp(payload, 200, request);
 }
