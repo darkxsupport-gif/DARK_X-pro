@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: functions/api/assistant.js
 // DARK_X V14.0 PRO — V19 (Fast Smart Search + Background D1 Save + Snappy Key Rotation + 100% V18 Safety)
 
-const ALLOWED_ORIGIN_RE = /^(https:\/\/([a-z0-9-]+\.)?dark-x-pro\.pages\.dev|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i;
+const ALLOWED_ORIGIN_RE = /^(https:\/\/([a-z0-9-]+\.)?dark-x-pro\.pages\.dev|https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/i;
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQ = 60;
 const MAX_REQUEST_BYTES = 8_000_000;
