@@ -27752,5 +27752,105 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   setInterval(wrapSenders, 3000);
 })();
 </script>
+  <script id="dx-d1-chat-backup">
+(function () {
+  if (window.__DX_D1_CHAT_BACKUP_V1__) return;
+  window.__DX_D1_CHAT_BACKUP_V1__ = true;
+
+  var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  var BACKUP_API = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/chat-backup";
+  var seenIds = new Set();
+  var lastTs = 0;
+
+  var origFetch = window.fetch.bind(window);
+
+  function saveToBackupSilent(rawBody) {
+    try {
+      var data = typeof rawBody === "string" ? JSON.parse(rawBody) : rawBody;
+      if (!data || !data.to_username || !data.from_username) return Promise.resolve(false);
+      return origFetch(BACKUP_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: data.id,
+          to_username: data.to_username,
+          from_username: data.from_username,
+          payload: data.payload || {},
+          created_at: data.created_at || Date.now()
+        })
+      }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  window.fetch = async function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    var isMsgInsert = method === "POST" && url.indexOf("/rest/v1/dx_messages") !== -1;
+
+    if (!isMsgInsert) {
+      return origFetch(input, init);
+    }
+
+    try {
+      var res = await origFetch(input, init);
+      if (res && res.ok) return res;
+
+      var ok = await saveToBackupSilent(init && init.body);
+      if (ok) {
+        return new Response(JSON.stringify({ ok: true, provider: "d1-backup" }), {
+          status: 201,
+          headers: { "Content-Type": "application/json; charset=utf-8" }
+        });
+      }
+      return res;
+    } catch (err) {
+      var ok2 = await saveToBackupSilent(init && init.body);
+      if (ok2) {
+        return new Response(JSON.stringify({ ok: true, provider: "d1-backup" }), {
+          status: 201,
+          headers: { "Content-Type": "application/json; charset=utf-8" }
+        });
+      }
+      throw err;
+    }
+  };
+
+  window.dxFetchBackupMessages = async function (username, since) {
+    try {
+      var u = String(username || "").trim().replace(/^@+/, "").toLowerCase();
+      if (!u) return [];
+      var r = await origFetch(
+        BACKUP_API + "?user=" + encodeURIComponent(u) + "&since=" + encodeURIComponent(since || 0),
+        { method: "GET", cache: "no-store" }
+      );
+      if (!r || !r.ok) return [];
+      var d = await r.json();
+      return (d && d.ok && Array.isArray(d.messages)) ? d.messages : [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  setInterval(async function () {
+    try {
+      if (document.hidden) return;
+      var myUser = (typeof DX_NET !== "undefined" && DX_NET && DX_NET.myUser) ? String(DX_NET.myUser).trim() : "";
+      if (!myUser) return;
+      var msgs = await window.dxFetchBackupMessages(myUser, lastTs);
+      for (var i = 0; i < msgs.length; i++) {
+        var m = msgs[i];
+        if (!m || !m.id || seenIds.has(m.id)) continue;
+        seenIds.add(m.id);
+        if (m.created_at && m.created_at > lastTs) lastTs = m.created_at;
+        if (typeof window.onIncomingNetMessage === "function") {
+          try { window.onIncomingNetMessage(m.payload); } catch (e) {}
+        }
+      }
+    } catch (e) {}
+  }, 10000);
+})();
+</script>
 </body>
 </html>
