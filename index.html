@@ -27618,5 +27618,139 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 })();
 </script>
+  <script id="dx-media-tg-fix">
+(function () {
+  if (window.__DX_MEDIA_TG_FIX_V1__) return;
+  window.__DX_MEDIA_TG_FIX_V1__ = true;
+
+  var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  var BUCKET = "dx-media";
+  var MIN_DATA_URL_LEN = 2000;
+
+  var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  var TG_UPLOAD_URL = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/tg-upload";
+
+  var SKIP_TYPES = {
+    call_offer: 1, call_answer: 1, call_ice: 1, call_end: 1, call_reject: 1,
+    call_hand: 1, call_filter: 1, call_switch: 1, jitsi_invite: 1, rtc_offer: 1,
+    typing: 1, seen: 1, read: 1, ping: 1, pong: 1, presence: 1, ack: 1, receipt: 1
+  };
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = dataUrl.split(",");
+    var m = (parts[0] || "").match(/data:([^;]+);base64/i);
+    var mime = m ? m[1] : "application/octet-stream";
+    var bin = atob(parts[1] || "");
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  function extFromMime(mime) {
+    mime = String(mime || "").toLowerCase();
+    if (mime.indexOf("jpeg") !== -1 || mime.indexOf("jpg") !== -1) return "jpg";
+    if (mime.indexOf("png") !== -1) return "png";
+    if (mime.indexOf("webp") !== -1) return "webp";
+    if (mime.indexOf("gif") !== -1) return "gif";
+    if (mime.indexOf("mp4") !== -1) return "mp4";
+    if (mime.indexOf("webm") !== -1) return "webm";
+    if (mime.indexOf("ogg") !== -1) return "ogg";
+    if (mime.indexOf("mp3") !== -1 || mime.indexOf("mpeg") !== -1) return "mp3";
+    if (mime.indexOf("wav") !== -1) return "wav";
+    if (mime.indexOf("m4a") !== -1 || mime.indexOf("aac") !== -1) return "m4a";
+    return "bin";
+  }
+
+  async function uploadSmart(blob, folder) {
+    var mime = (blob && blob.type) || "application/octet-stream";
+    var filename = Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8) + "." + extFromMime(mime);
+    var path = (folder || "chat") + "/" + filename;
+
+    try {
+      var res = await fetch(SB_URL + "/storage/v1/object/" + BUCKET + "/" + path, {
+        method: "POST",
+        headers: { apikey: SB_KEY, "Content-Type": mime },
+        body: blob
+      });
+      if (res && res.ok) {
+        try {
+          var d = await res.clone().json();
+          if (d && d.provider === "telegram-backup" && d.url) return d.url;
+        } catch (e) {}
+        return SB_URL + "/storage/v1/object/public/" + BUCKET + "/" + path;
+      }
+    } catch (e) {}
+
+    var fd = new FormData();
+    fd.append("file", blob, filename);
+    var tgRes = await fetch(TG_UPLOAD_URL, { method: "POST", body: fd });
+    if (!tgRes.ok) throw new Error("TG " + tgRes.status);
+    var tgData = await tgRes.json();
+    if (!tgData || !tgData.ok || !tgData.url) throw new Error("TG upload error");
+    return tgData.url;
+  }
+
+  async function replaceBase64(obj) {
+    if (typeof obj === "string") {
+      if (obj.indexOf("data:") === 0 && obj.indexOf(";base64,") !== -1 && obj.length > MIN_DATA_URL_LEN) {
+        var b = dataUrlToBlob(obj);
+        var folder = b.type.indexOf("image/") === 0 ? "img" : (b.type.indexOf("audio/") === 0 ? "voice" : (b.type.indexOf("video/") === 0 ? "vid" : "files"));
+        return await uploadSmart(b, folder);
+      }
+      return obj;
+    }
+    if (Array.isArray(obj)) {
+      var arr = [];
+      for (var i = 0; i < obj.length; i++) arr.push(await replaceBase64(obj[i]));
+      return arr;
+    }
+    if (obj && typeof obj === "object") {
+      var out = {};
+      var keys = Object.keys(obj);
+      for (var j = 0; j < keys.length; j++) out[keys[j]] = await replaceBase64(obj[keys[j]]);
+      return out;
+    }
+    return obj;
+  }
+
+  window.__DX_UPLOAD_MEDIA__ = async function (input) {
+    if (typeof input === "string" && input.indexOf("data:") === 0) {
+      return await replaceBase64(input);
+    }
+    if (input instanceof Blob) return await uploadSmart(input, "chat");
+    return input;
+  };
+
+  function wrapSenders() {
+    if (typeof DX_NET !== "undefined" && DX_NET.sendToUsername && !DX_NET.__dxTgFixV1) {
+      DX_NET.__dxTgFixV1 = true;
+      var origSend = DX_NET.sendToUsername.bind(DX_NET);
+      DX_NET.sendToUsername = async function (to, payload) {
+        var p = payload || {};
+        if (!SKIP_TYPES[String(p.type || p.kind || "").toLowerCase()]) {
+          try { p = await replaceBase64(p); } catch (e) {}
+        }
+        return origSend(to, p);
+      };
+    }
+    if (typeof window.sendNetReliable === "function" && !window.__dxRelTgFixV1) {
+      window.__dxRelTgFixV1 = true;
+      var origRel = window.sendNetReliable;
+      window.sendNetReliable = async function (to, payload) {
+        var p = payload || {};
+        if (!SKIP_TYPES[String(p.type || p.kind || "").toLowerCase()]) {
+          try { p = await replaceBase64(p); } catch (e) {}
+        }
+        return origRel(to, p);
+      };
+    }
+  }
+
+  wrapSenders();
+  setTimeout(wrapSenders, 1200);
+  setInterval(wrapSenders, 3000);
+})();
+</script>
 </body>
 </html>
