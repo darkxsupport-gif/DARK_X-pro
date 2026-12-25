@@ -14,9 +14,13 @@
   const API = "https://dark-x-pro.pages.dev";
   const origFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
-    if (typeof input === "string" && input.startsWith("/api/")) {
-      input = API + input;
-      init = Object.assign({}, init || {}, { credentials: "include" });
+    let url = typeof input === "string" ? input : (input && input.url) || "";
+    if (url.startsWith("/api/") || url.startsWith("api/")) {
+      if (url.startsWith("api/")) url = "/" + url;
+      const fullUrl = API + url;
+      const nextInit = Object.assign({}, init || {});
+      if (url.startsWith("/api/assistant")) nextInit.credentials = "include";
+      return origFetch(fullUrl, nextInit);
     }
     return origFetch(input, init);
   };
