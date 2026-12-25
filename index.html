@@ -27507,5 +27507,116 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 })();
 </script>
+  <script id="dx-tg-storage-backup">
+(function () {
+  if (window.__DX_TG_BACKUP_V1__) return;
+  window.__DX_TG_BACKUP_V1__ = true;
+
+  var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  var TG_UPLOAD_URL = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/tg-upload";
+
+  window.dxUploadWithBackup = async function (file, filename) {
+    var fd = new FormData();
+    fd.append("file", file, filename || (file && file.name) || "upload.bin");
+    var r = await fetch(TG_UPLOAD_URL, { method: "POST", body: fd });
+    if (!r.ok) throw new Error("TG upload failed: " + r.status);
+    var d = await r.json();
+    if (!d || !d.ok || !d.url) throw new Error((d && d.error) || "TG upload error");
+    return d.url;
+  };
+
+  var origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    var isSupaUpload =
+      (method === "POST" || method === "PUT") &&
+      url.indexOf("/storage/v1/object/") !== -1 &&
+      url.indexOf("/storage/v1/object/public/") === -1 &&
+      url.indexOf("/storage/v1/object/sign/") === -1;
+
+    if (!isSupaUpload) {
+      return origFetch(input, init);
+    }
+
+    try {
+      var res = await origFetch(input, init);
+      if (res && res.ok) return res;
+
+      if (init && init.body) {
+        var fd = new FormData();
+        var body = init.body;
+        if (body instanceof FormData) {
+          var f = body.get("file") || body.get("");
+          if (!f) return res;
+          fd.append("file", f, (f && f.name) || "file");
+        } else if (body instanceof Blob) {
+          var name = (url.split("/").pop() || "file").split("?")[0];
+          fd.append("file", body, name);
+        } else {
+          return res;
+        }
+
+        var tgRes = await origFetch(TG_UPLOAD_URL, { method: "POST", body: fd });
+        if (tgRes && tgRes.ok) {
+          var tgData = await tgRes.json();
+          if (tgData && tgData.ok && tgData.url) {
+            return new Response(
+              JSON.stringify({
+                Key: tgData.url,
+                Id: tgData.file_id,
+                url: tgData.url,
+                publicUrl: tgData.url,
+                provider: "telegram-backup"
+              }),
+              {
+                status: 200,
+                headers: { "Content-Type": "application/json; charset=utf-8" }
+              }
+            );
+          }
+        }
+      }
+      return res;
+    } catch (err) {
+      try {
+        if (init && init.body) {
+          var fd2 = new FormData();
+          if (init.body instanceof FormData) {
+            var f2 = init.body.get("file") || init.body.get("");
+            if (!f2) throw err;
+            fd2.append("file", f2, (f2 && f2.name) || "file");
+          } else if (init.body instanceof Blob) {
+            var name2 = (url.split("/").pop() || "file").split("?")[0];
+            fd2.append("file", init.body, name2);
+          } else {
+            throw err;
+          }
+          var tgRes2 = await origFetch(TG_UPLOAD_URL, { method: "POST", body: fd2 });
+          if (tgRes2 && tgRes2.ok) {
+            var tgData2 = await tgRes2.json();
+            if (tgData2 && tgData2.ok && tgData2.url) {
+              return new Response(
+                JSON.stringify({
+                  Key: tgData2.url,
+                  Id: tgData2.file_id,
+                  url: tgData2.url,
+                  publicUrl: tgData2.url,
+                  provider: "telegram-backup"
+                }),
+                {
+                  status: 200,
+                  headers: { "Content-Type": "application/json; charset=utf-8" }
+                }
+              );
+            }
+          }
+        }
+      } catch (e2) {}
+      throw err;
+    }
+  };
+})();
+</script>
 </body>
 </html>
