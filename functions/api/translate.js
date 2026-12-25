@@ -19,13 +19,40 @@ async function freeTextFallback(text, targetCode) {
   const clean = String(text || "").trim();
   if (!clean) return "";
   const tl = String(targetCode || "ar").trim() || "ar";
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(clean)}`;
-  const res = await fetch(url, { method: "GET" });
-  if (!res.ok) return "";
-  const data = await res.json();
-  if (Array.isArray(data) && Array.isArray(data[0])) {
-    return data[0].map((p) => (p && p[0] ? String(p[0]) : "")).join("").trim();
-  }
+
+  // 1) Free Google endpoint with browser User-Agent
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(clean)}`;
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "application/json",
+      },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && Array.isArray(data[0])) {
+        const out = data[0].map((p) => (p && p[0] ? String(p[0]) : "")).join("").trim();
+        if (out) return out;
+      }
+    }
+  } catch {}
+
+  // 2) Free backup fallback: MyMemory API
+  try {
+    const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 500))}&langpair=${encodeURIComponent("autodetect|" + tl)}`;
+    const r2 = await fetch(mmUrl, {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+    });
+    if (r2.ok) {
+      const d2 = await r2.json();
+      const t2 = String(d2?.responseData?.translatedText || "").trim();
+      if (t2 && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t2)) return t2;
+    }
+  } catch {}
+
   return "";
 }
 
