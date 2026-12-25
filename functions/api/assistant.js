@@ -426,11 +426,17 @@ function readToken(request) {
 }
 
 function sessionCookieHeader(token, maxAgeSec = 2592000, request = null) {
-  const isLocalHttp =
-    request && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(String(request.headers.get("Origin") || "").trim());
-  const secureFlag = isLocalHttp ? "" : " Secure;";
+  const origin = String((request && request.headers.get("Origin")) || "").trim();
+  const isLocalHttp = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+  const isLocalHttps = /^https:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+  if (isLocalHttp) {
+    return {
+      "Set-Cookie": `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}`,
+    };
+  }
+  const sameSite = isLocalHttps ? "None" : "Lax";
   return {
-    "Set-Cookie": `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly;${secureFlag} SameSite=Lax; Max-Age=${maxAgeSec}`,
+    "Set-Cookie": `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAgeSec}`,
   };
 }
 
