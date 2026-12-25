@@ -27269,5 +27269,53 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, 500);
 })();
 </script>
+  <script id="darkx-tr-free-proxy">
+(() => {
+  if (window.__DX_TR_FREE_PROXY__) return;
+  window.__DX_TR_FREE_PROXY__ = true;
+
+  const isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  const API_ENDPOINT = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/translate";
+  const origFetch = window.fetch.bind(window);
+
+  window.fetch = async function (input, init) {
+    const rawUrl = typeof input === "string" ? input : (input && input.url) || "";
+
+    if (rawUrl.includes("translate.googleapis.com/translate_a/single")) {
+      try {
+        const u = new URL(rawUrl, location.href);
+        const q = u.searchParams.get("q") || "";
+        const tl = u.searchParams.get("tl") || "ar";
+
+        if (q.trim()) {
+          const res = await origFetch(API_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: q,
+              targetCode: tl,
+              targetLang: tl,
+              mode: "free"
+            })
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data.text === "string" && data.text.trim()) {
+              const fakeGoogle = [[[data.text, q]]];
+              return new Response(JSON.stringify(fakeGoogle), {
+                status: 200,
+                headers: { "Content-Type": "application/json; charset=utf-8" }
+              });
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    return origFetch(input, init);
+  };
+})();
+</script>
 </body>
 </html>
