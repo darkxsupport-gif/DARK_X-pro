@@ -27317,5 +27317,100 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 })();
 </script>
+  <script id="dx-turn-upgrade-v2">
+(function () {
+  if (window.__DX_TURN_UPGRADE_V2__) return;
+  window.__DX_TURN_UPGRADE_V2__ = true;
+
+  var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  var TURN_API = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/turn";
+
+  var BASE_ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
+    { urls: "stun:free.expressturn.com:3478" },
+    {
+      urls: [
+        "turn:free.expressturn.com:3478?transport=udp",
+        "turn:free.expressturn.com:3478?transport=tcp"
+      ],
+      username: "000000002113052868",
+      credential: "3N+1yJF67TG98MNxKxjnqmdU8OI="
+    }
+  ];
+
+  var dynamicTurnServers = [];
+
+  function mergeIceServers(existing) {
+    var out = [];
+    var seen = new Set();
+    var lists = [
+      Array.isArray(dynamicTurnServers) ? dynamicTurnServers : [],
+      Array.isArray(existing) ? existing : [],
+      BASE_ICE_SERVERS
+    ];
+
+    for (var i = 0; i < lists.length; i++) {
+      var list = lists[i];
+      for (var j = 0; j < list.length; j++) {
+        var s = list[j];
+        if (!s || !s.urls) continue;
+        var key = (Array.isArray(s.urls) ? s.urls.join(",") : String(s.urls)) + "|" + (s.username || "");
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(s);
+      }
+    }
+    return out;
+  }
+
+  function refreshTurn() {
+    try {
+      fetch(TURN_API, { method: "GET", cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && Array.isArray(d.iceServers) && d.iceServers.length) {
+            dynamicTurnServers = d.iceServers;
+          }
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  refreshTurn();
+  setInterval(refreshTurn, 30 * 60 * 1000);
+
+  var PrevPC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+  if (!PrevPC) return;
+
+  function UpgradedPC(config, constraints) {
+    var cfg = Object.assign({}, config || {});
+    var merged = mergeIceServers(cfg.iceServers);
+    var pool = cfg.iceCandidatePoolSize && cfg.iceCandidatePoolSize >= 4 ? cfg.iceCandidatePoolSize : 4;
+    cfg.iceServers = merged;
+    cfg.iceCandidatePoolSize = pool;
+
+    var pc = new PrevPC(cfg, constraints);
+    try {
+      if (pc && typeof pc.setConfiguration === "function") {
+        pc.setConfiguration(Object.assign({}, cfg, {
+          iceServers: merged,
+          iceCandidatePoolSize: pool
+        }));
+      }
+    } catch (e) {}
+    return pc;
+  }
+
+  UpgradedPC.prototype = PrevPC.prototype;
+  Object.setPrototypeOf(UpgradedPC, PrevPC);
+
+  window.RTCPeerConnection = UpgradedPC;
+  if (window.webkitRTCPeerConnection) {
+    window.webkitRTCPeerConnection = UpgradedPC;
+  }
+})();
+</script>
 </body>
 </html>
