@@ -27760,25 +27760,60 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
   var BACKUP_API = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/chat-backup";
   var seenIds = new Set();
+  var MAX_SEEN = 500;
   var lastTs = 0;
+  var polling = false;
 
   var origFetch = window.fetch.bind(window);
 
+  function rememberId(id) {
+    if (seenIds.size >= MAX_SEEN) {
+      var first = seenIds.values().next().value;
+      if (first !== undefined) seenIds.delete(first);
+    }
+    seenIds.add(id);
+  }
+
+  function safeParsePayload(raw) {
+    if (!raw) return null;
+    if (typeof raw === "object") return raw;
+    if (typeof raw === "string") {
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  function normalizeRow(data) {
+    if (!data || !data.to_username || !data.from_username) return null;
+    return {
+      id: data.id,
+      to_username: data.to_username,
+      from_username: data.from_username,
+      payload: safeParsePayload(data.payload) || {},
+      created_at: data.created_at || Date.now()
+    };
+  }
+
   function saveToBackupSilent(rawBody) {
     try {
-      var data = typeof rawBody === "string" ? JSON.parse(rawBody) : rawBody;
-      if (!data || !data.to_username || !data.from_username) return Promise.resolve(false);
-      return origFetch(BACKUP_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: data.id,
-          to_username: data.to_username,
-          from_username: data.from_username,
-          payload: data.payload || {},
-          created_at: data.created_at || Date.now()
-        })
-      }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+      var parsed = typeof rawBody === "string" ? JSON.parse(rawBody) : rawBody;
+      var items = Array.isArray(parsed) ? parsed : [parsed];
+      var rows = [];
+      for (var i = 0; i < items.length; i++) {
+        var row = normalizeRow(items[i]);
+        if (row) rows.push(row);
+      }
+      if (!rows.length) return Promise.resolve(false);
+
+      return Promise.all(rows.map(function (row) {
+        return origFetch(BACKUP_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(row)
+        }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+      })).then(function (results) {
+        return results.some(Boolean);
+      });
     } catch (e) {
       return Promise.resolve(false);
     }
@@ -27834,6 +27869,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 
   setInterval(async function () {
+    if (polling) return;
+    polling = true;
     try {
       if (document.hidden) return;
       var myUser = (typeof DX_NET !== "undefined" && DX_NET && DX_NET.myUser) ? String(DX_NET.myUser).trim() : "";
@@ -27842,13 +27879,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       for (var i = 0; i < msgs.length; i++) {
         var m = msgs[i];
         if (!m || !m.id || seenIds.has(m.id)) continue;
-        seenIds.add(m.id);
+        rememberId(m.id);
         if (m.created_at && m.created_at > lastTs) lastTs = m.created_at;
-        if (typeof window.onIncomingNetMessage === "function") {
-          try { window.onIncomingNetMessage(m.payload); } catch (e) {}
+        var pkt = safeParsePayload(m.payload);
+        if (pkt && typeof window.handleIncomingNetPacket === "function") {
+          try { window.handleIncomingNetPacket(pkt); } catch (e) {}
         }
       }
-    } catch (e) {}
+    } catch (e) {
+    } finally {
+      polling = false;
+    }
   }, 10000);
 })();
 </script>
