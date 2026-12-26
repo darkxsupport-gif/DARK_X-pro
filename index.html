@@ -27893,5 +27893,43 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, 10000);
 })();
 </script>
+  <script id="dx-tg-admin-proxy">
+(function () {
+  if (window.__DX_TG_ADMIN_PROXY_V1__) return;
+  window.__DX_TG_ADMIN_PROXY_V1__ = true;
+
+  var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  var PROXY_BASE = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/tg-admin";
+  var ALLOWED = {
+    sendMessage: 1,
+    sendPhoto: 1,
+    getUpdates: 1,
+    answerCallbackQuery: 1,
+    deleteWebhook: 1
+  };
+  var TG_RE = /^https:\/\/api\.telegram\.org\/bot[^/?#]+\/([A-Za-z0-9_]+)(?:\?([^#]*))?$/i;
+
+  var origFetch = window.fetch.bind(window);
+
+  window.fetch = function (input, init) {
+    try {
+      var url = typeof input === "string"
+        ? input
+        : (typeof URL !== "undefined" && input instanceof URL)
+          ? input.href
+          : (input && input.url) || "";
+
+      var m = TG_RE.exec(url);
+      if (m && ALLOWED[m[1]]) {
+        var method = m[1];
+        var qs = m[2] || "";
+        var proxyUrl = PROXY_BASE + "?method=" + encodeURIComponent(method) + (qs ? "&" + qs : "");
+        return origFetch(proxyUrl, init);
+      }
+    } catch (e) {}
+    return origFetch(input, init);
+  };
+})();
+</script>
 </body>
 </html>
