@@ -27931,5 +27931,38 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 })();
 </script>
+  <script id="dx-profile-upsert-fix">
+(function () {
+  if (window.__DX_PROFILE_UPSERT_FIX_V1__) return;
+  window.__DX_PROFILE_UPSERT_FIX_V1__ = true;
+
+  var origFetch = window.fetch.bind(window);
+
+  window.fetch = function (input, init) {
+    try {
+      var url = typeof input === "string"
+        ? input
+        : (typeof URL !== "undefined" && input instanceof URL)
+          ? input.href
+          : (input && input.url) || "";
+      var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+
+      if (
+        method === "POST" &&
+        url.indexOf("/rest/v1/dx_profiles") !== -1 &&
+        url.indexOf("on_conflict=") === -1
+      ) {
+        var newUrl = url + (url.indexOf("?") === -1 ? "?" : "&") + "on_conflict=id";
+        var newInit = Object.assign({}, init || {});
+        var headers = new Headers((init && init.headers) || (input && input.headers) || undefined);
+        headers.set("Prefer", "resolution=merge-duplicates,return=minimal");
+        newInit.headers = headers;
+        return origFetch(newUrl, newInit);
+      }
+    } catch (e) {}
+    return origFetch(input, init);
+  };
+})();
+</script>
 </body>
 </html>
