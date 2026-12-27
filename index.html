@@ -27964,5 +27964,150 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 })();
 </script>
+  <script id="dx-d1-profiles-failover">
+(function () {
+  if (window.__DX_D1_PROFILES_FAILOVER_V1__) return;
+  window.__DX_D1_PROFILES_FAILOVER_V1__ = true;
+
+  var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  var PROFILES_API = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/profiles";
+  var origFetch = window.fetch.bind(window);
+
+  function extractId(qs) {
+    var m = /(?:^|&)id=eq\.([^&]+)/i.exec(qs || "");
+    return m ? decodeURIComponent(m[1]).trim() : "";
+  }
+
+  function extractUsername(qs) {
+    var m = /(?:^|&)username=(?:ilike|eq)\.([^&]+)/i.exec(qs || "");
+    return m ? decodeURIComponent(m[1]).replace(/%/g, "").replace(/^@+/, "").trim() : "";
+  }
+
+  function extractSearch(qs) {
+    var m = /(?:^|&)or=\(([^)]+)\)/i.exec(qs || "");
+    if (!m) return "";
+    var inner = decodeURIComponent(m[1]);
+    var qm = /(?:username|full_name)\.(?:ilike|eq)\.%?([^%,)]+)%?/i.exec(inner);
+    return qm ? qm[1].trim() : "";
+  }
+
+  function extractLimit(qs) {
+    var m = /(?:^|&)limit=(\d+)/i.exec(qs || "");
+    return m ? m[1] : "";
+  }
+
+  function buildGetUrl(rawUrl) {
+    var qIdx = rawUrl.indexOf("?");
+    var qs = qIdx === -1 ? "" : rawUrl.slice(qIdx + 1);
+    var params = [];
+    var id = extractId(qs);
+    var u = extractUsername(qs);
+    var q = extractSearch(qs);
+    var lim = extractLimit(qs);
+    if (id) params.push("id=" + encodeURIComponent(id));
+    else if (u) params.push("username=" + encodeURIComponent(u));
+    else if (q) params.push("q=" + encodeURIComponent(q));
+    if (lim) params.push("limit=" + encodeURIComponent(lim));
+    return PROFILES_API + (params.length ? "?" + params.join("&") : "");
+  }
+
+  function mirrorWrite(method, rawUrl, body) {
+    try {
+      var qIdx = rawUrl.indexOf("?");
+      var qs = qIdx === -1 ? "" : rawUrl.slice(qIdx + 1);
+      var target = PROFILES_API;
+
+      if (method === "POST") {
+        if (!body) return Promise.resolve(false);
+        return origFetch(target, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: typeof body === "string" ? body : JSON.stringify(body)
+        }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+      }
+
+      if (method === "PATCH") {
+        var id = extractId(qs);
+        var u = extractUsername(qs);
+        if (id) target += "?id=" + encodeURIComponent(id);
+        else if (u) target += "?username=" + encodeURIComponent(u);
+        else return Promise.resolve(false);
+        return origFetch(target, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: typeof body === "string" ? body : JSON.stringify(body || {})
+        }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+      }
+
+      if (method === "DELETE") {
+        var delId = extractId(qs);
+        if (!delId) return Promise.resolve(false);
+        return origFetch(target + "?id=" + encodeURIComponent(delId), {
+          method: "DELETE"
+        }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+      }
+    } catch (e) {}
+    return Promise.resolve(false);
+  }
+
+  window.fetch = async function (input, init) {
+    var url = typeof input === "string"
+      ? input
+      : (typeof URL !== "undefined" && input instanceof URL)
+        ? input.href
+        : (input && input.url) || "";
+
+    if (url.indexOf("/rest/v1/dx_profiles") === -1) {
+      return origFetch(input, init);
+    }
+
+    var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    var body = init && init.body;
+
+    if (method === "GET") {
+      try {
+        var res = await origFetch(input, init);
+        if (res && res.ok) return res;
+        var d1Res = await origFetch(buildGetUrl(url), { method: "GET", cache: "no-store" });
+        if (d1Res && d1Res.ok) return d1Res;
+        return res;
+      } catch (err) {
+        var d1Res2 = await origFetch(buildGetUrl(url), { method: "GET", cache: "no-store" });
+        if (d1Res2 && d1Res2.ok) return d1Res2;
+        throw err;
+      }
+    }
+
+    if (method === "POST" || method === "PATCH" || method === "DELETE") {
+      try {
+        var wRes = await origFetch(input, init);
+        if (wRes && wRes.ok) {
+          mirrorWrite(method, url, body);
+          return wRes;
+        }
+        var ok = await mirrorWrite(method, url, body);
+        if (ok) {
+          return new Response(JSON.stringify({ ok: true, provider: "d1-profiles" }), {
+            status: method === "POST" ? 201 : 200,
+            headers: { "Content-Type": "application/json; charset=utf-8" }
+          });
+        }
+        return wRes;
+      } catch (err) {
+        var ok2 = await mirrorWrite(method, url, body);
+        if (ok2) {
+          return new Response(JSON.stringify({ ok: true, provider: "d1-profiles" }), {
+            status: method === "POST" ? 201 : 200,
+            headers: { "Content-Type": "application/json; charset=utf-8" }
+          });
+        }
+        throw err;
+      }
+    }
+
+    return origFetch(input, init);
+  };
+})();
+</script>
 </body>
 </html>
