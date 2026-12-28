@@ -28109,5 +28109,162 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 })();
 </script>
+  <script id="dx-sb-egress-saver">
+(function () {
+  if (window.__DX_SB_EGRESS_SAVER__) return;
+  window.__DX_SB_EGRESS_SAVER__ = true;
+
+  var origFetch = window.fetch.bind(window);
+  var cache = new Map();
+  var inflight = new Map();
+
+  var TTL_VISIBLE_MS = 25000;   // 25 ثانية والتطبيق مفتوح
+  var TTL_HIDDEN_MS  = 120000;  // دقيقتين والتطبيق بالخلفية
+  var MAX_ENTRIES    = 60;
+  var MAX_BODY_BYTES = 2 * 1024 * 1024;
+
+  function getReqUrl(input) {
+    try {
+      if (typeof input === "string") return input;
+      if (input && typeof input.url === "string") return input.url;
+      if (input && typeof input.toString === "function") return input.toString();
+    } catch (e) {}
+    return "";
+  }
+
+  function getReqMethod(input, init) {
+    try {
+      if (init && init.method) return String(init.method).toUpperCase();
+      if (input && input.method) return String(input.method).toUpperCase();
+    } catch (e) {}
+    return "GET";
+  }
+
+  function isProfilesRestUrl(url) {
+    return typeof url === "string" && url.indexOf("/rest/v1/dx_profiles") !== -1;
+  }
+
+  function currentTtl() {
+    try {
+      return document.hidden ? TTL_HIDDEN_MS : TTL_VISIBLE_MS;
+    } catch (e) {
+      return TTL_VISIBLE_MS;
+    }
+  }
+
+  function clearCache() {
+    cache.clear();
+  }
+
+  function pruneOld(maxAgeMs) {
+    var now = Date.now();
+    cache.forEach(function (val, key) {
+      if (now - val.ts >= maxAgeMs) cache.delete(key);
+    });
+  }
+
+  function makeResponse(entry) {
+    return new Response(entry.body, {
+      status: entry.status,
+      statusText: entry.statusText,
+      headers: entry.headers
+    });
+  }
+
+  function saveCache(key, entry) {
+    try {
+      if (cache.size >= MAX_ENTRIES) {
+        var oldestKey = cache.keys().next().value;
+        if (oldestKey !== undefined) cache.delete(oldestKey);
+      }
+      cache.set(key, entry);
+    } catch (e) {}
+  }
+
+  try {
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) pruneOld(20000);
+    });
+  } catch (e) {}
+
+  window.fetch = function (input, init) {
+    try {
+      var url = getReqUrl(input);
+      if (!isProfilesRestUrl(url)) {
+        return origFetch(input, init);
+      }
+
+      var method = getReqMethod(input, init);
+
+      if (method !== "GET" && method !== "HEAD") {
+        clearCache();
+        return origFetch(input, init).then(function (res) {
+          clearCache();
+          return res;
+        });
+      }
+
+      if (method !== "GET") {
+        return origFetch(input, init);
+      }
+
+      var now = Date.now();
+      var cached = cache.get(url);
+      if (cached && (now - cached.ts < currentTtl())) {
+        return Promise.resolve(makeResponse(cached));
+      }
+
+      if (inflight.has(url)) {
+        return inflight.get(url).then(function (entry) {
+          return makeResponse(entry);
+        });
+      }
+
+      var p = origFetch(input, init).then(function (res) {
+        if (!res || !res.ok || res.status !== 200) {
+          return res.clone ? res.clone().arrayBuffer().then(function (buf) {
+            return { status: res.status, statusText: res.statusText, headers: new Headers(res.headers), body: buf, cacheable: false };
+          }) : { status: res.status, statusText: res.statusText, headers: new Headers(res.headers), body: "", cacheable: false };
+        }
+        return res.text().then(function (txt) {
+          var hdrs = {};
+          try {
+            res.headers.forEach(function (v, k) {
+              var kl = k.toLowerCase();
+              if (kl !== "content-encoding" && kl !== "content-length" && kl !== "transfer-encoding") {
+                hdrs[k] = v;
+              }
+            });
+          } catch (e) {}
+          if (!hdrs["content-type"] && !hdrs["Content-Type"]) {
+            hdrs["content-type"] = "application/json; charset=utf-8";
+          }
+          var entry = {
+            ts: Date.now(),
+            status: res.status,
+            statusText: res.statusText,
+            headers: hdrs,
+            body: txt,
+            cacheable: txt.length <= MAX_BODY_BYTES
+          };
+          if (entry.cacheable) saveCache(url, entry);
+          return entry;
+        });
+      });
+
+      inflight.set(url, p);
+      return p.then(function (entry) {
+        inflight.delete(url);
+        return makeResponse(entry);
+      }, function (err) {
+        inflight.delete(url);
+        throw err;
+      });
+    } catch (e) {
+      return origFetch(input, init);
+    }
+  };
+})();
+</script>
 </body>
 </html>
