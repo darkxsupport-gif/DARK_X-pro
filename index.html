@@ -29439,5 +29439,226 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, true);
 })();
 </script>
+  <script id="dx-master-patch">
+(function () {
+  if (window.__DX_MASTER_PATCH_V2__) return;
+  window.__DX_MASTER_PATCH_V2__ = true;
+
+  /* 1) رابط المشاركة + QR + النسخ + فتح الحساب من ?u= */
+  var REAL_BASE = "https://dark-x-pro.pages.dev/?u=";
+  var FAKE_RE = /https?:\/\/(?:www\.)?dark-x\.app\/@?([^\s\/?#"'<>]+)/gi;
+  var lastQrText = "";
+  var lastQrFg = "";
+
+  function toRealUrl(str) {
+    return String(str || "").replace(FAKE_RE, function (_, user) {
+      try {
+        return REAL_BASE + encodeURIComponent(decodeURIComponent(user).replace(/^@+/, ""));
+      } catch (e) {
+        return REAL_BASE + encodeURIComponent(String(user).replace(/^@+/, ""));
+      }
+    });
+  }
+
+  function redrawQr(text) {
+    try {
+      var canvas = document.getElementById("dxShQr");
+      if (!canvas || typeof window.qrcode !== "function") return;
+      var pick = document.getElementById("dxShPick");
+      var fg = (pick && pick.value) || "#f3d37a";
+      if (text === lastQrText && fg === lastQrFg) return;
+      lastQrText = text;
+      lastQrFg = fg;
+      var size = 220, bg = "#0b0f17", dpr = Math.min(window.devicePixelRatio || 2, 3);
+      canvas.width = size * dpr; canvas.height = size * dpr;
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = bg;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(0, 0, size, size, 12); ctx.fill(); }
+      else { ctx.fillRect(0, 0, size, size); }
+      var qr = window.qrcode(0, "M"); qr.addData(text); qr.make();
+      var n = qr.getModuleCount(), pad = Math.round(size * 0.08), cell = (size - pad * 2) / n;
+      ctx.fillStyle = fg;
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          if (!qr.isDark(r, c)) continue;
+          if (ctx.roundRect) {
+            ctx.beginPath();
+            ctx.roundRect(pad + c * cell + 0.3, pad + r * cell + 0.3, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6), cell * 0.25);
+            ctx.fill();
+          } else {
+            ctx.fillRect(pad + c * cell + 0.3, pad + r * cell + 0.3, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6));
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function fixShareUi() {
+    try {
+      var el = document.getElementById("dxShLink");
+      if (!el) return;
+      var raw = (el.textContent || "").trim();
+      var fixed = toRealUrl(raw);
+      if (fixed !== raw) el.textContent = fixed;
+      if (fixed.indexOf(REAL_BASE) === 0) redrawQr(fixed);
+    } catch (e) {}
+  }
+
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      var origWrite = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = function (text) { return origWrite(toRealUrl(text)); };
+    }
+  } catch (e) {}
+
+  try {
+    if (typeof navigator.share === "function") {
+      var origShare = navigator.share.bind(navigator);
+      navigator.share = function (data) {
+        try {
+          if (data && typeof data === "object") {
+            var copy = Object.assign({}, data);
+            if (copy.url) copy.url = toRealUrl(copy.url);
+            if (copy.text) copy.text = toRealUrl(copy.text);
+            return origShare(copy);
+          }
+        } catch (e) {}
+        return origShare(data);
+      };
+    }
+  } catch (e) {}
+
+  setInterval(function () {
+    var m = document.getElementById("dxShareModal");
+    if (m && (m.classList.contains("open") || m.style.display === "flex" || m.style.display === "block")) fixShareUi();
+  }, 350);
+
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "dxShPick") { lastQrFg = ""; setTimeout(fixShareUi, 30); }
+  }, true);
+
+  (function openFromUrl() {
+    try {
+      var u = String(new URLSearchParams(location.search || "").get("u") || "").trim().replace(/^@+/, "");
+      if (!u) return;
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        try {
+          if (typeof window.openPublicProfileModal === "function") { clearInterval(t); window.openPublicProfileModal(u); return; }
+          var inp = document.querySelector('#searchUserInput, [data-role="user-search"], input[placeholder*="بحث"], input[placeholder*="Search"]');
+          if (inp && tries >= 3) { clearInterval(t); inp.value = "@" + u; inp.dispatchEvent(new Event("input", { bubbles: true })); return; }
+        } catch (err) {}
+        if (tries >= 15) clearInterval(t);
+      }, 600);
+    } catch (e) {}
+  })();
+
+  /* 2) توحيد الحظر وفك الحظر بين البحث وقائمة المحظورات (بدون لمس زر المتابعة) */
+  function normKey(v) { return String(v || "").trim().replace(/^@+/, "").toLowerCase(); }
+
+  function collectAllKeys(handle) {
+    var hk = normKey(handle), map = {}, primaryId = "";
+    if (hk) { map[hk] = 1; map["@" + hk] = 1; }
+    try {
+      if (typeof loadAccounts === "function") {
+        (loadAccounts() || []).forEach(function (a) {
+          if (a && normKey(a.username || a.usernameKey) === hk && a.id) {
+            map[String(a.id).trim().toLowerCase()] = 1;
+            if (!primaryId) primaryId = String(a.id).trim();
+          }
+        });
+      }
+    } catch (e) {}
+    try {
+      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      if (curId && typeof loadUserVaultData === "function") {
+        var d = loadUserVaultData(curId);
+        if (d && Array.isArray(d.remotePeers)) {
+          d.remotePeers.forEach(function (rp) {
+            if (rp && normKey(rp.username || rp.usernameKey) === hk && rp.id) {
+              map[String(rp.id).trim().toLowerCase()] = 1;
+              if (!primaryId) primaryId = String(rp.id).trim();
+            }
+          });
+        }
+      }
+    } catch (e) {}
+    return { map: map, primaryId: primaryId || hk };
+  }
+
+  function isBlockedInList(list, map) {
+    return (list || []).some(function (x) {
+      var s = String(x || "").trim().toLowerCase();
+      return !!(map[s] || map[normKey(s)]);
+    });
+  }
+
+  function syncBlockUi(curId) {
+    try {
+      var fresh = (typeof findAccountById === "function") ? findAccountById(curId) : null;
+      if (fresh && typeof updateDashboardHeaderUI === "function") updateDashboardHeaderUI(fresh);
+      var cnt = document.getElementById("drawerBlockedCount");
+      if (cnt && fresh) cnt.textContent = (fresh.blocked || []).length;
+      if (typeof renderBlockedModal === "function") {
+        var modal = document.getElementById("blockedUsersModal");
+        if (modal && modal.classList.contains("open")) renderBlockedModal();
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    try {
+      var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!btn) return;
+      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      if (!curId || typeof updateAccountById !== "function" || typeof findAccountById !== "function") return;
+
+      var bTxt = String(btn.textContent || "").trim().toLowerCase();
+      var looksLikeBlock = /حظر|فك الحظر|\bblock\b|\bunblock\b|bloquer|débloquer|заблок|разблок|sperren|entsperren|engelle|engeli kaldır/.test(bTxt) && !/متابعة|follow|suivre|подпис|folgen|takip/.test(bTxt);
+      var isSearchBlockBtn = looksLikeBlock && btn.classList && btn.classList.contains("glass-btn") && btn.classList.contains("red-on") && btn.closest(".found-user-card, .found-card");
+      var isModalUnblockBtn = !!btn.closest("#blockedUsersList");
+      if (!isSearchBlockBtn && !isModalUnblockBtn) return;
+
+      var container = isModalUnblockBtn ? btn.closest(".notif-card") : btn.closest(".found-user-card, .found-card");
+      if (!container) return;
+      var m = (container.textContent || "").match(/@([a-zA-Z0-9._-]{2,})/);
+      if (!m) return;
+
+      var info = collectAllKeys(m[1]);
+      var fresh = findAccountById(curId);
+      var currentlyBlocked = isModalUnblockBtn || isBlockedInList(fresh && fresh.blocked, info.map);
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      updateAccountById(curId, function (a) {
+        var cleaned = (a.blocked || []).filter(function (x) {
+          var s = String(x || "").trim().toLowerCase();
+          return !info.map[s] && !info.map[normKey(s)];
+        });
+        a.blocked = currentlyBlocked ? cleaned : cleaned.concat([info.primaryId]);
+      });
+
+      if (isSearchBlockBtn) {
+        var span = btn.querySelector("span") || btn;
+        try {
+          span.textContent = !currentlyBlocked
+            ? ((typeof T === "function") ? T("unblockBtn") : "فك الحظر")
+            : ((typeof T === "function") ? T("blockBtn") : "حظر");
+        } catch (err) {
+          span.textContent = !currentlyBlocked ? "فك الحظر" : "حظر";
+        }
+      }
+
+      syncBlockUi(curId);
+      try {
+        if (typeof showToast === "function") showToast(!currentlyBlocked ? "تم حظر الحساب" : "تم فك الحظر");
+      } catch (err) {}
+    } catch (err) {}
+  }, true);
+})();
+</script>
 </body>
 </html>
