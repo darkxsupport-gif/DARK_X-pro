@@ -28266,5 +28266,575 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 })();
 </script>
+  <script id="dx-final-fixes-v3">
+(function () {
+  if (window.__DX_FINAL_FIXES_V3__) return;
+  window.__DX_FINAL_FIXES_V3__ = true;
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function safeToast(msg) {
+    try {
+      if (typeof window.showToast === "function") window.showToast(msg);
+    } catch (e) {}
+  }
+
+  var LOCALES = {
+    ar: "ar-SA",
+    en: "en-US",
+    fr: "fr-FR",
+    ru: "ru-RU",
+    de: "de-DE",
+    tr: "tr-TR"
+  };
+
+  function getActiveLang() {
+    try {
+      var l = (typeof lang !== "undefined" ? lang : window.lang)
+        || (document.documentElement && document.documentElement.lang)
+        || localStorage.getItem("dx14_lang")
+        || "ar";
+      l = String(l).trim().toLowerCase().slice(0, 2);
+      return LOCALES[l] ? l : "ar";
+    } catch (e) {
+      return "ar";
+    }
+  }
+
+  function pickBestVoice(locale) {
+    try {
+      if (!("speechSynthesis" in window)) return null;
+      var vs = window.speechSynthesis.getVoices() || [];
+      if (!vs.length) return null;
+      var low = String(locale || "").toLowerCase();
+      var base = low.split("-")[0];
+      return (
+        vs.find(function (v) { return v.lang.toLowerCase() === low && /natural|neural|wavenet|online|premium|enhanced|google|siri/i.test(v.name); }) ||
+        vs.find(function (v) { return v.lang.toLowerCase().startsWith(base) && /natural|neural|wavenet|online|premium|enhanced|google|siri/i.test(v.name); }) ||
+        vs.find(function (v) { return v.lang.toLowerCase() === low; }) ||
+        vs.find(function (v) { return v.lang.toLowerCase().startsWith(base); }) ||
+        null
+      );
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* =====================================================================
+     1) بلاغات الطوارئ SOS — تنسيق تنفيذي فاخر بدون إيموجيات وبدون <br>
+     ===================================================================== */
+  var sosSending = false;
+  document.addEventListener("click", async function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("#btnSosSendEmergency") : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (sosSending) return;
+    sosSending = true;
+
+    var origTxt = btn.innerHTML;
+    try {
+      btn.disabled = true;
+      safeToast("▸ جاري إرسال بلاغ الطوارئ...");
+
+      var curAccId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      var acc = (typeof findAccountById === "function" && curAccId)
+        ? findAccountById(curAccId)
+        : null;
+      var accName = acc
+        ? ((acc.fullName || "") + (acc.username ? " (@" + acc.username + ")" : ""))
+        : "مستخدم غير معروف";
+
+      var locStr = (typeof window.formatLocationString === "function")
+        ? window.formatLocationString()
+        : "غير محدد";
+
+      var mapUrl = "";
+      try {
+        var g = (typeof userGeo !== "undefined" ? userGeo : window.userGeo);
+        if (g && g.lat != null && g.lon != null) {
+          mapUrl = "https://maps.google.com/?q=" + g.lat + "," + g.lon;
+        }
+      } catch (err) {}
+
+      var batt = "—";
+      try {
+        if (navigator.getBattery) {
+          var b = await navigator.getBattery();
+          batt = Math.round(b.level * 100) + "%";
+        }
+      } catch (err) {}
+
+      var dt = ((typeof window.nowDateFormatted === "function") ? window.nowDateFormatted() : new Date().toLocaleDateString())
+        + "  ·  "
+        + ((typeof window.nowTimeFormatted === "function") ? window.nowTimeFormatted() : new Date().toLocaleTimeString());
+
+      var lines = [
+        "<b>◈  DARK_X  ·  SOS ALERT</b>",
+        "<code>━━━━━━━━━━━━━━━━━━━━━━</code>",
+        "<b>▸  بلاغ طوارئ عاجل وموثّق</b>",
+        "",
+        "┌  <b>الحساب:</b>  <code>" + escHtml(accName.trim()) + "</code>",
+        "├  <b>الموقع:</b>  " + escHtml(locStr)
+      ];
+      if (mapUrl) {
+        lines.push('├  <b>الخريطة:</b>  <a href="' + escHtml(mapUrl) + '">فتح الإحداثيات على Google Maps</a>');
+      }
+      lines.push("├  <b>البطارية:</b>  <code>" + escHtml(batt) + "</code>");
+      lines.push("└  <b>التوقيت:</b>  <code>" + escHtml(dt) + "</code>");
+      lines.push("");
+      lines.push("<code>━━━━━━━━━━━━━━━━━━━━━━</code>");
+      lines.push("<i>◇  DARK_X V14.0 PRO  ·  Emergency Protocol</i>");
+
+      var ok = false;
+      if (typeof tgSend === "function") {
+        ok = await tgSend(lines.join("\n"));
+      }
+
+      if (ok) {
+        safeToast("◆ تم إرسال بلاغ الطوارئ بنجاح");
+        try {
+          if (typeof window.logActivity === "function") {
+            window.logActivity("SOS", "إرسال بلاغ طوارئ");
+          }
+        } catch (err) {}
+      } else {
+        safeToast("◇ تعذّر إرسال البلاغ، تأكد من الاتصال بالإنترنت");
+      }
+    } catch (err) {
+      safeToast("◇ حدث خطأ أثناء إرسال بلاغ الطوارئ");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origTxt;
+      sosSending = false;
+    }
+  }, true);
+
+  /* =====================================================================
+     2) النغمات والألحان — تخزين محلي 100% على الهاتف (IndexedDB)
+     ===================================================================== */
+  var TONE_DB_NAME = "dx_local_tones_db";
+  var TONE_STORE = "tones";
+  var TONE_META_KEY = "dx_local_tones_meta_v3";
+  var localUrls = { call: "", msg: "" };
+  var localAudio = null;
+  var audioUnlocked = false;
+  var toneDbPromise = null;
+
+  function loadToneMeta() {
+    var def = { forCalls: true, forMsgs: true, volume: 0.9, callName: "", msgName: "" };
+    try {
+      var raw = JSON.parse(localStorage.getItem(TONE_META_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        def.forCalls = raw.forCalls !== false;
+        def.forMsgs = raw.forMsgs !== false;
+        def.volume = Math.max(0.05, Math.min(1, Number(raw.volume) || 0.9));
+        def.callName = String(raw.callName || "");
+        def.msgName = String(raw.msgName || "");
+      }
+    } catch (e) {}
+    return def;
+  }
+
+  function saveToneMeta(meta) {
+    try { localStorage.setItem(TONE_META_KEY, JSON.stringify(meta)); } catch (e) {}
+  }
+
+  function openToneDb() {
+    if (toneDbPromise) return toneDbPromise;
+    toneDbPromise = new Promise(function (resolve, reject) {
+      try {
+        if (!window.indexedDB) return reject(new Error("no_idb"));
+        var req = window.indexedDB.open(TONE_DB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(TONE_STORE)) {
+            db.createObjectStore(TONE_STORE);
+          }
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error("idb_open_err")); };
+      } catch (e) {
+        reject(e);
+      }
+    });
+    return toneDbPromise;
+  }
+
+  function idbPutTone(kind, blob, name) {
+    return openToneDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(TONE_STORE, "readwrite");
+        tx.objectStore(TONE_STORE).put({ blob: blob, name: name || "audio", ts: Date.now() }, kind);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error || new Error("idb_put_err")); };
+      });
+    });
+  }
+
+  function idbGetTone(kind) {
+    return openToneDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(TONE_STORE, "readonly");
+        var req = tx.objectStore(TONE_STORE).get(kind);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { reject(req.error || new Error("idb_get_err")); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function idbDeleteTone(kind) {
+    return openToneDb().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(TONE_STORE, "readwrite");
+        tx.objectStore(TONE_STORE).delete(kind);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+      });
+    }).catch(function () { return false; });
+  }
+
+  function hydrateLocalTone(kind) {
+    return idbGetTone(kind).then(function (rec) {
+      if (rec && rec.blob) {
+        try {
+          if (localUrls[kind]) URL.revokeObjectURL(localUrls[kind]);
+          localUrls[kind] = URL.createObjectURL(rec.blob);
+          var meta = loadToneMeta();
+          if (kind === "call" && rec.name) meta.callName = rec.name;
+          if (kind === "msg" && rec.name) meta.msgName = rec.name;
+          saveToneMeta(meta);
+        } catch (e) {}
+      }
+      return localUrls[kind] || "";
+    });
+  }
+
+  function stopLocalTone() {
+    try {
+      if (localAudio) {
+        var a = localAudio;
+        localAudio = null;
+        a.pause();
+        try { a.currentTime = 0; } catch (e) {}
+        a.removeAttribute("src");
+      }
+    } catch (e) {}
+  }
+
+  function playLocalTone(kind, loop, notify) {
+    var meta = loadToneMeta();
+    var vol = Math.max(0.05, Math.min(1, Number(meta.volume) || 0.9));
+    var tryPlay = function (url) {
+      if (!url) {
+        if (notify) safeToast("◇ لا توجد نغمة محفوظة حالياً");
+        return false;
+      }
+      try {
+        stopLocalTone();
+        var a = new Audio(url);
+        a.preload = "auto";
+        a.playsInline = true;
+        a.loop = !!loop;
+        a.volume = vol;
+        localAudio = a;
+        var p = a.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () {
+            if (notify && localAudio === a) safeToast("▸ جاري تشغيل النغمة المحلية");
+          }).catch(function () {
+            if (notify && localAudio === a) safeToast("◇ اضغط أي مكان بالشاشة لتفعيل الصوت");
+          });
+        }
+        return true;
+      } catch (e) {
+        if (notify) safeToast("◇ تعذّر تشغيل الملف الصوتي");
+        return false;
+      }
+    };
+
+    if (localUrls[kind]) return tryPlay(localUrls[kind]);
+    hydrateLocalTone(kind).then(function (u) {
+      if (u) tryPlay(u);
+      else if (notify) safeToast("◇ لا توجد نغمة محفوظة حالياً");
+    });
+    return false;
+  }
+
+  function unlockAudioOnce() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        var ctx = new AC();
+        if (ctx.state === "suspended") ctx.resume().catch(function () {});
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        g.gain.value = 0.0001;
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(0); osc.stop(ctx.currentTime + 0.02);
+      }
+    } catch (e) {}
+  }
+  document.addEventListener("pointerdown", unlockAudioOnce, { once: true, capture: true });
+  document.addEventListener("click", unlockAudioOnce, { once: true, capture: true });
+
+  document.addEventListener("change", function (e) {
+    var inp = e.target;
+    if (!inp || (inp.id !== "dxCt4CallFile" && inp.id !== "dxCt4MsgFile")) return;
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    e.stopImmediatePropagation();
+
+    var kind = inp.id === "dxCt4CallFile" ? "call" : "msg";
+    var nameId = kind === "call" ? "dxCt4CallName" : "dxCt4MsgName";
+    var urlId = kind === "call" ? "dxCt4CallUrl" : "dxCt4MsgUrl";
+    var fname = f.name || (kind === "call" ? "نغمة مكالمة" : "نغمة رسالة");
+
+    idbPutTone(kind, f, fname).then(function () {
+      try {
+        if (localUrls[kind]) URL.revokeObjectURL(localUrls[kind]);
+        localUrls[kind] = URL.createObjectURL(f);
+      } catch (err) {}
+      var meta = loadToneMeta();
+      if (kind === "call") meta.callName = fname;
+      else meta.msgName = fname;
+      saveToneMeta(meta);
+      var nameEl = document.getElementById(nameId);
+      if (nameEl) nameEl.textContent = "◈ " + fname + " · محفوظ محلياً";
+      var urlEl = document.getElementById(urlId);
+      if (urlEl) urlEl.value = "";
+      safeToast("◆ تم حفظ النغمة محلياً على جهازك");
+    }).catch(function () {
+      safeToast("◇ تعذّر حفظ النغمة على الجهاز، جرّب ملفاً أصغر");
+    });
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest(
+      "#dxCt4CallPlay, #dxCt4CallStop, #dxCt4MsgPlay, #dxCt4MsgStop, #dxCt4Reset, #dxCt4Save, #dxIncAccept, #dxIncDecline, #dxBtnEnd, #btnCallAccept, #btnCallReject, #btnCallEnd"
+    ) : null;
+    if (!t) return;
+
+    if (t.id === "dxCt4CallPlay") {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var v1 = document.getElementById("dxCt4Vol");
+      if (v1) { var m1 = loadToneMeta(); m1.volume = Number(v1.value || 90) / 100; saveToneMeta(m1); }
+      playLocalTone("call", false, true);
+    } else if (t.id === "dxCt4MsgPlay") {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var v2 = document.getElementById("dxCt4Vol");
+      if (v2) { var m2 = loadToneMeta(); m2.volume = Number(v2.value || 90) / 100; saveToneMeta(m2); }
+      playLocalTone("msg", false, true);
+    } else if (t.id === "dxCt4CallStop" || t.id === "dxCt4MsgStop") {
+      e.preventDefault(); e.stopImmediatePropagation();
+      stopLocalTone();
+    } else if (t.id === "dxCt4Reset") {
+      stopLocalTone();
+      try { if (localUrls.call) URL.revokeObjectURL(localUrls.call); } catch (err) {}
+      try { if (localUrls.msg) URL.revokeObjectURL(localUrls.msg); } catch (err) {}
+      localUrls.call = ""; localUrls.msg = "";
+      idbDeleteTone("call"); idbDeleteTone("msg");
+      saveToneMeta({ forCalls: true, forMsgs: true, volume: 0.9, callName: "", msgName: "" });
+    } else if (t.id === "dxCt4Save") {
+      var meta = loadToneMeta();
+      var cOn = document.getElementById("dxCt4CallOn");
+      var mOn = document.getElementById("dxCt4MsgOn");
+      var vol = document.getElementById("dxCt4Vol");
+      if (cOn) meta.forCalls = !!cOn.checked;
+      if (mOn) meta.forMsgs = !!mOn.checked;
+      if (vol) meta.volume = Math.max(0.05, Math.min(1, Number(vol.value || 90) / 100));
+      saveToneMeta(meta);
+    } else {
+      stopLocalTone();
+    }
+  }, true);
+
+  var SKIP_TONE_TYPES = {
+    typing: 1, seen: 1, read: 1, receipt: 1, ack: 1, ping: 1, pong: 1,
+    ice: 1, candidate: 1, sdp: 1, answer: 1, call_answer: 1, call_end: 1,
+    call_reject: 1, call_missed: 1, presence: 1, status: 1
+  };
+  function wrapIncomingForLocalTones() {
+    if (typeof window.handleIncomingNetPacket !== "function" || window.__DX_LOCAL_TONE_PKT_WRAP_V3__) return;
+    window.__DX_LOCAL_TONE_PKT_WRAP_V3__ = true;
+    var origPkt = window.handleIncomingNetPacket;
+    window.handleIncomingNetPacket = function (pkt) {
+      var r = origPkt.apply(this, arguments);
+      try {
+        if (!pkt) return r;
+        var meta = loadToneMeta();
+        var type = String(pkt.type || pkt.kind || "").toLowerCase();
+        if (type === "call_offer") {
+          if (meta.forCalls && localUrls.call) playLocalTone("call", true, false);
+        } else if (type === "call_end" || type === "call_reject" || type === "call_missed") {
+          stopLocalTone();
+        } else if (!SKIP_TONE_TYPES[type] && (pkt.text || pkt.body || pkt.message || pkt.msg || type === "chat_msg" || type === "dm" || type === "wa_msg")) {
+          if (meta.forMsgs && localUrls.msg) playLocalTone("msg", false, false);
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  hydrateLocalTone("call");
+  hydrateLocalTone("msg");
+
+  /* =====================================================================
+     3) تسجيل نشاط مشاهدة الريلز في سجل النشاط (logActivity)
+     ===================================================================== */
+  var lastReelsLogTs = 0;
+  function wrapReelsActivity() {
+    if (typeof window.DX_OPEN_REELS !== "function" || window.__DX_REELS_ACT_WRAP_V3__) return;
+    window.__DX_REELS_ACT_WRAP_V3__ = true;
+    var origOpenReels = window.DX_OPEN_REELS;
+    window.DX_OPEN_REELS = function () {
+      try {
+        var now = Date.now();
+        if (now - lastReelsLogTs > 3000) {
+          lastReelsLogTs = now;
+          if (typeof window.logActivity === "function") {
+            window.logActivity("Reels", "مشاهدة الريلز");
+          }
+        }
+      } catch (e) {}
+      return origOpenReels.apply(this, arguments);
+    };
+  }
+
+  /* =====================================================================
+     4) الشرح الصوتي لزر المساعد الذكي والمترجم الذكي باللغات الست
+     ===================================================================== */
+  var SPEAK_COPY = {
+    hub: {
+      ar: "مساعد DARK_X الذكي. يجمع أربعة مساعدين أذكياء للدردشة، الترجمة الفورية، المساعدة الصوتية، وتوليد الصور بدقة عالية.",
+      en: "DARK_X Smart Assistant. Brings together four intelligent assistants for chat, instant translation, voice help, and high-precision image generation.",
+      fr: "Assistant intelligent DARK_X. Réunit quatre assistants intelligents pour la discussion, la traduction instantanée, l'aide vocale et la génération d'images.",
+      ru: "Умный помощник DARK_X. Объединяет четырёх интеллектуальных помощников для чата, мгновенного перевода, голосовых подсказок и создания изображений.",
+      de: "DARK_X Smart-Assistent. Vereint vier intelligente Assistenten für Chat, Sofortübersetzung, Sprachhilfe und präzise Bilderstellung.",
+      tr: "DARK_X Akıllı Asistan. Sohbet, anlık çeviri, sesli yardım ve yüksek kaliteli görsel oluşturma için dört akıllı asistanı bir araya getirir."
+    },
+    tr: {
+      ar: "المترجم الذكي. يترجم النصوص والمحادثات بسرعة ودقة بين العربية والإنجليزية والفرنسية والروسية والألمانية والتركية مع نطق صوتي واضح.",
+      en: "Smart Translator. Translates text and conversations quickly and accurately between Arabic, English, French, Russian, German, and Turkish with clear voice playback.",
+      fr: "Traducteur intelligent. Traduit textes et conversations rapidement et avec précision entre l'arabe, l'anglais, le français, le russe, l'allemand et le turc avec une voix claire.",
+      ru: "Умный переводчик. Быстро и точно переводит тексты и разговоры между арабским, английским, французским, русским, немецким и турецким языками с чёткой озвучкой.",
+      de: "Intelligenter Übersetzer. Übersetzt Texte und Gespräche schnell und präzise zwischen Arabisch, Englisch, Französisch, Russisch, Deutsch und Türkisch mit klarer Sprachausgabe.",
+      tr: "Akıllı Çevirmen. Arapça, İngilizce, Fransızca, Rusça, Almanca ve Türkçe arasında metinleri ve konuşmaları hızlı, doğru ve net sesli okuma ile çevirir."
+    }
+  };
+
+  function isSpeakerEl(target) {
+    if (!target || !target.closest) return false;
+    var btn = target.closest("button");
+    if (!btn) return false;
+    var txt = (btn.textContent || "").trim();
+    if (btn.classList && (btn.classList.contains("speak") || btn.classList.contains("tts") || btn.classList.contains("btn-speak"))) return true;
+    var aria = (btn.getAttribute("aria-label") || btn.getAttribute("title") || "").toLowerCase();
+    if (/speak|voice|audio|sound|read|صوت|نطق|استماع|قراءة|озвуч|голос|слуш|ses|oku|sprich|ton|audio|lire/.test(aria)) return true;
+    if (txt.indexOf("\uD83D\uDD0A") !== -1) return true;
+    if (btn.querySelector("svg") && !/^\+|^\＋|فتح|open|ouvrir|откры|öffn|aç/i.test(txt)) return true;
+    return false;
+  }
+
+  function speakCardInfo(kind) {
+    try {
+      if (!("speechSynthesis" in window)) return;
+      var l = getActiveLang();
+      var locale = LOCALES[l] || "ar-SA";
+      var text = (SPEAK_COPY[kind] && SPEAK_COPY[kind][l]) || SPEAK_COPY[kind].ar;
+
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = locale;
+      u.rate = 0.96;
+      var best = pickBestVoice(locale);
+      if (best) u.voice = best;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var hubCard = target.closest('[data-dx-hub-card="home"], [data-dx-hub-card="guide"]');
+    var trCard = target.closest('[data-dx-tr-card="home"], [data-dx-tr-card="guide"]');
+    if (!hubCard && !trCard) return;
+    if (!isSpeakerEl(target)) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    speakCardInfo(hubCard ? "hub" : "tr");
+  }, true);
+
+  /* =====================================================================
+     5) ضمان نطق صحيح للغات الست في أي زر نطق داخل المساعد والمترجم
+     ===================================================================== */
+  function detectSixLangLocale(text, requestedLang) {
+    var t = String(text || "").trim();
+    if (!t) return requestedLang || "ar-SA";
+    if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(t)) return "ar-SA";
+    if (/[\u0400-\u04FF]/.test(t)) return "ru-RU";
+    if (/[ğĞşŞıİ]/.test(t)) return "tr-TR";
+    if (/ß/.test(t) || (/[äÄöÖüÜ]/.test(t) && /\b(der|die|das|und|ist|nicht|ich|sie|ein|eine|mit|für|auf|wir|von)\b/i.test(t))) return "de-DE";
+    if (/[œæçÇêëèéàâîïôûù]/i.test(t) && /\b(le|la|les|de|des|un|une|est|et|pour|dans|que|qui|pas|vous|nous|avec|merci|bonjour)\b/i.test(t)) return "fr-FR";
+
+    var req = String(requestedLang || "").trim();
+    if (req && !/^ar/i.test(req)) {
+      var base = req.split("-")[0].toLowerCase();
+      return req.indexOf("-") !== -1 ? req : (LOCALES[base] || req);
+    }
+
+    if (/\b(bonjour|merci|comment|vous|nous|avec|pour|bienvenue)\b/i.test(t)) return "fr-FR";
+    if (/\b(hallo|danke|guten|nicht|und|ist|ich|wir|bitte|willkommen)\b/i.test(t)) return "de-DE";
+    if (/\b(merhaba|tesekkur|nasil|evet|hayir|hos|geldiniz)\b/i.test(t)) return "tr-TR";
+    return "en-US";
+  }
+
+  try {
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function" && !window.__DX_TTS_SIX_LANG_WRAP_V3__) {
+      window.__DX_TTS_SIX_LANG_WRAP_V3__ = true;
+      var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+      window.speechSynthesis.speak = function (utterance) {
+        try {
+          if (utterance && utterance.text) {
+            var loc = detectSixLangLocale(utterance.text, utterance.lang);
+            utterance.lang = loc;
+            var best = pickBestVoice(loc);
+            if (best) utterance.voice = best;
+          }
+        } catch (e) {}
+        return origSpeak(utterance);
+      };
+      try {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.addEventListener("voiceschanged", function () {
+          try { window.speechSynthesis.getVoices(); } catch (e) {}
+        });
+      } catch (e) {}
+    }
+  } catch (e) {}
+
+  var tries = 0;
+  var bootTimer = setInterval(function () {
+    tries++;
+    wrapIncomingForLocalTones();
+    wrapReelsActivity();
+    if (tries >= 20 || (window.__DX_LOCAL_TONE_PKT_WRAP_V3__ && window.__DX_REELS_ACT_WRAP_V3__)) {
+      clearInterval(bootTimer);
+    }
+  }, 500);
+  wrapIncomingForLocalTones();
+  wrapReelsActivity();
+})();
+</script>
 </body>
 </html>
