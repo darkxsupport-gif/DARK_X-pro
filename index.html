@@ -29132,5 +29132,312 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 })();
 </script>
+  <script id="dx-cloud-delete-sync">
+(function () {
+  if (window.__DX_CLOUD_DELETE_SYNC_V2__) return;
+  window.__DX_CLOUD_DELETE_SYNC_V2__ = true;
+
+  var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  var D1_BASE = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/profiles";
+  var inProgress = {};
+
+  function sendCloudDelete(accId, username) {
+    var cleanId = String(accId || "").trim();
+    if (!cleanId || inProgress[cleanId]) return;
+    inProgress[cleanId] = true;
+
+    var encId = encodeURIComponent(cleanId);
+
+    try {
+      fetch(SB_URL + "/rest/v1/dx_profiles?id=eq." + encId, {
+        method: "DELETE",
+        headers: {
+          "apikey": SB_KEY,
+          "Authorization": "Bearer " + SB_KEY,
+          "Prefer": "return=minimal"
+        },
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+
+    try {
+      fetch(D1_BASE + "?id=" + encId, {
+        method: "DELETE",
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+
+    try {
+      var cleanUser = String(username || "").trim().replace(/^@+/, "").toLowerCase();
+      if (cleanUser && typeof window.deleteCloudAccount === "function") {
+        Promise.resolve(window.deleteCloudAccount(cleanUser)).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    try {
+      var btn = e.target && e.target.closest ? e.target.closest("#btnConfirmDeleteYes") : null;
+      if (!btn) return;
+      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      if (!curId) return;
+      var acc = (typeof findAccountById === "function") ? findAccountById(curId) : null;
+      sendCloudDelete(curId, acc && acc.username ? acc.username : "");
+    } catch (err) {}
+  }, true);
+})();
+</script>
+<script id="dx-share-link-fix">
+(function () {
+  if (window.__DX_SHARE_LINK_FIX_V2__) return;
+  window.__DX_SHARE_LINK_FIX_V2__ = true;
+
+  var REAL_BASE = "https://dark-x-pro.pages.dev/?u=";
+  var FAKE_RE = /^https?:\/\/(?:www\.)?dark-x\.app\/@?([^\s\/?#]+)/i;
+  var lastQrText = "";
+  var lastQrFg = "";
+
+  function toRealUrl(str) {
+    var s = String(str || "").trim();
+    var m = s.match(FAKE_RE);
+    if (!m) return s;
+    return REAL_BASE + encodeURIComponent(decodeURIComponent(m[1]).replace(/^@+/, ""));
+  }
+
+  function redrawQrWithRealUrl(text) {
+    try {
+      var canvas = document.getElementById("dxShQr");
+      if (!canvas || typeof window.qrcode !== "function") return;
+      var pick = document.getElementById("dxShPick");
+      var fg = (pick && pick.value) || "#f3d37a";
+      if (text === lastQrText && fg === lastQrFg) return;
+      lastQrText = text;
+      lastQrFg = fg;
+
+      var size = 220;
+      var bg = "#0b0f17";
+      var dpr = Math.min(window.devicePixelRatio || 2, 3);
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = bg;
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(0, 0, size, size, 12);
+        ctx.fill();
+      } else {
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      var qr = window.qrcode(0, "M");
+      qr.addData(text);
+      qr.make();
+      var n = qr.getModuleCount();
+      var pad = Math.round(size * 0.08);
+      var cell = (size - pad * 2) / n;
+      ctx.fillStyle = fg;
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          if (!qr.isDark(r, c)) continue;
+          if (ctx.roundRect) {
+            ctx.beginPath();
+            ctx.roundRect(pad + c * cell + 0.3, pad + r * cell + 0.3, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6), cell * 0.25);
+            ctx.fill();
+          } else {
+            ctx.fillRect(pad + c * cell + 0.3, pad + r * cell + 0.3, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6));
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function fixShareCard() {
+    try {
+      var el = document.getElementById("dxShLink");
+      if (!el) return;
+      var raw = (el.textContent || "").trim();
+      var fixed = toRealUrl(raw);
+      if (fixed !== raw) {
+        el.textContent = fixed;
+      }
+      if (fixed.indexOf(REAL_BASE) === 0) {
+        redrawQrWithRealUrl(fixed);
+      }
+    } catch (e) {}
+  }
+
+  var mo = new MutationObserver(fixShareCard);
+  function startObserver() {
+    try {
+      var target = document.getElementById("dxShareModal") || document.body;
+      if (target) mo.observe(target, { childList: true, subtree: true, characterData: true });
+      fixShareCard();
+    } catch (e) {}
+  }
+
+  if (document.body) startObserver();
+  else document.addEventListener("DOMContentLoaded", startObserver);
+
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "dxShPick") {
+      lastQrFg = "";
+      setTimeout(fixShareCard, 30);
+    }
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("#dxShCopy") : null;
+    if (!btn) return;
+    try {
+      var el = document.getElementById("dxShLink");
+      if (!el) return;
+      var fixed = toRealUrl(el.textContent || "");
+      el.textContent = fixed;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        navigator.clipboard.writeText(fixed).then(function () {
+          if (typeof window.showToast === "function") window.showToast("تم نسخ رابط الحساب");
+        }).catch(function () {});
+      }
+    } catch (err) {}
+  }, true);
+
+  function openSharedProfileFromUrl() {
+    try {
+      var u = new URLSearchParams(location.search || "").get("u") || "";
+      u = String(u).trim().replace(/^@+/, "");
+      if (!u) return;
+
+      var attempts = 0;
+      var timer = setInterval(function () {
+        attempts++;
+        try {
+          if (typeof window.openPublicProfileModal === "function") {
+            clearInterval(timer);
+            window.openPublicProfileModal(u);
+            return;
+          }
+          var searchInp = document.querySelector('#searchUserInput, [data-role="user-search"], input[placeholder*="بحث"], input[placeholder*="Search"]');
+          if (searchInp && attempts >= 3) {
+            clearInterval(timer);
+            searchInp.value = "@" + u;
+            searchInp.dispatchEvent(new Event("input", { bubbles: true }));
+            return;
+          }
+        } catch (err) {}
+        if (attempts >= 15) clearInterval(timer);
+      }, 600);
+    } catch (e) {}
+  }
+
+  openSharedProfileFromUrl();
+})();
+</script>
+<script id="dx-unblock-fix">
+(function () {
+  if (window.__DX_UNBLOCK_FIX_V1__) return;
+  window.__DX_UNBLOCK_FIX_V1__ = true;
+
+  function normKey(v) {
+    return String(v || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function isUnblockLabel(txt) {
+    var s = String(txt || "").trim().toLowerCase();
+    return /فك الحظر|unblock|débloquer|разблок|entsperren|engeli kaldır/.test(s);
+  }
+
+  function extractCardHandle(card) {
+    if (!card) return "";
+    var txt = card.textContent || "";
+    var m = txt.match(/@([a-zA-Z0-9._-]{2,})/);
+    return m ? m[1] : "";
+  }
+
+  function matchKeysForHandle(handle) {
+    var hk = normKey(handle);
+    var keys = {};
+    if (hk) {
+      keys[hk] = 1;
+      keys["@" + hk] = 1;
+    }
+    try {
+      if (typeof loadAccounts === "function") {
+        (loadAccounts() || []).forEach(function (a) {
+          if (a && normKey(a.username || a.usernameKey) === hk && a.id) {
+            keys[String(a.id).trim().toLowerCase()] = 1;
+          }
+        });
+      }
+    } catch (e) {}
+    try {
+      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      if (curId && typeof loadUserVaultData === "function") {
+        var d = loadUserVaultData(curId);
+        if (d && Array.isArray(d.remotePeers)) {
+          d.remotePeers.forEach(function (rp) {
+            if (rp && normKey(rp.username || rp.usernameKey) === hk && rp.id) {
+              keys[String(rp.id).trim().toLowerCase()] = 1;
+            }
+          });
+        }
+      }
+    } catch (e) {}
+    return keys;
+  }
+
+  document.addEventListener("click", function (e) {
+    try {
+      var btn = e.target && e.target.closest ? e.target.closest("button.glass-btn.red-on") : null;
+      if (!btn) return;
+      var card = btn.closest(".found-card, .found-user-card, [class*='found'], .notif-card");
+      if (!card) return;
+      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      if (!curId || typeof updateAccountById !== "function" || typeof findAccountById !== "function") return;
+
+      var btnTxt = (btn.textContent || "").trim();
+      if (!isUnblockLabel(btnTxt)) return;
+
+      var handle = extractCardHandle(card);
+      if (!handle) return;
+
+      var keysToRemove = matchKeysForHandle(handle);
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      updateAccountById(curId, function (a) {
+        a.blocked = (a.blocked || []).filter(function (x) {
+          var xk = normKey(x);
+          return !keysToRemove[xk] && !keysToRemove[String(x || "").trim().toLowerCase()];
+        });
+      });
+
+      var span = btn.querySelector("span") || btn;
+      try {
+        span.textContent = (typeof T === "function") ? T("blockBtn") : "حظر";
+      } catch (err) {
+        span.textContent = "حظر";
+      }
+
+      try {
+        var fresh = findAccountById(curId);
+        if (typeof updateDashboardHeaderUI === "function" && fresh) updateDashboardHeaderUI(fresh);
+        var cnt = document.getElementById("drawerBlockedCount");
+        if (cnt && fresh) cnt.textContent = (fresh.blocked || []).length;
+        if (typeof renderBlockedModal === "function") {
+          var m = document.getElementById("blockedUsersModal");
+          if (m && m.classList.contains("open")) renderBlockedModal();
+        }
+        if (typeof showToast === "function") showToast((typeof T === "function") ? T("msgUpdated") : "تم فك الحظر");
+      } catch (err) {}
+    } catch (err) {}
+  }, true);
+})();
+</script>
 </body>
 </html>
