@@ -28118,8 +28118,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   var cache = new Map();
   var inflight = new Map();
 
-  var TTL_VISIBLE_MS = 25000;   // 25 ثانية والتطبيق مفتوح
-  var TTL_HIDDEN_MS  = 120000;  // دقيقتين والتطبيق بالخلفية
+  var TTL_VISIBLE_MS = 3000;    // 3 ثواني فقط والتطبيق مفتوح
+  var TTL_HIDDEN_MS  = 10000;   // 10 ثواني فقط بالخلفية
   var MAX_ENTRIES    = 60;
   var MAX_BODY_BYTES = 2 * 1024 * 1024;
 
@@ -28183,7 +28183,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   try {
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) pruneOld(20000);
+      if (!document.hidden) pruneOld(3000);
     });
   } catch (e) {}
 
@@ -28266,10 +28266,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   };
 })();
 </script>
-  <script id="dx-final-fixes-v3">
+<script id="dx-final-fixes-v4">
 (function () {
-  if (window.__DX_FINAL_FIXES_V3__) return;
-  window.__DX_FINAL_FIXES_V3__ = true;
+  if (window.__DX_FINAL_FIXES_V4__) return;
+  window.__DX_FINAL_FIXES_V4__ = true;
 
   function escHtml(s) {
     return String(s == null ? "" : s)
@@ -28296,9 +28296,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function getActiveLang() {
     try {
-      var l = (typeof lang !== "undefined" ? lang : window.lang)
+      var l = localStorage.getItem("dx_lang")
+        || (typeof lang !== "undefined" ? lang : window.lang)
         || (document.documentElement && document.documentElement.lang)
-        || localStorage.getItem("dx14_lang")
         || "ar";
       l = String(l).trim().toLowerCase().slice(0, 2);
       return LOCALES[l] ? l : "ar";
@@ -28663,8 +28663,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     call_reject: 1, call_missed: 1, presence: 1, status: 1
   };
   function wrapIncomingForLocalTones() {
-    if (typeof window.handleIncomingNetPacket !== "function" || window.__DX_LOCAL_TONE_PKT_WRAP_V3__) return;
-    window.__DX_LOCAL_TONE_PKT_WRAP_V3__ = true;
+    if (typeof window.handleIncomingNetPacket !== "function" || window.__DX_LOCAL_TONE_PKT_WRAP_V4__) return;
+    window.__DX_LOCAL_TONE_PKT_WRAP_V4__ = true;
     var origPkt = window.handleIncomingNetPacket;
     window.handleIncomingNetPacket = function (pkt) {
       var r = origPkt.apply(this, arguments);
@@ -28692,8 +28692,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
      ===================================================================== */
   var lastReelsLogTs = 0;
   function wrapReelsActivity() {
-    if (typeof window.DX_OPEN_REELS !== "function" || window.__DX_REELS_ACT_WRAP_V3__) return;
-    window.__DX_REELS_ACT_WRAP_V3__ = true;
+    if (typeof window.DX_OPEN_REELS !== "function" || window.__DX_REELS_ACT_WRAP_V4__) return;
+    window.__DX_REELS_ACT_WRAP_V4__ = true;
     var origOpenReels = window.DX_OPEN_REELS;
     window.DX_OPEN_REELS = function () {
       try {
@@ -28800,8 +28800,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   try {
-    if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function" && !window.__DX_TTS_SIX_LANG_WRAP_V3__) {
-      window.__DX_TTS_SIX_LANG_WRAP_V3__ = true;
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function" && !window.__DX_TTS_SIX_LANG_WRAP_V4__) {
+      window.__DX_TTS_SIX_LANG_WRAP_V4__ = true;
       var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
       window.speechSynthesis.speak = function (utterance) {
         try {
@@ -28828,12 +28828,308 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     tries++;
     wrapIncomingForLocalTones();
     wrapReelsActivity();
-    if (tries >= 20 || (window.__DX_LOCAL_TONE_PKT_WRAP_V3__ && window.__DX_REELS_ACT_WRAP_V3__)) {
+    if (tries >= 20 || (window.__DX_LOCAL_TONE_PKT_WRAP_V4__ && window.__DX_REELS_ACT_WRAP_V4__)) {
       clearInterval(bootTimer);
     }
   }, 500);
   wrapIncomingForLocalTones();
   wrapReelsActivity();
+})();
+</script>
+<script id="dx-username-id-sync-v2">
+(function () {
+  if (window.__DX_USERNAME_ID_SYNC_V2__) return;
+  window.__DX_USERNAME_ID_SYNC_V2__ = true;
+
+  var MAP_KEY = "dx_uid_to_user_map_v1";
+
+  function normUser(u) {
+    try {
+      if (typeof normalizeUserKey === "function") return normalizeUserKey(u || "");
+    } catch (e) {}
+    return String(u || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function loadMap() {
+    try {
+      var o = JSON.parse(localStorage.getItem(MAP_KEY) || "{}");
+      return (o && typeof o === "object") ? o : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveMap(m) {
+    try { localStorage.setItem(MAP_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+
+  function getMe() {
+    try {
+      var id = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      if (id && typeof findAccountById === "function") return findAccountById(id) || null;
+    } catch (e) {}
+    return null;
+  }
+
+  function resolveLatestUsername(me, rawTarget) {
+    try {
+      var tk = normUser(rawTarget);
+      if (!me || !tk || typeof loadUserVaultData !== "function") return rawTarget;
+      var d = loadUserVaultData(me.id);
+      if (!d || !Array.isArray(d.remotePeers)) return rawTarget;
+      var found = d.remotePeers.find(function (rp) {
+        return rp && normUser(rp.username || rp.usernameKey) === tk && rp.id;
+      });
+      if (!found) return rawTarget;
+      var map = loadMap();
+      var latest = map[String(found.id).trim()];
+      if (latest && normUser(latest) !== tk) return latest;
+    } catch (e) {}
+    return rawTarget;
+  }
+
+  function mergePeerHistory(me, oldUserRaw, newUserRaw, peerId, peerName) {
+    var oldKey = normUser(oldUserRaw);
+    var newKey = normUser(newUserRaw);
+    if (!me || !oldKey || !newKey || oldKey === newKey) return false;
+
+    var changed = false;
+
+    /* 1) دمج الرسائل القديمة مع الجديدة زمنياً بدون أي تكرار */
+    try {
+      if (typeof loadChats === "function" && typeof saveChats === "function" && typeof chatKeyForUsers === "function") {
+        var all = loadChats() || {};
+        var oldChatKey = chatKeyForUsers(me.username, oldUserRaw);
+        var newChatKey = chatKeyForUsers(me.username, newUserRaw);
+
+        if (oldChatKey !== newChatKey && Array.isArray(all[oldChatKey]) && all[oldChatKey].length) {
+          var merged = Array.isArray(all[newChatKey]) ? all[newChatKey].slice() : [];
+          var seenIds = {};
+          merged.forEach(function (m) {
+            if (m && m.msgId) seenIds[m.msgId] = 1;
+          });
+
+          all[oldChatKey].forEach(function (m) {
+            if (!m) return;
+            if (m.msgId && seenIds[m.msgId]) return;
+            var copy = Object.assign({}, m);
+            if (normUser(copy.fromUser) === oldKey) copy.fromUser = newKey;
+            merged.push(copy);
+            if (copy.msgId) seenIds[copy.msgId] = 1;
+          });
+
+          merged.sort(function (a, b) {
+            return (Number(a && a.ts) || 0) - (Number(b && b.ts) || 0);
+          });
+
+          all[newChatKey] = merged;
+          delete all[oldChatKey];
+          saveChats(all);
+          changed = true;
+        }
+      }
+    } catch (e) {}
+
+    /* 2) توحيد جهة الاتصال في remotePeers وحفظ الـ id الثابت */
+    try {
+      if (typeof loadUserVaultData === "function" && typeof saveUserVaultData === "function") {
+        var d = loadUserVaultData(me.id);
+        if (d && Array.isArray(d.remotePeers)) {
+          var cleaned = [];
+          var hasNew = false;
+          d.remotePeers.forEach(function (rp) {
+            if (!rp) return;
+            var rk = normUser(rp.username || rp.usernameKey);
+            if (rk === oldKey) {
+              changed = true;
+              return;
+            }
+            if (rk === newKey) {
+              hasNew = true;
+              rp.id = peerId || rp.id || "";
+              if (peerName) rp.fullName = peerName;
+              rp.username = newUserRaw;
+              rp.usernameKey = newKey;
+            }
+            cleaned.push(rp);
+          });
+          if (!hasNew) {
+            cleaned.unshift({
+              id: peerId || "",
+              username: newUserRaw,
+              usernameKey: newKey,
+              fullName: peerName || ("@" + newUserRaw)
+            });
+            changed = true;
+          }
+          d.remotePeers = cleaned;
+          saveUserVaultData(me.id, d);
+        }
+      }
+    } catch (e) {}
+
+    /* 3) تحويل المحادثة المفتوحة حالياً لليوزر الجديد تلقائياً */
+    try {
+      if (typeof activeChatPartnerUser !== "undefined" && normUser(activeChatPartnerUser) === oldKey) {
+        activeChatPartnerUser = newUserRaw;
+      }
+    } catch (e) {}
+
+    return changed;
+  }
+
+  function wrapSend() {
+    if (!window.DX_NET || typeof window.DX_NET.sendToUsername !== "function" || window.__DX_UID_SEND_WRAP_V2__) return;
+    window.__DX_UID_SEND_WRAP_V2__ = true;
+    var origSend = window.DX_NET.sendToUsername.bind(window.DX_NET);
+    window.DX_NET.sendToUsername = function (targetUser, pkt) {
+      var finalTarget = targetUser;
+      try {
+        var me = getMe();
+        if (me) {
+          finalTarget = resolveLatestUsername(me, targetUser);
+          if (me.id && pkt && typeof pkt === "object" && !pkt.fromId) {
+            pkt.fromId = String(me.id);
+          }
+        }
+      } catch (e) {}
+      return origSend(finalTarget, pkt);
+    };
+  }
+
+  function wrapIncoming() {
+    if (typeof window.handleIncomingNetPacket !== "function" || window.__DX_UID_IN_WRAP_V2__) return;
+    window.__DX_UID_IN_WRAP_V2__ = true;
+    var origIn = window.handleIncomingNetPacket;
+    window.handleIncomingNetPacket = function (pkt) {
+      var didMerge = false;
+      try {
+        var me = getMe();
+        if (me && pkt && pkt.fromId && pkt.fromUser) {
+          var pid = String(pkt.fromId).trim();
+          var newUser = String(pkt.fromUser).trim().replace(/^@+/, "");
+          var newKey = normUser(newUser);
+          if (pid && newKey && pid !== String(me.id)) {
+            var map = loadMap();
+            var prevUser = map[pid];
+            if (prevUser && normUser(prevUser) !== newKey) {
+              didMerge = mergePeerHistory(me, prevUser, newUser, pid, pkt.fromName || "");
+            }
+            map[pid] = newUser;
+            saveMap(map);
+          }
+        }
+      } catch (e) {}
+
+      var res = origIn.apply(this, arguments);
+
+      try {
+        var me2 = getMe();
+        if (me2 && pkt && pkt.fromId && pkt.fromUser && typeof loadUserVaultData === "function" && typeof saveUserVaultData === "function") {
+          var fk = normUser(pkt.fromUser);
+          var d2 = loadUserVaultData(me2.id);
+          if (d2 && Array.isArray(d2.remotePeers)) {
+            var updatedPeer = false;
+            d2.remotePeers.forEach(function (rp) {
+              if (rp && normUser(rp.username || rp.usernameKey) === fk && rp.id !== String(pkt.fromId)) {
+                rp.id = String(pkt.fromId);
+                updatedPeer = true;
+              }
+            });
+            if (updatedPeer) saveUserVaultData(me2.id, d2);
+          }
+        }
+        if (didMerge && typeof window.renderWaThreads === "function") {
+          window.renderWaThreads();
+        }
+      } catch (e) {}
+
+      return res;
+    };
+  }
+
+  var tries = 0;
+  var boot = setInterval(function () {
+    tries++;
+    wrapSend();
+    wrapIncoming();
+    if (tries >= 20 || (window.__DX_UID_SEND_WRAP_V2__ && window.__DX_UID_IN_WRAP_V2__)) {
+      clearInterval(boot);
+    }
+  }, 500);
+  wrapSend();
+  wrapIncoming();
+})();
+</script>
+  <script id="dx-doc-ext-fix">
+(function () {
+  if (window.__DX_DOC_EXT_FIX_V1__) return;
+  window.__DX_DOC_EXT_FIX_V1__ = true;
+
+  var MIME_EXT = {
+    "application/pdf": "pdf",
+    "application/msword": "doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "application/vnd.ms-excel": "xls",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+    "application/vnd.ms-powerpoint": "ppt",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+    "application/zip": "zip",
+    "application/x-zip-compressed": "zip",
+    "application/x-rar-compressed": "rar",
+    "application/vnd.rar": "rar",
+    "application/x-7z-compressed": "7z",
+    "application/json": "json",
+    "application/vnd.android.package-archive": "apk",
+    "text/plain": "txt",
+    "text/csv": "csv",
+    "text/html": "html",
+    "text/markdown": "md"
+  };
+
+  function resolveExt(mime) {
+    var m = String(mime || "").split(";")[0].trim().toLowerCase();
+    if (!m) return "";
+    if (MIME_EXT[m]) return MIME_EXT[m];
+    if (m.indexOf("pdf") !== -1) return "pdf";
+    if (m.indexOf("wordprocessingml") !== -1) return "docx";
+    if (m.indexOf("spreadsheetml") !== -1) return "xlsx";
+    if (m.indexOf("presentationml") !== -1) return "pptx";
+    if (m.indexOf("zip") !== -1) return "zip";
+    if (m.indexOf("rar") !== -1) return "rar";
+    if (m.indexOf("7z") !== -1) return "7z";
+    if (m.indexOf("text/plain") !== -1) return "txt";
+    return "";
+  }
+
+  var origFetch = window.fetch.bind(window);
+
+  window.fetch = function (input, init) {
+    try {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+      if (method === "POST" && url.indexOf("/api/tg-upload") !== -1 && init && init.body instanceof FormData) {
+        var f = init.body.get("file");
+        if (f && typeof f === "object" && f.name && /\.bin$/i.test(f.name)) {
+          var ext = resolveExt(f.type);
+          if (ext) {
+            var newName = f.name.replace(/\.bin$/i, "." + ext);
+            var newFd = new FormData();
+            init.body.forEach(function (val, key) {
+              if (key === "file" && val === f) {
+                newFd.append("file", f, newName);
+              } else {
+                newFd.append(key, val);
+              }
+            });
+            var nextInit = Object.assign({}, init, { body: newFd });
+            return origFetch(input, nextInit);
+          }
+        }
+      }
+    } catch (e) {}
+    return origFetch(input, init);
+  };
 })();
 </script>
 </body>
