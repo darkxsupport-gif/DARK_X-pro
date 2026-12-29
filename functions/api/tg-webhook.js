@@ -3,7 +3,7 @@ const OWNER_ID = "8988603165";
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  const TG_TOKEN = String(env.TG_BOT_TOKEN || "").trim();
+  const TG_TOKEN = String(env.TG_ADMIN_BOT_TOKEN || env.TG_BOT_TOKEN || "").trim();
   const SB_URL = String(env.SUPABASE_URL || "https://nkrrombonctizqrcfncw.supabase.co").trim().replace(/\/+$/, "");
   const SB_KEY = String(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY || "").trim();
   const ENV_ADMINS = String(env.TG_ADMIN_IDS || "")
@@ -13,7 +13,7 @@ export async function onRequestPost(context) {
   const D1 = env.DB || env.PROFILES_DB || env.CHAT_DB || null;
 
   if (!TG_TOKEN) {
-    return json({ ok: false, error: "Missing TG_BOT_TOKEN" }, 200);
+    return json({ ok: false, error: "Missing TG_ADMIN_BOT_TOKEN" }, 200);
   }
 
   let update;
@@ -116,6 +116,7 @@ export async function onRequestPost(context) {
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return true;
     if (/^[0-9]{6,}$/.test(s)) return true;
     if (/^(acc|usr|user)_/i.test(s)) return true;
+    if (/^u[a-z0-9]{8,}$/i.test(s)) return true;
     return false;
   };
 
@@ -141,8 +142,7 @@ export async function onRequestPost(context) {
     };
     const first = await tryQuery(buildFilter(clean, false));
     if (first) return first;
-    if (looksLikeId(clean)) return await tryQuery(buildFilter(clean, true));
-    return null;
+    return await tryQuery(looksLikeId(clean) ? buildFilter(clean, true) : `id=eq.${encodeURIComponent(clean)}`);
   };
 
   const sbPatchProfile = async (idOrUser, patch) => {
@@ -174,8 +174,8 @@ export async function onRequestPost(context) {
 
     const first = await tryPatch(buildFilter(clean, false));
     if (first.ok) return first;
-    if (first.notFound && looksLikeId(clean)) {
-      return await tryPatch(buildFilter(clean, true));
+    if (first.notFound) {
+      return await tryPatch(looksLikeId(clean) ? buildFilter(clean, true) : `id=eq.${encodeURIComponent(clean)}`);
     }
     return first;
   };
