@@ -41,6 +41,37 @@ export async function onRequestPost(context) {
     } catch {}
   };
 
+  const ensureNoticesTable = async () => {
+    if (!D1) return;
+    try {
+      await D1.prepare(
+        "CREATE TABLE IF NOT EXISTS dx_admin_notices (id TEXT PRIMARY KEY, target_id TEXT, message TEXT, created_at INTEGER)"
+      ).run();
+    } catch {}
+  };
+
+  const saveNotice = async (targetId, message) => {
+    if (!D1) return { ok: false, msg: "ربط قاعدة D1 (DB) غير متوفر حالياً في Cloudflare" };
+    const cleanTarget = String(targetId || "all").trim().replace(/^@+/, "");
+    const cleanMsg = String(message || "").trim();
+    if (!cleanMsg) return { ok: false, msg: "نص الرسالة فارغ" };
+    await ensureNoticesTable();
+    const id = `n_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    try {
+      await D1.prepare(
+        "INSERT INTO dx_admin_notices (id, target_id, message, created_at) VALUES (?, ?, ?, ?)"
+      ).bind(id, cleanTarget === "all" ? "all" : cleanTarget.toLowerCase(), cleanMsg.slice(0, 800), Date.now()).run();
+      return {
+        ok: true,
+        msg: cleanTarget === "all"
+          ? "تم إرسال الرسالة الجماعية وحفظها بنجاح"
+          : `تم إرسال الرسالة إلى ${cleanTarget} بنجاح`
+      };
+    } catch {
+      return { ok: false, msg: "تعذّر حفظ الرسالة في القاعدة" };
+    }
+  };
+
   const loadAdmins = async () => {
     const set = new Set([OWNER_ID, ...ENV_ADMINS]);
     if (D1) {
@@ -230,7 +261,7 @@ export async function onRequestPost(context) {
     if (row.is_protected || meta.isProtected) flags.push("محمي");
     if (row.is_fake || meta.isFake) flags.push("مزيف");
     if (row.is_impersonation || meta.impersonating) flags.push("انتحال");
-    if ((Number(row.restricted_until || meta.restrictedUntil || 0)) > Date.now()) flags.push("مقيّد");
+    if (Number(row.restricted_until || meta.restrictedUntil || 0) > Date.now()) flags.push("مقيّد");
     const statusText = flags.length ? flags.join(" • ") : "عضو";
     return (
       `<b>بطاقة حساب — DARK_X</b>\n` +
@@ -380,12 +411,12 @@ export async function onRequestPost(context) {
         try {
           if (action === "banip") {
             await D1.prepare("INSERT OR REPLACE INTO dx_banned_ips (target_id, banned_at) VALUES (?, ?)")
-              .bind(String(targetId), Date.now()).run();
-            answer = "تم تسجيل حظر IP في القاعدة";
+              .bind(String(targetId).toLowerCase(), Date.now()).run();
+            answer = "تم تفعيل الحظر في القاعدة بنجاح";
           } else {
             await D1.prepare("DELETE FROM dx_banned_ips WHERE target_id = ?")
-              .bind(String(targetId)).run();
-            answer = "تم إلغاء حظر IP من القاعدة";
+              .bind(String(targetId).toLowerCase()).run();
+            answer = "تم إلغاء الحظر من القاعدة بنجاح";
           }
         } catch {
           answer = "تعذّر تحديث سجل حظر IP";
@@ -395,8 +426,8 @@ export async function onRequestPost(context) {
       }
     } else if (action === "msguser" || action === "msgall") {
       answer = action === "msguser"
-        ? `لإرسال إشعار للمستخدم عند فتح التطبيق، تم استلام المعرّف ${targetId}`
-        : "الإرسال الجماعي يتطلب مزامنة إشعارات سحابية داخل التطبيق";
+        ? `اكتب: /msg ${targetId} نص الرسالة`
+        : "اكتب: /broadcast نص الرسالة للكل";
     } else if (
       ["allowlog", "denylog", "allowreg", "denyreg", "allowemlog", "denyemlog", "allowreset", "denyreset"].includes(action)
     ) {
@@ -464,19 +495,35 @@ export async function onRequestPost(context) {
     return json({ ok: true });
   }
 
+  const mMsg = text.match(/^\/msg\s+@?(\S+)\s+([\s\S]+)$/i);
+  if (mMsg) {
+    const res = await saveNotice(mMsg[1], mMsg[2]);
+    await sendMsg(chatId, `<b>${esc(res.msg)}</b>`);
+    return json({ ok: true });
+  }
+
+  const mBc = text.match(/^\/broadcast\s+([\s\S]+)$/i);
+  if (mBc) {
+    const res = await saveNotice("all", mBc[1]);
+    await sendMsg(chatId, `<b>${esc(res.msg)}</b>`);
+    return json({ ok: true });
+  }
+
   if (text === "/start" || text === "/help" || text === "/status") {
     await sendMsg(
       chatId,
       "<b>DARK_X • وضع السيرفر 24/7</b>\n" +
         `▸ المالك الدائم: <code>${OWNER_ID}</code>\n` +
         "▸ Supabase: " + (SB_KEY ? "جاهز" : "غير مضبوط") + "\n" +
-        "▸ حفظ الأدمن (D1): " + (D1 ? "جاهز" : "غير مربوط") + "\n\n" +
+        "▸ قاعدة D1 (أدمن/حظر/رسائل): " + (D1 ? "جاهز" : "غير مربوط") + "\n\n" +
         "<b>الأوامر:</b>\n" +
         "<code>/check @username</code> — فحص حساب وعرض الأزرار\n" +
         "<code>/verify @username</code> — توثيق\n" +
         "<code>/unverify @username</code> — إلغاء التوثيق\n" +
         "<code>/ban @username</code> — إغلاق\n" +
         "<code>/unban @username</code> — استعادة\n" +
+        "<code>/msg @username النص</code> — رسالة لمستخدم\n" +
+        "<code>/broadcast النص</code> — رسالة للكل\n" +
         (viewerIsOwner
           ? "<code>/addadmin ID</code> — إضافة أدمن\n<code>/remadmin ID</code> — إزالة أدمن\n<code>/admins</code> — عرض الأدمن"
           : "")
