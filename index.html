@@ -14758,20 +14758,35 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     syncedSigs.set(acc.id, sig);
 
     let prevDxAuth = null;
+    let serverVer = null;
+    let serverFlags = null;
     try {
       const { data: exRows } = await client
         .from("dx_profiles")
-        .select("id,bio")
+        .select("id,verified,bio")
         .or(`id.eq.${acc.id},username.ilike.${uClean}`)
         .limit(2);
       if (Array.isArray(exRows)) {
         for (const r of exRows) {
           const pm = parseMeta(r.bio);
-          if (pm && pm.dxAuth && pm.dxAuth.passHash) { prevDxAuth = pm.dxAuth; break; }
+          if (pm && pm.dxAuth && pm.dxAuth.passHash && !prevDxAuth) prevDxAuth = pm.dxAuth;
+          if (r.id === acc.id) {
+            if (typeof r.verified === "boolean") serverVer = r.verified;
+            if (pm && typeof pm === "object") {
+              serverFlags = pm;
+            }
+          }
         }
       }
     } catch {}
     if (prevDxAuth) meta.dxAuth = prevDxAuth;
+    if (serverFlags) {
+      if ("isProtected" in serverFlags) meta.isProtected = !!serverFlags.isProtected;
+      if ("isFake" in serverFlags) meta.isFake = !!serverFlags.isFake;
+      if ("impersonating" in serverFlags) meta.impersonating = !!serverFlags.impersonating;
+      if ("banned" in serverFlags) meta.banned = !!serverFlags.banned;
+      if ("restrictedUntil" in serverFlags) meta.restrictedUntil = Number(serverFlags.restrictedUntil) || 0;
+    }
 
     const avatar = await compressAvatar(acc.coverImage || "");
     const payload = {
@@ -14780,7 +14795,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       full_name: acc.fullName || uClean,
       bio: JSON.stringify(meta),
       avatar_url: avatar,
-      verified: isVer,
+      verified: serverVer !== null ? serverVer : isVer,
       followers_count: totalFol
     };
 
@@ -17653,7 +17668,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const SYNC_META_KEY = "dx_full_sync_meta_v1";
   const LOCAL_ONLY_KEYS = new Set([
     "id", "slot", "devices", "creatorDeviceId", "creatorDeviceLabel",
-    "createdIp", "lastIp", "createdAt"
+    "createdIp", "lastIp", "createdAt",
+    "verified", "isProtected", "isFake", "impersonating", "banned", "restrictedUntil"
   ]);
 
   let isApplyingRemote = false;
@@ -30660,7 +30676,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if ("isProtected" in meta) setIfDiff("isProtected", !!meta.isProtected);
         if ("isFake" in meta) setIfDiff("isFake", !!meta.isFake);
         if ("impersonating" in meta) setIfDiff("impersonating", !!meta.impersonating);
-        if ("banned" in meta) setIfDiff("banned", !!meta.banned);
+        if ("banned" in meta) {
+          setIfDiff("banned", !!meta.banned);
+          if (meta.banned) showBanScreen();
+        }
         if ("restrictedUntil" in meta) setIfDiff("restrictedUntil", Number(meta.restrictedUntil) || 0);
 
         if (changed) {
@@ -30672,7 +30691,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .catch(function () {});
   }
 
-  setTimeout(syncAll, 1500);
+  setTimeout(syncAll, 200);
+  setInterval(syncAll, 20000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) syncAll();
   });
