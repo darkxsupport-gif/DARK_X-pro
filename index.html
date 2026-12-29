@@ -29994,62 +29994,92 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, true);
 })();
 </script>
-<script id="dx-chat-delete-trash-v1">
+  <script id="dx-chat-delete-trash-v2">
 (function () {
-  if (window.__DX_CHAT_DELETE_TRASH_V1__) return;
-  window.__DX_CHAT_DELETE_TRASH_V1__ = true;
+  if (window.__DX_CHAT_DELETE_TRASH_V2__) return;
+  window.__DX_CHAT_DELETE_TRASH_V2__ = true;
 
   var I18N = {
     ar: {
+      eyebrow: "DARK_X • إجراء دائم",
       delTip: "حذف المحادثة",
       title: "تأكيد حذف المحادثة",
       desc: "سيتم حذف سجل هذه المحادثة نهائياً من جهازك وإزالتها من قائمة الدردشات.",
-      note: "لن يتأثر الحساب الآخر أو أي محادثة أخرى.",
+      msgCount: "الرسائل المحلية",
+      emptyCount: "بدون رسائل محفوظة",
+      scopeLabel: "نطاق الحذف",
+      scopeVal: "هذا الجهاز فقط",
+      note: "لن يتأثر حساب الطرف الآخر أو أي محادثة أخرى داخل منصتك.",
       cancel: "إلغاء",
       confirm: "حذف نهائي",
       done: "تم حذف المحادثة بنجاح"
     },
     en: {
+      eyebrow: "DARK_X • PERMANENT ACTION",
       delTip: "Delete chat",
       title: "Delete Conversation",
       desc: "This chat history will be permanently removed from your device and chat list.",
-      note: "The other account and other conversations will not be affected.",
+      msgCount: "Local messages",
+      emptyCount: "No saved messages",
+      scopeLabel: "Scope",
+      scopeVal: "This device only",
+      note: "The other account and your remaining conversations will not be affected.",
       cancel: "Cancel",
       confirm: "Delete Permanently",
       done: "Conversation deleted"
     },
     fr: {
+      eyebrow: "DARK_X • ACTION DÉFINITIVE",
       delTip: "Supprimer la discussion",
       title: "Supprimer la conversation",
       desc: "Cet historique sera définitivement supprimé de votre appareil et de votre liste.",
-      note: "L'autre compte et vos autres discussions ne seront pas affectés.",
+      msgCount: "Messages locaux",
+      emptyCount: "Aucun message enregistré",
+      scopeLabel: "Portée",
+      scopeVal: "Cet appareil uniquement",
+      note: "L'autre compte et vos autres discussions resteront intacts.",
       cancel: "Annuler",
       confirm: "Supprimer",
       done: "Conversation supprimée"
     },
     ru: {
+      eyebrow: "DARK_X • НЕОБРАТИМОЕ ДЕЙСТВИЕ",
       delTip: "Удалить чат",
       title: "Удаление переписки",
       desc: "История этого чата будет навсегда удалена с вашего устройства и из списка.",
-      note: "Другой аккаунт и остальные чаты не пострадают.",
+      msgCount: "Локальных сообщений",
+      emptyCount: "Нет сохранённых сообщений",
+      scopeLabel: "Область",
+      scopeVal: "Только это устройство",
+      note: "Аккаунт собеседника и остальные чаты не будут затронуты.",
       cancel: "Отмена",
       confirm: "Удалить навсегда",
       done: "Переписка удалена"
     },
     de: {
+      eyebrow: "DARK_X • DAUERHAFTE AKTION",
       delTip: "Chat löschen",
       title: "Unterhaltung löschen",
       desc: "Dieser Chatverlauf wird dauerhaft von deinem Gerät und aus der Liste entfernt.",
-      note: "Das andere Konto und weitere Chats bleiben unberührt.",
+      msgCount: "Lokale Nachrichten",
+      emptyCount: "Keine gespeicherten Nachrichten",
+      scopeLabel: "Bereich",
+      scopeVal: "Nur dieses Gerät",
+      note: "Das andere Konto und weitere Unterhaltungen bleiben unberührt.",
       cancel: "Abbrechen",
       confirm: "Endgültig löschen",
       done: "Unterhaltung gelöscht"
     },
     tr: {
+      eyebrow: "DARK_X • KALICI İŞLEM",
       delTip: "Sohbeti sil",
       title: "Sohbeti Sil",
       desc: "Bu sohbet geçmişi cihazınızdan ve sohbet listenizden kalıcı olarak silinecektir.",
-      note: "Diğer hesap ve diğer sohbetler etkilenmez.",
+      msgCount: "Yerel mesajlar",
+      emptyCount: "Kayıtlı mesaj yok",
+      scopeLabel: "Kapsam",
+      scopeVal: "Yalnızca bu cihaz",
+      note: "Diğer hesap ve diğer sohbetleriniz bu işlemden etkilenmez.",
       cancel: "Vazgeç",
       confirm: "Kalıcı Olarak Sil",
       done: "Sohbet silindi"
@@ -30099,98 +30129,199 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  /* أيقونات SVG دقيقة وفخمة (بدون أي إيموجي) */
+  function countMessagesForUser(targetUser) {
+    try {
+      var curId = getActiveId();
+      var me = (curId && typeof findAccountById === "function") ? findAccountById(curId) : null;
+      if (!me || typeof loadChats !== "function") return 0;
+      var all = loadChats() || {};
+      var myKey = normKey(me.username || me.usernameKey);
+      var tKey = normKey(targetUser);
+      var total = 0;
+      var counted = {};
+      if (typeof chatKeyForUsers === "function") {
+        var ck = chatKeyForUsers(me.username, targetUser);
+        if (ck && Array.isArray(all[ck])) {
+          total += all[ck].length;
+          counted[ck] = 1;
+        }
+      }
+      Object.keys(all).forEach(function (k) {
+        if (counted[k]) return;
+        var parts = k.split("__");
+        if (parts.length === 2 && parts.indexOf(myKey) !== -1 && parts.indexOf(tKey) !== -1 && Array.isArray(all[k])) {
+          total += all[k].length;
+        }
+      });
+      return total;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  /* أيقونات SVG فائقة الدقة بدون أي إيموجي */
   var SVG_TRASH_MINI =
-    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M4 7h16"/>' +
-      '<path d="M9.5 4h5a1 1 0 0 1 1 1v2h-7V5a1 1 0 0 1 1-1Z"/>' +
-      '<path d="M6.5 7l.8 12.1a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9L17.5 7"/>' +
+      '<path d="M9.2 4h5.6a1 1 0 0 1 1 1v2h-7.6V5a1 1 0 0 1 1-1Z"/>' +
+      '<path d="M6.4 7l.8 12.1a2 2 0 0 0 2 1.9h5.6a2 2 0 0 0 2-1.9L17.6 7"/>' +
       '<path d="M10.2 11.2v5.3M13.8 11.2v5.3"/>' +
     '</svg>';
 
-  var SVG_TRASH_EMBLEM =
-    '<svg viewBox="0 0 48 48" width="44" height="44" fill="none">' +
+  var SVG_TRASH_LUX_EMBLEM =
+    '<svg viewBox="0 0 72 72" width="68" height="68" fill="none">' +
       '<defs>' +
-        '<linearGradient id="dxTrashGlowG" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">' +
+        '<linearGradient id="dxDelLuxRing" x1="10" y1="8" x2="62" y2="64" gradientUnits="userSpaceOnUse">' +
           '<stop offset="0%" stop-color="#fb7185"/>' +
-          '<stop offset="55%" stop-color="#e11d48"/>' +
+          '<stop offset="50%" stop-color="#e11d48"/>' +
           '<stop offset="100%" stop-color="#f3d37a"/>' +
         '</linearGradient>' +
+        '<radialGradient id="dxDelLuxBg" cx="50%" cy="45%" r="52%">' +
+          '<stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>' +
+          '<stop offset="70%" stop-color="#881337" stop-opacity="0.08"/>' +
+          '<stop offset="100%" stop-color="#090d16" stop-opacity="0"/>' +
+        '</radialGradient>' +
       '</defs>' +
-      '<circle cx="24" cy="24" r="21" stroke="url(#dxTrashGlowG)" stroke-opacity="0.35" stroke-width="1.5"/>' +
-      '<circle cx="24" cy="24" r="16.5" fill="rgba(225,29,72,0.10)" stroke="rgba(251,113,133,0.45)" stroke-width="1.2"/>' +
-      '<path d="M15.5 18h17" stroke="url(#dxTrashGlowG)" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M20.5 18v-2.2a1.8 1.8 0 0 1 1.8-1.8h3.4a1.8 1.8 0 0 1 1.8 1.8V18" stroke="url(#dxTrashGlowG)" stroke-width="1.9" stroke-linecap="round"/>' +
-      '<path d="M17.8 18l1 13.4a2.2 2.2 0 0 0 2.2 2h6a2.2 2.2 0 0 0 2.2-2L30.2 18" stroke="url(#dxTrashGlowG)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M22 22.2v6.6M26 22.2v6.6" stroke="#fda4af" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<circle cx="36" cy="36" r="34" fill="url(#dxDelLuxBg)"/>' +
+      '<circle cx="36" cy="36" r="31.5" stroke="url(#dxDelLuxRing)" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3.5 5.5" class="dx-del-spin"/>' +
+      '<circle cx="36" cy="36" r="24.5" fill="rgba(12,16,28,0.88)" stroke="url(#dxDelLuxRing)" stroke-opacity="0.7" stroke-width="1.3"/>' +
+      '<circle cx="36" cy="36" r="20.5" stroke="rgba(255,255,255,0.08)" stroke-width="0.9"/>' +
+      '<path d="M24.5 28h23" stroke="url(#dxDelLuxRing)" stroke-width="2.1" stroke-linecap="round"/>' +
+      '<path d="M30.5 28v-3a2.1 2.1 0 0 1 2.1-2.1h6.8a2.1 2.1 0 0 1 2.1 2.1v3" stroke="#f3d37a" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M27.3 28l1.4 16.5a2.6 2.6 0 0 0 2.6 2.4h9.4a2.6 2.6 0 0 0 2.6-2.4L44.7 28" stroke="url(#dxDelLuxRing)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M32.6 33.4v8.2M36 32.8v9.4M39.4 33.4v8.2" stroke="#fda4af" stroke-width="1.65" stroke-linecap="round"/>' +
+    '</svg>';
+
+  var SVG_USER_CHIP =
+    '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f3d37a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="12" cy="8.2" r="3.6"/>' +
+      '<path d="M5.2 19.6a7.2 7.2 0 0 1 13.6 0"/>' +
+    '</svg>';
+
+  var SVG_MSG_STAT =
+    '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#94a3b8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' +
+    '</svg>';
+
+  var SVG_DEVICE_STAT =
+    '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#94a3b8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/>' +
+      '<path d="M11 18.2h2"/>' +
     '</svg>';
 
   var SVG_SHIELD_INFO =
-    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f3d37a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">' +
-      '<path d="M12 2.8l7 3v5.4c0 4.8-3 8.9-7 10-4-1.1-7-5.2-7-10V5.8l7-3Z"/>' +
-      '<path d="M9.5 12.1l1.7 1.7 3.6-3.7"/>' +
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#f3d37a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">' +
+      '<path d="M12 2.6l7.2 3v5.5c0 4.9-3.1 9.1-7.2 10.3-4.1-1.2-7.2-5.4-7.2-10.3V5.6l7.2-3Z"/>' +
+      '<path d="M9.4 12.1l1.8 1.8 3.6-3.8"/>' +
     '</svg>';
 
   var SVG_CLOSE =
-    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">' +
       '<path d="M6 6l12 12M18 6L6 18"/>' +
     '</svg>';
 
   function injectStyles() {
-    if (document.getElementById("dxThreadDelStyles")) return;
+    var old = document.getElementById("dxThreadDelStyles");
+    if (old) old.remove();
     var st = document.createElement("style");
     st.id = "dxThreadDelStyles";
     st.textContent =
       ".wa-thread-item{position:relative;}" +
       ".dx-thread-del-btn{" +
         "position:relative;flex-shrink:0;width:30px;height:30px;border-radius:10px;" +
-        "border:1px solid rgba(251,113,133,0.28);" +
-        "background:linear-gradient(145deg,rgba(225,29,72,0.12),rgba(15,23,42,0.65));" +
+        "border:1px solid rgba(251,113,133,0.30);" +
+        "background:linear-gradient(145deg,rgba(225,29,72,0.14),rgba(12,17,29,0.78));" +
         "color:#fda4af;display:inline-flex;align-items:center;justify-content:center;" +
-        "cursor:pointer;margin-inline-start:6px;transition:transform .16s ease,border-color .16s ease,background .16s ease,color .16s ease,box-shadow .16s ease;" +
-        "box-shadow:0 4px 12px rgba(0,0,0,0.28);" +
+        "cursor:pointer;margin-inline-start:6px;" +
+        "transition:transform .16s ease,border-color .16s ease,background .16s ease,color .16s ease,box-shadow .16s ease;" +
+        "box-shadow:0 4px 12px rgba(0,0,0,0.32),inset 0 1px 0 rgba(255,255,255,0.08);" +
       "}" +
       ".dx-thread-del-btn:hover,.dx-thread-del-btn:active{" +
-        "transform:scale(0.95);border-color:rgba(251,113,133,0.72);" +
-        "background:linear-gradient(145deg,rgba(225,29,72,0.32),rgba(127,29,29,0.55));" +
-        "color:#ffffff;box-shadow:0 0 0 1px rgba(251,113,133,0.25),0 6px 16px rgba(225,29,72,0.32);" +
+        "transform:scale(0.94);border-color:rgba(251,113,133,0.78);" +
+        "background:linear-gradient(145deg,rgba(225,29,72,0.38),rgba(127,29,29,0.68));" +
+        "color:#ffffff;box-shadow:0 0 0 2px rgba(225,29,72,0.2),0 8px 18px rgba(225,29,72,0.35);" +
       "}" +
       "#dxDelChatModal{" +
-        "position:fixed;inset:0;z-index:2147483635;" +
-        "background:rgba(4,7,14,0.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);" +
+        "position:fixed;inset:0;z-index:2147483638;" +
+        "background:radial-gradient(circle at 50% 24%,rgba(225,29,72,0.14),rgba(3,6,12,0.88) 58%);" +
+        "backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);" +
         "display:flex;align-items:center;justify-content:center;padding:18px;" +
-        "opacity:0;animation:dxDelFade .18s ease forwards;" +
+        "opacity:0;animation:dxDelFade .2s ease forwards;" +
       "}" +
       "@keyframes dxDelFade{to{opacity:1;}}" +
+      "@keyframes dxDelPop{from{opacity:0;transform:translateY(10px) scale(0.96);}to{opacity:1;transform:translateY(0) scale(1);}}" +
+      "@keyframes dxDelSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}" +
+      ".dx-del-spin{transform-origin:36px 36px;animation:dxDelSpin 22s linear infinite;}" +
       ".dx-del-card{" +
-        "width:100%;max-width:358px;border-radius:24px;padding:24px 20px 20px;color:#f8fafc;" +
-        "background:radial-gradient(circle at 50% -10%,rgba(225,29,72,0.16),transparent 52%),linear-gradient(165deg,#0f172a,#070b13);" +
-        "border:1px solid rgba(212,175,55,0.32);" +
-        "box-shadow:0 28px 70px rgba(0,0,0,0.72),inset 0 1px 0 rgba(255,255,255,0.06);" +
-        "text-align:center;" +
+        "position:relative;overflow:hidden;width:100%;max-width:368px;border-radius:26px;padding:20px 20px 20px;color:#f8fafc;" +
+        "background:radial-gradient(circle at 50% -14%,rgba(225,29,72,0.20),transparent 54%),radial-gradient(circle at 100% 100%,rgba(212,175,55,0.08),transparent 45%),linear-gradient(170deg,#111827,#060910);" +
+        "border:1px solid rgba(212,175,55,0.30);" +
+        "box-shadow:0 32px 84px rgba(0,0,0,0.82),0 0 0 1px rgba(255,255,255,0.04),inset 0 1px 0 rgba(255,255,255,0.09);" +
+        "text-align:center;animation:dxDelPop .22s cubic-bezier(.16,1,.3,1) forwards;" +
       "}" +
+      ".dx-del-laser{" +
+        "position:absolute;top:0;left:12%;right:12%;height:1.5px;" +
+        "background:linear-gradient(90deg,transparent,rgba(251,113,133,0.9),rgba(243,211,122,0.95),rgba(251,113,133,0.9),transparent);" +
+      "}" +
+      ".dx-del-top{" +
+        "display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;" +
+      "}" +
+      ".dx-del-eyebrow{" +
+        "display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;" +
+        "border:1px solid rgba(251,113,133,0.28);background:rgba(225,29,72,0.09);" +
+        "font-size:10.5px;font-weight:800;letter-spacing:0.65px;color:#fda4af;" +
+      "}" +
+      ".dx-del-dot{" +
+        "width:6px;height:6px;border-radius:50%;background:#fb7185;box-shadow:0 0 8px rgba(251,113,133,0.9);" +
+      "}" +
+      ".dx-del-xbtn{" +
+        "width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);" +
+        "background:rgba(255,255,255,0.04);color:#cbd5e1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;" +
+      "}" +
+      ".dx-del-xbtn:hover{border-color:rgba(255,255,255,0.28);color:#fff;}" +
       ".dx-del-pill{" +
-        "display:inline-flex;align-items:center;gap:6px;margin:10px auto 12px;padding:5px 12px;" +
-        "border-radius:999px;border:1px solid rgba(243,211,122,0.35);" +
-        "background:rgba(243,211,122,0.08);color:#f3d37a;font-size:12.5px;font-weight:800;direction:ltr;" +
+        "display:inline-flex;align-items:center;gap:7px;margin:10px auto 12px;padding:6px 14px;" +
+        "border-radius:999px;border:1px solid rgba(243,211,122,0.38);" +
+        "background:linear-gradient(135deg,rgba(243,211,122,0.11),rgba(15,23,42,0.6));" +
+        "color:#f3d37a;font-size:13px;font-weight:800;direction:ltr;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);" +
+      "}" +
+      ".dx-del-stats{" +
+        "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;" +
+      "}" +
+      ".dx-del-stat{" +
+        "padding:9px 10px;border-radius:13px;border:1px solid rgba(255,255,255,0.08);" +
+        "background:rgba(255,255,255,0.03);text-align:start;" +
+      "}" +
+      ".dx-del-stat-k{" +
+        "display:flex;align-items:center;gap:5px;font-size:10.8px;color:#94a3b8;font-weight:700;" +
+      "}" +
+      ".dx-del-stat-v{" +
+        "margin-top:4px;font-size:12.6px;color:#f8fafc;font-weight:800;" +
       "}" +
       ".dx-del-note{" +
-        "display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;padding:9px 11px;" +
-        "border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);" +
-        "font-size:11.8px;color:#cbd5e1;line-height:1.45;" +
+        "display:flex;align-items:center;gap:9px;margin-top:10px;padding:10px 12px;" +
+        "border-radius:13px;border:1px solid rgba(243,211,122,0.18);" +
+        "background:linear-gradient(135deg,rgba(243,211,122,0.06),rgba(15,23,42,0.45));" +
+        "font-size:11.6px;color:#e2e8f0;line-height:1.48;text-align:start;" +
       "}" +
       ".dx-del-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}" +
       ".dx-del-btn-cancel{" +
-        "padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,0.16);" +
-        "background:rgba(255,255,255,0.05);color:#e2e8f0;font-weight:800;font-size:13px;" +
-        "cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;" +
+        "padding:12px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);" +
+        "background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.025));" +
+        "color:#e2e8f0;font-weight:800;font-size:13px;cursor:pointer;" +
+        "display:inline-flex;align-items:center;justify-content:center;gap:6px;" +
+        "transition:transform .14s ease,border-color .14s ease,background .14s ease;" +
       "}" +
+      ".dx-del-btn-cancel:active{transform:scale(0.97);}" +
       ".dx-del-btn-confirm{" +
-        "padding:11px 12px;border-radius:13px;border:1px solid rgba(251,113,133,0.68);" +
-        "background:linear-gradient(135deg,#e11d48,#9f1239);color:#ffffff;font-weight:800;font-size:13px;" +
-        "cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;" +
-        "box-shadow:0 8px 22px rgba(225,29,72,0.34);" +
-      "}";
+        "padding:12px 12px;border-radius:14px;border:1px solid rgba(251,113,133,0.72);" +
+        "background:linear-gradient(135deg,#e11d48 0%,#be123c 55%,#881337 100%);" +
+        "color:#ffffff;font-weight:800;font-size:13px;cursor:pointer;" +
+        "display:inline-flex;align-items:center;justify-content:center;gap:6px;" +
+        "box-shadow:0 10px 26px rgba(225,29,72,0.38),inset 0 1px 0 rgba(255,255,255,0.22);" +
+        "transition:transform .14s ease,filter .14s ease;" +
+      "}" +
+      ".dx-del-btn-confirm:active{transform:scale(0.97);filter:brightness(1.08);}";
     document.head.appendChild(st);
   }
 
@@ -30215,7 +30346,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       var curId = getActiveId();
       var me = (curId && typeof findAccountById === "function") ? findAccountById(curId) : null;
 
-      /* 1) حذف سجل الرسائل لهذا الطرف فقط من loadChats */
       if (me && typeof loadChats === "function" && typeof saveChats === "function") {
         var all = loadChats() || {};
         var myKey = normKey(me.username || me.usernameKey);
@@ -30238,7 +30368,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (changed) saveChats(all);
       }
 
-      /* 2) إزالة الطرف من remotePeers حتى لا يعود للظهور */
       if (me && typeof loadUserVaultData === "function" && typeof saveUserVaultData === "function") {
         var d = loadUserVaultData(me.id);
         if (d && Array.isArray(d.remotePeers)) {
@@ -30252,7 +30381,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         }
       }
 
-      /* 3) إذا كانت هي المحادثة المفتوحة حالياً صفّرها */
       try {
         if (typeof activeChatPartnerUser !== "undefined" && normKey(activeChatPartnerUser) === tKey) {
           activeChatPartnerUser = "";
@@ -30260,7 +30388,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         }
       } catch (e) {}
 
-      /* 4) إزالة الصف فوراً وتحديث القائمة */
       if (rowEl && rowEl.parentNode) rowEl.remove();
       if (typeof renderWaThreads === "function") renderWaThreads();
       else if (typeof window.renderWaThreads === "function") window.renderWaThreads();
@@ -30274,16 +30401,33 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (old) old.remove();
     injectStyles();
     var lang = getLangKey();
+    var msgTotal = countMessagesForUser(uname);
+    var countText = msgTotal > 0 ? String(msgTotal) : tr("emptyCount");
 
     var modal = document.createElement("div");
     modal.id = "dxDelChatModal";
     modal.dir = lang === "ar" ? "rtl" : "ltr";
     modal.innerHTML =
       '<div class="dx-del-card">' +
-        '<div style="display:flex;justify-content:center;margin-bottom:10px;">' + SVG_TRASH_EMBLEM + '</div>' +
-        '<div style="font-size:17px;font-weight:900;letter-spacing:0.2px;">' + esc(tr("title")) + '</div>' +
-        '<div class="dx-del-pill">@' + esc(uname) + '</div>' +
-        '<div style="font-size:13px;line-height:1.58;color:#cbd5e1;">' + esc(tr("desc")) + '</div>' +
+        '<div class="dx-del-laser"></div>' +
+        '<div class="dx-del-top">' +
+          '<span class="dx-del-eyebrow"><span class="dx-del-dot"></span><span>' + esc(tr("eyebrow")) + '</span></span>' +
+          '<button type="button" id="dxDelXBtn" class="dx-del-xbtn" aria-label="' + esc(tr("cancel")) + '">' + SVG_CLOSE + '</button>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:center;margin:2px 0 8px;">' + SVG_TRASH_LUX_EMBLEM + '</div>' +
+        '<div style="font-size:18px;font-weight:900;letter-spacing:0.1px;">' + esc(tr("title")) + '</div>' +
+        '<div class="dx-del-pill">' + SVG_USER_CHIP + '<span>@' + esc(uname) + '</span></div>' +
+        '<div style="font-size:12.8px;line-height:1.58;color:#cbd5e1;">' + esc(tr("desc")) + '</div>' +
+        '<div class="dx-del-stats">' +
+          '<div class="dx-del-stat">' +
+            '<div class="dx-del-stat-k">' + SVG_MSG_STAT + '<span>' + esc(tr("msgCount")) + '</span></div>' +
+            '<div class="dx-del-stat-v">' + esc(countText) + '</div>' +
+          '</div>' +
+          '<div class="dx-del-stat">' +
+            '<div class="dx-del-stat-k">' + SVG_DEVICE_STAT + '<span>' + esc(tr("scopeLabel")) + '</span></div>' +
+            '<div class="dx-del-stat-v">' + esc(tr("scopeVal")) + '</div>' +
+          '</div>' +
+        '</div>' +
         '<div class="dx-del-note">' + SVG_SHIELD_INFO + '<span>' + esc(tr("note")) + '</span></div>' +
         '<div class="dx-del-actions">' +
           '<button type="button" id="dxDelCancelBtn" class="dx-del-btn-cancel">' + SVG_CLOSE + '<span>' + esc(tr("cancel")) + '</span></button>' +
@@ -30293,15 +30437,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
     document.body.appendChild(modal);
 
-    modal.addEventListener("click", function (ev) {
-      if (ev.target === modal) modal.remove();
-    });
+    function closeModal() { modal.remove(); }
+    modal.addEventListener("click", function (ev) { if (ev.target === modal) closeModal(); });
+    var xBtn = document.getElementById("dxDelXBtn");
+    if (xBtn) xBtn.onclick = closeModal;
     var cancelBtn = document.getElementById("dxDelCancelBtn");
-    if (cancelBtn) cancelBtn.onclick = function () { modal.remove(); };
+    if (cancelBtn) cancelBtn.onclick = closeModal;
     var confirmBtn = document.getElementById("dxDelConfirmBtn");
     if (confirmBtn) {
       confirmBtn.onclick = function () {
-        modal.remove();
+        closeModal();
         deleteConversation(uname, rowEl);
       };
     }
@@ -30330,7 +30475,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   }
 
-  /* اعتراض النقرة على زر السلة فقط (بدون فتح المحادثة) */
   document.addEventListener("click", function (e) {
     var delBtn = e.target && e.target.closest ? e.target.closest(".dx-thread-del-btn") : null;
     if (!delBtn) return;
