@@ -30543,6 +30543,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   var CTRL_URL = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/admin-control";
   var SEEN_KEY = "dx_seen_notices_v1";
   var lastRun = 0;
+  var lastSyncedId = "";
 
   function parseMeta(rawBio) {
     var s = String(rawBio || "").trim();
@@ -30637,64 +30638,79 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .catch(function () {});
   }
 
-  function syncAll() {
-    var now = Date.now();
-    if (now - lastRun < 20000) return;
-    lastRun = now;
-
+  function syncAll(force) {
     var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId) || "";
-    var username = "";
-    var arr = null;
-    var idx = -1;
+    var now = Date.now();
+    var idChanged = !!curId && curId !== lastSyncedId;
+    if (!force && !idChanged && now - lastRun < 15000) return;
 
-    if (typeof loadAccounts === "function" && curId) {
-      arr = loadAccounts();
-      idx = arr.findIndex(function (a) { return a && a.id === curId; });
-      if (idx !== -1 && arr[idx]) username = String(arr[idx].username || "").replace(/^@+/, "");
+    var arr = (typeof loadAccounts === "function") ? loadAccounts() : [];
+    if (!Array.isArray(arr) || arr.length === 0) return;
+
+    var username = "";
+    if (curId) {
+      var curAcc = arr.find(function (a) { return a && a.id === curId; });
+      if (curAcc) username = String(curAcc.username || "").replace(/^@+/, "");
+      lastSyncedId = curId;
     }
 
+    lastRun = now;
     syncAdminControl(curId, username);
 
-    if (!curId || idx === -1 || typeof saveAccounts !== "function") return;
-    var acc = arr[idx];
+    if (typeof saveAccounts !== "function") return;
+    var ids = arr.map(function (a) { return a && a.id; }).filter(Boolean);
+    if (ids.length === 0) return;
 
-    fetch(SB_URL + "/rest/v1/dx_profiles?id=eq." + encodeURIComponent(curId) + "&select=id,verified,followers_count,bio&limit=1", {
+    var idFilter = "in.(" + ids.map(function (id) { return '"' + String(id).replace(/"/g, "") + '"'; }).join(",") + ")";
+    fetch(SB_URL + "/rest/v1/dx_profiles?id=" + encodeURIComponent(idFilter) + "&select=id,verified,followers_count,bio", {
       headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
     })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
-        if (!Array.isArray(rows) || !rows[0]) return;
-        var row = rows[0];
-        var meta = parseMeta(row.bio);
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        var freshArr = loadAccounts();
+        if (!Array.isArray(freshArr) || freshArr.length === 0) return;
         var changed = false;
+        var activeAcc = null;
 
-        function setIfDiff(key, val) {
-          if (acc[key] !== val) { acc[key] = val; changed = true; }
-        }
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i];
+          if (!row || !row.id) continue;
+          var idx = freshArr.findIndex(function (a) { return a && a.id === row.id; });
+          if (idx === -1) continue;
+          var acc = freshArr[idx];
+          var meta = parseMeta(row.bio);
 
-        if (typeof row.verified === "boolean") setIfDiff("verified", row.verified);
-        if ("isProtected" in meta) setIfDiff("isProtected", !!meta.isProtected);
-        if ("isFake" in meta) setIfDiff("isFake", !!meta.isFake);
-        if ("impersonating" in meta) setIfDiff("impersonating", !!meta.impersonating);
-        if ("banned" in meta) {
-          setIfDiff("banned", !!meta.banned);
-          if (meta.banned) showBanScreen();
+          function setIfDiff(key, val) {
+            if (acc[key] !== val) { acc[key] = val; changed = true; }
+          }
+
+          if (typeof row.verified === "boolean") setIfDiff("verified", row.verified);
+          if ("isProtected" in meta) setIfDiff("isProtected", !!meta.isProtected);
+          if ("isFake" in meta) setIfDiff("isFake", !!meta.isFake);
+          if ("impersonating" in meta) setIfDiff("impersonating", !!meta.impersonating);
+          if ("banned" in meta) {
+            setIfDiff("banned", !!meta.banned);
+            if (meta.banned && row.id === curId) showBanScreen();
+          }
+          if ("restrictedUntil" in meta) setIfDiff("restrictedUntil", Number(meta.restrictedUntil) || 0);
+
+          freshArr[idx] = acc;
+          if (row.id === curId) activeAcc = acc;
         }
-        if ("restrictedUntil" in meta) setIfDiff("restrictedUntil", Number(meta.restrictedUntil) || 0);
 
         if (changed) {
-          arr[idx] = acc;
-          saveAccounts(arr);
-          if (typeof updateDashboardHeaderUI === "function") updateDashboardHeaderUI(acc);
+          saveAccounts(freshArr);
+          if (activeAcc && typeof updateDashboardHeaderUI === "function") updateDashboardHeaderUI(activeAcc);
         }
       })
       .catch(function () {});
   }
 
-  setTimeout(syncAll, 200);
-  setInterval(syncAll, 20000);
+  setTimeout(function () { syncAll(true); }, 200);
+  setInterval(function () { syncAll(false); }, 5000);
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) syncAll();
+    if (!document.hidden) syncAll(true);
   });
 })();
 </script>
