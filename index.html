@@ -29191,19 +29191,194 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="dx-all-ui-fixes">
 (function () {
-  if (window.__DX_ALL_UI_FIXES_V5__) return;
-  window.__DX_ALL_UI_FIXES_V5__ = true;
+  if (window.__DX_ALL_UI_FIXES_V7__) return;
+  window.__DX_ALL_UI_FIXES_V7__ = true;
+
+  /* منع طلب موافقة المالك على نفس الجهاز لمجرد فتح تبويب ثاني (الأجهزة الغريبة تبقى محمية 100%) */
+  window.isOwnerActiveInAnotherTab = function () { return false; };
 
   var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
   var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
   var D1_API = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/profiles";
   var REAL_BASE = "https://dark-x-pro.pages.dev/?u=";
-  var PENDING_KEY = "dx_pending_open_user_v5";
+  var PENDING_KEY = "dx_pending_open_user_v7";
   var PENDING_TTL_MS = 15 * 60 * 1000;
   var FAKE_RE = /https?:\/\/(?:www\.)?dark-x\.app\/@?([^\s\/?#"'<>]+)/gi;
   var lastQrText = "";
   var lastQrFg = "";
+
+  var PUB_I18N = {
+    ar: {
+      loading: "جارٍ فحص وتوثيق الحساب",
+      notFoundTitle: "تعذّر العثور على الحساب",
+      notFoundDesc: "تأكد من اتصال الإنترنت أو من صحة اسم المستخدم ثم أعد المحاولة.",
+      retry: "إعادة المحاولة",
+      openApp: "فتح الحساب داخل التطبيق",
+      close: "إغلاق",
+      followers: "المتابعون",
+      status: "حالة التوثيق",
+      handleCopied: "تم نسخ المعرّف",
+      officialTitle: "حساب رسمي موثّق",
+      officialSub: "هوية معتمدة داخل منصة DARK_X",
+      verifiedTitle: "حساب موثّق",
+      verifiedSub: "تم التحقق من هوية هذا الحساب",
+      bannedTitle: "حساب موقوف / محظور",
+      bannedSub: "تم تقييد هذا الحساب من الإدارة",
+      warnTitle: "تنبيه: غير موثّق (اسم مشابه لرسمي)",
+      warnSub: "تحقق من الحساب الرسمي قبل مشاركة أي معلومات",
+      memberTitle: "حساب عضو — غير موثّق",
+      memberSub: "لا يحمل شارة التوثيق الرسمية حالياً",
+      protectedTag: "حماية مفعّلة",
+      loginHint: "سجّل دخول أو أنشئ حساباً لفتح الحساب تلقائياً",
+      qrSaved: "تم حفظ كود QR بالرابط الصحيح",
+      linkCopied: "تم نسخ الرابط الصحيح"
+    },
+    en: {
+      loading: "Verifying account identity",
+      notFoundTitle: "Account Not Found",
+      notFoundDesc: "Check your internet connection or username and try again.",
+      retry: "Retry",
+      openApp: "Open in App",
+      close: "Close",
+      followers: "Followers",
+      status: "Verification",
+      handleCopied: "Handle copied",
+      officialTitle: "Official Verified Account",
+      officialSub: "Approved identity on DARK_X",
+      verifiedTitle: "Verified Account",
+      verifiedSub: "Identity confirmed on DARK_X",
+      bannedTitle: "Suspended Account",
+      bannedSub: "Restricted by platform administration",
+      warnTitle: "Warning: Unverified Lookalike",
+      warnSub: "Verify the official handle before trusting this account",
+      memberTitle: "Member Account — Unverified",
+      memberSub: "No official verification badge",
+      protectedTag: "Protected",
+      loginHint: "Sign in or create an account to open it automatically",
+      qrSaved: "QR image saved with real link",
+      linkCopied: "Link copied"
+    },
+    fr: {
+      loading: "Vérification du compte",
+      notFoundTitle: "Compte introuvable",
+      notFoundDesc: "Vérifiez votre connexion ou l'identifiant et réessayez.",
+      retry: "Réessayer",
+      openApp: "Ouvrir dans l'app",
+      close: "Fermer",
+      followers: "Abonnés",
+      status: "Vérification",
+      handleCopied: "Identifiant copié",
+      officialTitle: "Compte officiel vérifié",
+      officialSub: "Identité approuvée sur DARK_X",
+      verifiedTitle: "Compte vérifié",
+      verifiedSub: "Identité confirmée",
+      bannedTitle: "Compte suspendu",
+      bannedSub: "Restreint par la modération",
+      warnTitle: "Attention : non vérifié (nom similaire)",
+      warnSub: "Vérifiez le compte officiel avant d'interagir",
+      memberTitle: "Compte membre — non vérifié",
+      memberSub: "Sans badge de vérification officiel",
+      protectedTag: "Protégé",
+      loginHint: "Connectez-vous pour ouvrir ce compte automatiquement",
+      qrSaved: "QR enregistré avec le lien officiel",
+      linkCopied: "Lien copié"
+    },
+    ru: {
+      loading: "Проверка подлинности аккаунта",
+      notFoundTitle: "Аккаунт не найден",
+      notFoundDesc: "Проверьте интернет или имя пользователя и повторите попытку.",
+      retry: "Повторить",
+      openApp: "Открыть в приложении",
+      close: "Закрыть",
+      followers: "Подписчики",
+      status: "Статус",
+      handleCopied: "Ник скопирован",
+      officialTitle: "Официальный подтверждённый",
+      officialSub: "Подтверждённая личность DARK_X",
+      verifiedTitle: "Подтверждённый аккаунт",
+      verifiedSub: "Личность подтверждена",
+      bannedTitle: "Аккаунт заблокирован",
+      bannedSub: "Ограничен администрацией",
+      warnTitle: "Внимание: не подтверждён (похожее имя)",
+      warnSub: "Проверьте официальный аккаунт перед общением",
+      memberTitle: "Аккаунт участника — без галочки",
+      memberSub: "Нет официального значка проверки",
+      protectedTag: "Под защитой",
+      loginHint: "Войдите, чтобы открыть аккаунт автоматически",
+      qrSaved: "QR сохранён с верной ссылкой",
+      linkCopied: "Ссылка скопирована"
+    },
+    de: {
+      loading: "Konto wird geprüft",
+      notFoundTitle: "Konto nicht gefunden",
+      notFoundDesc: "Prüfe deine Verbindung oder den Benutzernamen und versuche es erneut.",
+      retry: "Erneut versuchen",
+      openApp: "In der App öffnen",
+      close: "Schließen",
+      followers: "Follower",
+      status: "Status",
+      handleCopied: "Name kopiert",
+      officialTitle: "Offiziell verifiziert",
+      officialSub: "Geprüfte Identität bei DARK_X",
+      verifiedTitle: "Verifiziertes Konto",
+      verifiedSub: "Identität bestätigt",
+      bannedTitle: "Konto gesperrt",
+      bannedSub: "Von der Verwaltung eingeschränkt",
+      warnTitle: "Warnung: nicht verifiziert (ähnlicher Name)",
+      warnSub: "Prüfe das offizielle Konto vor dem Vertrauen",
+      memberTitle: "Mitgliedskonto — nicht verifiziert",
+      memberSub: "Kein offizielles Verifizierungsabzeichen",
+      protectedTag: "Geschützt",
+      loginHint: "Melde dich an, um das Konto automatisch zu öffnen",
+      qrSaved: "QR mit echtem Link gespeichert",
+      linkCopied: "Link kopiert"
+    },
+    tr: {
+      loading: "Hesap doğrulanıyor",
+      notFoundTitle: "Hesap bulunamadı",
+      notFoundDesc: "İnternet bağlantınızı veya kullanıcı adını kontrol edip tekrar deneyin.",
+      retry: "Tekrar Dene",
+      openApp: "Uygulamada Aç",
+      close: "Kapat",
+      followers: "Takipçi",
+      status: "Doğrulama",
+      handleCopied: "Kullanıcı adı kopyalandı",
+      officialTitle: "Resmi Onaylı Hesap",
+      officialSub: "DARK_X onaylı kimlik",
+      verifiedTitle: "Onaylı Hesap",
+      verifiedSub: "Kimlik doğrulandı",
+      bannedTitle: "Askıya Alınmış Hesap",
+      bannedSub: "Yönetim tarafından kısıtlandı",
+      warnTitle: "Uyarı: Onaysız benzer isim",
+      warnSub: "Güvenmeden önce resmi hesabı kontrol edin",
+      memberTitle: "Üye Hesabı — Onaysız",
+      memberSub: "Resmi doğrulama rozeti yok",
+      protectedTag: "Korumalı",
+      loginHint: "Hesabı otomatik açmak için giriş yapın",
+      qrSaved: "QR doğru bağlantıyla kaydedildi",
+      linkCopied: "Bağlantı kopyalandı"
+    }
+  };
+
+  function getLangKey() {
+    try {
+      var raw = (
+        (typeof currentLang !== "undefined" && currentLang) ||
+        document.documentElement.getAttribute("lang") ||
+        localStorage.getItem("dx_lang") ||
+        localStorage.getItem("darkx_lang") ||
+        localStorage.getItem("lang") ||
+        "ar"
+      );
+      var k = String(raw).toLowerCase().slice(0, 2);
+      return PUB_I18N[k] ? k : "ar";
+    } catch (e) { return "ar"; }
+  }
+  function tp(k) {
+    var l = getLangKey();
+    return (PUB_I18N[l] && PUB_I18N[l][k]) || PUB_I18N.ar[k];
+  }
 
   function normKey(v) { return String(v || "").trim().replace(/^@+/, "").toLowerCase(); }
   function esc(s) {
@@ -29271,7 +29446,49 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return Promise.resolve();
   }
 
-  /* 1) رابط المشاركة + QR + النسخ + الحفظ (يدعم dx-open بدون لمس window.fetch) */
+  function getStatusMeta(profile) {
+    var uname = normKey(profile.username || "");
+    var fname = String(profile.full_name || "").toLowerCase();
+    var isVerified = !!profile.verified;
+    var isBanned = !!(profile.banned || profile.is_banned);
+    var isOfficial = isVerified && (uname === "dark_x" || uname === "darkx" || uname === "dark_x_official");
+    var looksOfficial = /dark[_.-]?x|official|support|admin|رسمي|الدعم|الادارة|الإدارة/.test(uname + " " + fname);
+
+    if (isBanned) {
+      return {
+        tone: "danger", accent: "#fb7185", border: "rgba(251,113,133,0.52)", bg: "rgba(225,29,72,0.12)", glow: "rgba(225,29,72,0.22)",
+        title: tp("bannedTitle"), sub: tp("bannedSub"),
+        icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.8 2 16.2 2 22 7.8 22 16.2 16.2 22 7.8 22 2 16.2 2 7.8 7.8 2"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'
+      };
+    }
+    if (isOfficial) {
+      return {
+        tone: "official", accent: "#f3d37a", border: "rgba(243,211,122,0.62)", bg: "rgba(212,175,55,0.13)", glow: "rgba(212,175,55,0.28)",
+        title: tp("officialTitle"), sub: tp("officialSub"),
+        icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M12 2.2l2.5 2.1 3.3-.2 1.1 3.1 2.9 1.6-.9 3.2.9 3.2-2.9 1.6-1.1 3.1-3.3-.2L12 21.8l-2.5-2.1-3.3.2-1.1-3.1-2.9-1.6.9-3.2-.9-3.2 2.9-1.6 1.1-3.1 3.3.2L12 2.2Z" fill="#d4af37" stroke="#fef08a" stroke-width="1"/><path d="M8.7 12.2l2.2 2.2 4.6-4.7" stroke="#090d16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      };
+    }
+    if (isVerified) {
+      return {
+        tone: "verified", accent: "#38bdf8", border: "rgba(56,189,248,0.58)", bg: "rgba(14,165,233,0.12)", glow: "rgba(56,189,248,0.24)",
+        title: tp("verifiedTitle"), sub: tp("verifiedSub"),
+        icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M12 2.2l2.5 2.1 3.3-.2 1.1 3.1 2.9 1.6-.9 3.2.9 3.2-2.9 1.6-1.1 3.1-3.3-.2L12 21.8l-2.5-2.1-3.3.2-1.1-3.1-2.9-1.6.9-3.2-.9-3.2 2.9-1.6 1.1-3.1 3.3.2L12 2.2Z" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1"/><path d="M8.7 12.2l2.2 2.2 4.6-4.7" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      };
+    }
+    if (looksOfficial) {
+      return {
+        tone: "warn", accent: "#fbbf24", border: "rgba(251,191,36,0.55)", bg: "rgba(245,158,11,0.12)", glow: "rgba(245,158,11,0.22)",
+        title: tp("warnTitle"), sub: tp("warnSub"),
+        icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l9.2 16.3a1.3 1.3 0 0 1-1.1 1.9H3.9a1.3 1.3 0 0 1-1.1-1.9L12 3.2Z"/><path d="M12 9.5v4.5M12 17.3h.01"/></svg>'
+      };
+    }
+    return {
+      tone: "member", accent: "#94a3b8", border: "rgba(148,163,184,0.34)", bg: "rgba(148,163,184,0.08)", glow: "rgba(212,175,55,0.16)",
+      title: tp("memberTitle"), sub: tp("memberSub"),
+      icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7 3v5.4c0 4.8-3 8.9-7 10-4-1.1-7-5.2-7-10V5.8l7-3Z"/><path d="M9.5 12h5"/></svg>'
+    };
+  }
+
   function toRealUrl(str) {
     return String(str || "").replace(FAKE_RE, function (_, user) {
       try { return REAL_BASE + encodeURIComponent(decodeURIComponent(user).replace(/^@+/, "")); }
@@ -29327,8 +29544,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         var pick = document.getElementById("dxShPick");
         var fg = (pick && pick.value) || "#f3d37a";
         if (fixed !== lastQrText || fg !== lastQrFg) {
-          lastQrText = fixed;
-          lastQrFg = fg;
+          lastQrText = fixed; lastQrFg = fg;
           drawQrOnCanvas(document.getElementById("dxShQr"), fixed, fg, "#0b0f17", 220);
         }
       }
@@ -29383,11 +29599,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         var linkEl = document.getElementById("dxShLink");
         var txt = toRealUrl(linkEl ? (linkEl.textContent || "").trim() : "");
         if (txt) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          copyTextSafe(txt).then(function () {
-            if (typeof showToast === "function") showToast("تم نسخ الرابط الصحيح", "success");
-          });
+          e.preventDefault(); e.stopImmediatePropagation();
+          copyTextSafe(txt).then(function () { if (typeof showToast === "function") showToast(tp("linkCopied"), "success"); });
         }
         return;
       }
@@ -29399,9 +29612,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       var fixedLink = toRealUrl(raw);
       if (!fixedLink) return;
 
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
+      e.preventDefault(); e.stopImmediatePropagation();
       var nameEl = document.getElementById("dxShName");
       var handleEl = document.getElementById("dxShHandle");
       var pick = document.getElementById("dxShPick");
@@ -29420,16 +29631,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       ctx.strokeStyle = fg; ctx.lineWidth = 5;
       if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(14, 14, 732, 892, 34); ctx.stroke(); }
       else { ctx.strokeRect(14, 14, 732, 892); }
-
       ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.font = "800 34px Cairo, sans-serif";
       ctx.fillText(name, 380, 102, 640);
       ctx.fillStyle = fg; ctx.font = "700 22px monospace";
       ctx.fillText("@" + uname, 380, 142, 640);
-
       var qrTmp = document.createElement("canvas");
       drawQrOnCanvas(qrTmp, fixedLink, fg, bg, 520);
       ctx.drawImage(qrTmp, 120, 190, 520, 520);
-
       ctx.fillStyle = fg; ctx.font = "700 21px monospace";
       ctx.fillText(fixedLink, 380, 785, 640);
       ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "800 18px sans-serif";
@@ -29439,11 +29647,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       a.href = out.toDataURL("image/png");
       a.download = "DARK_X_SHARE_" + uname + ".png";
       a.click();
-      if (typeof showToast === "function") showToast("تم حفظ كود QR بالرابط الصحيح", "success");
+      if (typeof showToast === "function") showToast(tp("qrSaved"), "success");
     } catch (err) {}
   }, true);
 
-  /* 2) فتح حساب الشخص تلقائياً في البحث بعد الدخول/التسجيل */
   function openUserInAppSearch(uname) {
     var clean = String(uname || "").trim().replace(/^@+/, "");
     if (!clean) return false;
@@ -29456,9 +29663,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
       setTimeout(function () {
         var box = document.getElementById("dashUserSearchResult");
-        if (box && typeof box.scrollIntoView === "function") {
-          box.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+        if (box && typeof box.scrollIntoView === "function") box.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 280);
       return true;
     } catch (e) { return false; }
@@ -29473,15 +29678,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
   setInterval(flushPendingUserAfterLogin, 700);
 
-  /* 3) بطاقة ?u=username: Supabase أولاً، ثم Cloudflare D1 عند التعذّر أو نفاد الرصيد */
   function safePublicBio(rawBio) {
     var s = String(rawBio || "").trim();
     if (!s) return "";
     if (s.charAt(0) === "{") {
-      try {
-        var obj = JSON.parse(s);
-        return String(obj.text || obj.about || obj.note || obj.bio || "").trim();
-      } catch (e) { return ""; }
+      try { var obj = JSON.parse(s); return String(obj.text || obj.about || obj.note || obj.bio || "").trim(); }
+      catch (e) { return ""; }
     }
     return s;
   }
@@ -29501,8 +29703,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function clearUrlUserParam() {
     try {
-      var u = new URL(location.href);
-      u.searchParams.delete("u");
+      var u = new URL(location.href); u.searchParams.delete("u");
       history.replaceState({}, "", u.pathname + u.search + u.hash);
     } catch (e) {}
   }
@@ -29512,7 +29713,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (old) old.remove();
     var wrap = document.createElement("div");
     wrap.id = "dxPublicProfileOverlay";
-    wrap.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:rgba(5,8,14,0.94);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit;direction:rtl;";
+    wrap.dir = getLangKey() === "ar" ? "rtl" : "ltr";
+    wrap.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:radial-gradient(circle at 50% 20%,rgba(212,175,55,0.12),rgba(4,7,14,0.96) 55%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit;";
     document.body.appendChild(wrap);
     return wrap;
   }
@@ -29520,10 +29722,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function showLoadingOverlay(uname) {
     var wrap = ensureOverlayShell();
     wrap.innerHTML =
-      '<div style="width:100%;max-width:340px;background:linear-gradient(160deg,#0f172a,#090d16);border:1px solid rgba(212,175,55,0.32);border-radius:22px;padding:28px 20px;color:#f8fafc;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
-        '<div style="width:38px;height:38px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(243,211,122,0.22);border-top-color:#f3d37a;"></div>' +
-        '<div style="font-size:15px;font-weight:800;">جارٍ تحميل حساب @' + esc(uname) + '...</div>' +
-        '<button id="dxPubCloseOnly" type="button" style="margin-top:16px;padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#cbd5e1;font-size:12.5px;cursor:pointer;">إغلاق</button>' +
+      '<div style="width:100%;max-width:350px;background:linear-gradient(165deg,#0f172a,#070b13);border:1px solid rgba(212,175,55,0.34);border-radius:26px;padding:30px 22px;color:#f8fafc;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,0.72);">' +
+        '<svg viewBox="0 0 48 48" width="44" height="44" style="margin:0 auto 14px;display:block;"><circle cx="24" cy="24" r="19" fill="none" stroke="rgba(243,211,122,0.18)" stroke-width="3"/><path d="M24 5a19 19 0 0 1 19 19" fill="none" stroke="#f3d37a" stroke-width="3" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 24 24" to="360 24 24" dur="0.9s" repeatCount="indefinite"/></path></svg>' +
+        '<div style="font-size:15px;font-weight:800;">' + esc(tp("loading")) + '</div>' +
+        '<div style="margin-top:6px;font-size:13px;color:#f3d37a;direction:ltr;">@' + esc(uname) + '</div>' +
+        '<button id="dxPubCloseOnly" type="button" style="margin-top:18px;padding:8px 20px;border-radius:11px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#cbd5e1;font-size:12.5px;font-weight:700;cursor:pointer;">' + esc(tp("close")) + '</button>' +
       '</div>';
     var closeBtn = document.getElementById("dxPubCloseOnly");
     if (closeBtn) closeBtn.onclick = function () { wrap.remove(); clearUrlUserParam(); };
@@ -29532,12 +29735,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function showNotFoundOverlay(uname, onRetry) {
     var wrap = ensureOverlayShell();
     wrap.innerHTML =
-      '<div style="width:100%;max-width:340px;background:linear-gradient(160deg,#0f172a,#090d16);border:1px solid rgba(251,113,133,0.35);border-radius:22px;padding:26px 20px;color:#f8fafc;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
-        '<div style="font-size:16px;font-weight:800;margin-bottom:8px;">تعذّر العثور على @' + esc(uname) + '</div>' +
-        '<div style="font-size:12.5px;color:#94a3b8;line-height:1.55;">تأكد من اتصال الإنترنت أو من صحة اسم المستخدم ثم أعد المحاولة.</div>' +
+      '<div style="width:100%;max-width:356px;background:linear-gradient(165deg,#0f172a,#070b13);border:1px solid rgba(251,113,133,0.42);border-radius:26px;padding:28px 22px;color:#f8fafc;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,0.72);">' +
+        '<div style="width:52px;height:52px;margin:0 auto 12px;border-radius:16px;border:1px solid rgba(251,113,133,0.45);background:rgba(225,29,72,0.12);display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg></div>' +
+        '<div style="font-size:16px;font-weight:900;margin-bottom:6px;">' + esc(tp("notFoundTitle")) + '</div>' +
+        '<div style="font-size:13px;color:#f3d37a;direction:ltr;margin-bottom:8px;">@' + esc(uname) + '</div>' +
+        '<div style="font-size:12.5px;color:#94a3b8;line-height:1.55;">' + esc(tp("notFoundDesc")) + '</div>' +
         '<div style="margin-top:18px;display:flex;flex-direction:column;gap:8px;">' +
-          '<button id="dxPubRetryBtn" type="button" style="width:100%;padding:10px;border-radius:12px;border:1px solid #d4af37;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:800;font-size:13.5px;cursor:pointer;">إعادة المحاولة</button>' +
-          '<button id="dxPubCloseOnly" type="button" style="width:100%;padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer;">فتح التطبيق</button>' +
+          '<button id="dxPubRetryBtn" type="button" style="width:100%;padding:11px;border-radius:13px;border:1px solid #d4af37;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:800;font-size:13.5px;cursor:pointer;">' + esc(tp("retry")) + '</button>' +
+          '<button id="dxPubCloseOnly" type="button" style="width:100%;padding:10px;border-radius:13px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer;">' + esc(tp("close")) + '</button>' +
         '</div>' +
       '</div>';
     var retryBtn = document.getElementById("dxPubRetryBtn");
@@ -29553,37 +29758,39 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       var followers = Number(profile.followers_count || 0).toLocaleString();
       var avatar = String(profile.avatar_url || "").trim();
       var bioTxt = safePublicBio(profile.bio);
-      var verified = !!profile.verified;
+      var meta = getStatusMeta(profile);
+      var isProtected = !!(profile.is_protected || profile.verified);
 
       var wrap = ensureOverlayShell();
-      var avaHtml = avatar
-        ? '<img src="' + esc(avatar) + '" alt="" style="width:86px;height:86px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;box-shadow:0 8px 24px rgba(0,0,0,0.45);">'
-        : '<div style="width:86px;height:86px;border-radius:50%;border:2px solid #d4af37;background:rgba(212,175,55,0.12);color:#f3d37a;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;">' + esc(fullName.charAt(0).toUpperCase()) + '</div>';
-      var badgeHtml = verified
-        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="#38bdf8" style="vertical-align:middle;flex-shrink:0;"><path d="M12 2l2.4 2.4L17.8 4l.4 3.4L21 9.8l-1.8 3.2L20 16.4l-3.2 1.2L15 21l-3-1.4L9 21l-1.8-3.4L4 16.4l.8-3.4L3 9.8l2.8-2.4L6.2 4l3.4.4L12 2zm-1.2 12.6l5-5-1.2-1.2-3.8 3.8-1.8-1.8-1.2 1.2 3 3z"/></svg>'
+      var avaInner = avatar
+        ? '<img src="' + esc(avatar) + '" alt="" style="width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;">'
+        : '<div style="width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(243,211,122,0.2),rgba(15,23,42,0.95));color:#f3d37a;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;">' + esc(fullName.charAt(0).toUpperCase()) + '</div>';
+
+      var protectedChip = isProtected
+        ? '<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(52,211,153,0.42);background:rgba(16,185,129,0.1);color:#6ee7b7;font-size:11.5px;font-weight:800;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7 3v5.4c0 4.8-3 8.9-7 10-4-1.1-7-5.2-7-10V5.8l7-3Z"/><path d="M9.5 12.1l1.7 1.7 3.6-3.7"/></svg>' + esc(tp("protectedTag")) + '</span>'
         : '';
 
       wrap.innerHTML =
-        '<div style="width:100%;max-width:360px;background:linear-gradient(160deg,#0f172a,#090d16);border:1px solid rgba(212,175,55,0.38);border-radius:22px;padding:26px 20px;color:#f8fafc;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
-          '<div style="display:flex;justify-content:center;margin-bottom:14px;">' + avaHtml + '</div>' +
-          '<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px;font-weight:800;"><span>' + esc(fullName) + '</span>' + badgeHtml + '</div>' +
-          '<div style="margin-top:4px;font-size:13.5px;color:#f3d37a;direction:ltr;">@' + esc(uname) + '</div>' +
-          (bioTxt ? '<div style="margin-top:12px;font-size:13px;line-height:1.55;color:#cbd5e1;">' + esc(bioTxt) + '</div>' : '') +
-          '<div style="margin:18px auto 0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);display:inline-flex;gap:8px;align-items:center;font-size:13px;"><span style="color:#94a3b8;">المتابعون:</span><strong style="color:#f8fafc;">' + esc(followers) + '</strong></div>' +
-          '<div style="margin-top:20px;display:flex;flex-direction:column;gap:9px;">' +
-            '<button id="dxPubOpenApp" type="button" style="width:100%;padding:11px;border-radius:12px;border:1px solid #d4af37;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:800;font-size:14px;cursor:pointer;">فتح الحساب داخل التطبيق</button>' +
-            '<button id="dxPubCloseOnly" type="button" style="width:100%;padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer;">إغلاق</button>' +
-          '</div>' +
+        '<div style="width:100%;max-width:374px;background:radial-gradient(circle at 50% -8%,' + meta.glow + ',transparent 52%),linear-gradient(165deg,#0f172a,#070b13);border:1px solid ' + meta.border + ';border-radius:26px;padding:24px 20px 20px;color:#f8fafc;text-align:center;box-shadow:0 30px 76px rgba(0,0,0,0.78),inset 0 1px 0 rgba(255,255,255,0.08);">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><span style="font-size:11px;font-weight:900;letter-spacing:1.4px;color:rgba(243,211,122,0.85);">DARK_X ID</span>' + protectedChip + '</div>' +
+          '<div style="position:relative;width:102px;height:102px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:4px;border:2px solid ' + meta.accent + ';box-shadow:0 0 0 4px ' + meta.bg + ',0 12px 28px rgba(0,0,0,0.55);">' + avaInner + '<div style="position:absolute;bottom:-2px;right:-2px;width:30px;height:30px;border-radius:50%;background:#090d16;border:1.5px solid ' + meta.border + ';display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.6);">' + meta.icon + '</div></div>' +
+          '<div style="font-size:19px;font-weight:900;line-height:1.3;">' + esc(fullName) + '</div>' +
+          '<button id="dxPubCopyHandle" type="button" style="margin:6px auto 0;padding:4px 12px;border-radius:999px;border:1px solid rgba(243,211,122,0.28);background:rgba(243,211,122,0.06);color:#f3d37a;font-size:13px;font-weight:800;direction:ltr;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"><span>@' + esc(uname) + '</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>' +
+          '<div style="margin-top:14px;padding:11px 13px;border-radius:15px;border:1px solid ' + meta.border + ';background:' + meta.bg + ';display:flex;align-items:center;gap:10px;text-align:start;"><div style="flex-shrink:0;width:34px;height:34px;border-radius:11px;background:rgba(9,13,22,0.75);border:1px solid ' + meta.border + ';display:flex;align-items:center;justify-content:center;">' + meta.icon + '</div><div style="min-width:0;flex:1;"><div style="font-size:12.8px;font-weight:900;color:' + meta.accent + ';">' + esc(meta.title) + '</div><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;line-height:1.4;">' + esc(meta.sub) + '</div></div></div>' +
+          (bioTxt ? '<div style="margin-top:12px;padding:10px 12px;border-radius:13px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);font-size:12.8px;line-height:1.58;color:#e2e8f0;">' + esc(bioTxt) + '</div>' : '') +
+          '<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:9px;"><div style="padding:10px;border-radius:13px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);"><div style="font-size:11px;color:#94a3b8;">' + esc(tp("followers")) + '</div><div style="margin-top:3px;font-size:15px;font-weight:900;color:#f8fafc;">' + esc(followers) + '</div></div><div style="padding:10px;border-radius:13px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);"><div style="font-size:11px;color:#94a3b8;">' + esc(tp("status")) + '</div><div style="margin-top:3px;font-size:12.5px;font-weight:900;color:' + meta.accent + ';">' + esc(meta.tone === "official" ? "OFFICIAL" : meta.tone === "verified" ? "VERIFIED" : meta.tone === "danger" ? "BANNED" : meta.tone === "warn" ? "CAUTION" : "MEMBER") + '</div></div></div>' +
+          '<div style="margin-top:18px;display:flex;flex-direction:column;gap:9px;"><button id="dxPubOpenApp" type="button" style="width:100%;padding:12px;border-radius:14px;border:1px solid #d4af37;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:900;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(212,175,55,0.28);"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>' + esc(tp("openApp")) + '</span></button><button id="dxPubCloseOnly" type="button" style="width:100%;padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer;">' + esc(tp("close")) + '</button></div>' +
         '</div>';
 
+      var copyHandleBtn = document.getElementById("dxPubCopyHandle");
+      if (copyHandleBtn) copyHandleBtn.onclick = function () { copyTextSafe("@" + uname).then(function () { if (typeof showToast === "function") showToast(tp("handleCopied"), "success"); }); };
       var openBtn = document.getElementById("dxPubOpenApp");
       if (openBtn) {
         openBtn.onclick = function () {
-          wrap.remove();
-          clearUrlUserParam();
+          wrap.remove(); clearUrlUserParam();
           if (getActiveId() && openUserInAppSearch(uname)) return;
           savePendingUser(uname);
-          if (typeof showToast === "function") showToast("سجّل دخول أو أنشئ حساباً لفتح @" + uname + " تلقائياً", "info");
+          if (typeof showToast === "function") showToast(tp("loginHint"), "info");
         };
       }
       var closeOnly = document.getElementById("dxPubCloseOnly");
@@ -29610,12 +29817,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
             return false;
           });
       })
-      .then(function (found) {
-        if (!found) showNotFoundOverlay(u, function () { loadPublicProfile(u); });
-      })
-      .catch(function () {
-        showNotFoundOverlay(u, function () { loadPublicProfile(u); });
-      });
+      .then(function (found) { if (!found) showNotFoundOverlay(u, function () { loadPublicProfile(u); }); })
+      .catch(function () { showNotFoundOverlay(u, function () { loadPublicProfile(u); }); });
   }
 
   function fetchPublicProfileFromUrl() {
@@ -29628,7 +29831,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fetchPublicProfileFromUrl);
   else fetchPublicProfileFromUrl();
 
-  /* 4) تنظيف آمن لتكرار المحادثات التي تملك نفس الـ id فقط */
   function dedupeKnownPeerIds() {
     try {
       var curId = getActiveId();
@@ -29644,31 +29846,21 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         var u = String(rp.username || rp.usernameKey || "").trim();
         if (!pid) { cleaned.push(rp); return; }
         if (!seenIds[pid]) { seenIds[pid] = rp; cleaned.push(rp); }
-        else {
-          changed = true;
-          var keep = seenIds[pid];
-          merges.push({ oldUser: u, newUser: String(keep.username || keep.usernameKey || "").trim() });
-        }
+        else { changed = true; var keep = seenIds[pid]; merges.push({ oldUser: u, newUser: String(keep.username || keep.usernameKey || "").trim() }); }
       });
       if (changed) {
-        d.remotePeers = cleaned;
-        saveUserVaultData(me.id, d);
+        d.remotePeers = cleaned; saveUserVaultData(me.id, d);
         if (merges.length && typeof loadChats === "function" && typeof saveChats === "function" && typeof chatKeyForUsers === "function") {
           var all = loadChats() || {}, chatChanged = false;
           merges.forEach(function (mg) {
             if (!mg.oldUser || !mg.newUser) return;
-            var ok = chatKeyForUsers(me.username, mg.oldUser);
-            var nk = chatKeyForUsers(me.username, mg.newUser);
+            var ok = chatKeyForUsers(me.username, mg.oldUser), nk = chatKeyForUsers(me.username, mg.newUser);
             if (ok !== nk && Array.isArray(all[ok]) && all[ok].length) {
               var arr = Array.isArray(all[nk]) ? all[nk].slice() : [], ids = {};
               arr.forEach(function (x) { if (x && x.msgId) ids[x.msgId] = 1; });
-              all[ok].forEach(function (x) {
-                if (x && (!x.msgId || !ids[x.msgId])) { arr.push(x); if (x.msgId) ids[x.msgId] = 1; }
-              });
+              all[ok].forEach(function (x) { if (x && (!x.msgId || !ids[x.msgId])) { arr.push(x); if (x.msgId) ids[x.msgId] = 1; } });
               arr.sort(function (a, b) { return (Number(a && a.ts) || 0) - (Number(b && b.ts) || 0); });
-              all[nk] = arr;
-              delete all[ok];
-              chatChanged = true;
+              all[nk] = arr; delete all[ok]; chatChanged = true;
             }
           });
           if (chatChanged) saveChats(all);
@@ -29678,7 +29870,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
   setTimeout(dedupeKnownPeerIds, 1800);
 
-  /* 5) توحيد الحظر وفك الحظر + عرض الحسابات المحظورة السحابية */
   function collectAllKeys(handle) {
     var hk = normKey(handle), map = {}, primaryId = "";
     if (hk) { map[hk] = 1; map["@" + hk] = 1; }
@@ -29721,9 +29912,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       if (me && typeof loadUserVaultData === "function") {
         var d = loadUserVaultData(me.id);
         if (d && Array.isArray(d.remotePeers)) {
-          var rp = d.remotePeers.find(function (p) {
-            return p && (String(p.id || "").trim() === raw || normKey(p.username || p.usernameKey) === rk);
-          });
+          var rp = d.remotePeers.find(function (p) { return p && (String(p.id || "").trim() === raw || normKey(p.username || p.usernameKey) === rk); });
           if (rp) return { id: rp.id || raw, name: rp.fullName || ("@" + (rp.username || rk)), username: rp.username || rk };
         }
       }
@@ -29741,28 +29930,19 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       var cnt = document.getElementById("drawerBlockedCount");
       if (cnt) cnt.textContent = String(list.length);
       mount.innerHTML = "";
-      if (!list.length) {
-        mount.innerHTML = '<div style="text-align:center;padding:18px;opacity:0.75;">لا توجد حسابات محظورة</div>';
-        return;
-      }
+      if (!list.length) { mount.innerHTML = '<div style="text-align:center;padding:18px;opacity:0.75;">لا توجد حسابات محظورة</div>'; return; }
       list.forEach(function (entry) {
         var info = resolveBlockedPeer(acc, entry);
-        var row = document.createElement("div");
-        row.className = "notif-card";
+        var row = document.createElement("div"); row.className = "notif-card";
         row.innerHTML = '<div class="notif-title"><span>' + esc(info.name) + '</span><span class="tag-mono">@' + esc(info.username) + '</span></div>';
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "glass-btn green-on";
+        var b = document.createElement("button"); b.type = "button"; b.className = "glass-btn green-on";
         b.textContent = (typeof T === "function") ? T("unblockBtn") : "فك الحظر";
         b.onclick = function (ev) {
           if (ev) { ev.preventDefault(); ev.stopPropagation(); }
           var eKey = normKey(entry), iKey = normKey(info.id), uKey = normKey(info.username);
           if (typeof updateAccountById === "function") {
             updateAccountById(acc.id, function (a) {
-              a.blocked = (a.blocked || []).filter(function (x) {
-                var xk = normKey(x);
-                return x !== entry && xk !== eKey && xk !== iKey && xk !== uKey;
-              });
+              a.blocked = (a.blocked || []).filter(function (x) { var xk = normKey(x); return x !== entry && xk !== eKey && xk !== iKey && xk !== uKey; });
             });
           }
           renderAllBlockedUsers();
@@ -29772,8 +29952,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
             if (typeof showToast === "function") showToast("تم فك الحظر");
           } catch (e) {}
         };
-        row.appendChild(b);
-        mount.appendChild(row);
+        row.appendChild(b); mount.appendChild(row);
       });
     } catch (e) {}
   }
@@ -29781,53 +29960,29 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   document.addEventListener("click", function (e) {
     try {
       var drawerBtn = e.target && e.target.closest ? e.target.closest("#btnDrawerBlocked") : null;
-      if (drawerBtn) {
-        setTimeout(renderAllBlockedUsers, 60);
-        setTimeout(renderAllBlockedUsers, 220);
-        return;
-      }
-
+      if (drawerBtn) { setTimeout(renderAllBlockedUsers, 60); setTimeout(renderAllBlockedUsers, 220); return; }
       var btn = e.target && e.target.closest ? e.target.closest("button") : null;
       if (!btn || btn.closest("#blockedUsersList")) return;
       var card = btn.closest(".found-user-card, .found-card");
       if (!card || !btn.classList || !btn.classList.contains("glass-btn") || !btn.classList.contains("red-on")) return;
-
       var bTxt = String(btn.textContent || "").trim().toLowerCase();
       var looksLikeBlock = /حظر|فك الحظر|\bblock\b|\bunblock\b|bloquer|débloquer|заблок|разблок|sperren|entsperren|engelle|engeli kaldır/.test(bTxt) && !/متابعة|follow|suivre|подпис|folgen|takip/.test(bTxt);
       if (!looksLikeBlock) return;
-
       var curId = getActiveId();
       if (!curId || typeof updateAccountById !== "function" || typeof findAccountById !== "function") return;
       var m = (card.textContent || "").match(/@([a-zA-Z0-9._-]{2,})/);
       if (!m) return;
-
       var info = collectAllKeys(m[1]);
       var fresh = findAccountById(curId);
-      var currentlyBlocked = (fresh && fresh.blocked || []).some(function (x) {
-        var s = String(x || "").trim().toLowerCase();
-        return !!(info.map[s] || info.map[normKey(s)]);
-      });
-
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
+      var currentlyBlocked = (fresh && fresh.blocked || []).some(function (x) { var s = String(x || "").trim().toLowerCase(); return !!(info.map[s] || info.map[normKey(s)]); });
+      e.preventDefault(); e.stopImmediatePropagation();
       updateAccountById(curId, function (a) {
-        var cleaned = (a.blocked || []).filter(function (x) {
-          var s = String(x || "").trim().toLowerCase();
-          return !info.map[s] && !info.map[normKey(s)];
-        });
+        var cleaned = (a.blocked || []).filter(function (x) { var s = String(x || "").trim().toLowerCase(); return !info.map[s] && !info.map[normKey(s)]; });
         a.blocked = currentlyBlocked ? cleaned : cleaned.concat([info.primaryId]);
       });
-
       var span = btn.querySelector("span") || btn;
-      try {
-        span.textContent = !currentlyBlocked
-          ? ((typeof T === "function") ? T("unblockBtn") : "فك الحظر")
-          : ((typeof T === "function") ? T("blockBtn") : "حظر");
-      } catch (err) {
-        span.textContent = !currentlyBlocked ? "فك الحظر" : "حظر";
-      }
-
+      try { span.textContent = !currentlyBlocked ? ((typeof T === "function") ? T("unblockBtn") : "فك الحظر") : ((typeof T === "function") ? T("blockBtn") : "حظر"); }
+      catch (err) { span.textContent = !currentlyBlocked ? "فك الحظر" : "حظر"; }
       var after = findAccountById(curId);
       var cnt = document.getElementById("drawerBlockedCount");
       if (cnt && after) cnt.textContent = String((after.blocked || []).length);
@@ -29839,5 +29994,388 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }, true);
 })();
 </script>
+<script id="dx-chat-delete-trash-v1">
+(function () {
+  if (window.__DX_CHAT_DELETE_TRASH_V1__) return;
+  window.__DX_CHAT_DELETE_TRASH_V1__ = true;
+
+  var I18N = {
+    ar: {
+      delTip: "حذف المحادثة",
+      title: "تأكيد حذف المحادثة",
+      desc: "سيتم حذف سجل هذه المحادثة نهائياً من جهازك وإزالتها من قائمة الدردشات.",
+      note: "لن يتأثر الحساب الآخر أو أي محادثة أخرى.",
+      cancel: "إلغاء",
+      confirm: "حذف نهائي",
+      done: "تم حذف المحادثة بنجاح"
+    },
+    en: {
+      delTip: "Delete chat",
+      title: "Delete Conversation",
+      desc: "This chat history will be permanently removed from your device and chat list.",
+      note: "The other account and other conversations will not be affected.",
+      cancel: "Cancel",
+      confirm: "Delete Permanently",
+      done: "Conversation deleted"
+    },
+    fr: {
+      delTip: "Supprimer la discussion",
+      title: "Supprimer la conversation",
+      desc: "Cet historique sera définitivement supprimé de votre appareil et de votre liste.",
+      note: "L'autre compte et vos autres discussions ne seront pas affectés.",
+      cancel: "Annuler",
+      confirm: "Supprimer",
+      done: "Conversation supprimée"
+    },
+    ru: {
+      delTip: "Удалить чат",
+      title: "Удаление переписки",
+      desc: "История этого чата будет навсегда удалена с вашего устройства и из списка.",
+      note: "Другой аккаунт и остальные чаты не пострадают.",
+      cancel: "Отмена",
+      confirm: "Удалить навсегда",
+      done: "Переписка удалена"
+    },
+    de: {
+      delTip: "Chat löschen",
+      title: "Unterhaltung löschen",
+      desc: "Dieser Chatverlauf wird dauerhaft von deinem Gerät und aus der Liste entfernt.",
+      note: "Das andere Konto und weitere Chats bleiben unberührt.",
+      cancel: "Abbrechen",
+      confirm: "Endgültig löschen",
+      done: "Unterhaltung gelöscht"
+    },
+    tr: {
+      delTip: "Sohbeti sil",
+      title: "Sohbeti Sil",
+      desc: "Bu sohbet geçmişi cihazınızdan ve sohbet listenizden kalıcı olarak silinecektir.",
+      note: "Diğer hesap ve diğer sohbetler etkilenmez.",
+      cancel: "Vazgeç",
+      confirm: "Kalıcı Olarak Sil",
+      done: "Sohbet silindi"
+    }
+  };
+
+  function getLangKey() {
+    try {
+      var raw = (
+        (typeof currentLang !== "undefined" && currentLang) ||
+        document.documentElement.getAttribute("lang") ||
+        localStorage.getItem("dx_lang") ||
+        localStorage.getItem("darkx_lang") ||
+        localStorage.getItem("lang") ||
+        "ar"
+      );
+      var k = String(raw).toLowerCase().slice(0, 2);
+      return I18N[k] ? k : "ar";
+    } catch (e) {
+      return "ar";
+    }
+  }
+
+  function tr(key) {
+    var lang = getLangKey();
+    return (I18N[lang] && I18N[lang][key]) || I18N.ar[key];
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function normKey(v) {
+    try {
+      if (typeof normalizeUserKey === "function") return normalizeUserKey(v || "");
+    } catch (e) {}
+    return String(v || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function getActiveId() {
+    try {
+      return (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /* أيقونات SVG دقيقة وفخمة (بدون أي إيموجي) */
+  var SVG_TRASH_MINI =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M4 7h16"/>' +
+      '<path d="M9.5 4h5a1 1 0 0 1 1 1v2h-7V5a1 1 0 0 1 1-1Z"/>' +
+      '<path d="M6.5 7l.8 12.1a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9L17.5 7"/>' +
+      '<path d="M10.2 11.2v5.3M13.8 11.2v5.3"/>' +
+    '</svg>';
+
+  var SVG_TRASH_EMBLEM =
+    '<svg viewBox="0 0 48 48" width="44" height="44" fill="none">' +
+      '<defs>' +
+        '<linearGradient id="dxTrashGlowG" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0%" stop-color="#fb7185"/>' +
+          '<stop offset="55%" stop-color="#e11d48"/>' +
+          '<stop offset="100%" stop-color="#f3d37a"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<circle cx="24" cy="24" r="21" stroke="url(#dxTrashGlowG)" stroke-opacity="0.35" stroke-width="1.5"/>' +
+      '<circle cx="24" cy="24" r="16.5" fill="rgba(225,29,72,0.10)" stroke="rgba(251,113,133,0.45)" stroke-width="1.2"/>' +
+      '<path d="M15.5 18h17" stroke="url(#dxTrashGlowG)" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M20.5 18v-2.2a1.8 1.8 0 0 1 1.8-1.8h3.4a1.8 1.8 0 0 1 1.8 1.8V18" stroke="url(#dxTrashGlowG)" stroke-width="1.9" stroke-linecap="round"/>' +
+      '<path d="M17.8 18l1 13.4a2.2 2.2 0 0 0 2.2 2h6a2.2 2.2 0 0 0 2.2-2L30.2 18" stroke="url(#dxTrashGlowG)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M22 22.2v6.6M26 22.2v6.6" stroke="#fda4af" stroke-width="1.8" stroke-linecap="round"/>' +
+    '</svg>';
+
+  var SVG_SHIELD_INFO =
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#f3d37a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">' +
+      '<path d="M12 2.8l7 3v5.4c0 4.8-3 8.9-7 10-4-1.1-7-5.2-7-10V5.8l7-3Z"/>' +
+      '<path d="M9.5 12.1l1.7 1.7 3.6-3.7"/>' +
+    '</svg>';
+
+  var SVG_CLOSE =
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+      '<path d="M6 6l12 12M18 6L6 18"/>' +
+    '</svg>';
+
+  function injectStyles() {
+    if (document.getElementById("dxThreadDelStyles")) return;
+    var st = document.createElement("style");
+    st.id = "dxThreadDelStyles";
+    st.textContent =
+      ".wa-thread-item{position:relative;}" +
+      ".dx-thread-del-btn{" +
+        "position:relative;flex-shrink:0;width:30px;height:30px;border-radius:10px;" +
+        "border:1px solid rgba(251,113,133,0.28);" +
+        "background:linear-gradient(145deg,rgba(225,29,72,0.12),rgba(15,23,42,0.65));" +
+        "color:#fda4af;display:inline-flex;align-items:center;justify-content:center;" +
+        "cursor:pointer;margin-inline-start:6px;transition:transform .16s ease,border-color .16s ease,background .16s ease,color .16s ease,box-shadow .16s ease;" +
+        "box-shadow:0 4px 12px rgba(0,0,0,0.28);" +
+      "}" +
+      ".dx-thread-del-btn:hover,.dx-thread-del-btn:active{" +
+        "transform:scale(0.95);border-color:rgba(251,113,133,0.72);" +
+        "background:linear-gradient(145deg,rgba(225,29,72,0.32),rgba(127,29,29,0.55));" +
+        "color:#ffffff;box-shadow:0 0 0 1px rgba(251,113,133,0.25),0 6px 16px rgba(225,29,72,0.32);" +
+      "}" +
+      "#dxDelChatModal{" +
+        "position:fixed;inset:0;z-index:2147483635;" +
+        "background:rgba(4,7,14,0.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);" +
+        "display:flex;align-items:center;justify-content:center;padding:18px;" +
+        "opacity:0;animation:dxDelFade .18s ease forwards;" +
+      "}" +
+      "@keyframes dxDelFade{to{opacity:1;}}" +
+      ".dx-del-card{" +
+        "width:100%;max-width:358px;border-radius:24px;padding:24px 20px 20px;color:#f8fafc;" +
+        "background:radial-gradient(circle at 50% -10%,rgba(225,29,72,0.16),transparent 52%),linear-gradient(165deg,#0f172a,#070b13);" +
+        "border:1px solid rgba(212,175,55,0.32);" +
+        "box-shadow:0 28px 70px rgba(0,0,0,0.72),inset 0 1px 0 rgba(255,255,255,0.06);" +
+        "text-align:center;" +
+      "}" +
+      ".dx-del-pill{" +
+        "display:inline-flex;align-items:center;gap:6px;margin:10px auto 12px;padding:5px 12px;" +
+        "border-radius:999px;border:1px solid rgba(243,211,122,0.35);" +
+        "background:rgba(243,211,122,0.08);color:#f3d37a;font-size:12.5px;font-weight:800;direction:ltr;" +
+      "}" +
+      ".dx-del-note{" +
+        "display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;padding:9px 11px;" +
+        "border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);" +
+        "font-size:11.8px;color:#cbd5e1;line-height:1.45;" +
+      "}" +
+      ".dx-del-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}" +
+      ".dx-del-btn-cancel{" +
+        "padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,0.16);" +
+        "background:rgba(255,255,255,0.05);color:#e2e8f0;font-weight:800;font-size:13px;" +
+        "cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;" +
+      "}" +
+      ".dx-del-btn-confirm{" +
+        "padding:11px 12px;border-radius:13px;border:1px solid rgba(251,113,133,0.68);" +
+        "background:linear-gradient(135deg,#e11d48,#9f1239);color:#ffffff;font-weight:800;font-size:13px;" +
+        "cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;" +
+        "box-shadow:0 8px 22px rgba(225,29,72,0.34);" +
+      "}";
+    document.head.appendChild(st);
+  }
+
+  function extractHandleFromItem(item) {
+    if (!item) return "";
+    var tags = item.querySelectorAll(".tag-mono");
+    for (var i = tags.length - 1; i >= 0; i--) {
+      var t = String(tags[i].textContent || "").trim();
+      var m = t.match(/^@([a-zA-Z0-9._-]{1,})$/);
+      if (m) return m[1];
+    }
+    var m2 = String(item.textContent || "").match(/@([a-zA-Z0-9._-]{2,})/);
+    return m2 ? m2[1] : "";
+  }
+
+  function deleteConversation(targetUser, rowEl) {
+    var clean = String(targetUser || "").trim().replace(/^@+/, "");
+    var tKey = normKey(clean);
+    if (!tKey) return;
+
+    try {
+      var curId = getActiveId();
+      var me = (curId && typeof findAccountById === "function") ? findAccountById(curId) : null;
+
+      /* 1) حذف سجل الرسائل لهذا الطرف فقط من loadChats */
+      if (me && typeof loadChats === "function" && typeof saveChats === "function") {
+        var all = loadChats() || {};
+        var myKey = normKey(me.username || me.usernameKey);
+        var changed = false;
+
+        if (typeof chatKeyForUsers === "function") {
+          var ck = chatKeyForUsers(me.username, clean);
+          if (ck && Object.prototype.hasOwnProperty.call(all, ck)) {
+            delete all[ck];
+            changed = true;
+          }
+        }
+        Object.keys(all).forEach(function (k) {
+          var parts = k.split("__");
+          if (parts.length === 2 && parts.indexOf(myKey) !== -1 && parts.indexOf(tKey) !== -1) {
+            delete all[k];
+            changed = true;
+          }
+        });
+        if (changed) saveChats(all);
+      }
+
+      /* 2) إزالة الطرف من remotePeers حتى لا يعود للظهور */
+      if (me && typeof loadUserVaultData === "function" && typeof saveUserVaultData === "function") {
+        var d = loadUserVaultData(me.id);
+        if (d && Array.isArray(d.remotePeers)) {
+          var nextPeers = d.remotePeers.filter(function (rp) {
+            return rp && normKey(rp.username || rp.usernameKey) !== tKey;
+          });
+          if (nextPeers.length !== d.remotePeers.length) {
+            d.remotePeers = nextPeers;
+            saveUserVaultData(me.id, d);
+          }
+        }
+      }
+
+      /* 3) إذا كانت هي المحادثة المفتوحة حالياً صفّرها */
+      try {
+        if (typeof activeChatPartnerUser !== "undefined" && normKey(activeChatPartnerUser) === tKey) {
+          activeChatPartnerUser = "";
+          if (typeof activeChatPartnerId !== "undefined") activeChatPartnerId = null;
+        }
+      } catch (e) {}
+
+      /* 4) إزالة الصف فوراً وتحديث القائمة */
+      if (rowEl && rowEl.parentNode) rowEl.remove();
+      if (typeof renderWaThreads === "function") renderWaThreads();
+      else if (typeof window.renderWaThreads === "function") window.renderWaThreads();
+
+      if (typeof showToast === "function") showToast(tr("done"), "success");
+    } catch (err) {}
+  }
+
+  function openConfirmModal(uname, rowEl) {
+    var old = document.getElementById("dxDelChatModal");
+    if (old) old.remove();
+    injectStyles();
+    var lang = getLangKey();
+
+    var modal = document.createElement("div");
+    modal.id = "dxDelChatModal";
+    modal.dir = lang === "ar" ? "rtl" : "ltr";
+    modal.innerHTML =
+      '<div class="dx-del-card">' +
+        '<div style="display:flex;justify-content:center;margin-bottom:10px;">' + SVG_TRASH_EMBLEM + '</div>' +
+        '<div style="font-size:17px;font-weight:900;letter-spacing:0.2px;">' + esc(tr("title")) + '</div>' +
+        '<div class="dx-del-pill">@' + esc(uname) + '</div>' +
+        '<div style="font-size:13px;line-height:1.58;color:#cbd5e1;">' + esc(tr("desc")) + '</div>' +
+        '<div class="dx-del-note">' + SVG_SHIELD_INFO + '<span>' + esc(tr("note")) + '</span></div>' +
+        '<div class="dx-del-actions">' +
+          '<button type="button" id="dxDelCancelBtn" class="dx-del-btn-cancel">' + SVG_CLOSE + '<span>' + esc(tr("cancel")) + '</span></button>' +
+          '<button type="button" id="dxDelConfirmBtn" class="dx-del-btn-confirm">' + SVG_TRASH_MINI + '<span>' + esc(tr("confirm")) + '</span></button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", function (ev) {
+      if (ev.target === modal) modal.remove();
+    });
+    var cancelBtn = document.getElementById("dxDelCancelBtn");
+    if (cancelBtn) cancelBtn.onclick = function () { modal.remove(); };
+    var confirmBtn = document.getElementById("dxDelConfirmBtn");
+    if (confirmBtn) {
+      confirmBtn.onclick = function () {
+        modal.remove();
+        deleteConversation(uname, rowEl);
+      };
+    }
+  }
+
+  function enhanceThreadItems() {
+    var list = document.getElementById("waThreadsList");
+    if (!list) return;
+    injectStyles();
+    var items = list.querySelectorAll(".wa-thread-item");
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      if (item.querySelector(".dx-thread-del-btn")) continue;
+      var uname = extractHandleFromItem(item);
+      if (!uname) continue;
+
+      var delBtn = document.createElement("span");
+      delBtn.className = "dx-thread-del-btn";
+      delBtn.setAttribute("role", "button");
+      delBtn.setAttribute("tabindex", "0");
+      delBtn.setAttribute("title", tr("delTip"));
+      delBtn.setAttribute("aria-label", tr("delTip"));
+      delBtn.setAttribute("data-dx-del-user", uname);
+      delBtn.innerHTML = SVG_TRASH_MINI;
+      item.appendChild(delBtn);
+    }
+  }
+
+  /* اعتراض النقرة على زر السلة فقط (بدون فتح المحادثة) */
+  document.addEventListener("click", function (e) {
+    var delBtn = e.target && e.target.closest ? e.target.closest(".dx-thread-del-btn") : null;
+    if (!delBtn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    var uname = delBtn.getAttribute("data-dx-del-user") || "";
+    var row = delBtn.closest(".wa-thread-item");
+    if (uname) openConfirmModal(uname, row);
+  }, true);
+
+  document.addEventListener("keydown", function (e) {
+    var delBtn = e.target && e.target.closest ? e.target.closest(".dx-thread-del-btn") : null;
+    if (!delBtn || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var uname = delBtn.getAttribute("data-dx-del-user") || "";
+    var row = delBtn.closest(".wa-thread-item");
+    if (uname) openConfirmModal(uname, row);
+  }, true);
+
+  function bootObserver() {
+    enhanceThreadItems();
+    var list = document.getElementById("waThreadsList");
+    if (list && !list.__dxDelObs__) {
+      list.__dxDelObs__ = true;
+      try {
+        var obs = new MutationObserver(function () { enhanceThreadItems(); });
+        obs.observe(list, { childList: true });
+      } catch (e) {}
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootObserver);
+  } else {
+    bootObserver();
+  }
+  setInterval(bootObserver, 1200);
+})();
+</script>
 </body>
 </html>
+  
+      
+      
+      
+     
