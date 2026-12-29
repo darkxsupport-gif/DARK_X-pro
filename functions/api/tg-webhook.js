@@ -1,28 +1,88 @@
+const OWNER_ID = "8988603165";
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  const TG_TOKEN = env.TG_BOT_TOKEN;
-  const SB_URL = (env.SUPABASE_URL || "https://nkrrombonctizqrcfncw.supabase.co").replace(/\/+$/, "");
-  const SB_KEY = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY || "";
-  const ADMIN_IDS = String(env.TG_ADMIN_IDS || "")
+  const TG_TOKEN = String(env.TG_BOT_TOKEN || "").trim();
+  const SB_URL = String(env.SUPABASE_URL || "https://nkrrombonctizqrcfncw.supabase.co").trim().replace(/\/+$/, "");
+  const SB_KEY = String(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY || "").trim();
+  const ENV_ADMINS = String(env.TG_ADMIN_IDS || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+  const D1 = env.DB || env.PROFILES_DB || env.CHAT_DB || null;
 
   if (!TG_TOKEN) {
-    return json({ ok: false, error: "Missing TG_BOT_TOKEN env var" }, 500);
+    return json({ ok: false, error: "Missing TG_BOT_TOKEN" }, 200);
   }
 
   let update;
   try {
     update = await request.json();
   } catch {
-    return json({ ok: false, error: "Invalid JSON" }, 400);
+    return json({ ok: true }, 200);
   }
 
-  const isAllowedAdmin = (userId, chatId) => {
-    if (!ADMIN_IDS.length) return true;
-    return ADMIN_IDS.includes(String(userId || "")) || ADMIN_IDS.includes(String(chatId || ""));
+  const ensureAdminTable = async () => {
+    if (!D1) return;
+    try {
+      await D1.prepare(
+        "CREATE TABLE IF NOT EXISTS dx_bot_admins (admin_id TEXT PRIMARY KEY, added_at INTEGER)"
+      ).run();
+    } catch {}
+  };
+
+  const loadAdmins = async () => {
+    const set = new Set([OWNER_ID, ...ENV_ADMINS]);
+    if (D1) {
+      await ensureAdminTable();
+      try {
+        const res = await D1.prepare("SELECT admin_id FROM dx_bot_admins").all();
+        const rows = (res && res.results) || [];
+        rows.forEach((r) => {
+          if (r && r.admin_id) set.add(String(r.admin_id).trim());
+        });
+      } catch {}
+    }
+    return [...set];
+  };
+
+  const addAdmin = async (id) => {
+    const clean = String(id || "").trim();
+    if (!/^[0-9]{5,15}$/.test(clean)) return { ok: false, msg: "المعرّف يجب أن يكون أرقام فقط" };
+    if (clean === OWNER_ID) return { ok: false, msg: "هذا معرّف المالك نفسه" };
+    if (!D1) return { ok: false, msg: "أضف المعرّف في متغير TG_ADMIN_IDS بـ Cloudflare" };
+    await ensureAdminTable();
+    try {
+      await D1.prepare(
+        "INSERT OR REPLACE INTO dx_bot_admins (admin_id, added_at) VALUES (?, ?)"
+      ).bind(clean, Date.now()).run();
+      return { ok: true, msg: `تمت إضافة الأدمن ${clean} بنجاح` };
+    } catch (e) {
+      return { ok: false, msg: "تعذّر حفظ الأدمن في القاعدة" };
+    }
+  };
+
+  const removeAdmin = async (id) => {
+    const clean = String(id || "").trim();
+    if (clean === OWNER_ID) return { ok: false, msg: "لا يمكن إزالة المالك الأساسي" };
+    if (!D1) return { ok: false, msg: "أزل المعرّف من متغير TG_ADMIN_IDS بـ Cloudflare" };
+    await ensureAdminTable();
+    try {
+      await D1.prepare("DELETE FROM dx_bot_admins WHERE admin_id = ?").bind(clean).run();
+      return { ok: true, msg: `تمت إزالة الأدمن ${clean} بنجاح` };
+    } catch {
+      return { ok: false, msg: "تعذّر حذف الأدمن" };
+    }
+  };
+
+  const isOwner = (userId, chatId) =>
+    String(userId || "") === OWNER_ID || String(chatId || "") === OWNER_ID;
+
+  const isAdmin = async (userId, chatId) => {
+    if (isOwner(userId, chatId)) return true;
+    const list = await loadAdmins();
+    return list.includes(String(userId || "")) || list.includes(String(chatId || ""));
   };
 
   const tgCall = async (method, payload) => {
@@ -32,13 +92,14 @@ export async function onRequestPost(context) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      return await r.json();
+      return await r.json().catch(() => null);
     } catch {
       return null;
     }
   };
 
   const sendMsg = (chatId, text, replyMarkup) => {
+    if (!chatId) return Promise.resolve(null);
     const body = {
       chat_id: chatId,
       text,
@@ -49,40 +110,74 @@ export async function onRequestPost(context) {
     return tgCall("sendMessage", body);
   };
 
-  const sbPatchProfile = async (idOrUser, patch) => {
-    if (!SB_KEY) return { ok: false, error: "Missing SUPABASE_SERVICE_ROLE_KEY" };
-    const clean = String(idOrUser || "").trim().replace(/^@+/, "");
-    const filter = clean.includes("-") || /^[0-9]+$/.test(clean)
-      ? `id=eq.${encodeURIComponent(clean)}`
-      : `username=ilike.${encodeURIComponent(clean)}`;
+  const looksLikeId = (raw) => {
+    const s = String(raw || "").trim();
+    if (!s) return false;
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return true;
+    if (/^[0-9]{6,}$/.test(s)) return true;
+    if (/^(acc|usr|user)_/i.test(s)) return true;
+    return false;
+  };
 
-    const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?${filter}`, {
-      method: "PATCH",
-      headers: {
-        apikey: SB_KEY,
-        Authorization: `Bearer ${SB_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation"
-      },
-      body: JSON.stringify(patch)
-    });
-    if (!r.ok) return { ok: false, status: r.status };
-    const rows = await r.json().catch(() => []);
-    return { ok: true, row: Array.isArray(rows) ? rows[0] || null : null };
+  const buildFilter = (idOrUser, forceUsername) => {
+    const clean = String(idOrUser || "").trim().replace(/^@+/, "");
+    if (!forceUsername && looksLikeId(clean)) {
+      return `id=eq.${encodeURIComponent(clean)}`;
+    }
+    return `username=ilike.${encodeURIComponent(clean)}`;
   };
 
   const sbGetProfile = async (idOrUser) => {
     if (!SB_KEY) return null;
     const clean = String(idOrUser || "").trim().replace(/^@+/, "");
-    const filter = clean.includes("-") || /^[0-9]+$/.test(clean)
-      ? `id=eq.${encodeURIComponent(clean)}`
-      : `username=ilike.${encodeURIComponent(clean)}`;
-    const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?${filter}&limit=1`, {
-      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
-    });
-    if (!r.ok) return null;
-    const rows = await r.json().catch(() => []);
-    return Array.isArray(rows) ? rows[0] || null : null;
+    if (!clean) return null;
+    const tryQuery = async (filter) => {
+      const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?${filter}&limit=1`, {
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+      });
+      if (!r.ok) return null;
+      const rows = await r.json().catch(() => []);
+      return Array.isArray(rows) ? rows[0] || null : null;
+    };
+    const first = await tryQuery(buildFilter(clean, false));
+    if (first) return first;
+    if (looksLikeId(clean)) return await tryQuery(buildFilter(clean, true));
+    return null;
+  };
+
+  const sbPatchProfile = async (idOrUser, patch) => {
+    if (!SB_KEY) return { ok: false, error: "مفتاح SUPABASE_SERVICE_ROLE_KEY غير مضبوط" };
+    const clean = String(idOrUser || "").trim().replace(/^@+/, "");
+    if (!clean) return { ok: false, error: "المعرّف فارغ" };
+
+    const tryPatch = async (filter) => {
+      const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?${filter}`, {
+        method: "PATCH",
+        headers: {
+          apikey: SB_KEY,
+          Authorization: `Bearer ${SB_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify(patch)
+      });
+      const data = await r.json().catch(() => null);
+      if (!r.ok) {
+        const msg = (data && (data.message || data.hint || data.error)) || `HTTP ${r.status}`;
+        return { ok: false, status: r.status, error: String(msg).slice(0, 140) };
+      }
+      if (Array.isArray(data) && data.length > 0) {
+        return { ok: true, row: data[0] };
+      }
+      return { ok: false, notFound: true, error: "لم يُعثر على الحساب في السحابة" };
+    };
+
+    const first = await tryPatch(buildFilter(clean, false));
+    if (first.ok) return first;
+    if (first.notFound && looksLikeId(clean)) {
+      return await tryPatch(buildFilter(clean, true));
+    }
+    return first;
   };
 
   const esc = (s) =>
@@ -91,8 +186,23 @@ export async function onRequestPost(context) {
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
-  const controlKeyboard = (accId) => ({
-    inline_keyboard: [
+  const formatCard = (row) => {
+    const bioRaw = String(row.bio || "").trim();
+    const hasMeta = bioRaw.startsWith("{");
+    const statusText = row.banned ? "مغلق / محظور" : row.verified ? "موثّق" : "عضو";
+    return (
+      `<b>بطاقة حساب — DARK_X</b>\n` +
+      `▸ الاسم: ${esc(row.full_name || row.username)}\n` +
+      `▸ المعرّف: <code>@${esc(row.username)}</code>\n` +
+      `▸ الحالة: ${esc(statusText)}\n` +
+      `▸ المتابعون: ${Number(row.followers_count || 0)}\n` +
+      `▸ بيانات إضافية: ${hasMeta ? "موجودة" : (bioRaw ? esc(bioRaw.slice(0, 60)) : "لا يوجد")}`
+    );
+  };
+
+  const controlKeyboard = (accId, viewerIsOwner) => {
+    const rows = [
+      [{ text: "مراجعة الحساب", callback_data: `autoaudit:${accId}` }],
       [
         { text: "توثيق 30 يوم", callback_data: `verify:${accId}` },
         { text: "إلغاء التوثيق", callback_data: `unverify:${accId}` }
@@ -106,19 +216,39 @@ export async function onRequestPost(context) {
         { text: "استعادة الحساب", callback_data: `unban:${accId}` }
       ],
       [
+        { text: "تقييد 24 ساعة", callback_data: `restrict:${accId}` },
+        { text: "إلغاء التقييد", callback_data: `unrestrict:${accId}` }
+      ],
+      [
+        { text: "وسم انتحال", callback_data: `impersonate:${accId}` },
+        { text: "إلغاء الانتحال", callback_data: `unimpersonate:${accId}` }
+      ],
+      [
+        { text: "وسم مزيف", callback_data: `markfake:${accId}` },
+        { text: "إلغاء مزيف", callback_data: `unmarkfake:${accId}` }
+      ],
+      [
         { text: "+1000 متابع", callback_data: `addfol1k:${accId}` },
         { text: "-1000 متابع", callback_data: `subfol1k:${accId}` }
       ]
-    ]
-  });
+    ];
+    if (viewerIsOwner) {
+      rows.push([{ text: "قائمة الأدمن", callback_data: "listadmins:all" }]);
+    }
+    return { inline_keyboard: rows };
+  };
 
   if (update.callback_query) {
     const cb = update.callback_query;
-    const chatId = cb.message?.chat?.id;
-    const fromId = cb.from?.id;
+    const chatId = cb.message && cb.message.chat ? cb.message.chat.id : null;
+    const fromId = cb.from ? cb.from.id : null;
 
-    if (!isAllowedAdmin(fromId, chatId)) {
-      await tgCall("answerCallbackQuery", { callback_query_id: cb.id, text: "غير مصرح", show_alert: true });
+    if (!(await isAdmin(fromId, chatId))) {
+      await tgCall("answerCallbackQuery", {
+        callback_query_id: cb.id,
+        text: "غير مصرح — هذا البوت محصور بالمالك والأدمن فقط",
+        show_alert: true
+      });
       return json({ ok: true });
     }
 
@@ -126,38 +256,77 @@ export async function onRequestPost(context) {
     const sep = raw.indexOf(":");
     const action = sep > -1 ? raw.slice(0, sep) : raw;
     const targetId = sep > -1 ? raw.slice(sep + 1) : "";
+    const viewerIsOwner = isOwner(fromId, chatId);
 
     let answer = "تم التنفيذ";
 
-    if (action === "verify" || action === "unverify") {
+    if (action === "listadmins") {
+      if (!viewerIsOwner) {
+        answer = "محصور بالمالك فقط";
+      } else {
+        const list = await loadAdmins();
+        const lines = list.map((id, i) => `${i + 1}. <code>${esc(id)}</code>${id === OWNER_ID ? " (المالك)" : ""}`).join("\n");
+        await sendMsg(
+          chatId,
+          `<b>قائمة الأدمن المصرح لهم</b>\n${lines}\n\n` +
+            `▸ لإضافة أدمن: <code>/addadmin ID</code>\n` +
+            `▸ لإزالة أدمن: <code>/remadmin ID</code>`
+        );
+        answer = `العدد: ${list.length}`;
+      }
+    } else if (action === "autoaudit") {
+      const row = await sbGetProfile(targetId);
+      if (row) {
+        await sendMsg(chatId, formatCard(row), controlKeyboard(row.id || targetId, viewerIsOwner));
+        answer = "تم عرض تقرير الحساب";
+      } else {
+        answer = "الحساب غير موجود في السحابة";
+      }
+    } else if (action === "verify" || action === "unverify") {
       const val = action === "verify";
       const res = await sbPatchProfile(targetId, { verified: val });
-      answer = res.ok ? (val ? "تم توثيق الحساب" : "تم إلغاء التوثيق") : "تعذّر تحديث Supabase";
-    } else if (action === "ban" || action === "unban") {
-      const val = action === "ban";
+      answer = res.ok ? (val ? "تم توثيق الحساب" : "تم إلغاء التوثيق") : `فشل: ${res.error}`;
+    } else if (action === "ban" || action === "unban" || action === "permban") {
+      const val = action === "ban" || action === "permban";
       const res = await sbPatchProfile(targetId, { banned: val });
-      answer = res.ok ? (val ? "تم إغلاق الحساب" : "تم استعادة الحساب") : "تعذّر تحديث Supabase";
+      answer = res.ok ? (val ? "تم إغلاق الحساب" : "تم استعادة الحساب") : `فشل: ${res.error}`;
     } else if (action === "protect" || action === "unprotect") {
       const val = action === "protect";
       const res = await sbPatchProfile(targetId, { is_protected: val });
-      answer = res.ok ? (val ? "تم تفعيل الحماية" : "تم إلغاء الحماية") : "تعذّر تحديث Supabase";
+      answer = res.ok ? (val ? "تم تفعيل الحماية" : "تم إلغاء الحماية") : `فشل: ${res.error}`;
+    } else if (action === "restrict" || action === "unrestrict") {
+      const until = action === "restrict" ? Date.now() + 24 * 3600 * 1000 : 0;
+      const res = await sbPatchProfile(targetId, { restricted_until: until });
+      answer = res.ok ? (until ? "تم تقييد الحساب 24 ساعة" : "تم فك التقييد") : `فشل: ${res.error}`;
+    } else if (action === "impersonate" || action === "unimpersonate") {
+      const val = action === "impersonate";
+      const res = await sbPatchProfile(targetId, { is_impersonation: val });
+      answer = res.ok ? (val ? "تم وسم الحساب كـ انتحال" : "تم إلغاء وسم الانتحال") : `فشل: ${res.error}`;
+    } else if (action === "markfake" || action === "unmarkfake") {
+      const val = action === "markfake";
+      const res = await sbPatchProfile(targetId, { is_fake: val });
+      answer = res.ok ? (val ? "تم وسم الحساب كمزيف" : "تم إلغاء وسم المزيف") : `فشل: ${res.error}`;
     } else if (action === "addfol1k" || action === "subfol1k") {
       const row = await sbGetProfile(targetId);
       if (row) {
         const cur = Number(row.followers_count || 0);
         const next = Math.max(0, cur + (action === "addfol1k" ? 1000 : -1000));
-        const res = await sbPatchProfile(targetId, { followers_count: next });
-        answer = res.ok ? `المتابعون الآن: ${next}` : "تعذّر التحديث";
+        const res = await sbPatchProfile(row.id || targetId, { followers_count: next });
+        answer = res.ok ? `المتابعون الآن: ${next}` : `فشل: ${res.error}`;
       } else {
         answer = "الحساب غير موجود في السحابة";
       }
+    } else if (
+      ["allowlog", "denylog", "allowreg", "denyreg", "allowemlog", "denyemlog", "allowreset", "denyreset"].includes(action)
+    ) {
+      answer = "هذا الطلب محلي داخل التطبيق ويحتاج مزامنة سحابية لتنفيذه عن بُعد";
     } else {
-      answer = `تم استلام الأمر (${action}) على السيرفر`;
+      answer = `تم استلام الأمر (${action})`;
     }
 
-    await tgCall("answerCallbackQuery", { callback_query_id: cb.id, text: answer, show_alert: false });
-    if (chatId) {
-      await sendMsg(chatId, `<b>DARK_X BOT • 24/7</b>\n▸ الحالة: ${esc(answer)}\n▸ المعرّف: <code>${esc(targetId)}</code>`);
+    await tgCall("answerCallbackQuery", { callback_query_id: cb.id, text: answer.slice(0, 180), show_alert: false });
+    if (chatId && action !== "listadmins") {
+      await sendMsg(chatId, `<b>DARK_X BOT • 24/7</b>\n▸ النتيجة: ${esc(answer)}\n▸ المعرّف: <code>${esc(targetId)}</code>`);
     }
     return json({ ok: true });
   }
@@ -165,11 +334,51 @@ export async function onRequestPost(context) {
   const msg = update.message || update.edited_message;
   if (!msg || !msg.text) return json({ ok: true });
 
-  const chatId = msg.chat?.id;
-  const fromId = msg.from?.id;
+  const chatId = msg.chat ? msg.chat.id : null;
+  const fromId = msg.from ? msg.from.id : null;
   const text = String(msg.text || "").trim();
 
-  if (!isAllowedAdmin(fromId, chatId)) {
+  if (!(await isAdmin(fromId, chatId))) {
+    return json({ ok: true });
+  }
+
+  const viewerIsOwner = isOwner(fromId, chatId);
+
+  if (text === "/id") {
+    await sendMsg(chatId, `<b>معرّفك الرقمي:</b> <code>${esc(fromId || chatId)}</code>`);
+    return json({ ok: true });
+  }
+
+  if (text === "/admins") {
+    if (!viewerIsOwner) {
+      await sendMsg(chatId, "<b>هذه الصلاحية محصورة بالمالك فقط.</b>");
+      return json({ ok: true });
+    }
+    const list = await loadAdmins();
+    const lines = list.map((id, i) => `${i + 1}. <code>${esc(id)}</code>${id === OWNER_ID ? " (المالك)" : ""}`).join("\n");
+    await sendMsg(chatId, `<b>قائمة الأدمن</b>\n${lines}`);
+    return json({ ok: true });
+  }
+
+  const mAdd = text.match(/^\/addadmin\s+(\d+)$/i);
+  if (mAdd) {
+    if (!viewerIsOwner) {
+      await sendMsg(chatId, "<b>إضافة الأدمن محصورة بالمالك فقط.</b>");
+      return json({ ok: true });
+    }
+    const res = await addAdmin(mAdd[1]);
+    await sendMsg(chatId, `<b>${esc(res.msg)}</b>`);
+    return json({ ok: true });
+  }
+
+  const mRem = text.match(/^\/remadmin\s+(\d+)$/i);
+  if (mRem) {
+    if (!viewerIsOwner) {
+      await sendMsg(chatId, "<b>إزالة الأدمن محصورة بالمالك فقط.</b>");
+      return json({ ok: true });
+    }
+    const res = await removeAdmin(mRem[1]);
+    await sendMsg(chatId, `<b>${esc(res.msg)}</b>`);
     return json({ ok: true });
   }
 
@@ -177,13 +386,18 @@ export async function onRequestPost(context) {
     await sendMsg(
       chatId,
       "<b>DARK_X • وضع السيرفر 24/7</b>\n" +
-        "▸ البوت متصل مباشرة بـ Cloudflare ويعمل حتى لو التطبيق مسكّر.\n" +
-        "▸ الأوامر المتاحة:\n" +
-        "<code>/check @username</code> — فحص حساب وعرض أزرار التحكم\n" +
-        "<code>/verify @username</code> — توثيق حساب\n" +
+        `▸ المالك الدائم: <code>${OWNER_ID}</code>\n` +
+        "▸ Supabase: " + (SB_KEY ? "جاهز" : "غير مضبوط") + "\n" +
+        "▸ حفظ الأدمن (D1): " + (D1 ? "جاهز" : "غير مربوط") + "\n\n" +
+        "<b>الأوامر:</b>\n" +
+        "<code>/check @username</code> — فحص حساب وعرض الأزرار\n" +
+        "<code>/verify @username</code> — توثيق\n" +
         "<code>/unverify @username</code> — إلغاء التوثيق\n" +
-        "<code>/ban @username</code> — إغلاق حساب\n" +
-        "<code>/unban @username</code> — استعادة حساب"
+        "<code>/ban @username</code> — إغلاق\n" +
+        "<code>/unban @username</code> — استعادة\n" +
+        (viewerIsOwner
+          ? "<code>/addadmin ID</code> — إضافة أدمن\n<code>/remadmin ID</code> — إزالة أدمن\n<code>/admins</code> — عرض الأدمن"
+          : "")
     );
     return json({ ok: true });
   }
@@ -195,17 +409,7 @@ export async function onRequestPost(context) {
       await sendMsg(chatId, `<b>لم يُعثر على الحساب:</b> <code>@${esc(mCheck[2])}</code>`);
       return json({ ok: true });
     }
-    const target = row.id || row.username;
-    await sendMsg(
-      chatId,
-      `<b>بطاقة حساب — DARK_X</b>\n` +
-        `▸ الاسم: ${esc(row.full_name || row.username)}\n` +
-        `▸ المعرّف: <code>@${esc(row.username)}</code>\n` +
-        `▸ موثّق: ${row.verified ? "نعم" : "لا"}\n` +
-        `▸ محظور: ${row.banned ? "نعم" : "لا"}\n` +
-        `▸ المتابعون: ${Number(row.followers_count || 0)}`,
-      controlKeyboard(target)
-    );
+    await sendMsg(chatId, formatCard(row), controlKeyboard(row.id || row.username, viewerIsOwner));
     return json({ ok: true });
   }
 
@@ -222,7 +426,7 @@ export async function onRequestPost(context) {
       chatId,
       res.ok
         ? `<b>تم تنفيذ ${esc(act)} بنجاح</b>\n▸ الحساب: <code>@${esc(user)}</code>`
-        : `<b>تعذّر تنفيذ الأمر</b> — تأكد من SUPABASE_SERVICE_ROLE_KEY في Cloudflare.`
+        : `<b>فشل تنفيذ ${esc(act)}</b>\n▸ السبب: ${esc(res.error)}`
     );
     return json({ ok: true });
   }
