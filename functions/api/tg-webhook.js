@@ -32,6 +32,15 @@ export async function onRequestPost(context) {
     } catch {}
   };
 
+  const ensureIpTable = async () => {
+    if (!D1) return;
+    try {
+      await D1.prepare(
+        "CREATE TABLE IF NOT EXISTS dx_banned_ips (target_id TEXT PRIMARY KEY, banned_at INTEGER)"
+      ).run();
+    } catch {}
+  };
+
   const loadAdmins = async () => {
     const set = new Set([OWNER_ID, ...ENV_ADMINS]);
     if (D1) {
@@ -58,7 +67,7 @@ export async function onRequestPost(context) {
         "INSERT OR REPLACE INTO dx_bot_admins (admin_id, added_at) VALUES (?, ?)"
       ).bind(clean, Date.now()).run();
       return { ok: true, msg: `تمت إضافة الأدمن ${clean} بنجاح` };
-    } catch (e) {
+    } catch {
       return { ok: false, msg: "تعذّر حفظ الأدمن في القاعدة" };
     }
   };
@@ -128,6 +137,17 @@ export async function onRequestPost(context) {
     return `username=ilike.${encodeURIComponent(clean)}`;
   };
 
+  const parseMeta = (rawBio) => {
+    const s = String(rawBio || "").trim();
+    if (s.startsWith("{")) {
+      try {
+        const obj = JSON.parse(s);
+        if (obj && typeof obj === "object") return obj;
+      } catch {}
+    }
+    return s ? { bioText: s } : {};
+  };
+
   const sbGetProfile = async (idOrUser) => {
     if (!SB_KEY) return null;
     const clean = String(idOrUser || "").trim().replace(/^@+/, "");
@@ -145,10 +165,22 @@ export async function onRequestPost(context) {
     return await tryQuery(looksLikeId(clean) ? buildFilter(clean, true) : `id=eq.${encodeURIComponent(clean)}`);
   };
 
-  const sbPatchProfile = async (idOrUser, patch) => {
+  const sbPatchProfile = async (idOrUser, columnPatch, metaPatch) => {
     if (!SB_KEY) return { ok: false, error: "مفتاح SUPABASE_SERVICE_ROLE_KEY غير مضبوط" };
     const clean = String(idOrUser || "").trim().replace(/^@+/, "");
     if (!clean) return { ok: false, error: "المعرّف فارغ" };
+
+    let finalPatch = { ...(columnPatch || {}) };
+    let targetRow = null;
+
+    if (metaPatch && Object.keys(metaPatch).length > 0) {
+      targetRow = await sbGetProfile(clean);
+      if (!targetRow) {
+        return { ok: false, notFound: true, error: "لم يُعثر على الحساب في السحابة" };
+      }
+      const nextMeta = { ...parseMeta(targetRow.bio), ...metaPatch };
+      finalPatch.bio = JSON.stringify(nextMeta);
+    }
 
     const tryPatch = async (filter) => {
       const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?${filter}`, {
@@ -159,7 +191,7 @@ export async function onRequestPost(context) {
           "Content-Type": "application/json",
           Prefer: "return=representation"
         },
-        body: JSON.stringify(patch)
+        body: JSON.stringify(finalPatch)
       });
       const data = await r.json().catch(() => null);
       if (!r.ok) {
@@ -171,6 +203,10 @@ export async function onRequestPost(context) {
       }
       return { ok: false, notFound: true, error: "لم يُعثر على الحساب في السحابة" };
     };
+
+    if (targetRow && targetRow.id) {
+      return await tryPatch(`id=eq.${encodeURIComponent(targetRow.id)}`);
+    }
 
     const first = await tryPatch(buildFilter(clean, false));
     if (first.ok) return first;
@@ -187,16 +223,21 @@ export async function onRequestPost(context) {
       .replace(/>/g, "&gt;");
 
   const formatCard = (row) => {
-    const bioRaw = String(row.bio || "").trim();
-    const hasMeta = bioRaw.startsWith("{");
-    const statusText = row.banned ? "مغلق / محظور" : row.verified ? "موثّق" : "عضو";
+    const meta = parseMeta(row.bio);
+    const flags = [];
+    if (row.banned || meta.banned) flags.push("مغلق/محظور");
+    if (row.verified) flags.push("موثّق");
+    if (row.is_protected || meta.isProtected) flags.push("محمي");
+    if (row.is_fake || meta.isFake) flags.push("مزيف");
+    if (row.is_impersonation || meta.impersonating) flags.push("انتحال");
+    if ((Number(row.restricted_until || meta.restrictedUntil || 0)) > Date.now()) flags.push("مقيّد");
+    const statusText = flags.length ? flags.join(" • ") : "عضو";
     return (
       `<b>بطاقة حساب — DARK_X</b>\n` +
       `▸ الاسم: ${esc(row.full_name || row.username)}\n` +
       `▸ المعرّف: <code>@${esc(row.username)}</code>\n` +
       `▸ الحالة: ${esc(statusText)}\n` +
-      `▸ المتابعون: ${Number(row.followers_count || 0)}\n` +
-      `▸ بيانات إضافية: ${hasMeta ? "موجودة" : (bioRaw ? esc(bioRaw.slice(0, 60)) : "لا يوجد")}`
+      `▸ المتابعون: ${Number(row.followers_count || 0)}`
     );
   };
 
@@ -230,14 +271,29 @@ export async function onRequestPost(context) {
       [
         { text: "+1000 متابع", callback_data: `addfol1k:${accId}` },
         { text: "-1000 متابع", callback_data: `subfol1k:${accId}` }
+      ],
+      [
+        { text: "حظر IP", callback_data: `banip:${accId}` },
+        { text: "إلغاء حظر IP", callback_data: `unbanip:${accId}` }
+      ],
+      [
+        { text: "إرسال رسالة للمستخدم", callback_data: `msguser:${accId}` },
+        { text: "إرسال رسالة للكل", callback_data: "msgall:all" }
       ]
     ];
     if (viewerIsOwner) {
-      rows.push([{ text: "قائمة الأدمن", callback_data: "listadmins:all" }]);
+      rows.push([
+        { text: "إضافة أدمن", callback_data: "addadmin_help:all" },
+        { text: "إزالة أدمن", callback_data: "remadmin_help:all" }
+      ]);
+      rows.push([
+        { text: "قائمة الأدمن", callback_data: "listadmins:all" }
+      ]);
     }
     return { inline_keyboard: rows };
   };
 
+  /* 1) ضغطات الأزرار — محصورة بالمالك (8988603165) والأدمن المضافين فقط */
   if (update.callback_query) {
     const cb = update.callback_query;
     const chatId = cb.message && cb.message.chat ? cb.message.chat.id : null;
@@ -274,6 +330,8 @@ export async function onRequestPost(context) {
         );
         answer = `العدد: ${list.length}`;
       }
+    } else if (action === "addadmin_help" || action === "remadmin_help") {
+      answer = action === "addadmin_help" ? "اكتب /addadmin متبوعاً بالمعرّف الرقمي" : "اكتب /remadmin متبوعاً بالمعرّف الرقمي";
     } else if (action === "autoaudit") {
       const row = await sbGetProfile(targetId);
       if (row) {
@@ -284,38 +342,61 @@ export async function onRequestPost(context) {
       }
     } else if (action === "verify" || action === "unverify") {
       const val = action === "verify";
-      const res = await sbPatchProfile(targetId, { verified: val });
+      const res = await sbPatchProfile(targetId, { verified: val }, null);
       answer = res.ok ? (val ? "تم توثيق الحساب" : "تم إلغاء التوثيق") : `فشل: ${res.error}`;
     } else if (action === "ban" || action === "unban" || action === "permban") {
       const val = action === "ban" || action === "permban";
-      const res = await sbPatchProfile(targetId, { banned: val });
+      const res = await sbPatchProfile(targetId, { banned: val }, { banned: val });
       answer = res.ok ? (val ? "تم إغلاق الحساب" : "تم استعادة الحساب") : `فشل: ${res.error}`;
     } else if (action === "protect" || action === "unprotect") {
       const val = action === "protect";
-      const res = await sbPatchProfile(targetId, { is_protected: val });
+      const res = await sbPatchProfile(targetId, { is_protected: val }, { isProtected: val });
       answer = res.ok ? (val ? "تم تفعيل الحماية" : "تم إلغاء الحماية") : `فشل: ${res.error}`;
     } else if (action === "restrict" || action === "unrestrict") {
       const until = action === "restrict" ? Date.now() + 24 * 3600 * 1000 : 0;
-      const res = await sbPatchProfile(targetId, { restricted_until: until });
+      const res = await sbPatchProfile(targetId, { restricted_until: until }, { restrictedUntil: until });
       answer = res.ok ? (until ? "تم تقييد الحساب 24 ساعة" : "تم فك التقييد") : `فشل: ${res.error}`;
     } else if (action === "impersonate" || action === "unimpersonate") {
       const val = action === "impersonate";
-      const res = await sbPatchProfile(targetId, { is_impersonation: val });
+      const res = await sbPatchProfile(targetId, { is_impersonation: val }, { impersonating: val });
       answer = res.ok ? (val ? "تم وسم الحساب كـ انتحال" : "تم إلغاء وسم الانتحال") : `فشل: ${res.error}`;
     } else if (action === "markfake" || action === "unmarkfake") {
       const val = action === "markfake";
-      const res = await sbPatchProfile(targetId, { is_fake: val });
+      const res = await sbPatchProfile(targetId, { is_fake: val }, { isFake: val });
       answer = res.ok ? (val ? "تم وسم الحساب كمزيف" : "تم إلغاء وسم المزيف") : `فشل: ${res.error}`;
     } else if (action === "addfol1k" || action === "subfol1k") {
       const row = await sbGetProfile(targetId);
       if (row) {
         const cur = Number(row.followers_count || 0);
         const next = Math.max(0, cur + (action === "addfol1k" ? 1000 : -1000));
-        const res = await sbPatchProfile(row.id || targetId, { followers_count: next });
+        const res = await sbPatchProfile(row.id || targetId, { followers_count: next }, null);
         answer = res.ok ? `المتابعون الآن: ${next}` : `فشل: ${res.error}`;
       } else {
         answer = "الحساب غير موجود في السحابة";
       }
+    } else if (action === "banip" || action === "unbanip") {
+      if (D1) {
+        await ensureIpTable();
+        try {
+          if (action === "banip") {
+            await D1.prepare("INSERT OR REPLACE INTO dx_banned_ips (target_id, banned_at) VALUES (?, ?)")
+              .bind(String(targetId), Date.now()).run();
+            answer = "تم تسجيل حظر IP في القاعدة";
+          } else {
+            await D1.prepare("DELETE FROM dx_banned_ips WHERE target_id = ?")
+              .bind(String(targetId)).run();
+            answer = "تم إلغاء حظر IP من القاعدة";
+          }
+        } catch {
+          answer = "تعذّر تحديث سجل حظر IP";
+        }
+      } else {
+        answer = "حظر IP يتطلب ربط قاعدة D1 (DB) في Cloudflare";
+      }
+    } else if (action === "msguser" || action === "msgall") {
+      answer = action === "msguser"
+        ? `لإرسال إشعار للمستخدم عند فتح التطبيق، تم استلام المعرّف ${targetId}`
+        : "الإرسال الجماعي يتطلب مزامنة إشعارات سحابية داخل التطبيق";
     } else if (
       ["allowlog", "denylog", "allowreg", "denyreg", "allowemlog", "denyemlog", "allowreset", "denyreset"].includes(action)
     ) {
@@ -331,6 +412,7 @@ export async function onRequestPost(context) {
     return json({ ok: true });
   }
 
+  /* 2) الأوامر النصية — محصورة بالمالك والأدمن فقط */
   const msg = update.message || update.edited_message;
   if (!msg || !msg.text) return json({ ok: true });
 
@@ -417,11 +499,14 @@ export async function onRequestPost(context) {
   if (mAct) {
     const act = mAct[1].toLowerCase();
     const user = mAct[2];
-    const patch =
+    const colPatch =
       act === "verify" ? { verified: true } :
       act === "unverify" ? { verified: false } :
       act === "ban" ? { banned: true } : { banned: false };
-    const res = await sbPatchProfile(user, patch);
+    const metaPatch =
+      act === "ban" ? { banned: true } :
+      act === "unban" ? { banned: false } : null;
+    const res = await sbPatchProfile(user, colPatch, metaPatch);
     await sendMsg(
       chatId,
       res.ok
