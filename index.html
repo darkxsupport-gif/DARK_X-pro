@@ -29191,14 +29191,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="dx-all-ui-fixes">
 (function () {
-  if (window.__DX_ALL_UI_FIXES_V1__) return;
-  window.__DX_ALL_UI_FIXES_V1__ = true;
+  if (window.__DX_ALL_UI_FIXES_V5__) return;
+  window.__DX_ALL_UI_FIXES_V5__ = true;
 
   var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
   var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
   var D1_API = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/profiles";
   var REAL_BASE = "https://dark-x-pro.pages.dev/?u=";
+  var PENDING_KEY = "dx_pending_open_user_v5";
+  var PENDING_TTL_MS = 15 * 60 * 1000;
   var FAKE_RE = /https?:\/\/(?:www\.)?dark-x\.app\/@?([^\s\/?#"'<>]+)/gi;
   var lastQrText = "";
   var lastQrFg = "";
@@ -29209,8 +29211,67 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  function getActiveId() {
+    try { return (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId) || ""; }
+    catch (e) { return ""; }
+  }
 
-  /* 1) رابط المشاركة + QR + النسخ + المشاركة */
+  function savePendingUser(uname) {
+    try {
+      var clean = String(uname || "").trim().replace(/^@+/, "");
+      if (!clean) return;
+      localStorage.setItem(PENDING_KEY, JSON.stringify({ u: clean, ts: Date.now() }));
+    } catch (e) {}
+  }
+  function readPendingUser() {
+    try {
+      var raw = localStorage.getItem(PENDING_KEY);
+      if (!raw) return "";
+      var obj = JSON.parse(raw);
+      if (!obj || !obj.u || (Date.now() - (Number(obj.ts) || 0) > PENDING_TTL_MS)) {
+        localStorage.removeItem(PENDING_KEY);
+        return "";
+      }
+      return String(obj.u);
+    } catch (e) { return ""; }
+  }
+  function clearPendingUser() {
+    try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
+  }
+
+  function fetchWithTimeout(url, opts, ms) {
+    if (typeof AbortController !== "function") return fetch(url, opts);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 6000);
+    var merged = Object.assign({}, opts || {}, { signal: ctrl.signal });
+    return fetch(url, merged).then(
+      function (r) { clearTimeout(timer); return r; },
+      function (err) { clearTimeout(timer); throw err; }
+    );
+  }
+
+  function copyTextSafe(text) {
+    var val = toRealUrl(text);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(val).catch(function () { return fallbackCopy(val); });
+    }
+    return fallbackCopy(val);
+  }
+  function fallbackCopy(val) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = val;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    } catch (e) {}
+    return Promise.resolve();
+  }
+
+  /* 1) رابط المشاركة + QR + النسخ + الحفظ (يدعم dx-open بدون لمس window.fetch) */
   function toRealUrl(str) {
     return String(str || "").replace(FAKE_RE, function (_, user) {
       try { return REAL_BASE + encodeURIComponent(decodeURIComponent(user).replace(/^@+/, "")); }
@@ -29218,47 +29279,59 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     });
   }
 
-  function redrawQr(text) {
-    try {
-      var canvas = document.getElementById("dxShQr");
-      if (!canvas || typeof window.qrcode !== "function") return;
-      var pick = document.getElementById("dxShPick");
-      var fg = (pick && pick.value) || "#f3d37a";
-      if (text === lastQrText && fg === lastQrFg) return;
-      lastQrText = text; lastQrFg = fg;
-      var size = 220, bg = "#0b0f17", dpr = Math.min(window.devicePixelRatio || 2, 3);
-      canvas.width = size * dpr; canvas.height = size * dpr;
-      var ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = bg;
-      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(0, 0, size, size, 12); ctx.fill(); }
-      else { ctx.fillRect(0, 0, size, size); }
-      var qr = window.qrcode(0, "M"); qr.addData(text); qr.make();
-      var n = qr.getModuleCount(), pad = Math.round(size * 0.08), cell = (size - pad * 2) / n;
-      ctx.fillStyle = fg;
-      for (var r = 0; r < n; r++) {
-        for (var c = 0; c < n; c++) {
-          if (!qr.isDark(r, c)) continue;
-          if (ctx.roundRect) {
-            ctx.beginPath();
-            ctx.roundRect(pad + c * cell + 0.3, pad + r * cell + 0.3, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6), cell * 0.25);
-            ctx.fill();
-          } else {
-            ctx.fillRect(pad + c * cell + 0.3, pad + r * cell + 0.3, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6));
-          }
+  function drawQrOnCanvas(canvas, text, fg, bg, size) {
+    if (!canvas || typeof window.qrcode !== "function") return false;
+    var dpr = Math.min(window.devicePixelRatio || 2, 3);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = bg;
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(0, 0, size, size, 12); ctx.fill(); }
+    else { ctx.fillRect(0, 0, size, size); }
+    var qr = window.qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    var n = qr.getModuleCount(), pad = Math.round(size * 0.08), cell = (size - pad * 2) / n;
+    ctx.fillStyle = fg;
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (!qr.isDark(r, c)) continue;
+        if (ctx.roundRect) {
+          ctx.beginPath();
+          ctx.roundRect(pad + c * cell + 0.3, pad + r * cell + 0.3, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6), cell * 0.25);
+          ctx.fill();
+        } else {
+          ctx.fillRect(pad + c * cell + 0.3, pad + r * cell + 0.3, Math.max(1, cell - 0.6), Math.max(1, cell - 0.6));
         }
       }
-    } catch (e) {}
+    }
+    return true;
+  }
+
+  function isShareOpen(m) {
+    if (!m) return false;
+    return m.classList.contains("dx-open") || m.classList.contains("open") || m.style.display === "flex" || m.style.display === "block";
   }
 
   function fixShareUi() {
     try {
+      var m = document.getElementById("dxShareModal");
+      if (!isShareOpen(m)) return;
       var el = document.getElementById("dxShLink");
       if (!el) return;
       var raw = (el.textContent || "").trim();
       var fixed = toRealUrl(raw);
       if (fixed !== raw) el.textContent = fixed;
-      if (fixed.indexOf(REAL_BASE) === 0) redrawQr(fixed);
+      if (fixed.indexOf(REAL_BASE) === 0) {
+        var pick = document.getElementById("dxShPick");
+        var fg = (pick && pick.value) || "#f3d37a";
+        if (fixed !== lastQrText || fg !== lastQrFg) {
+          lastQrText = fixed;
+          lastQrFg = fg;
+          drawQrOnCanvas(document.getElementById("dxShQr"), fixed, fg, "#0b0f17", 220);
+        }
+      }
     } catch (e) {}
   }
 
@@ -29286,16 +29359,121 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
   } catch (e) {}
 
-  setInterval(function () {
+  function attachShareObserver() {
     var m = document.getElementById("dxShareModal");
-    if (m && (m.classList.contains("open") || m.style.display === "flex" || m.style.display === "block")) fixShareUi();
-  }, 350);
+    if (!m || m.__dxShareObs__) return;
+    m.__dxShareObs__ = true;
+    try {
+      var obs = new MutationObserver(function () {
+        if (isShareOpen(m)) { lastQrText = ""; setTimeout(fixShareUi, 20); }
+      });
+      obs.observe(m, { attributes: true, attributeFilter: ["class", "style"] });
+    } catch (e) {}
+  }
+  setInterval(function () { attachShareObserver(); fixShareUi(); }, 400);
 
   document.addEventListener("input", function (e) {
     if (e.target && e.target.id === "dxShPick") { lastQrFg = ""; setTimeout(fixShareUi, 30); }
   }, true);
 
-  /* 2) بطاقة بروفايل عامة فاخرة عند فتح ?u=username (بدون تسجيل دخول) */
+  document.addEventListener("click", function (e) {
+    try {
+      var copyBtn = e.target && e.target.closest ? e.target.closest("#dxShCopy") : null;
+      if (copyBtn) {
+        var linkEl = document.getElementById("dxShLink");
+        var txt = toRealUrl(linkEl ? (linkEl.textContent || "").trim() : "");
+        if (txt) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          copyTextSafe(txt).then(function () {
+            if (typeof showToast === "function") showToast("تم نسخ الرابط الصحيح", "success");
+          });
+        }
+        return;
+      }
+
+      var saveBtn = e.target && e.target.closest ? e.target.closest("#dxShSave") : null;
+      if (!saveBtn) return;
+      var el = document.getElementById("dxShLink");
+      var raw = el ? (el.textContent || "").trim() : "";
+      var fixedLink = toRealUrl(raw);
+      if (!fixedLink) return;
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      var nameEl = document.getElementById("dxShName");
+      var handleEl = document.getElementById("dxShHandle");
+      var pick = document.getElementById("dxShPick");
+      var name = (nameEl && nameEl.textContent || "DARK_X MEMBER").trim();
+      var handle = (handleEl && handleEl.textContent || "@dark_x").trim();
+      var uname = handle.replace(/^@+/, "") || "dark_x";
+      var fg = (pick && pick.value) || "#f3d37a";
+      var bg = "#0b0f17";
+
+      var out = document.createElement("canvas");
+      out.width = 760; out.height = 920;
+      var ctx = out.getContext("2d");
+      ctx.fillStyle = bg;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(0, 0, 760, 920, 42); ctx.fill(); }
+      else { ctx.fillRect(0, 0, 760, 920); }
+      ctx.strokeStyle = fg; ctx.lineWidth = 5;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(14, 14, 732, 892, 34); ctx.stroke(); }
+      else { ctx.strokeRect(14, 14, 732, 892); }
+
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.font = "800 34px Cairo, sans-serif";
+      ctx.fillText(name, 380, 102, 640);
+      ctx.fillStyle = fg; ctx.font = "700 22px monospace";
+      ctx.fillText("@" + uname, 380, 142, 640);
+
+      var qrTmp = document.createElement("canvas");
+      drawQrOnCanvas(qrTmp, fixedLink, fg, bg, 520);
+      ctx.drawImage(qrTmp, 120, 190, 520, 520);
+
+      ctx.fillStyle = fg; ctx.font = "700 21px monospace";
+      ctx.fillText(fixedLink, 380, 785, 640);
+      ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "800 18px sans-serif";
+      ctx.fillText("DARK_X - VERIFIED IDENTITY", 380, 845);
+
+      var a = document.createElement("a");
+      a.href = out.toDataURL("image/png");
+      a.download = "DARK_X_SHARE_" + uname + ".png";
+      a.click();
+      if (typeof showToast === "function") showToast("تم حفظ كود QR بالرابط الصحيح", "success");
+    } catch (err) {}
+  }, true);
+
+  /* 2) فتح حساب الشخص تلقائياً في البحث بعد الدخول/التسجيل */
+  function openUserInAppSearch(uname) {
+    var clean = String(uname || "").trim().replace(/^@+/, "");
+    if (!clean) return false;
+    var inp = document.getElementById("dashUserSearchInput");
+    var form = document.getElementById("dashUserSearchForm");
+    if (!inp || !form) return false;
+    try {
+      inp.value = "@" + clean;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      setTimeout(function () {
+        var box = document.getElementById("dashUserSearchResult");
+        if (box && typeof box.scrollIntoView === "function") {
+          box.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 280);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function flushPendingUserAfterLogin() {
+    try {
+      var pending = readPendingUser();
+      if (!pending || !getActiveId()) return;
+      if (openUserInAppSearch(pending)) clearPendingUser();
+    } catch (e) {}
+  }
+  setInterval(flushPendingUserAfterLogin, 700);
+
+  /* 3) بطاقة ?u=username: Supabase أولاً، ثم Cloudflare D1 عند التعذّر أو نفاد الرصيد */
   function safePublicBio(rawBio) {
     var s = String(rawBio || "").trim();
     if (!s) return "";
@@ -29308,10 +29486,68 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return s;
   }
 
+  function extractFirstProfile(payload) {
+    if (!payload) return null;
+    if (Array.isArray(payload)) return payload[0] || null;
+    if (typeof payload === "object") {
+      if (Array.isArray(payload.profiles)) return payload.profiles[0] || null;
+      if (Array.isArray(payload.data)) return payload.data[0] || null;
+      if (Array.isArray(payload.results)) return payload.results[0] || null;
+      if (payload.profile && typeof payload.profile === "object") return payload.profile;
+      if (payload.username) return payload;
+    }
+    return null;
+  }
+
+  function clearUrlUserParam() {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete("u");
+      history.replaceState({}, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+
+  function ensureOverlayShell() {
+    var old = document.getElementById("dxPublicProfileOverlay");
+    if (old) old.remove();
+    var wrap = document.createElement("div");
+    wrap.id = "dxPublicProfileOverlay";
+    wrap.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:rgba(5,8,14,0.94);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit;direction:rtl;";
+    document.body.appendChild(wrap);
+    return wrap;
+  }
+
+  function showLoadingOverlay(uname) {
+    var wrap = ensureOverlayShell();
+    wrap.innerHTML =
+      '<div style="width:100%;max-width:340px;background:linear-gradient(160deg,#0f172a,#090d16);border:1px solid rgba(212,175,55,0.32);border-radius:22px;padding:28px 20px;color:#f8fafc;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
+        '<div style="width:38px;height:38px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(243,211,122,0.22);border-top-color:#f3d37a;"></div>' +
+        '<div style="font-size:15px;font-weight:800;">جارٍ تحميل حساب @' + esc(uname) + '...</div>' +
+        '<button id="dxPubCloseOnly" type="button" style="margin-top:16px;padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#cbd5e1;font-size:12.5px;cursor:pointer;">إغلاق</button>' +
+      '</div>';
+    var closeBtn = document.getElementById("dxPubCloseOnly");
+    if (closeBtn) closeBtn.onclick = function () { wrap.remove(); clearUrlUserParam(); };
+  }
+
+  function showNotFoundOverlay(uname, onRetry) {
+    var wrap = ensureOverlayShell();
+    wrap.innerHTML =
+      '<div style="width:100%;max-width:340px;background:linear-gradient(160deg,#0f172a,#090d16);border:1px solid rgba(251,113,133,0.35);border-radius:22px;padding:26px 20px;color:#f8fafc;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.65);">' +
+        '<div style="font-size:16px;font-weight:800;margin-bottom:8px;">تعذّر العثور على @' + esc(uname) + '</div>' +
+        '<div style="font-size:12.5px;color:#94a3b8;line-height:1.55;">تأكد من اتصال الإنترنت أو من صحة اسم المستخدم ثم أعد المحاولة.</div>' +
+        '<div style="margin-top:18px;display:flex;flex-direction:column;gap:8px;">' +
+          '<button id="dxPubRetryBtn" type="button" style="width:100%;padding:10px;border-radius:12px;border:1px solid #d4af37;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:800;font-size:13.5px;cursor:pointer;">إعادة المحاولة</button>' +
+          '<button id="dxPubCloseOnly" type="button" style="width:100%;padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer;">فتح التطبيق</button>' +
+        '</div>' +
+      '</div>';
+    var retryBtn = document.getElementById("dxPubRetryBtn");
+    if (retryBtn) retryBtn.onclick = function () { if (typeof onRetry === "function") onRetry(); };
+    var closeBtn = document.getElementById("dxPubCloseOnly");
+    if (closeBtn) closeBtn.onclick = function () { wrap.remove(); clearUrlUserParam(); };
+  }
+
   function showPublicProfileCard(profile) {
     try {
-      var old = document.getElementById("dxPublicProfileOverlay");
-      if (old) old.remove();
       var uname = String(profile.username || "").replace(/^@+/, "");
       var fullName = String(profile.full_name || uname || "DARK_X Member");
       var followers = Number(profile.followers_count || 0).toLocaleString();
@@ -29319,10 +29555,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       var bioTxt = safePublicBio(profile.bio);
       var verified = !!profile.verified;
 
-      var wrap = document.createElement("div");
-      wrap.id = "dxPublicProfileOverlay";
-      wrap.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(5,8,14,0.92);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit;direction:rtl;";
-
+      var wrap = ensureOverlayShell();
       var avaHtml = avatar
         ? '<img src="' + esc(avatar) + '" alt="" style="width:86px;height:86px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;box-shadow:0 8px 24px rgba(0,0,0,0.45);">'
         : '<div style="width:86px;height:86px;border-radius:50%;border:2px solid #d4af37;background:rgba(212,175,55,0.12);color:#f3d37a;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;">' + esc(fullName.charAt(0).toUpperCase()) + '</div>';
@@ -29337,43 +29570,115 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           '<div style="margin-top:4px;font-size:13.5px;color:#f3d37a;direction:ltr;">@' + esc(uname) + '</div>' +
           (bioTxt ? '<div style="margin-top:12px;font-size:13px;line-height:1.55;color:#cbd5e1;">' + esc(bioTxt) + '</div>' : '') +
           '<div style="margin:18px auto 0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);display:inline-flex;gap:8px;align-items:center;font-size:13px;"><span style="color:#94a3b8;">المتابعون:</span><strong style="color:#f8fafc;">' + esc(followers) + '</strong></div>' +
-          '<div style="margin-top:20px;"><button id="dxPubOpenApp" type="button" style="width:100%;padding:11px;border-radius:12px;border:1px solid #d4af37;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:800;font-size:14px;cursor:pointer;">فتح التطبيق</button></div>' +
+          '<div style="margin-top:20px;display:flex;flex-direction:column;gap:9px;">' +
+            '<button id="dxPubOpenApp" type="button" style="width:100%;padding:11px;border-radius:12px;border:1px solid #d4af37;background:linear-gradient(135deg,#f3d37a,#b8860b);color:#09090b;font-weight:800;font-size:14px;cursor:pointer;">فتح الحساب داخل التطبيق</button>' +
+            '<button id="dxPubCloseOnly" type="button" style="width:100%;padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer;">إغلاق</button>' +
+          '</div>' +
         '</div>';
 
-      document.body.appendChild(wrap);
-      var closeBtn = document.getElementById("dxPubOpenApp");
-      if (closeBtn) {
-        closeBtn.onclick = function () {
+      var openBtn = document.getElementById("dxPubOpenApp");
+      if (openBtn) {
+        openBtn.onclick = function () {
           wrap.remove();
-          try {
-            var u = new URL(location.href); u.searchParams.delete("u");
-            history.replaceState({}, "", u.pathname + u.search + u.hash);
-          } catch (e) {}
+          clearUrlUserParam();
+          if (getActiveId() && openUserInAppSearch(uname)) return;
+          savePendingUser(uname);
+          if (typeof showToast === "function") showToast("سجّل دخول أو أنشئ حساباً لفتح @" + uname + " تلقائياً", "info");
         };
       }
+      var closeOnly = document.getElementById("dxPubCloseOnly");
+      if (closeOnly) closeOnly.onclick = function () { wrap.remove(); clearUrlUserParam(); };
     } catch (e) {}
+  }
+
+  function loadPublicProfile(u) {
+    showLoadingOverlay(u);
+    fetchWithTimeout(SB_URL + "/rest/v1/dx_profiles?username=ilike." + encodeURIComponent(u) + "&select=username,full_name,bio,avatar_url,verified,followers_count&limit=1", {
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
+    }, 6000)
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (data) {
+        var row = extractFirstProfile(data);
+        if (row) { showPublicProfileCard(row); return true; }
+        return fetchWithTimeout(D1_API + "?username=" + encodeURIComponent(u.toLowerCase()) + "&limit=1", {}, 6000)
+          .then(function (r2) { return r2 && r2.ok ? r2.json() : null; })
+          .catch(function () { return null; })
+          .then(function (data2) {
+            var row2 = extractFirstProfile(data2);
+            if (row2) { showPublicProfileCard(row2); return true; }
+            return false;
+          });
+      })
+      .then(function (found) {
+        if (!found) showNotFoundOverlay(u, function () { loadPublicProfile(u); });
+      })
+      .catch(function () {
+        showNotFoundOverlay(u, function () { loadPublicProfile(u); });
+      });
   }
 
   function fetchPublicProfileFromUrl() {
     try {
       var u = String(new URLSearchParams(location.search || "").get("u") || "").trim().replace(/^@+/, "");
       if (!u) return;
-      fetch(D1_API + "?username=" + encodeURIComponent(u.toLowerCase()) + "&limit=1")
-        .then(function (r) { return r && r.ok ? r.json() : []; })
-        .then(function (rows) {
-          if (Array.isArray(rows) && rows[0]) { showPublicProfileCard(rows[0]); return null; }
-          return fetch(SB_URL + "/rest/v1/dx_profiles?username=ilike." + encodeURIComponent(u) + "&select=username,full_name,bio,avatar_url,verified,followers_count&limit=1", {
-            headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
-          }).then(function (r2) { return r2 && r2.ok ? r2.json() : []; })
-            .then(function (rows2) { if (Array.isArray(rows2) && rows2[0]) showPublicProfileCard(rows2[0]); });
-        })
-        .catch(function () {});
+      loadPublicProfile(u);
     } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fetchPublicProfileFromUrl);
   else fetchPublicProfileFromUrl();
 
-  /* 3) توحيد الحظر وفك الحظر + عرض الحسابات المحظورة السحابية (بدون لمس المتابعة) */
+  /* 4) تنظيف آمن لتكرار المحادثات التي تملك نفس الـ id فقط */
+  function dedupeKnownPeerIds() {
+    try {
+      var curId = getActiveId();
+      if (!curId || typeof findAccountById !== "function" || typeof loadUserVaultData !== "function" || typeof saveUserVaultData !== "function") return;
+      var me = findAccountById(curId);
+      if (!me) return;
+      var d = loadUserVaultData(me.id);
+      if (!d || !Array.isArray(d.remotePeers) || d.remotePeers.length < 2) return;
+      var seenIds = {}, cleaned = [], changed = false, merges = [];
+      d.remotePeers.forEach(function (rp) {
+        if (!rp) return;
+        var pid = rp.id ? String(rp.id).trim() : "";
+        var u = String(rp.username || rp.usernameKey || "").trim();
+        if (!pid) { cleaned.push(rp); return; }
+        if (!seenIds[pid]) { seenIds[pid] = rp; cleaned.push(rp); }
+        else {
+          changed = true;
+          var keep = seenIds[pid];
+          merges.push({ oldUser: u, newUser: String(keep.username || keep.usernameKey || "").trim() });
+        }
+      });
+      if (changed) {
+        d.remotePeers = cleaned;
+        saveUserVaultData(me.id, d);
+        if (merges.length && typeof loadChats === "function" && typeof saveChats === "function" && typeof chatKeyForUsers === "function") {
+          var all = loadChats() || {}, chatChanged = false;
+          merges.forEach(function (mg) {
+            if (!mg.oldUser || !mg.newUser) return;
+            var ok = chatKeyForUsers(me.username, mg.oldUser);
+            var nk = chatKeyForUsers(me.username, mg.newUser);
+            if (ok !== nk && Array.isArray(all[ok]) && all[ok].length) {
+              var arr = Array.isArray(all[nk]) ? all[nk].slice() : [], ids = {};
+              arr.forEach(function (x) { if (x && x.msgId) ids[x.msgId] = 1; });
+              all[ok].forEach(function (x) {
+                if (x && (!x.msgId || !ids[x.msgId])) { arr.push(x); if (x.msgId) ids[x.msgId] = 1; }
+              });
+              arr.sort(function (a, b) { return (Number(a && a.ts) || 0) - (Number(b && b.ts) || 0); });
+              all[nk] = arr;
+              delete all[ok];
+              chatChanged = true;
+            }
+          });
+          if (chatChanged) saveChats(all);
+        }
+      }
+    } catch (e) {}
+  }
+  setTimeout(dedupeKnownPeerIds, 1800);
+
+  /* 5) توحيد الحظر وفك الحظر + عرض الحسابات المحظورة السحابية */
   function collectAllKeys(handle) {
     var hk = normKey(handle), map = {}, primaryId = "";
     if (hk) { map[hk] = 1; map["@" + hk] = 1; }
@@ -29388,7 +29693,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       }
     } catch (e) {}
     try {
-      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      var curId = getActiveId();
       if (curId && typeof loadUserVaultData === "function") {
         var d = loadUserVaultData(curId);
         if (d && Array.isArray(d.remotePeers)) {
@@ -29428,7 +29733,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
   function renderAllBlockedUsers() {
     try {
-      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      var curId = getActiveId();
       var acc = (curId && typeof findAccountById === "function") ? findAccountById(curId) : null;
       var mount = document.getElementById("blockedUsersList");
       if (!acc || !mount) return;
@@ -29491,7 +29796,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       var looksLikeBlock = /حظر|فك الحظر|\bblock\b|\bunblock\b|bloquer|débloquer|заблок|разблок|sperren|entsperren|engelle|engeli kaldır/.test(bTxt) && !/متابعة|follow|suivre|подпис|folgen|takip/.test(bTxt);
       if (!looksLikeBlock) return;
 
-      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId);
+      var curId = getActiveId();
       if (!curId || typeof updateAccountById !== "function" || typeof findAccountById !== "function") return;
       var m = (card.textContent || "").match(/@([a-zA-Z0-9._-]{2,})/);
       if (!m) return;
