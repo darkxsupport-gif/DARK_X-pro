@@ -30516,6 +30516,168 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   setInterval(bootObserver, 1200);
 })();
 </script>
+  <script id="dx-cloud-flags-sync">
+(function () {
+  if (window.__DX_CLOUD_FLAGS_SYNC_V2__) return;
+  window.__DX_CLOUD_FLAGS_SYNC_V2__ = true;
+
+  var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
+  var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
+  var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+  var CTRL_URL = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/admin-control";
+  var SEEN_KEY = "dx_seen_notices_v1";
+  var lastRun = 0;
+
+  function parseMeta(rawBio) {
+    var s = String(rawBio || "").trim();
+    if (s.charAt(0) === "{") {
+      try {
+        var obj = JSON.parse(s);
+        if (obj && typeof obj === "object") return obj;
+      } catch (e) {}
+    }
+    return {};
+  }
+
+  function getSeenMap() {
+    try {
+      return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function markSeen(id) {
+    try {
+      var m = getSeenMap();
+      m[id] = 1;
+      localStorage.setItem(SEEN_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+
+  function showBanScreen() {
+    if (document.getElementById("dx-ban-overlay")) return;
+    var el = document.createElement("div");
+    el.id = "dx-ban-overlay";
+    el.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#07090e;color:#f1f5f9;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,sans-serif;direction:rtl;";
+    el.innerHTML = "<div style='max-width:340px;background:#0f141f;border:1px solid rgba(239,68,68,.45);border-radius:18px;padding:24px;'><div style='font-size:18px;font-weight:700;color:#ef4444;margin-bottom:10px;'>تم تقييد الوصول</div><div style='font-size:14px;line-height:1.7;color:#cbd5e1;'>تم حظر هذا الجهاز أو الحساب من قبل إدارة DARK_X.</div></div>";
+    document.body.appendChild(el);
+  }
+
+  function showNoticeCard(notice) {
+    if (!notice || !notice.id || document.getElementById("dx-admin-notice-modal")) return;
+    var wrap = document.createElement("div");
+    wrap.id = "dx-admin-notice-modal";
+    wrap.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;direction:rtl;";
+
+    var card = document.createElement("div");
+    card.style.cssText = "width:100%;max-width:340px;background:#0f141f;border:1px solid rgba(56,189,248,.45);border-radius:18px;padding:20px;color:#f8fafc;text-align:right;";
+
+    var title = document.createElement("div");
+    title.textContent = "رسالة من إدارة DARK_X";
+    title.style.cssText = "font-size:15px;font-weight:700;color:#38bdf8;margin-bottom:10px;";
+
+    var body = document.createElement("div");
+    body.textContent = String(notice.message || "");
+    body.style.cssText = "font-size:14px;line-height:1.7;color:#e2e8f0;white-space:pre-wrap;margin-bottom:16px;";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "فهمت";
+    btn.style.cssText = "width:100%;padding:11px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-size:14px;font-weight:700;cursor:pointer;";
+    btn.onclick = function () {
+      markSeen(notice.id);
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    };
+
+    card.appendChild(title);
+    card.appendChild(body);
+    card.appendChild(btn);
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+  }
+
+  function syncAdminControl(curId, username) {
+    var qs = "?id=" + encodeURIComponent(curId || "") + "&u=" + encodeURIComponent(username || "");
+    fetch(CTRL_URL + qs)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.ok) return;
+        if (data.banned) {
+          showBanScreen();
+          return;
+        }
+        if (Array.isArray(data.notices) && data.notices.length > 0) {
+          var seen = getSeenMap();
+          for (var i = 0; i < data.notices.length; i++) {
+            var n = data.notices[i];
+            if (n && n.id && !seen[n.id]) {
+              showNoticeCard(n);
+              break;
+            }
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
+  function syncAll() {
+    var now = Date.now();
+    if (now - lastRun < 20000) return;
+    lastRun = now;
+
+    var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId) || "";
+    var username = "";
+    var arr = null;
+    var idx = -1;
+
+    if (typeof loadAccounts === "function" && curId) {
+      arr = loadAccounts();
+      idx = arr.findIndex(function (a) { return a && a.id === curId; });
+      if (idx !== -1 && arr[idx]) username = String(arr[idx].username || "").replace(/^@+/, "");
+    }
+
+    syncAdminControl(curId, username);
+
+    if (!curId || idx === -1 || typeof saveAccounts !== "function") return;
+    var acc = arr[idx];
+
+    fetch(SB_URL + "/rest/v1/dx_profiles?id=eq." + encodeURIComponent(curId) + "&select=id,verified,followers_count,bio&limit=1", {
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows[0]) return;
+        var row = rows[0];
+        var meta = parseMeta(row.bio);
+        var changed = false;
+
+        function setIfDiff(key, val) {
+          if (acc[key] !== val) { acc[key] = val; changed = true; }
+        }
+
+        if (typeof row.verified === "boolean") setIfDiff("verified", row.verified);
+        if ("isProtected" in meta) setIfDiff("isProtected", !!meta.isProtected);
+        if ("isFake" in meta) setIfDiff("isFake", !!meta.isFake);
+        if ("impersonating" in meta) setIfDiff("impersonating", !!meta.impersonating);
+        if ("banned" in meta) setIfDiff("banned", !!meta.banned);
+        if ("restrictedUntil" in meta) setIfDiff("restrictedUntil", Number(meta.restrictedUntil) || 0);
+
+        if (changed) {
+          arr[idx] = acc;
+          saveAccounts(arr);
+          if (typeof updateDashboardHeaderUI === "function") updateDashboardHeaderUI(acc);
+        }
+      })
+      .catch(function () {});
+  }
+
+  setTimeout(syncAll, 1500);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) syncAll();
+  });
+})();
+</script>
 </body>
 </html>
   
