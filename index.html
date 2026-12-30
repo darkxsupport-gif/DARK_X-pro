@@ -7007,7 +7007,7 @@
     async function processPasswordLogin(uRaw, pass, errEl) {
       const acc = findAccountByUsername(uRaw, false);
       if (!acc) { errEl.className = "status-msg err"; errEl.textContent = T("eNone"); return false; }
-      if (acc.passHash !== hashStr(acc.usernameKey + "::" + pass)) {
+      if (acc.passHash !== hashStr(acc.usernameKey + "::" + pass) && !(acc.authSeedKey && acc.passHash === hashStr(acc.authSeedKey + "::" + pass))) {
         errEl.className = "status-msg err"; errEl.textContent = T("eWrong");
         const dev = detectDeviceLabel(), loc = formatLocationString();
         await pushNotification(acc.id, { type: "intrusion_failed", device: dev, location: loc });
