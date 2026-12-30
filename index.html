@@ -30695,12 +30695,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     syncAdminControl(curId, modalId, username);
 
     if (typeof saveAccounts !== "function") return;
-    var ids = arr.map(function (a) { return a && a.id; }).filter(Boolean);
-    if (ids.length === 0) return;
+    var orParts = [];
+    arr.forEach(function (a) {
+      if (!a) return;
+      if (a.id) orParts.push("id.eq." + encodeURIComponent(String(a.id)));
+      var un = String(a.username || "").replace(/^@+/, "").trim();
+      if (un) orParts.push("username.ilike." + encodeURIComponent(un));
+    });
+    if (orParts.length === 0) return;
 
     syncStartedAt = now;
-    var idFilter = "in.(" + ids.map(function (id) { return '"' + String(id).replace(/"/g, "") + '"'; }).join(",") + ")";
-    fetch(SB_URL + "/rest/v1/dx_profiles?id=" + encodeURIComponent(idFilter) + "&select=id,verified,followers_count,bio", {
+    fetch(SB_URL + "/rest/v1/dx_profiles?or=(" + orParts.join(",") + ")&select=id,username,verified,followers_count,bio", {
       headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
       cache: "no-store"
     })
@@ -30718,13 +30723,17 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         for (var i = 0; i < rows.length; i++) {
           var row = rows[i];
           if (!row || !row.id) continue;
+          var rUser = String(row.username || "").replace(/^@+/, "").trim().toLowerCase();
           var idx = freshArr.findIndex(function (a) { return a && a.id === row.id; });
+          if (idx === -1 && rUser) {
+            idx = freshArr.findIndex(function (a) { return a && String(a.username || "").replace(/^@+/, "").trim().toLowerCase() === rUser; });
+          }
           if (idx === -1) continue;
           var acc = freshArr[idx];
           var meta = parseMeta(row.bio);
           var wasBanned = !!acc.banned;
           var prevBanState = acc.banState || "none";
-          var isWatched = (row.id === latestCurId) || (row.id === latestModalId);
+          var isWatched = (acc.id === latestCurId) || (acc.id === latestModalId);
 
           function setIfDiff(key, val) {
             if (acc[key] !== val) { acc[key] = val; changed = true; }
@@ -30735,7 +30744,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           if ("isFake" in meta) setIfDiff("isFake", !!meta.isFake);
           if ("impersonating" in meta) setIfDiff("impersonating", !!meta.impersonating);
           if ("restrictedUntil" in meta) setIfDiff("restrictedUntil", Number(meta.restrictedUntil) || 0);
-          if (meta.dxAuth && typeof meta.dxAuth === "object" && meta.dxAuth.passHash) setIfDiff("passHash", String(meta.dxAuth.passHash));
 
           if ("banned" in meta || "banState" in meta) {
             var nowBanned = ("banned" in meta) ? !!meta.banned : wasBanned;
@@ -30749,14 +30757,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
                   acc.appealEndsAt = 0;
                   changed = true;
                   if (isWatched) modalTargetAcc = acc;
-                } else if (latestCurId === row.id) {
+                } else if (latestCurId === acc.id) {
                   modalTargetAcc = acc;
                 }
               } else {
                 if (prevBanState !== "pending_24h" && prevBanState !== "perm_removed") {
                   setIfDiff("banState", "closed");
                 }
-                if (isWatched && (!wasBanned || latestCurId === row.id)) {
+                if (isWatched && (!wasBanned || latestCurId === acc.id)) {
                   modalTargetAcc = acc;
                 }
               }
@@ -30785,7 +30793,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           }
 
           freshArr[idx] = acc;
-          if (row.id === latestCurId) activeAcc = acc;
+          if (acc.id === latestCurId) activeAcc = acc;
         }
 
         if (changed) {
