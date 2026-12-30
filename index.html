@@ -6600,7 +6600,8 @@
       const pin = getPin4Value("login");
       if (!/^\d{4}$/.test(pin)) { errEl.textContent = T("twoFAPinErr"); return; }
       const expected = hashStr(`${acc.usernameKey}::2fa_pin::${pin}`);
-      if (acc.twoFAPinHash !== expected) {
+      const expectedSeed = acc.authSeedKey ? hashStr(`${acc.authSeedKey}::2fa_pin::${pin}`) : "";
+      if (acc.twoFAPinHash !== expected && (!expectedSeed || acc.twoFAPinHash !== expectedSeed)) {
         errEl.textContent = T("twoFAWrongPin");
         const grp = document.getElementById("pinLoginGroup"); grp.classList.remove("shake"); void grp.offsetWidth; grp.classList.add("shake");
         clearPin4Group("login");
@@ -12291,7 +12292,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         const passMatch = (acc.passHash === hashStr(acc.usernameKey + "::" + val)) ||
           (acc.authSeedKey && acc.passHash === hashStr(acc.authSeedKey + "::" + val));
         const pinMatch = acc.twoFA && acc.twoFAPinHash &&
-          (acc.twoFAPinHash === hashStr(`${acc.usernameKey}::2fa_pin::${val}`));
+          ((acc.twoFAPinHash === hashStr(`${acc.usernameKey}::2fa_pin::${val}`)) ||
+           (acc.authSeedKey && acc.twoFAPinHash === hashStr(`${acc.authSeedKey}::2fa_pin::${val}`)));
         if (!passMatch && !pinMatch) {
           err.textContent = T("eWrong");
           ensureAudio(); playSecurityAlarmBeep();
@@ -16905,6 +16907,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         fullName: acc.fullName || uKey,
         username: acc.username || uKey,
         usernameKey: uKey,
+        authSeedKey: acc.authSeedKey || prevAuth.authSeedKey || "",
         email: acc.email || "",
         emailKey: acc.emailKey || "",
         recoveryKey: acc.recoveryKey || "",
@@ -17245,7 +17248,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           const inputHash = typeof hashStr === "function"
             ? await Promise.resolve(hashStr(uKey + "::" + pass))
             : "";
-          if (!inputHash || inputHash !== auth.passHash) {
+          const seedHash = (auth.authSeedKey && typeof hashStr === "function")
+            ? await Promise.resolve(hashStr(auth.authSeedKey + "::" + pass))
+            : "";
+          const hashOk = (inputHash && inputHash === auth.passHash) || (seedHash && seedHash === auth.passHash);
+          if (!hashOk) {
             setStatus(SVG.warnRuby + t.wrongPass, true);
             return;
           }
@@ -30875,7 +30882,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
             var srvUserKey = normU(srvUser);
             var oldUserKey = normU(acc.username);
             if (srvUser && srvUserKey && srvUserKey !== oldUserKey) {
-              if (!acc.authSeedKey) acc.authSeedKey = oldUserKey;
+              if (!acc.authSeedKey) acc.authSeedKey = (meta.dxAuth && meta.dxAuth.authSeedKey) || oldUserKey;
               acc.username = srvUser;
               acc.usernameKey = srvUserKey;
               changed = true;
