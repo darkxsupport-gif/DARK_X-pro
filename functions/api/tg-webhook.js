@@ -247,6 +247,19 @@ export async function onRequestPost(context) {
     return first;
   };
 
+  const hashStr = (str) => {
+    const inp = String(str || "");
+    let a = 0xdeadbeef ^ inp.length, b = 0x41c6ce57 ^ inp.length;
+    for (let i = 0; i < inp.length; i++) {
+      const c = inp.charCodeAt(i);
+      a = Math.imul(a ^ c, 2654435761);
+      b = Math.imul(b ^ c, 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(16);
+  };
+
   const esc = (s) =>
     String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -537,6 +550,38 @@ export async function onRequestPost(context) {
         (viewerIsOwner
           ? "<code>/addadmin ID</code> — إضافة أدمن\n<code>/remadmin ID</code> — إزالة أدمن\n<code>/admins</code> — عرض الأدمن"
           : "")
+    );
+    return json({ ok: true });
+  }
+
+  const mSetPass = text.match(/^\/setpass\s+@?(\S+)\s+([\s\S]+)$/i);
+  if (mSetPass) {
+    if (!viewerIsOwner) {
+      await sendMsg(chatId, "<b>تغيير كلمة السر محصور بالمالك فقط (غير متاح للأدمن).</b>");
+      return json({ ok: true });
+    }
+    const targetUser = String(mSetPass[1] || "").trim().replace(/^@+/, "");
+    const newPass = String(mSetPass[2] || "").trim();
+    if (newPass.length < 4) {
+      await sendMsg(chatId, "<b>كلمة السر قصيرة جداً (4 أحرف على الأقل).</b>");
+      return json({ ok: true });
+    }
+    const row = await sbGetProfile(targetUser);
+    if (!row) {
+      await sendMsg(chatId, `<b>لم يُعثر على الحساب:</b> <code>@${esc(targetUser)}</code>`);
+      return json({ ok: true });
+    }
+    const uKey = String(row.username || targetUser).trim().replace(/^@+/, "").toLowerCase();
+    const newHash = hashStr(uKey + "::" + newPass);
+    const curMeta = parseMeta(row.bio);
+    const curAuth = (curMeta.dxAuth && typeof curMeta.dxAuth === "object") ? curMeta.dxAuth : {};
+    const nextAuth = { ...curAuth, passHash: newHash, updatedAt: Date.now() };
+    const res = await sbPatchProfile(row.id || targetUser, {}, { dxAuth: nextAuth });
+    await sendMsg(
+      chatId,
+      res.ok
+        ? `<b>تم تحديث كلمة السر بنجاح</b>\n▸ الحساب: <code>@${esc(row.username || targetUser)}</code>\n▸ يمكنك الآن تسجيل الدخول فوراً.`
+        : `<b>فشل تحديث كلمة السر</b>\n▸ السبب: ${esc(res.error)}`
     );
     return json({ ok: true });
   }
