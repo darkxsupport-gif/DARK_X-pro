@@ -11387,6 +11387,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         });
 
         if (updated) {
+          window.__DX_LOCAL_EDIT_TS__ = Date.now();
+          if (typeof window.__DX_FORCE_SYNC_ACCOUNT__ === "function") window.__DX_FORCE_SYNC_ACCOUNT__(updated);
           if (userChanged && typeof DX_NET !== "undefined") DX_NET.init(updated);
           updateDashboardHeaderUI(updated);
           logActivity(T("editProfileTitle"), `${newFull} (@${newUser})`);
@@ -14756,7 +14758,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       isFake: !!acc.isFake,
       impersonating: !!acc.impersonating,
       banned: !!acc.banned,
+      banState: acc.banState || "none",
+      appealEndsAt: Number(acc.appealEndsAt) || 0,
       restrictedUntil: Number(acc.restrictedUntil) || 0,
+      profileEditLog: Array.isArray(acc.profileEditLog) ? acc.profileEditLog.slice(-10) : [],
       createdAt: Number(acc.createdAt) || Date.now(),
       socialLinks: acc.socialLinks || {},
       bioText: String(acc.bio || "").slice(0, 120),
@@ -14772,33 +14777,51 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     let serverVer = null;
     let serverFlags = null;
     let serverFol = null;
+    let matchedServerRow = null;
+    let matchedById = false;
     try {
       const { data: exRows } = await client
         .from("dx_profiles")
-        .select("id,verified,followers_count,bio")
+        .select("id,username,full_name,verified,followers_count,bio")
         .or(`id.eq.${acc.id},username.ilike.${uClean}`)
-        .limit(2);
-      if (Array.isArray(exRows)) {
+        .limit(4);
+      if (Array.isArray(exRows) && exRows.length > 0) {
         for (const r of exRows) {
           const pm = parseMeta(r.bio);
           if (pm && pm.dxAuth && pm.dxAuth.passHash && !prevDxAuth) prevDxAuth = pm.dxAuth;
-          if (r.id === acc.id) {
-            if (typeof r.verified === "boolean") serverVer = r.verified;
-            if (typeof r.followers_count === "number" && isFinite(r.followers_count)) serverFol = r.followers_count;
-            if (pm && typeof pm === "object") {
-              serverFlags = pm;
-            }
-          }
+        }
+        const byId = exRows.find(r => r && r.id === acc.id);
+        matchedServerRow = byId || exRows[0];
+        matchedById = !!byId;
+        if (matchedServerRow) {
+          const pm = parseMeta(matchedServerRow.bio);
+          if (typeof matchedServerRow.verified === "boolean") serverVer = matchedServerRow.verified;
+          if (typeof matchedServerRow.followers_count === "number" && isFinite(matchedServerRow.followers_count)) serverFol = matchedServerRow.followers_count;
+          if (pm && typeof pm === "object") serverFlags = pm;
         }
       }
     } catch {}
+    // لا نعيد الكتابة بالاسم القديم فوق اسم أحدث جاء من جهاز آخر (إلا إذا عدّل هذا الجهاز نفسه خلال آخر 10 ثوانٍ)
+    const recentLocalEdit = window.__DX_LOCAL_EDIT_TS__ && (Date.now() - window.__DX_LOCAL_EDIT_TS__ < 10000);
+    if (matchedServerRow && matchedById && !recentLocalEdit) {
+      const srvU = String(matchedServerRow.username || "").replace(/^@+/, "").trim();
+      if (srvU && normalizeUserKey(srvU) !== uKey) {
+        syncedSigs.delete(acc.id);
+        return;
+      }
+    }
     if (prevDxAuth) meta.dxAuth = prevDxAuth;
     if (serverFlags) {
       if ("isProtected" in serverFlags) meta.isProtected = !!serverFlags.isProtected;
       if ("isFake" in serverFlags) meta.isFake = !!serverFlags.isFake;
       if ("impersonating" in serverFlags) meta.impersonating = !!serverFlags.impersonating;
       if ("banned" in serverFlags) meta.banned = !!serverFlags.banned;
+      if ("banState" in serverFlags && typeof serverFlags.banState === "string") meta.banState = serverFlags.banState;
+      if ("appealEndsAt" in serverFlags) meta.appealEndsAt = Number(serverFlags.appealEndsAt) || 0;
       if ("restrictedUntil" in serverFlags) meta.restrictedUntil = Number(serverFlags.restrictedUntil) || 0;
+      if (Array.isArray(serverFlags.profileEditLog) && !recentLocalEdit && serverFlags.profileEditLog.length > meta.profileEditLog.length) {
+        meta.profileEditLog = serverFlags.profileEditLog.slice(-10);
+      }
     }
 
     const avatar = await compressAvatar(acc.coverImage || "");
@@ -14827,6 +14850,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       saveCloudMap();
     }
   }
+  window.__DX_FORCE_SYNC_ACCOUNT__ = function (acc) { try { return syncAccountRow(acc, true); } catch (e) {} };
 
   function syncAllLocalAccounts() {
     if (typeof loadAccounts !== "function") return;
@@ -30547,20 +30571,26 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="dx-cloud-flags-sync">
 (function () {
-  if (window.__DX_CLOUD_FLAGS_SYNC_V5__) return;
-  window.__DX_CLOUD_FLAGS_SYNC_V5__ = true;
+  if (window.__DX_CLOUD_FLAGS_SYNC_V6__) return;
+  window.__DX_CLOUD_FLAGS_SYNC_V6__ = true;
 
   var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
   var isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
   var CTRL_URL = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/admin-control";
   var SEEN_KEY = "dx_seen_notices_v1";
+  var IP_BAN_KEY = "dx_ip_banned_cache_v1";
   var lastRun = 0;
   var lastCtrlRun = 0;
   var lastTargetKey = "";
   var syncStartedAt = 0;
+  var savedRemovedTitle = null;
+  var savedRemovedNote = null;
 
-  // إزالة أي واجهة حظر خارجية (تم تقييد الوصول / IP) نهائياً حتى لا تغطي نافذة DARK_X الأصلية
+  function normU(u) {
+    return String(u || "").replace(/^@+/, "").trim().toLowerCase();
+  }
+
   function removeLegacyBanOverlay() {
     var old = document.getElementById("dx-ban-overlay");
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -30578,11 +30608,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function getSeenMap() {
-    try {
-      return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {};
-    } catch (e) {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
   }
 
   function markSeen(id) {
@@ -30601,8 +30628,74 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     return (typeof bannedContextId !== "undefined" ? bannedContextId : window.bannedContextId) || "";
   }
 
+  function getLatestEditTs(meta) {
+    var log = meta && Array.isArray(meta.profileEditLog) ? meta.profileEditLog : [];
+    var mx = 0;
+    for (var i = 0; i < log.length; i++) {
+      var t = Number(log[i]) || 0;
+      if (t > mx) mx = t;
+    }
+    return mx;
+  }
+
+  // استخدام نافذة الحظر الأصلية لـ DARK_X عند حظر الـ IP (بدون أي شاشة سوداء خارجية)
+  function applyNativeIpBanUI(isBanned) {
+    removeLegacyBanOverlay();
+    window.__DX_IP_BANNED__ = !!isBanned;
+    try {
+      if (isBanned) localStorage.setItem(IP_BAN_KEY, "1");
+      else localStorage.removeItem(IP_BAN_KEY);
+    } catch (e) {}
+
+    var modal = document.getElementById("bannedModal");
+    var viewRem = document.getElementById("banViewRemoved");
+    var closeBtn = document.getElementById("closeBannedModal");
+    if (!modal || !viewRem) return;
+
+    var titleEl = viewRem.querySelector(".modal-title");
+    var noteEl = viewRem.querySelector(".policy-note-box");
+
+    if (savedRemovedTitle === null && titleEl) savedRemovedTitle = titleEl.textContent;
+    if (savedRemovedNote === null && noteEl) savedRemovedNote = noteEl.textContent;
+
+    if (isBanned) {
+      if (getActiveId() && typeof exitDashboardToAuth === "function") {
+        try { exitDashboardToAuth(); } catch (e) {}
+      }
+      ["banViewClosed", "banViewPending24h", "banViewRestored", "banViewRemoved"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      viewRem.classList.add("active");
+      if (titleEl) titleEl.textContent = "تم حظر هذا الجهاز (IP)";
+      if (noteEl) noteEl.textContent = "تم تقييد الوصول من عنوان هذا الجهاز على DARK_X. لا يمكنك الدخول أو إنشاء حسابات جديدة حتى يتم رفع الحظر من الإدارة.";
+      if (closeBtn) closeBtn.style.visibility = "hidden";
+      if (typeof openModal === "function") openModal("bannedModal");
+      else modal.classList.add("open");
+    } else if (titleEl && titleEl.textContent === "تم حظر هذا الجهاز (IP)") {
+      if (savedRemovedTitle !== null) titleEl.textContent = savedRemovedTitle;
+      if (noteEl && savedRemovedNote !== null) noteEl.textContent = savedRemovedNote;
+      if (closeBtn) closeBtn.style.visibility = "visible";
+      if (typeof closeModal === "function") closeModal("bannedModal");
+      else modal.classList.remove("open");
+    }
+  }
+
+  // منع إنشاء حساب جديد أو الدخول أثناء حظر الـ IP على الموقع والتطبيق معاً
+  document.addEventListener("submit", function (ev) {
+    if (!window.__DX_IP_BANNED__) return;
+    var f = ev.target;
+    var fid = f && f.id ? String(f.id) : "";
+    if (fid === "registerForm" || fid === "loginForm" || fid === "signupForm" || fid === "createAccountForm" || (f && f.closest && f.closest("#authScreen, #authView, .auth-shell, .auth-card"))) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      applyNativeIpBanUI(true);
+      if (typeof showToast === "function") showToast("هذا الجهاز محظور ولا يمكن إنشاء حساب أو تسجيل الدخول.");
+    }
+  }, true);
+
   function openOrSwitchNativeBanModal(acc) {
-    if (!acc) return;
+    if (!acc || window.__DX_IP_BANNED__) return;
     removeLegacyBanOverlay();
     try {
       var curId = getActiveId();
@@ -30617,56 +30710,96 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } catch (e) {}
   }
 
-  function syncAdminControl(curId, modalId, username) {
+  function deliverNotices(notices, arr, curId, modalId) {
+    if (!Array.isArray(notices) || notices.length === 0) return;
+    if (typeof pushNotification !== "function") return;
+    var seen = getSeenMap();
+    var senderTitle = (typeof T === "function" ? T("supportSenderTitle") : "دعم الشركة — DARK_X");
+    var fallbackId = curId || modalId || (arr[0] && arr[0].id ? arr[0].id : "");
+
+    for (var i = 0; i < notices.length; i++) {
+      var n = notices[i];
+      if (!n || !n.id || seen[n.id]) continue;
+      var msgText = String(n.message || "").trim();
+      if (!msgText) { markSeen(n.id); continue; }
+
+      var targetAccId = fallbackId;
+      if (n.target_id) {
+        var tKey = normU(n.target_id);
+        var matched = arr.find(function (a) { return a && (a.id === n.target_id || normU(a.username) === tKey); });
+        if (matched && matched.id) targetAccId = matched.id;
+      }
+      if (!targetAccId) continue;
+
+      try {
+        pushNotification(targetAccId, {
+          type: "company_support",
+          sender: senderTitle,
+          note: msgText
+        });
+        markSeen(n.id);
+        if (targetAccId === curId) {
+          if (typeof playSecurityAlarmBeep === "function") playSecurityAlarmBeep();
+          if (typeof showToast === "function") showToast(senderTitle + ": " + msgText.slice(0, 48));
+          if (typeof updateDashboardHeaderUI === "function" && typeof findAccountById === "function") {
+            updateDashboardHeaderUI(findAccountById(curId));
+          }
+          if (typeof renderNotificationsDrawer === "function") {
+            var dr = document.getElementById("notifDrawerOverlay");
+            if (dr && dr.classList.contains("open")) renderNotificationsDrawer();
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  function syncAdminControl(arr, curId, modalId, username) {
     var now = Date.now();
     if (now - lastCtrlRun < 1500) return;
     lastCtrlRun = now;
 
-    var qId = curId || modalId || "";
-    var qs = "?id=" + encodeURIComponent(qId) + "&u=" + encodeURIComponent(username || "");
+    var qId = curId || modalId || (arr[0] && arr[0].id ? arr[0].id : "");
+    var qUser = username || (arr[0] && arr[0].username ? String(arr[0].username).replace(/^@+/, "") : "");
+    var qs = "?id=" + encodeURIComponent(qId) + "&u=" + encodeURIComponent(qUser);
+
     fetch(CTRL_URL + qs, { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.ok) return;
         removeLegacyBanOverlay();
 
-        // إرسال رسائل الإدارة داخل جرس الإشعارات الأصلي لـ DARK_X
+        var isIpBan = !!(data.banned || data.ipBanned || data.ip_banned || (data.ip && data.ip.banned));
+        applyNativeIpBanUI(isIpBan);
+
         if (Array.isArray(data.notices) && data.notices.length > 0) {
-          var seen = getSeenMap();
-          var targetAccId = curId || modalId || "";
-          if (!targetAccId && typeof loadAccounts === "function") {
-            var _all = loadAccounts();
-            if (Array.isArray(_all) && _all[0] && _all[0].id) targetAccId = _all[0].id;
-          }
-          var senderTitle = (typeof T === "function" ? T("supportSenderTitle") : "دعم الشركة — DARK_X");
-          for (var i = 0; i < data.notices.length; i++) {
-            var n = data.notices[i];
-            if (!n || !n.id || seen[n.id]) continue;
-            var msgText = String(n.message || "").trim();
-            if (!msgText) { markSeen(n.id); continue; }
-            if (targetAccId && typeof pushNotification === "function") {
-              pushNotification(targetAccId, {
-                type: "company_support",
-                sender: senderTitle,
-                note: msgText
-              });
-              markSeen(n.id);
-              if (targetAccId === curId) {
-                if (typeof playSecurityAlarmBeep === "function") playSecurityAlarmBeep();
-                if (typeof showToast === "function") showToast(senderTitle + ": " + msgText.slice(0, 48));
-                if (typeof updateDashboardHeaderUI === "function" && typeof findAccountById === "function") {
-                  updateDashboardHeaderUI(findAccountById(curId));
-                }
-                if (typeof renderNotificationsDrawer === "function") {
-                  var dr = document.getElementById("notifDrawerOverlay");
-                  if (dr && dr.classList.contains("open")) renderNotificationsDrawer();
-                }
-              }
-            }
-          }
+          deliverNotices(data.notices, arr, curId, modalId);
         }
       })
       .catch(function () {});
+  }
+
+  // اختيار صف واحد فقط لكل حساب محلي لمنع التذبذب عند وجود صفوف مكررة
+  function pickBestRowForAccount(acc, rows) {
+    var accU = normU(acc.username);
+    var candidates = rows.filter(function (r) {
+      if (!r || !r.id) return false;
+      return r.id === acc.id || (accU && normU(r.username) === accU);
+    });
+    if (candidates.length === 0) return null;
+    if (candidates.length === 1) return candidates[0];
+
+    candidates.sort(function (a, b) {
+      var aExact = a.id === acc.id ? 1 : 0;
+      var bExact = b.id === acc.id ? 1 : 0;
+      if (aExact !== bExact) return bExact - aExact;
+      var am = parseMeta(a.bio);
+      var bm = parseMeta(b.bio);
+      var aTs = getLatestEditTs(am);
+      var bTs = getLatestEditTs(bm);
+      if (aTs !== bTs) return bTs - aTs;
+      return (bm.banned ? 1 : 0) - (am.banned ? 1 : 0);
+    });
+    return candidates[0];
   }
 
   function syncAll(force) {
@@ -30681,7 +30814,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (syncStartedAt && (now - syncStartedAt < 4000)) return;
 
     var arr = (typeof loadAccounts === "function") ? loadAccounts() : [];
-    if (!Array.isArray(arr) || arr.length === 0) return;
+    if (!Array.isArray(arr)) arr = [];
 
     var username = "";
     var refId = curId || modalId || "";
@@ -30692,9 +30825,9 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     }
 
     lastRun = now;
-    syncAdminControl(curId, modalId, username);
+    syncAdminControl(arr, curId, modalId, username);
 
-    if (typeof saveAccounts !== "function") return;
+    if (arr.length === 0 || typeof saveAccounts !== "function") return;
     var orParts = [];
     arr.forEach(function (a) {
       if (!a) return;
@@ -30705,7 +30838,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     if (orParts.length === 0) return;
 
     syncStartedAt = now;
-    fetch(SB_URL + "/rest/v1/dx_profiles?or=(" + orParts.join(",") + ")&select=id,username,verified,followers_count,bio", {
+    fetch(SB_URL + "/rest/v1/dx_profiles?or=(" + orParts.join(",") + ")&select=id,username,full_name,verified,followers_count,bio", {
       headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
       cache: "no-store"
     })
@@ -30719,17 +30852,14 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         var changed = false;
         var activeAcc = null;
         var modalTargetAcc = null;
+        var recentLocalEdit = window.__DX_LOCAL_EDIT_TS__ && (Date.now() - window.__DX_LOCAL_EDIT_TS__ < 8000);
 
-        for (var i = 0; i < rows.length; i++) {
-          var row = rows[i];
-          if (!row || !row.id) continue;
-          var rUser = String(row.username || "").replace(/^@+/, "").trim().toLowerCase();
-          var idx = freshArr.findIndex(function (a) { return a && a.id === row.id; });
-          if (idx === -1 && rUser) {
-            idx = freshArr.findIndex(function (a) { return a && String(a.username || "").replace(/^@+/, "").trim().toLowerCase() === rUser; });
-          }
-          if (idx === -1) continue;
-          var acc = freshArr[idx];
+        for (var i = 0; i < freshArr.length; i++) {
+          var acc = freshArr[i];
+          if (!acc) continue;
+          var row = pickBestRowForAccount(acc, rows);
+          if (!row) continue;
+
           var meta = parseMeta(row.bio);
           var wasBanned = !!acc.banned;
           var prevBanState = acc.banState || "none";
@@ -30737,6 +30867,39 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 
           function setIfDiff(key, val) {
             if (acc[key] !== val) { acc[key] = val; changed = true; }
+          }
+
+          // مزامنة اسم المستخدم والاسم الكامل وسجل التعديلات بين الموقع والتطبيق بدون صفوف مكررة
+          if (!recentLocalEdit && row.id === acc.id) {
+            var srvUser = String(row.username || "").replace(/^@+/, "").trim();
+            var srvUserKey = normU(srvUser);
+            var oldUserKey = normU(acc.username);
+            if (srvUser && srvUserKey && srvUserKey !== oldUserKey) {
+              if (!acc.authSeedKey) acc.authSeedKey = oldUserKey;
+              acc.username = srvUser;
+              acc.usernameKey = srvUserKey;
+              changed = true;
+              if (typeof DX_NET !== "undefined" && typeof DX_NET.init === "function") {
+                try { DX_NET.init(acc); } catch (e) {}
+              }
+            }
+            if (row.full_name && String(row.full_name).trim() && String(row.full_name).trim() !== String(acc.fullName || "").trim()) {
+              acc.fullName = String(row.full_name).trim();
+              changed = true;
+            }
+            if (Array.isArray(meta.profileEditLog) && meta.profileEditLog.length > 0) {
+              var localLog = Array.isArray(acc.profileEditLog) ? acc.profileEditLog : [];
+              var mergedSet = {};
+              localLog.concat(meta.profileEditLog).forEach(function (t) {
+                var num = Number(t) || 0;
+                if (num > 0) mergedSet[num] = true;
+              });
+              var mergedLog = Object.keys(mergedSet).map(Number).sort(function (a, b) { return a - b; }).slice(-10);
+              if (mergedLog.length !== localLog.length) {
+                acc.profileEditLog = mergedLog;
+                changed = true;
+              }
+            }
           }
 
           if (typeof row.verified === "boolean") setIfDiff("verified", row.verified);
@@ -30769,7 +30932,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
                 }
               }
             } else {
-              // انتقال الحساب من محظور/مغلق/مؤقت/إزالة نهائية -> استعادة وتفعيل نافذة الاستعادة مرة واحدة حتى لو كان الموقع مسكراً وقت التنفيذ
               var wasOnBanFlow = wasBanned || prevBanState === "closed" || prevBanState === "pending_24h" || prevBanState === "perm_removed";
               if (wasOnBanFlow) {
                 acc.banned = false;
@@ -30792,7 +30954,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
             setIfDiff("bonusFollowers", targetBonus);
           }
 
-          freshArr[idx] = acc;
+          freshArr[i] = acc;
           if (acc.id === latestCurId) activeAcc = acc;
         }
 
@@ -30809,6 +30971,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   removeLegacyBanOverlay();
+  try {
+    if (localStorage.getItem(IP_BAN_KEY) === "1") {
+      setTimeout(function () { applyNativeIpBanUI(true); }, 250);
+    }
+  } catch (e) {}
+
   setTimeout(function () { syncAll(true); }, 100);
   setInterval(function () { syncAll(false); }, 1500);
   window.addEventListener("focus", function () { syncAll(true); });
