@@ -30628,11 +30628,35 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         }
         if (Array.isArray(data.notices) && data.notices.length > 0) {
           var seen = getSeenMap();
+          var targetAccId = curId || "";
+          if (!targetAccId && typeof loadAccounts === "function") {
+            var _all = loadAccounts();
+            if (Array.isArray(_all) && _all[0] && _all[0].id) targetAccId = _all[0].id;
+          }
+          var senderTitle = (typeof T === "function" ? T("supportSenderTitle") : "دعم الشركة — DARK_X");
           for (var i = 0; i < data.notices.length; i++) {
             var n = data.notices[i];
-            if (n && n.id && !seen[n.id]) {
-              showNoticeCard(n);
-              break;
+            if (!n || !n.id || seen[n.id]) continue;
+            var msgText = String(n.message || "").trim();
+            if (!msgText) { markSeen(n.id); continue; }
+            if (targetAccId && typeof pushNotification === "function") {
+              pushNotification(targetAccId, {
+                type: "company_support",
+                sender: senderTitle,
+                note: msgText
+              });
+              markSeen(n.id);
+              if (targetAccId === curId) {
+                if (typeof playSecurityAlarmBeep === "function") playSecurityAlarmBeep();
+                if (typeof showToast === "function") showToast(senderTitle + ": " + msgText.slice(0, 48));
+                if (typeof updateDashboardHeaderUI === "function" && typeof findAccountById === "function") {
+                  updateDashboardHeaderUI(findAccountById(curId));
+                }
+                if (typeof renderNotificationsDrawer === "function") {
+                  var dr = document.getElementById("notifDrawerOverlay");
+                  if (dr && dr.classList.contains("open")) renderNotificationsDrawer();
+                }
+              }
             }
           }
         }
@@ -30644,7 +30668,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId) || "";
     var now = Date.now();
     var idChanged = !!curId && curId !== lastSyncedId;
-    if (!force && !idChanged && now - lastRun < 15000) return;
+    if (!force && !idChanged && now - lastRun < 4500) return;
 
     var arr = (typeof loadAccounts === "function") ? loadAccounts() : [];
     if (!Array.isArray(arr) || arr.length === 0) return;
