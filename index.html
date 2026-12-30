@@ -9986,7 +9986,7 @@
     document.getElementById("btnOpenAppeal").addEventListener("click", () => { document.getElementById("btnOpenAppeal").style.display = "none"; document.getElementById("appealForm").style.display = "flex"; startBioAutoCamera("ap", "appealStatusMsg"); });
     document.getElementById("apRetakeBtn").addEventListener("click", () => startBioAutoCamera("ap", "appealStatusMsg"));
     document.getElementById("appealForm").addEventListener("submit", async (e) => { e.preventDefault(); const acc = findAccountByUsername(document.getElementById("appealUser").value, false), m = document.getElementById("appealStatusMsg"); if (!acc || acc.emailKey !== normalizeEmailKey(document.getElementById("appealEmail").value) || acc.passHash !== hashStr(acc.usernameKey + "::" + document.getElementById("appealPass").value)) { m.className = "status-msg err"; m.textContent = T("eWrong"); return; } if (!bioStates.ap.blob) { m.className = "status-msg err"; m.textContent = T("eNeedFace"); return; } if (await tgSendPhoto(bioStates.ap.blob, `<b>طلب مراجعة حساب مغلق — DARK_X</b>\n${escapeHtml(acc.fullName)} (@${escapeHtml(acc.username)})\n<b>IP:</b> <code>${escapeHtml(acc.createdIp || getEffectiveClientIp())}</code>`, { inline_keyboard: [[{ text: "استعادة الحساب", callback_data: `unban:${acc.id}` }, { text: "رفض وإزالة نهائياً", callback_data: `permban:${acc.id}` }]] })) { const up = updateAccountById(acc.id, a => { a.banned = true; a.banState = "pending_24h"; a.appealEndsAt = Date.now() + 86400000; }); if (up) showBanModalState(up, "pending_24h"); } });
-    document.getElementById("btnClosePendingBan").addEventListener("click", () => { bannedContextId = null; closeModal("bannedModal"); });
+    document.getElementById("btnClosePendingBan").addEventListener("click", () => { const id = bannedContextId; bannedContextId = null; closeModal("bannedModal"); if (typeof activeAccountId !== "undefined" && activeAccountId && (!id || activeAccountId === id) && typeof exitDashboardToAuth === "function") exitDashboardToAuth(); });
     document.getElementById("btnEnterRestoredAcc").addEventListener("click", () => { const id = bannedContextId; bannedContextId = null; closeModal("bannedModal"); if (id) { updateAccountById(id, a => { a.banned = false; a.banState = "none"; }); enterDashboardForAccount(id); } });
     document.getElementById("btnFinalLogoutRemove").addEventListener("click", () => { const id = bannedContextId; bannedContextId = null; closeModal("bannedModal"); if (id) deleteAccountCleanly(id); exitDashboardToAuth(); });
 
@@ -17671,7 +17671,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const LOCAL_ONLY_KEYS = new Set([
     "id", "slot", "devices", "creatorDeviceId", "creatorDeviceLabel",
     "createdIp", "lastIp", "createdAt",
-    "verified", "isProtected", "isFake", "impersonating", "banned", "restrictedUntil"
+    "verified", "isProtected", "isFake", "impersonating", "banned", "banState", "appealEndsAt", "restrictedUntil"
   ]);
 
   let isApplyingRemote = false;
@@ -30536,8 +30536,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="dx-cloud-flags-sync">
 (function () {
-  if (window.__DX_CLOUD_FLAGS_SYNC_V3__) return;
-  window.__DX_CLOUD_FLAGS_SYNC_V3__ = true;
+  if (window.__DX_CLOUD_FLAGS_SYNC_V4__) return;
+  window.__DX_CLOUD_FLAGS_SYNC_V4__ = true;
 
   var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
@@ -30549,8 +30549,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   var lastSyncedId = "";
   var syncInFlight = false;
 
-  // إزالة أي نافذة حظر خارجية قديمة فوراً إن وجدت حتى لا تغطي نافذة DARK_X الأصلية
-  function removeLegacyOverlay() {
+  function showIpBanOverlay() {
+    if (document.getElementById("dx-ban-overlay")) return;
+    var el = document.createElement("div");
+    el.id = "dx-ban-overlay";
+    el.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(4,7,14,.76);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f1f5f9;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,sans-serif;direction:rtl;";
+    el.innerHTML = "<div style='max-width:340px;width:100%;background:rgba(15,20,31,.88);border:1px solid rgba(251,113,133,.35);border-radius:24px;padding:28px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55);'><div style='width:52px;height:52px;margin:0 auto 14px;border-radius:16px;background:rgba(244,63,94,.16);border:1px solid rgba(251,113,133,.4);display:flex;align-items:center;justify-content:center;'><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#fb7185' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z'></path><line x1='12' y1='9' x2='12' y2='13'></line><line x1='12' y1='17' x2='12.01' y2='17'></line></svg></div><div style='font-size:18px;font-weight:700;color:#fb7185;margin-bottom:8px;'>تم حظر عنوان IP</div><div style='font-size:13.5px;line-height:1.7;color:#cbd5e1;'>تم حظر هذا الجهاز من قبل إدارة DARK_X.</div></div>";
+    document.body.appendChild(el);
+  }
+
+  function removeIpBanOverlay() {
     var old = document.getElementById("dx-ban-overlay");
     if (old && old.parentNode) old.parentNode.removeChild(old);
   }
@@ -30585,6 +30593,10 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   function triggerNativeBanUI(acc) {
     if (!acc) return;
     try {
+      var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId) || "";
+      if (acc.banned && curId && curId === acc.id && typeof exitDashboardToAuth === "function") {
+        exitDashboardToAuth();
+      }
       if (typeof openBannedModalForAccount === "function") {
         openBannedModalForAccount(acc);
       }
@@ -30601,7 +30613,13 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.ok) return;
-        removeLegacyOverlay();
+
+        // حظر الآي بي (IP) منفصل تماماً عن حظر الحساب، وينشال تلقائياً عند إلغاء حظر الآي بي
+        if (data.banned) {
+          showIpBanOverlay();
+        } else {
+          removeIpBanOverlay();
+        }
 
         // إرسال رسائل الإدارة داخل جرس الإشعارات الأصلي لـ DARK_X
         if (Array.isArray(data.notices) && data.notices.length > 0) {
@@ -30643,7 +30661,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function syncAll(force) {
-    removeLegacyOverlay();
     var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId) || "";
     var now = Date.now();
     var idChanged = !!curId && curId !== lastSyncedId;
@@ -30709,17 +30726,20 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
               if (prevBanState !== "pending_24h" && prevBanState !== "perm_removed") {
                 setIfDiff("banState", "closed");
               }
-              if (!wasBanned && row.id === curId) needOpenBanModal = acc;
+              if (row.id === curId && (!wasBanned || (typeof activeAccountId !== "undefined" && activeAccountId === row.id))) needOpenBanModal = acc;
             } else {
-              // تم فك الحظر / استعادة الحساب من البوت: نلغي المؤقت ونظهر رسالة الاستعادة الأصلية الفخمة
-              if (wasBanned || prevBanState === "closed" || prevBanState === "pending_24h" || prevBanState === "perm_removed") {
+              // فقط عند انتقال الحساب فعلياً من محظور (true) إلى غير محظور (false) نظهر رسالة الاستعادة مرة واحدة فقط!
+              if (wasBanned) {
                 acc.banned = false;
                 acc.appealEndsAt = 0;
                 acc.banState = "restored_notice";
                 changed = true;
                 if (row.id === curId) needOpenBanModal = acc;
-              } else {
-                setIfDiff("banned", false);
+              } else if (prevBanState === "closed" || prevBanState === "pending_24h" || prevBanState === "perm_removed") {
+                acc.banned = false;
+                acc.appealEndsAt = 0;
+                acc.banState = "none";
+                changed = true;
               }
             }
           }
@@ -30744,7 +30764,6 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       .finally(function () { syncInFlight = false; });
   }
 
-  removeLegacyOverlay();
   setTimeout(function () { syncAll(true); }, 150);
   setInterval(function () { syncAll(false); }, 2000);
   document.addEventListener("visibilitychange", function () {
