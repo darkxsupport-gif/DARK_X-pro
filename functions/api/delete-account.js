@@ -1,5 +1,5 @@
 // DARK_X — Permanent Account Deletion Endpoint
-// Deletes a user's account from Supabase (dx_profiles, dx_account_state) and Cloudflare D1.
+// Deletes a user's account from Supabase (dx_profiles, dx_account_state) and Cloudflare D1 (including backup dx_profiles).
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -49,18 +49,26 @@ export async function onRequestPost(context) {
     d1Cleaned: false
   };
 
-  // 1) Delete from Supabase dx_profiles
-  if (SB_KEY && accId) {
-    try {
-      const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?id=eq.${encodeURIComponent(accId)}`, {
-        method: "DELETE",
-        headers: {
-          apikey: SB_KEY,
-          Authorization: `Bearer ${SB_KEY}`
-        }
-      });
-      results.profilesDeleted = r.ok;
-    } catch {}
+  // 1) Delete from Supabase dx_profiles (by id AND fallback by username)
+  if (SB_KEY) {
+    if (accId) {
+      try {
+        const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?id=eq.${encodeURIComponent(accId)}`, {
+          method: "DELETE",
+          headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+        });
+        if (r.ok) results.profilesDeleted = true;
+      } catch {}
+    }
+    if (username) {
+      try {
+        const r = await fetch(`${SB_URL}/rest/v1/dx_profiles?username=ilike.${encodeURIComponent(username)}`, {
+          method: "DELETE",
+          headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+        });
+        if (r.ok) results.profilesDeleted = true;
+      } catch {}
+    }
   }
 
   // 2) Delete from Supabase dx_account_state
@@ -68,16 +76,13 @@ export async function onRequestPost(context) {
     try {
       const r = await fetch(`${SB_URL}/rest/v1/dx_account_state?username_key=eq.${encodeURIComponent(username)}`, {
         method: "DELETE",
-        headers: {
-          apikey: SB_KEY,
-          Authorization: `Bearer ${SB_KEY}`
-        }
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
       });
       results.stateDeleted = r.ok;
     } catch {}
   }
 
-  // 3) Clean Cloudflare D1 records (notices + ip bans)
+  // 3) Clean ALL Cloudflare D1 tables (backup dx_profiles + notices + ip bans)
   if (D1) {
     try {
       const keys = [];
@@ -85,6 +90,19 @@ export async function onRequestPost(context) {
       if (username) keys.push(username);
       if (keys.length > 0) {
         const ph = keys.map(() => "?").join(",");
+        if (accId && username) {
+          try {
+            await D1.prepare("DELETE FROM dx_profiles WHERE lower(id) = ? OR lower(username) = ?").bind(accId.toLowerCase(), username).run();
+          } catch {}
+        } else if (accId) {
+          try {
+            await D1.prepare("DELETE FROM dx_profiles WHERE lower(id) = ?").bind(accId.toLowerCase()).run();
+          } catch {}
+        } else if (username) {
+          try {
+            await D1.prepare("DELETE FROM dx_profiles WHERE lower(username) = ?").bind(username).run();
+          } catch {}
+        }
         try {
           await D1.prepare(`DELETE FROM dx_admin_notices WHERE lower(target_id) IN (${ph})`).bind(...keys).run();
         } catch {}
