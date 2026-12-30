@@ -28136,7 +28136,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   var cache = new Map();
   var inflight = new Map();
 
-  var TTL_VISIBLE_MS = 3000;    // 3 ثواني فقط والتطبيق مفتوح
+  var TTL_VISIBLE_MS = 1000;    // 3 ثواني فقط والتطبيق مفتوح
   var TTL_HIDDEN_MS  = 10000;   // 10 ثواني فقط بالخلفية
   var MAX_ENTRIES    = 60;
   var MAX_BODY_BYTES = 2 * 1024 * 1024;
@@ -30536,8 +30536,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
 </script>
   <script id="dx-cloud-flags-sync">
 (function () {
-  if (window.__DX_CLOUD_FLAGS_SYNC_V2__) return;
-  window.__DX_CLOUD_FLAGS_SYNC_V2__ = true;
+  if (window.__DX_CLOUD_FLAGS_SYNC_V3__) return;
+  window.__DX_CLOUD_FLAGS_SYNC_V3__ = true;
 
   var SB_URL = "https://nkrrombonctizqrcfncw.supabase.co";
   var SB_KEY = "sb_publishable_EwsDESCjaJVf0Bt3SYDwQQ_QumkHyhT";
@@ -30545,7 +30545,15 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   var CTRL_URL = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/admin-control";
   var SEEN_KEY = "dx_seen_notices_v1";
   var lastRun = 0;
+  var lastCtrlRun = 0;
   var lastSyncedId = "";
+  var syncInFlight = false;
+
+  // إزالة أي نافذة حظر خارجية قديمة فوراً إن وجدت حتى لا تغطي نافذة DARK_X الأصلية
+  function removeLegacyOverlay() {
+    var old = document.getElementById("dx-ban-overlay");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
 
   function parseMeta(rawBio) {
     var s = String(rawBio || "").trim();
@@ -30574,58 +30582,28 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     } catch (e) {}
   }
 
-  function showBanScreen() {
-    if (document.getElementById("dx-ban-overlay")) return;
-    var el = document.createElement("div");
-    el.id = "dx-ban-overlay";
-    el.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(4,7,14,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f1f5f9;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,sans-serif;direction:rtl;";
-    el.innerHTML = "<div style='max-width:340px;width:100%;background:rgba(15,20,31,.82);border:1px solid rgba(251,113,133,.35);border-radius:24px;padding:28px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55);'><div style='width:52px;height:52px;margin:0 auto 14px;border-radius:16px;background:rgba(244,63,94,.16);border:1px solid rgba(251,113,133,.4);display:flex;align-items:center;justify-content:center;'><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#fb7185' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z'></path><line x1='12' y1='9' x2='12' y2='13'></line><line x1='12' y1='17' x2='12.01' y2='17'></line></svg></div><div style='font-size:18px;font-weight:700;color:#fb7185;margin-bottom:8px;'>تم تقييد الوصول</div><div style='font-size:13.5px;line-height:1.7;color:#cbd5e1;'>تم حظر هذا الجهاز من قبل إدارة DARK_X.</div></div>";
-    document.body.appendChild(el);
-  }
-
-  function showNoticeCard(notice) {
-    if (!notice || !notice.id || document.getElementById("dx-admin-notice-modal")) return;
-    var wrap = document.createElement("div");
-    wrap.id = "dx-admin-notice-modal";
-    wrap.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;direction:rtl;";
-
-    var card = document.createElement("div");
-    card.style.cssText = "width:100%;max-width:340px;background:#0f141f;border:1px solid rgba(56,189,248,.45);border-radius:18px;padding:20px;color:#f8fafc;text-align:right;";
-
-    var title = document.createElement("div");
-    title.textContent = "رسالة من إدارة DARK_X";
-    title.style.cssText = "font-size:15px;font-weight:700;color:#38bdf8;margin-bottom:10px;";
-
-    var body = document.createElement("div");
-    body.textContent = String(notice.message || "");
-    body.style.cssText = "font-size:14px;line-height:1.7;color:#e2e8f0;white-space:pre-wrap;margin-bottom:16px;";
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = "فهمت";
-    btn.style.cssText = "width:100%;padding:11px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-size:14px;font-weight:700;cursor:pointer;";
-    btn.onclick = function () {
-      markSeen(notice.id);
-      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-    };
-
-    card.appendChild(title);
-    card.appendChild(body);
-    card.appendChild(btn);
-    wrap.appendChild(card);
-    document.body.appendChild(wrap);
+  function triggerNativeBanUI(acc) {
+    if (!acc) return;
+    try {
+      if (typeof openBannedModalForAccount === "function") {
+        openBannedModalForAccount(acc);
+      }
+    } catch (e) {}
   }
 
   function syncAdminControl(curId, username) {
+    var now = Date.now();
+    if (now - lastCtrlRun < 2000) return;
+    lastCtrlRun = now;
+
     var qs = "?id=" + encodeURIComponent(curId || "") + "&u=" + encodeURIComponent(username || "");
-    fetch(CTRL_URL + qs)
+    fetch(CTRL_URL + qs, { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.ok) return;
-        if (data.banned) {
-          showBanScreen();
-          return;
-        }
+        removeLegacyOverlay();
+
+        // إرسال رسائل الإدارة داخل جرس الإشعارات الأصلي لـ DARK_X
         if (Array.isArray(data.notices) && data.notices.length > 0) {
           var seen = getSeenMap();
           var targetAccId = curId || "";
@@ -30665,10 +30643,12 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   }
 
   function syncAll(force) {
+    removeLegacyOverlay();
     var curId = (typeof activeAccountId !== "undefined" ? activeAccountId : window.activeAccountId) || "";
     var now = Date.now();
     var idChanged = !!curId && curId !== lastSyncedId;
-    if (!force && !idChanged && now - lastRun < 4500) return;
+    if (!force && !idChanged && (now - lastRun < 1800)) return;
+    if (syncInFlight) return;
 
     var arr = (typeof loadAccounts === "function") ? loadAccounts() : [];
     if (!Array.isArray(arr) || arr.length === 0) return;
@@ -30687,9 +30667,11 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
     var ids = arr.map(function (a) { return a && a.id; }).filter(Boolean);
     if (ids.length === 0) return;
 
+    syncInFlight = true;
     var idFilter = "in.(" + ids.map(function (id) { return '"' + String(id).replace(/"/g, "") + '"'; }).join(",") + ")";
     fetch(SB_URL + "/rest/v1/dx_profiles?id=" + encodeURIComponent(idFilter) + "&select=id,verified,followers_count,bio", {
-      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY }
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
+      cache: "no-store"
     })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
@@ -30698,6 +30680,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (!Array.isArray(freshArr) || freshArr.length === 0) return;
         var changed = false;
         var activeAcc = null;
+        var needOpenBanModal = null;
 
         for (var i = 0; i < rows.length; i++) {
           var row = rows[i];
@@ -30706,6 +30689,8 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           if (idx === -1) continue;
           var acc = freshArr[idx];
           var meta = parseMeta(row.bio);
+          var wasBanned = !!acc.banned;
+          var prevBanState = acc.banState || "none";
 
           function setIfDiff(key, val) {
             if (acc[key] !== val) { acc[key] = val; changed = true; }
@@ -30715,15 +30700,35 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
           if ("isProtected" in meta) setIfDiff("isProtected", !!meta.isProtected);
           if ("isFake" in meta) setIfDiff("isFake", !!meta.isFake);
           if ("impersonating" in meta) setIfDiff("impersonating", !!meta.impersonating);
+          if ("restrictedUntil" in meta) setIfDiff("restrictedUntil", Number(meta.restrictedUntil) || 0);
+
           if ("banned" in meta) {
-            setIfDiff("banned", !!meta.banned);
+            var nowBanned = !!meta.banned;
+            if (nowBanned) {
+              setIfDiff("banned", true);
+              if (prevBanState !== "pending_24h" && prevBanState !== "perm_removed") {
+                setIfDiff("banState", "closed");
+              }
+              if (!wasBanned && row.id === curId) needOpenBanModal = acc;
+            } else {
+              // تم فك الحظر / استعادة الحساب من البوت: نلغي المؤقت ونظهر رسالة الاستعادة الأصلية الفخمة
+              if (wasBanned || prevBanState === "closed" || prevBanState === "pending_24h" || prevBanState === "perm_removed") {
+                acc.banned = false;
+                acc.appealEndsAt = 0;
+                acc.banState = "restored_notice";
+                changed = true;
+                if (row.id === curId) needOpenBanModal = acc;
+              } else {
+                setIfDiff("banned", false);
+              }
+            }
           }
+
           if (typeof row.followers_count === "number" && isFinite(row.followers_count)) {
             var realFol = Array.isArray(acc.followers) ? acc.followers.length : 0;
             var targetBonus = Math.max(0, Math.round(row.followers_count) - realFol);
             setIfDiff("bonusFollowers", targetBonus);
           }
-          if ("restrictedUntil" in meta) setIfDiff("restrictedUntil", Number(meta.restrictedUntil) || 0);
 
           freshArr[idx] = acc;
           if (row.id === curId) activeAcc = acc;
@@ -30732,13 +30737,16 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
         if (changed) {
           saveAccounts(freshArr);
           if (activeAcc && typeof updateDashboardHeaderUI === "function") updateDashboardHeaderUI(activeAcc);
+          if (needOpenBanModal) triggerNativeBanUI(needOpenBanModal);
         }
       })
-      .catch(function () {});
+      .catch(function () {})
+      .finally(function () { syncInFlight = false; });
   }
 
-  setTimeout(function () { syncAll(true); }, 200);
-  setInterval(function () { syncAll(false); }, 5000);
+  removeLegacyOverlay();
+  setTimeout(function () { syncAll(true); }, 150);
+  setInterval(function () { syncAll(false); }, 2000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) syncAll(true);
   });
