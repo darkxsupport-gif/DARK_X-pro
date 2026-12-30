@@ -256,7 +256,9 @@ export async function onRequestPost(context) {
   const formatCard = (row) => {
     const meta = parseMeta(row.bio);
     const flags = [];
-    if (row.banned || meta.banned) flags.push("مغلق/محظور");
+    if (row.banned || meta.banned) {
+      flags.push(meta.banState === "perm_removed" ? "مزال نهائياً" : "مغلق/محظور");
+    }
     if (row.verified) flags.push("موثّق");
     if (row.is_protected || meta.isProtected) flags.push("محمي");
     if (row.is_fake || meta.isFake) flags.push("مزيف");
@@ -286,6 +288,9 @@ export async function onRequestPost(context) {
       [
         { text: "إغلاق الحساب", callback_data: `ban:${accId}` },
         { text: "استعادة الحساب", callback_data: `unban:${accId}` }
+      ],
+      [
+        { text: "رفض وإزالة نهائية", callback_data: `permban:${accId}` }
       ],
       [
         { text: "تقييد 24 ساعة", callback_data: `restrict:${accId}` },
@@ -375,10 +380,15 @@ export async function onRequestPost(context) {
       const val = action === "verify";
       const res = await sbPatchProfile(targetId, { verified: val }, null);
       answer = res.ok ? (val ? "تم توثيق الحساب" : "تم إلغاء التوثيق") : `فشل: ${res.error}`;
-    } else if (action === "ban" || action === "unban" || action === "permban") {
-      const val = action === "ban" || action === "permban";
-      const res = await sbPatchProfile(targetId, { banned: val }, { banned: val });
-      answer = res.ok ? (val ? "تم إغلاق الحساب" : "تم استعادة الحساب") : `فشل: ${res.error}`;
+    } else if (action === "ban") {
+      const res = await sbPatchProfile(targetId, { banned: true }, { banned: true, banState: "closed", appealEndsAt: 0 });
+      answer = res.ok ? "تم إغلاق الحساب" : `فشل: ${res.error}`;
+    } else if (action === "permban") {
+      const res = await sbPatchProfile(targetId, { banned: true }, { banned: true, banState: "perm_removed", appealEndsAt: 0 });
+      answer = res.ok ? "تمت الإزالة النهائية للحساب" : `فشل: ${res.error}`;
+    } else if (action === "unban") {
+      const res = await sbPatchProfile(targetId, { banned: false }, { banned: false, banState: "restored_notice", appealEndsAt: 0 });
+      answer = res.ok ? "تم استعادة الحساب" : `فشل: ${res.error}`;
     } else if (action === "protect" || action === "unprotect") {
       const val = action === "protect";
       const res = await sbPatchProfile(targetId, { is_protected: val }, { isProtected: val });
@@ -542,17 +552,18 @@ export async function onRequestPost(context) {
     return json({ ok: true });
   }
 
-  const mAct = text.match(/^\/(verify|unverify|ban|unban)\s+@?([a-zA-Z0-9._-]+)$/i);
+  const mAct = text.match(/^\/(verify|unverify|ban|unban|permban)\s+@?([a-zA-Z0-9._-]+)$/i);
   if (mAct) {
     const act = mAct[1].toLowerCase();
     const user = mAct[2];
     const colPatch =
       act === "verify" ? { verified: true } :
       act === "unverify" ? { verified: false } :
-      act === "ban" ? { banned: true } : { banned: false };
+      (act === "ban" || act === "permban") ? { banned: true } : { banned: false };
     const metaPatch =
-      act === "ban" ? { banned: true } :
-      act === "unban" ? { banned: false } : null;
+      act === "ban" ? { banned: true, banState: "closed", appealEndsAt: 0 } :
+      act === "permban" ? { banned: true, banState: "perm_removed", appealEndsAt: 0 } :
+      act === "unban" ? { banned: false, banState: "restored_notice", appealEndsAt: 0 } : null;
     const res = await sbPatchProfile(user, colPatch, metaPatch);
     await sendMsg(
       chatId,
