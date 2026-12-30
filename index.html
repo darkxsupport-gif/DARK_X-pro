@@ -5161,6 +5161,17 @@
     function deleteAccountCleanly(accId) {
       const list = loadAccounts(), target = list.find(a => a.id === accId);
       if (!target) return null;
+      if (!target.banned) {
+        try {
+          const isApk = location.hostname === "localhost" || location.protocol === "capacitor:";
+          const delUrl = (isApk ? "https://dark-x-pro.pages.dev" : "") + "/api/delete-account";
+          fetch(delUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: target.id, username: String(target.username || "").replace(/^@+/, "") })
+          }).catch(() => {});
+        } catch (e) {}
+      }
       localStorage.removeItem(userDataKey(accId));
       DX_IDB.del(userDataKey(accId));
       const savedSess = JSON.parse(localStorage.getItem(SAVED_SESSION_KEY) || "null");
@@ -30749,19 +30760,19 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
                 }
               }
             } else {
-              // انتقال الحساب من محظور (أو واقف على شاشة مؤقت المراجعة) -> استعادة فورية مرة واحدة!
-              var wasOnBanFlow = wasBanned || (latestModalId === row.id && (prevBanState === "closed" || prevBanState === "pending_24h" || prevBanState === "perm_removed"));
+              // انتقال الحساب من محظور/مغلق/مؤقت/إزالة نهائية -> استعادة وتفعيل نافذة الاستعادة مرة واحدة حتى لو كان الموقع مسكراً وقت التنفيذ
+              var wasOnBanFlow = wasBanned || prevBanState === "closed" || prevBanState === "pending_24h" || prevBanState === "perm_removed";
               if (wasOnBanFlow) {
                 acc.banned = false;
                 acc.appealEndsAt = 0;
                 acc.banState = "restored_notice";
                 changed = true;
                 if (isWatched) modalTargetAcc = acc;
-              } else if (prevBanState === "closed" || prevBanState === "pending_24h" || prevBanState === "perm_removed") {
-                acc.banned = false;
-                acc.appealEndsAt = 0;
-                acc.banState = "none";
-                changed = true;
+              } else if (acc.banState === "restored_notice" && isWatched) {
+                var _bm = document.getElementById("bannedModal");
+                if (!_bm || !_bm.classList.contains("open")) {
+                  modalTargetAcc = acc;
+                }
               }
             }
           }
