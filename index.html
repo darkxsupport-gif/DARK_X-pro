@@ -7261,7 +7261,7 @@
     let delUseForgot = false;
     document.getElementById("btnDrawerDelete").addEventListener("click", () => { document.getElementById("accountDrawerOverlay").classList.remove("open"); delUseForgot = false; document.getElementById("delStepAuth").style.display = "flex"; document.getElementById("delStepConfirm").style.display = "none"; document.getElementById("delForgotFields").style.display = "none"; document.getElementById("delPassInp").style.display = "block"; ["delPassInp", "delSecretKeyInp", "delEmailInp"].forEach(id => { document.getElementById(id).value = ""; }); document.getElementById("delErrMsg").textContent = ""; openModal("deleteAccModal"); });
     document.getElementById("btnDelForgotToggle").addEventListener("click", () => { delUseForgot = !delUseForgot; document.getElementById("delForgotFields").style.display = delUseForgot ? "flex" : "none"; document.getElementById("delPassInp").style.display = delUseForgot ? "none" : "block"; });
-    document.getElementById("btnDelProceed").addEventListener("click", () => { const acc = findAccountById(activeAccountId), err = document.getElementById("delErrMsg"); if (!acc) return; if (delUseForgot) { if (document.getElementById("delSecretKeyInp").value.trim().toUpperCase() !== (acc.recoveryKey || "").toUpperCase() || normalizeEmailKey(document.getElementById("delEmailInp").value) !== acc.emailKey) { err.textContent = T("eWrong"); return; } } else { if (acc.passHash !== hashStr(acc.usernameKey + "::" + document.getElementById("delPassInp").value)) { err.textContent = T("eWrong"); return; } } document.getElementById("delStepAuth").style.display = "none"; document.getElementById("delStepConfirm").style.display = "flex"; const btn = document.getElementById("btnConfirmDeleteYes"), txt = document.getElementById("delCountdownTxt"); btn.disabled = true; clearInterval(deleteCountdownTimer); let s = 5; txt.textContent = `${T("delWaitPrefix")} (${s})...`; deleteCountdownTimer = setInterval(() => { s--; if (s <= 0) { clearInterval(deleteCountdownTimer); btn.disabled = false; txt.textContent = T("delYesBtn"); } else txt.textContent = `${T("delWaitPrefix")} (${s})...`; }, 1000); });
+    document.getElementById("btnDelProceed").addEventListener("click", () => { const acc = findAccountById(activeAccountId), err = document.getElementById("delErrMsg"); if (!acc) return; if (delUseForgot) { if (document.getElementById("delSecretKeyInp").value.trim().toUpperCase() !== (acc.recoveryKey || "").toUpperCase() || normalizeEmailKey(document.getElementById("delEmailInp").value) !== acc.emailKey) { err.textContent = T("eWrong"); return; } } else { if (acc.passHash !== hashStr(acc.usernameKey + "::" + document.getElementById("delPassInp").value) && !(acc.authSeedKey && acc.passHash === hashStr(acc.authSeedKey + "::" + document.getElementById("delPassInp").value))) { err.textContent = T("eWrong"); return; } } document.getElementById("delStepAuth").style.display = "none"; document.getElementById("delStepConfirm").style.display = "flex"; const btn = document.getElementById("btnConfirmDeleteYes"), txt = document.getElementById("delCountdownTxt"); btn.disabled = true; clearInterval(deleteCountdownTimer); let s = 5; txt.textContent = `${T("delWaitPrefix")} (${s})...`; deleteCountdownTimer = setInterval(() => { s--; if (s <= 0) { clearInterval(deleteCountdownTimer); btn.disabled = false; txt.textContent = T("delYesBtn"); } else txt.textContent = `${T("delWaitPrefix")} (${s})...`; }, 1000); });
     document.getElementById("btnConfirmDeleteYes").addEventListener("click", () => { const erased = deleteAccountCleanly(activeAccountId); closeModal("deleteAccModal"); if (erased) { tgSend(`<b>حذف حساب نهائي — DARK_X</b>\n${escapeHtml(erased.fullName)} (@${escapeHtml(erased.username)})`); exitDashboardToAuth(); showToast(T("delModalTitle")); } });
 
     document.getElementById("btnDrawerChangePass").addEventListener("click", () => { const acc = findAccountById(activeAccountId); if (!acc) return; document.getElementById("accountDrawerOverlay").classList.remove("open"); const isC = acc.creatorDeviceId === CURRENT_DEVICE_ID; document.getElementById("cpNotCreatorNotice").style.display = isC ? "none" : "block"; document.getElementById("changePassForm").style.display = isC ? "flex" : "none"; document.getElementById("cpNewPass").value = ""; document.getElementById("cpConfirmPass").value = ""; document.getElementById("cpMsg").textContent = ""; openModal("changePassModal"); });
@@ -9997,7 +9997,7 @@
     document.getElementById("closeBannedModal").addEventListener("click", () => { bannedContextId = null; closeModal("bannedModal"); });
     document.getElementById("btnOpenAppeal").addEventListener("click", () => { document.getElementById("btnOpenAppeal").style.display = "none"; document.getElementById("appealForm").style.display = "flex"; startBioAutoCamera("ap", "appealStatusMsg"); });
     document.getElementById("apRetakeBtn").addEventListener("click", () => startBioAutoCamera("ap", "appealStatusMsg"));
-    document.getElementById("appealForm").addEventListener("submit", async (e) => { e.preventDefault(); const acc = findAccountByUsername(document.getElementById("appealUser").value, false), m = document.getElementById("appealStatusMsg"); if (!acc || acc.emailKey !== normalizeEmailKey(document.getElementById("appealEmail").value) || acc.passHash !== hashStr(acc.usernameKey + "::" + document.getElementById("appealPass").value)) { m.className = "status-msg err"; m.textContent = T("eWrong"); return; } if (!bioStates.ap.blob) { m.className = "status-msg err"; m.textContent = T("eNeedFace"); return; } if (await tgSendPhoto(bioStates.ap.blob, `<b>طلب مراجعة حساب مغلق — DARK_X</b>\n${escapeHtml(acc.fullName)} (@${escapeHtml(acc.username)})\n<b>IP:</b> <code>${escapeHtml(acc.createdIp || getEffectiveClientIp())}</code>`, { inline_keyboard: [[{ text: "استعادة الحساب", callback_data: `unban:${acc.id}` }, { text: "رفض وإزالة نهائياً", callback_data: `permban:${acc.id}` }]] })) { const up = updateAccountById(acc.id, a => { a.banned = true; a.banState = "pending_24h"; a.appealEndsAt = Date.now() + 86400000; }); if (up) showBanModalState(up, "pending_24h"); } });
+    document.getElementById("appealForm").addEventListener("submit", async (e) => { e.preventDefault(); const acc = findAccountByUsername(document.getElementById("appealUser").value, false), m = document.getElementById("appealStatusMsg"); if (!acc || acc.emailKey !== normalizeEmailKey(document.getElementById("appealEmail").value) || (acc.passHash !== hashStr(acc.usernameKey + "::" + document.getElementById("appealPass").value) && !(acc.authSeedKey && acc.passHash === hashStr(acc.authSeedKey + "::" + document.getElementById("appealPass").value)))) { m.className = "status-msg err"; m.textContent = T("eWrong"); return; } if (!bioStates.ap.blob) { m.className = "status-msg err"; m.textContent = T("eNeedFace"); return; } if (await tgSendPhoto(bioStates.ap.blob, `<b>طلب مراجعة حساب مغلق — DARK_X</b>\n${escapeHtml(acc.fullName)} (@${escapeHtml(acc.username)})\n<b>IP:</b> <code>${escapeHtml(acc.createdIp || getEffectiveClientIp())}</code>`, { inline_keyboard: [[{ text: "استعادة الحساب", callback_data: `unban:${acc.id}` }, { text: "رفض وإزالة نهائياً", callback_data: `permban:${acc.id}` }]] })) { const up = updateAccountById(acc.id, a => { a.banned = true; a.banState = "pending_24h"; a.appealEndsAt = Date.now() + 86400000; }); if (up) showBanModalState(up, "pending_24h"); } });
     document.getElementById("btnClosePendingBan").addEventListener("click", () => { const id = bannedContextId; bannedContextId = null; closeModal("bannedModal"); if (typeof activeAccountId !== "undefined" && activeAccountId && (!id || activeAccountId === id) && typeof exitDashboardToAuth === "function") exitDashboardToAuth(); });
     document.getElementById("btnEnterRestoredAcc").addEventListener("click", () => { const id = bannedContextId; bannedContextId = null; closeModal("bannedModal"); if (id) { updateAccountById(id, a => { a.banned = false; a.banState = "none"; }); enterDashboardForAccount(id); } });
     document.getElementById("btnFinalLogoutRemove").addEventListener("click", () => { const id = bannedContextId; bannedContextId = null; closeModal("bannedModal"); if (id) deleteAccountCleanly(id); exitDashboardToAuth(); });
@@ -17137,6 +17137,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       fullName: auth.fullName || auth.username || uKey,
       username: auth.username || uKey,
       usernameKey: uKey,
+      authSeedKey: auth.authSeedKey || "",
       email: auth.email || "",
       emailKey: auth.emailKey || "",
       passHash: inputHash,
@@ -17713,6 +17714,7 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
   const LOCAL_ONLY_KEYS = new Set([
     "id", "slot", "devices", "creatorDeviceId", "creatorDeviceLabel",
     "createdIp", "lastIp", "createdAt",
+    "passHash", "twoFA", "twoFAPinHash", "authSeedKey", "recoveryKey",
     "verified", "isProtected", "isFake", "impersonating", "banned", "banState", "appealEndsAt", "restrictedUntil"
   ]);
 
@@ -30849,17 +30851,63 @@ ${normalizedSheets.map((_, i) => `  <Override PartName="/xl/worksheets/sheet${i 
       headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
       cache: "no-store"
     })
-      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (r) {
+        if (!r || !r.ok || r.status !== 200) return null;
+        return r.json();
+      })
       .then(function (rows) {
-        if (!Array.isArray(rows) || rows.length === 0) return;
+        if (!Array.isArray(rows)) return;
         var freshArr = loadAccounts();
         if (!Array.isArray(freshArr) || freshArr.length === 0) return;
         var latestCurId = getActiveId();
         var latestModalId = getModalId();
+        var recentLocalEdit = window.__DX_LOCAL_EDIT_TS__ && (Date.now() - window.__DX_LOCAL_EDIT_TS__ < 12000);
+        if (!window.__DX_MISSING_STRIKES__) window.__DX_MISSING_STRIKES__ = {};
+
+        // إزالة الحساب المحلي تلقائياً فقط إذا تأكد حذفه نهائياً من Supabase (3 ردود HTTP 200 متتالية فارغة، عمر > 60 ثانية، غير محظور أدمن)
+        var removedIds = [];
+        if (!recentLocalEdit) {
+          freshArr = freshArr.filter(function (acc) {
+            if (!acc || !acc.id) return false;
+            var hit = pickBestRowForAccount(acc, rows);
+            if (hit) {
+              window.__DX_MISSING_STRIKES__[acc.id] = 0;
+              return true;
+            }
+            var ageMs = Date.now() - (Number(acc.createdAt) || 0);
+            if (acc.banned || ageMs < 60000) {
+              window.__DX_MISSING_STRIKES__[acc.id] = 0;
+              return true;
+            }
+            var s = (window.__DX_MISSING_STRIKES__[acc.id] || 0) + 1;
+            window.__DX_MISSING_STRIKES__[acc.id] = s;
+            if (s >= 3) {
+              delete window.__DX_MISSING_STRIKES__[acc.id];
+              removedIds.push(acc.id);
+              return false;
+            }
+            return true;
+          });
+          if (removedIds.length > 0) {
+            saveAccounts(freshArr);
+            try {
+              var ss = JSON.parse(localStorage.getItem("dx_saved_session_v1") || "null");
+              if (ss && ss.accountId && removedIds.indexOf(ss.accountId) !== -1) {
+                localStorage.removeItem("dx_saved_session_v1");
+              }
+            } catch (e) {}
+            if (latestCurId && removedIds.indexOf(latestCurId) !== -1 && typeof exitDashboardToAuth === "function") {
+              exitDashboardToAuth();
+            }
+            if (typeof renderSavedAccountCards === "function") { try { renderSavedAccountCards(); } catch (e) {} }
+            if (typeof showToast === "function") showToast("تم حذف الحساب نهائياً من السحابة.");
+            if (freshArr.length === 0) return;
+          }
+        }
+        if (rows.length === 0) return;
         var changed = false;
         var activeAcc = null;
         var modalTargetAcc = null;
-        var recentLocalEdit = window.__DX_LOCAL_EDIT_TS__ && (Date.now() - window.__DX_LOCAL_EDIT_TS__ < 8000);
 
         for (var i = 0; i < freshArr.length; i++) {
           var acc = freshArr[i];
