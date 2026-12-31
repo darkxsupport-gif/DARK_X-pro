@@ -31,9 +31,9 @@ export async function onRequestGet(context) {
   }
 
   const url = new URL(request.url);
-  const accId = String(url.searchParams.get("id") || "").trim().toLowerCase();
+  const accId = String(url.searchParams.get("id") || "").trim();
   const username = String(url.searchParams.get("u") || "").trim().replace(/^@+/, "").toLowerCase();
-  const ip = String(request.headers.get("CF-Connecting-IP") || "").trim().toLowerCase();
+  const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
 
   let banned = false;
   let notices = [];
@@ -51,7 +51,7 @@ export async function onRequestGet(context) {
     if (banKeys.length > 0) {
       const placeholders = banKeys.map(() => "?").join(",");
       const banRes = await D1.prepare(
-        `SELECT target_id FROM dx_banned_ips WHERE lower(ltrim(target_id, '@')) IN (${placeholders}) LIMIT 1`
+        `SELECT target_id FROM dx_banned_ips WHERE target_id IN (${placeholders}) LIMIT 1`
       ).bind(...banKeys).all();
       if (banRes && Array.isArray(banRes.results) && banRes.results.length > 0) {
         banned = true;
@@ -70,7 +70,7 @@ export async function onRequestGet(context) {
 
     const placeholders = keys.map(() => "?").join(",");
     const nRes = await D1.prepare(
-      `SELECT id, target_id, message, created_at FROM dx_admin_notices WHERE lower(ltrim(target_id, '@')) IN (${placeholders}) ORDER BY created_at DESC LIMIT 8`
+      `SELECT id, target_id, message, created_at FROM dx_admin_notices WHERE target_id IN (${placeholders}) ORDER BY created_at DESC LIMIT 8`
     ).bind(...keys).all();
 
     if (nRes && Array.isArray(nRes.results)) {
