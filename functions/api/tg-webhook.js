@@ -360,8 +360,26 @@ export async function onRequestPost(context) {
     const raw = String(cb.data || "");
     const sep = raw.indexOf(":");
     const action = sep > -1 ? raw.slice(0, sep) : raw;
-    const targetId = sep > -1 ? raw.slice(sep + 1) : "";
+    let targetId = sep > -1 ? raw.slice(sep + 1) : "";
     const viewerIsOwner = isOwner(fromId, chatId);
+
+    // إذا كان الزر قادم من بلاغ/شكوى بمعرّف محلي مختلف، نطابق الحساب تلقائياً عبر @username داخل نص الرسالة
+    const NON_PROFILE_ACTIONS = new Set(["listadmins", "addadmin_help", "remadmin_help", "addadmin", "remadmin", "msgall"]);
+    if (targetId && !NON_PROFILE_ACTIONS.has(action)) {
+      const checkById = await sbGetProfile(targetId);
+      if (!checkById) {
+        const msgTxt = String((cb.message && (cb.message.text || cb.message.caption)) || "");
+        const uMatches = msgTxt.match(/@([a-zA-Z0-9._-]{2,40})/g) || [];
+        for (const um of uMatches) {
+          const cand = um.replace(/^@+/, "");
+          const hit = await sbGetProfile(cand);
+          if (hit && hit.id) {
+            targetId = hit.id;
+            break;
+          }
+        }
+      }
+    }
 
     let answer = "تم التنفيذ";
 
