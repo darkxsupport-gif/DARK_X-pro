@@ -236,7 +236,17 @@ export async function onRequestPost(context) {
     };
 
     if (targetRow && targetRow.id) {
-      return await tryPatch(`id=eq.${encodeURIComponent(targetRow.id)}`);
+      const primaryRes = await tryPatch(`id=eq.${encodeURIComponent(targetRow.id)}`);
+      // مزامنة أي صف مكرر يحمل نفس اليوزر عند الحظر/الإغلاق/الاستعادة لمنع التضارب بين الموقع والتطبيق
+      if (primaryRes.ok && targetRow.username && (Object.prototype.hasOwnProperty.call(finalPatch, "banned") || Object.prototype.hasOwnProperty.call(finalPatch, "verified"))) {
+        const uClean = String(targetRow.username).trim().replace(/^@+/, "");
+        if (uClean) {
+          try {
+            await tryPatch(`username=ilike.${encodeURIComponent(uClean)}`);
+          } catch {}
+        }
+      }
+      return primaryRes;
     }
 
     const first = await tryPatch(buildFilter(clean, false));
@@ -363,15 +373,26 @@ export async function onRequestPost(context) {
     let targetId = sep > -1 ? raw.slice(sep + 1) : "";
     const viewerIsOwner = isOwner(fromId, chatId);
 
-    // إذا كان الزر قادم من بلاغ/شكوى بمعرّف محلي مختلف، نطابق الحساب تلقائياً عبر @username داخل نص الرسالة
+    // إذا كان الزر قادم من بلاغ/شكوى بمعرّف محلي مختلف، نطابق الحساب المبلَّغ عنه تلقائياً عبر @username
     const NON_PROFILE_ACTIONS = new Set(["listadmins", "addadmin_help", "remadmin_help", "addadmin", "remadmin", "msgall"]);
     if (targetId && !NON_PROFILE_ACTIONS.has(action)) {
       const checkById = await sbGetProfile(targetId);
       if (!checkById) {
         const msgTxt = String((cb.message && (cb.message.text || cb.message.caption)) || "");
-        const uMatches = msgTxt.match(/@([a-zA-Z0-9._-]{2,40})/g) || [];
-        for (const um of uMatches) {
-          const cand = um.replace(/^@+/, "");
+        const candidates = [];
+        // أولوية قصوى لليوزر بعد كلمة "المبلَّغ عنه" حتى لا يختار المبلِّغ بالخطأ
+        const repMatch = msgTxt.match(/المبل[َّّ]?غ\s*عنه\s*:?[\s\S]{0,80}?@([a-zA-Z0-9._-]{2,40})/);
+        if (repMatch && repMatch[1]) candidates.push(repMatch[1]);
+        const userField = msgTxt.match(/المستخدم\s*:?[\s\S]{0,40}?@([a-zA-Z0-9._-]{2,40})/);
+        if (userField && userField[1]) candidates.push(userField[1]);
+        const allMatches = msgTxt.match(/@([a-zA-Z0-9._-]{2,40})/g) || [];
+        // إذا كان البلاغ يحتوي اسمين، نتخطى أول اسم (المبلِّغ)
+        const startIdx = msgTxt.includes("المبل") && allMatches.length >= 2 ? 1 : 0;
+        for (let i = startIdx; i < allMatches.length; i++) {
+          const cand = allMatches[i].replace(/^@+/, "");
+          if (cand && !candidates.includes(cand)) candidates.push(cand);
+        }
+        for (const cand of candidates) {
           const hit = await sbGetProfile(cand);
           if (hit && hit.id) {
             targetId = hit.id;
@@ -450,13 +471,26 @@ export async function onRequestPost(context) {
       if (D1) {
         await ensureIpTable();
         try {
+          const keys = new Set();
+          const rawKey = String(targetId || "").trim().replace(/^@+/, "").toLowerCase();
+          if (rawKey) keys.add(rawKey);
+          const pRow = await sbGetProfile(targetId);
+          if (pRow) {
+            if (pRow.id) keys.add(String(pRow.id).trim().toLowerCase());
+            if (pRow.username) keys.add(String(pRow.username).trim().replace(/^@+/, "").toLowerCase());
+          }
+          const keyList = [...keys].filter(Boolean);
           if (action === "banip") {
-            await D1.prepare("INSERT OR REPLACE INTO dx_banned_ips (target_id, banned_at) VALUES (?, ?)")
-              .bind(String(targetId).toLowerCase(), Date.now()).run();
-            answer = "تم تفعيل الحظر في القاعدة بنجاح";
+            for (const k of keyList) {
+              await D1.prepare("INSERT OR REPLACE INTO dx_banned_ips (target_id, banned_at) VALUES (?, ?)")
+                .bind(k, Date.now()).run();
+            }
+            answer = `تم تفعيل حظر الجهاز/الحساب بنجاح (${keyList.join(", ")})`;
           } else {
-            await D1.prepare("DELETE FROM dx_banned_ips WHERE target_id = ?")
-              .bind(String(targetId).toLowerCase()).run();
+            for (const k of keyList) {
+              await D1.prepare("DELETE FROM dx_banned_ips WHERE lower(ltrim(target_id, '@')) = ?")
+                .bind(k).run();
+            }
             answer = "تم إلغاء الحظر من القاعدة بنجاح";
           }
         } catch {
@@ -466,9 +500,13 @@ export async function onRequestPost(context) {
         answer = "حظر IP يتطلب ربط قاعدة D1 (DB) في Cloudflare";
       }
     } else if (action === "msguser" || action === "msgall") {
-      answer = action === "msguser"
-        ? `اكتب: /msg ${targetId} نص الرسالة`
-        : "اكتب: /broadcast نص الرسالة للكل";
+      if (action === "msguser") {
+        const pRow = await sbGetProfile(targetId);
+        const handle = pRow && pRow.username ? `@${String(pRow.username).replace(/^@+/, "")}` : targetId;
+        answer = `اكتب: /msg ${handle} نص الرسالة`;
+      } else {
+        answer = "اكتب: /broadcast نص الرسالة للكل";
+      }
     } else if (
       ["allowlog", "denylog", "allowreg", "denyreg", "allowemlog", "denyemlog", "allowreset", "denyreset"].includes(action)
     ) {
@@ -538,9 +576,40 @@ export async function onRequestPost(context) {
 
   const mMsg = text.match(/^\/msg\s+@?(\S+)\s+([\s\S]+)$/i);
   if (mMsg) {
-    const res = await saveNotice(mMsg[1], mMsg[2]);
+    let noticeTarget = mMsg[1];
+    const pRow = await sbGetProfile(mMsg[1]);
+    if (pRow && pRow.username) {
+      noticeTarget = String(pRow.username).trim().replace(/^@+/, "").toLowerCase();
+    }
+    const res = await saveNotice(noticeTarget, mMsg[2]);
     await sendMsg(chatId, `<b>${esc(res.msg)}</b>`);
     return json({ ok: true });
+  }
+
+  // الرد المباشر (Reply) من الأدمن على تذكرة دعم أو بلاغ يوصل الرسالة للمستخدم فوراً
+  if (!text.startsWith("/") && msg.reply_to_message) {
+    const rMsg = msg.reply_to_message;
+    const rTxt = String(rMsg.text || rMsg.caption || "");
+    if (rTxt) {
+      let replyUser = "";
+      const mSup = rTxt.match(/المستخدم\s*:?[\s\S]{0,40}?@([a-zA-Z0-9._-]{2,40})/);
+      const mRep = rTxt.match(/المبل[َّّ]?غ\s*عنه\s*:?[\s\S]{0,80}?@([a-zA-Z0-9._-]{2,40})/);
+      if (mSup && mSup[1]) replyUser = mSup[1];
+      else if (mRep && mRep[1]) replyUser = mRep[1];
+      else {
+        const allM = rTxt.match(/@([a-zA-Z0-9._-]{2,40})/g) || [];
+        if (allM.length > 0) replyUser = allM[0].replace(/^@+/, "");
+      }
+      if (replyUser) {
+        const pRow = await sbGetProfile(replyUser);
+        const finalTarget = pRow && pRow.username
+          ? String(pRow.username).trim().replace(/^@+/, "").toLowerCase()
+          : replyUser.toLowerCase();
+        const res = await saveNotice(finalTarget, text);
+        await sendMsg(chatId, `<b>${esc(res.msg)}</b>\n▸ المستلم: <code>@${esc(finalTarget)}</code>`);
+        return json({ ok: true });
+      }
+    }
   }
 
   const mBc = text.match(/^\/broadcast\s+([\s\S]+)$/i);
